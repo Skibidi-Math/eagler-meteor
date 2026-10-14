@@ -1,0 +1,19 @@
+# The Rust build's mods' own logic, for `cargo test` (ADR 0068). Each mod's runtime.rs is the module
+# horizon-mixins adds to the game, and uses no game types, so it compiles here alone.
+[package]
+name = "incari-rust-mods"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+# The client, as each runtime.rs reaches it in the game: its text in the player's language
+# (`incari_core::lang`).
+[dependencies]
+incari-core = { path = "mods/incari/core" }
+
+[workspace]
+members = [".", "mods/incari/core"]
