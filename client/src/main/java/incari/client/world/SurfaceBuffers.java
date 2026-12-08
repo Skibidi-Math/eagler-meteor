@@ -6,16 +6,17 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 
 /**
  * The surface rules' prefilled density volumes, reused from one chunk to the next. The ore vein
- * rules sample their densities over every block of the chunk up to its highest section, four
- * volumes of about 50,000 floats a chunk, each a new array: about 200 kB apiece, past V8's limit
- * for ordinary objects, so every one went to its large-object space, which only a full collection
- * empties. Here a thread keeps the buffers it filled for the last chunk and fills them again for the
- * next, cleared first, so they read exactly as new ones.
+ * rules prefill their densities over every block of the chunk up to its highest block (26.4's
+ * {@code MaterialRuleContext.PrefillableDensityGetter}), two volumes of up to about 100,000 floats
+ * a chunk, each a new array: hundreds of kB apiece, past V8's limit for ordinary objects, so every
+ * one went to its large-object space, which only a full collection empties. Here a thread keeps the
+ * buffers it filled for the last chunk and fills them again for the next, cleared first, so they
+ * read exactly as new ones.
  *
- * <p>A chunk's surface is built on one thread, start to end, and nothing reads its buffers after
- * ({@code MaterialSystem.buildSurface} makes and drops the rules that hold them); the next chunk on
- * the thread takes them in the same order. Small volumes (the carvers' one-block surface checks)
- * are made new, as before.
+ * <p>A chunk's surface is built on one thread, start to end: {@code ChunkTerrainBuilder} is made,
+ * compiles its rules (which prefill) and fills the chunk inside one call of the terrain step, and
+ * is dropped after. Nothing reads its buffers after that, and the next chunk on the thread takes
+ * them in the same order. Small volumes (the flat, one-block-high ones) are made new, as before.
  */
 public final class SurfaceBuffers {
 
@@ -33,14 +34,14 @@ public final class SurfaceBuffers {
         enabled = on;
     }
 
-    /** Hook ({@code MaterialSystem.buildSurface}, before its rules are compiled): a new chunk. */
+    /** Hook ({@code ChunkTerrainBuilder}'s constructor, before its rules are compiled): a new chunk. */
     public static void begin() {
         if (enabled) {
             SLOTS.get().next = 0;
         }
     }
 
-    /** Hook ({@code MaterialRuleContext.getDensitiesInChunk}): a zeroed buffer of {@code size}. */
+    /** Hook ({@code PrefillableDensityGetter.prefillIfNeeded}): a zeroed buffer of {@code size}. */
     public static DensityBuffer take(int size) {
         if (!enabled || size < MIN_POOLED) {
             return DensityBuffer.createUnpooled(size);

@@ -84,7 +84,7 @@ public final class TeaVmSurvey {
             classpath.add(rootsDir);
             classpath.add(stubDir);
             long start = System.nanoTime();
-            last = compile(mainClass, classpath, origins, workDir.resolve("teavm-out"));
+            last = compile(mainClass, classpath, stubDir, origins, workDir.resolve("teavm-out"));
             findings.addAll(last.findings);
 
             int added = 0;
@@ -161,7 +161,8 @@ public final class TeaVmSurvey {
      * class is reported missing and stubbed like any other. Class loading (TeaVM's own plugins)
      * is untouched; only bytecode reads are filtered.
      */
-    private static Analysis compile(String mainClass, List<Path> classpath, Origins origins, Path outputDir)
+    private static Analysis compile(
+            String mainClass, List<Path> classpath, Path stubDir, Origins origins, Path outputDir)
             throws IOException, TeaVMToolException {
         URL[] urls = new URL[classpath.size()];
         for (int i = 0; i < urls.length; i++) {
@@ -169,9 +170,11 @@ public final class TeaVmSurvey {
         }
         // Parent = the survey's own loader, which carries TeaVM's class library (the
         // browser-side java.* implementations the game will actually run against), minus the
-        // host JDK's class files (see HostJdkHidingLoader).
+        // host JDK's class files (see HostJdkHidingLoader). The client classes `absent` rules leave
+        // off are hidden too (LeftOutHidingLoader), but not their stubs.
         ClassLoader parent = new HostJdkHidingLoader(TeaVmSurvey.class.getClassLoader(), origins);
-        try (URLClassLoader loader = new URLClassLoader(urls, parent)) {
+        try (URLClassLoader loader =
+                new LeftOutHidingLoader(urls, parent, origins, stubDir.toUri().toURL())) {
             TeaVMTool tool = new TeaVMTool();
             tool.setTargetType(TeaVMTargetType.WEBASSEMBLY_GC);
             tool.setMainClass(mainClass);

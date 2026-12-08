@@ -88,7 +88,7 @@ public final class Main {
             }
         }
 
-        Origins origins = new Origins(jars, Main.class.getClassLoader());
+        Origins origins = new Origins(jars, Main.class.getClassLoader(), rules::isAbsent);
         Path outDir = ws.surveyDir(config.minecraftVersion());
         Files.createDirectories(outDir);
 

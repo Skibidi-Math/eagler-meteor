@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 07:59:52 -0500
+Subject: [PATCH] worldgen: Reuse the biomes step's noise biome and jitter
+ arrays
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/world/level/biome/CachedChunkBiomeResolver.java b/src/main/java/net/minecraft/world/level/biome/CachedChunkBiomeResolver.java
+index 11cdc66487e548d67a6c42b55d90511b456ed777..6139e509e39d61b1ffa5d1b4ffb482c7acb566f3 100644
+--- a/src/main/java/net/minecraft/world/level/biome/CachedChunkBiomeResolver.java
++++ b/src/main/java/net/minecraft/world/level/biome/CachedChunkBiomeResolver.java
+@@ -31,4 +31,6 @@
+         this.ySize = chunk.getSectionsCount() * 4 + 2;
+-        this.noiseBiomes = new Holder[6 * this.ySize * 6];
+-        this.fiddle = new double[6 * this.ySize * 6 * 3];
++        // Incari start: the last chunk's arrays, reused
++        this.noiseBiomes = incari.client.world.BiomeScratch.holders(6 * this.ySize * 6);
++        this.fiddle = incari.client.world.BiomeScratch.fiddles(6 * this.ySize * 6 * 3);
++        // Incari end
+         this.fill(noiseBiomeResolver, biomeZoomSeed);

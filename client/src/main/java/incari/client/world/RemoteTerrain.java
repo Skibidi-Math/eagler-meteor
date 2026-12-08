@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.SharedConstants;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -277,8 +277,7 @@ public final class RemoteTerrain {
         }
         byte[] bytes;
         try {
-            bytes = TerrainJob.encode(
-                    job, id, chunk, region::getChunk, Beardifier.forStructuresInChunk(structures, chunk.getPos()));
+            bytes = TerrainJob.encode(job, id, chunk, Beardifier.forStructuresInChunk(structures, chunk.getPos()));
         } catch (RuntimeException e) {
             LOGGER.warn("Terrain helpers: couldn't write the job for {}", chunk.getPos(), e);
             synchronized (this) {
@@ -299,10 +298,8 @@ public final class RemoteTerrain {
         if (chunk.getClass() != ProtoChunk.class || chunk.isUpgrading()) {
             return false;
         }
-        ProtoChunk proto = (ProtoChunk) chunk;
         LevelHeightAccessor height = heights.get(generator);
-        if (proto.getBelowZeroRetrogen() != null
-                || height == null
+        if (height == null
                 || chunk.getMinY() != height.getMinY()
                 || chunk.getHeight() != height.getHeight()
                 || !chunk.getHeightmaps().isEmpty()) {
@@ -345,20 +342,14 @@ public final class RemoteTerrain {
         ChunkAccess chunk = pending.chunk;
         WorldGenRegion region = pending.region;
         ServerLevel level = region.getLevel();
-        Set<Holder<Biome>> possibleBiomes = new java.util.HashSet<>();
-        ChunkPos pos = chunk.getPos();
-        for (int z = pos.z() - 1; z <= pos.z() + 1; z++) {
-            for (int x = pos.x() - 1; x <= pos.x() + 1; x++) {
-                region.getChunk(x, z).collectBiomesInPalette(possibleBiomes);
-            }
-        }
+        // As the game's terrain step since 26.4: the chunk's own biomes, not its neighbours'.
+        Set<Holder<Biome>> possibleBiomes = chunk.collectBiomesInPalette(new java.util.HashSet<>());
         pending.generator
                 .buildTerrain(
                         chunk,
                         Blender.empty(),
                         level.getChunkSource().randomState(),
                         pending.structures,
-                        region.getBiomeManager(),
                         region,
                         possibleBiomes)
                 .whenComplete((built, error) -> {
@@ -555,8 +546,9 @@ public final class RemoteTerrain {
      * the server loads them; refused if one of its packs isn't built in.
      */
     static RegistryAccess.Frozen loadRegistries(@Nullable Tag dataTag) throws IOException {
-        WorldDataConfiguration data =
-                WorldDataConfiguration.CODEC.parse(NbtOps.INSTANCE, dataTag).getOrThrow();
+        WorldDataConfiguration data = WorldDataConfiguration.CODEC
+                .parse(NbtOps.INSTANCE, Objects.requireNonNull(dataTag, "setup.data"))
+                .getOrThrow();
         // A pack of the world's own (its datapacks folder) isn't here: what it changes would be
         // missing from the terrain, not just the biomes' numbers.
         net.minecraft.server.packs.repository.PackRepository packs = ServerPacksSource.createVanillaTrustedRepository();
@@ -579,25 +571,19 @@ public final class RemoteTerrain {
         Map<Integer, Built> built = new HashMap<>();
         for (Tag tag : setup.getListOrEmpty("generators")) {
             CompoundTag entry = (CompoundTag) tag;
-            ChunkGenerator decoded =
-                    ChunkGenerator.CODEC.parse(ops, entry.get("generator")).getOrThrow();
+            ChunkGenerator decoded = ChunkGenerator.CODEC
+                    .parse(ops, Objects.requireNonNull(entry.get("generator"), "generator"))
+                    .getOrThrow();
             if (!(decoded instanceof NoiseBasedChunkGenerator generator)) {
                 continue;
             }
             long seed = entry.getLongOr("seed", 0);
+            LevelHeightAccessor height =
+                    LevelHeightAccessor.create(entry.getIntOr("min_y", 0), entry.getIntOr("height", 0));
             // As the server's ChunkMap makes it for the level.
-            RandomState randomState = RandomState.create(
-                    registries.lookupOrThrow(Registries.NOISE),
-                    seed,
-                    generator.generatorSettings().value());
-            built.put(
-                    entry.getIntOr("id", -1),
-                    new Built(
-                            generator,
-                            randomState,
-                            seed,
-                            LevelHeightAccessor.create(entry.getIntOr("min_y", 0), entry.getIntOr("height", 0)),
-                            containers));
+            RandomState randomState =
+                    RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), seed, generator, height);
+            built.put(entry.getIntOr("id", -1), new Built(generator, randomState, seed, height, containers));
         }
         return built;
     }
@@ -614,14 +600,13 @@ public final class RemoteTerrain {
         TerrainJob.Job job = TerrainJob.decode(bytes, setUp.height(), setUp.containers());
         ProtoChunk chunk = job.chunk();
         RandomState randomState = setUp.randomState();
-        BiomeManager biomes = new BiomeManager(
-                job.biomes(setUp.generator().getBiomeSource().createUncachedResolver(randomState)),
-                BiomeManager.obfuscateSeed(setUp.seed()));
         givenBeardifier = job.beardifier();
         givenAt = chunk.getPos();
         try {
             setUp.generator()
-                    .buildTerrain(chunk, Blender.empty(), randomState, null, biomes, null, job.possibleBiomes())
+                    // No region: the carvers find their biomes from the noise, as the server does for a
+                    // chunk none was cached for, and the surface reads the chunk's own biomes.
+                    .buildTerrain(chunk, Blender.empty(), randomState, null, null, job.possibleBiomes())
                     .join();
         } finally {
             givenBeardifier = null;
