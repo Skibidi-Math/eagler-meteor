@@ -139,30 +139,34 @@ final class FluidMesher {
                 v11 = spriteV(sprite, flowing, 0.5F + (-cos - sin));
             }
             int topLight = brighter(index, up);
-            int topColor = SectionMesher.scale(tint, light[Dirs.UP]);
             face(
                     layer,
                     fx,
-                    fy + northWest,
+                    fy,
                     fz,
+                    0.0F,
+                    northWest,
+                    0.0F,
                     u00,
                     v00,
-                    fx,
-                    fy + southWest,
-                    fz + 1.0F,
+                    0.0F,
+                    southWest,
+                    1.0F,
                     u01,
                     v01,
-                    fx + 1.0F,
-                    fy + southEast,
-                    fz + 1.0F,
+                    1.0F,
+                    southEast,
+                    1.0F,
                     u10,
                     v10,
-                    fx + 1.0F,
-                    fy + northEast,
-                    fz,
+                    1.0F,
+                    northEast,
+                    0.0F,
                     u11,
                     v11,
-                    topColor,
+                    Dirs.UP,
+                    tint,
+                    brightness(light[Dirs.UP]),
                     topLight,
                     backwardUpFace(up, group));
         }
@@ -173,30 +177,34 @@ final class FluidMesher {
             float v0 = sprite[sprites + 2];
             float v1 = sprite[sprites + 3];
             int downLight = brighter(down, index);
-            int downColor = SectionMesher.scale(tint, light[Dirs.DOWN]);
             face(
                     layer,
                     fx,
-                    fy + bottom,
+                    fy,
                     fz,
+                    0.0F,
+                    bottom,
+                    0.0F,
                     u0,
                     v0,
-                    fx + 1.0F,
-                    fy + bottom,
-                    fz,
+                    1.0F,
+                    bottom,
+                    0.0F,
                     u1,
                     v0,
-                    fx + 1.0F,
-                    fy + bottom,
-                    fz + 1.0F,
+                    1.0F,
+                    bottom,
+                    1.0F,
                     u1,
                     v1,
-                    fx,
-                    fy + bottom,
-                    fz + 1.0F,
+                    0.0F,
+                    bottom,
+                    1.0F,
                     u0,
                     v1,
-                    downColor,
+                    Dirs.DOWN,
+                    tint,
+                    brightness(light[Dirs.DOWN]),
                     downLight,
                     false);
         }
@@ -267,30 +275,35 @@ final class FluidMesher {
                 float v02 = spriteV(sprite, at, (1.0F - h1) * 0.5F);
                 float v1 = spriteV(sprite, at, 0.5F);
                 float sideShade = Dirs.axisXyz(direction) == 2 ? light[Dirs.NORTH] : light[Dirs.WEST];
-                int color = SectionMesher.scale(tint, light[Dirs.UP] * sideShade);
+                // The corners relative to the block, as the game subtracts it back out.
                 face(
                         layer,
-                        x0,
-                        fy + h0,
-                        z0,
+                        fx,
+                        fy,
+                        fz,
+                        x0 - fx,
+                        h0,
+                        z0 - fz,
                         u0,
                         v01,
-                        x1,
-                        fy + h1,
-                        z1,
+                        x1 - fx,
+                        h1,
+                        z1 - fz,
                         u1,
                         v02,
-                        x1,
-                        fy + bottom,
-                        z1,
+                        x1 - fx,
+                        bottom,
+                        z1 - fz,
                         u1,
                         v1,
-                        x0,
-                        fy + bottom,
-                        z0,
+                        x0 - fx,
+                        bottom,
+                        z0 - fz,
                         u0,
                         v1,
-                        color,
+                        direction,
+                        tint,
+                        brightness(light[Dirs.UP] * sideShade),
                         sideLight,
                         !overlay);
             }
@@ -473,8 +486,23 @@ final class FluidMesher {
         return v0 + (sprites[at + 3] - v0) * offset;
     }
 
+    /** A face's brightness from its shade, rounded to a byte as the game rounds a fluid's. */
+    private static int brightness(float shade) {
+        return Math.round(shade * 255.0F) & 0xFF;
+    }
+
+    private final float[] positions = new float[12];
+    private final float[] uvs = new float[8];
+
+    /**
+     * Writes a face of the block at x y z, corners relative to it, and its back (the corners the
+     * other way round, facing the other way) where the surface shows from behind too.
+     */
     private void face(
             int layer,
+            float x,
+            float y,
+            float z,
             float x0,
             float y0,
             float z0,
@@ -495,18 +523,29 @@ final class FluidMesher {
             float z3,
             float u3,
             float v3,
+            int direction,
             int color,
+            int brightness,
             int light,
             boolean backFace) {
-        m.vertex(layer, x0, y0, z0, color, u0, v0, light);
-        m.vertex(layer, x1, y1, z1, color, u1, v1, light);
-        m.vertex(layer, x2, y2, z2, color, u2, v2, light);
-        m.vertex(layer, x3, y3, z3, color, u3, v3, light);
+        int all = brightness | brightness << 8 | brightness << 16 | brightness << 24;
+        corners(0, x0, y0, z0, u0, v0);
+        corners(1, x1, y1, z1, u1, v1);
+        corners(2, x2, y2, z2, u2, v2);
+        corners(3, x3, y3, z3, u3, v3);
+        m.freshFace(layer, x, y, z, positions, uvs, direction, color, all, light);
         if (backFace) {
-            m.vertex(layer, x0, y0, z0, color, u0, v0, light);
-            m.vertex(layer, x3, y3, z3, color, u3, v3, light);
-            m.vertex(layer, x2, y2, z2, color, u2, v2, light);
-            m.vertex(layer, x1, y1, z1, color, u1, v1, light);
+            corners(1, x3, y3, z3, u3, v3);
+            corners(3, x1, y1, z1, u1, v1);
+            m.freshFace(layer, x, y, z, positions, uvs, Dirs.opposite(direction), color, all, light);
         }
+    }
+
+    private void corners(int corner, float x, float y, float z, float u, float v) {
+        positions[corner * 3] = x;
+        positions[corner * 3 + 1] = y;
+        positions[corner * 3 + 2] = z;
+        uvs[corner * 2] = u;
+        uvs[corner * 2 + 1] = v;
     }
 }

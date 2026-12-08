@@ -113,6 +113,23 @@ class InPlaceTest {
     }
 
     @Test
+    void thePageReadsAKeptCacheForEachOpenWithoutKeepingIt() throws IOException {
+        String cache = "/incari/cache/mesher-tables.bin";
+        Store store = new Store(false);
+        store.files.put(cache, bytes("tables"));
+        TreeFileSystem page = tree(store);
+        page.loadStored(cache, 700, 6);
+        page.collectChanges();
+
+        assertThat(read(page, cache)).isEqualTo("tables");
+        assertThat(read(page, cache)).isEqualTo("tables");
+        // Read each time, never put in the tree: it holds the size alone.
+        assertThat(store.reads).isEqualTo(2);
+        assertThat(page.getFile(cache).length()).isEqualTo(6);
+        assertThat(page.collectChanges()).isEmpty();
+    }
+
+    @Test
     void thePageReadsARegionFileOnlyWhenItOpensIt() throws IOException {
         Store store = new Store(false);
         store.files.put(REGION, bytes("chunks"));

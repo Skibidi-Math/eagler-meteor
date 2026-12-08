@@ -96,16 +96,43 @@ class SectionMesherTest {
         assertThat(mesher.mesh(snapshot(5, 5, 5, STONE), result)).isTrue();
 
         assertThat(result.vertexCount(MeshTables.LAYER_SOLID)).isEqualTo(24);
-        ByteBuffer vertices =
-                ByteBuffer.wrap(result.vertexBytes(MeshTables.LAYER_SOLID)).order(ByteOrder.LITTLE_ENDIAN);
-        // The down face first: its first corner at (5, 5, 6), shaded half, lit by the sky.
-        assertThat(vertices.getFloat(0)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(4)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(8)).isEqualTo(6.0F);
-        assertThat(vertices.getInt(12)).isEqualTo(0xFF7F7F7F);
-        assertThat(vertices.getShort(26) & 0xFFFF).isEqualTo(240);
+        assertThat(result.quadCount(MeshTables.LAYER_SOLID)).isEqualTo(6);
+        ByteBuffer faces = faces(result, MeshTables.LAYER_SOLID);
+        ByteBuffer quads = quads(result, MeshTables.LAYER_SOLID);
+        // The down face first: its block at (5, 5, 5) in fifteenths plus 7, untinted, shaded half
+        // at every corner, lit by the sky, showing the table's first quad.
+        assertThat(faces.getInt(0)).isEqualTo(82 | 82 << 8 | 82 << 16);
+        assertThat(faces.get(5) & 0xFF).isEqualTo(0xFF);
+        assertThat(faces.getShort(6) & 0xFFFF).isEqualTo(0xFFFF);
+        assertThat(faces.getInt(8)).isEqualTo(0x7F7F7F7F);
+        assertThat(faces.getLong(12)).isEqualTo(0xF000F000F000F000L);
+        assertThat(faces.getInt(20)).isZero();
+        // Its quad's first corner at (0, 0, 1) in the block.
+        assertThat(quads.getFloat(0)).isEqualTo(0.0F);
+        assertThat(quads.getFloat(8)).isEqualTo(1.0F);
+        assertThat(quads.getFloat(32 + 16)).isEqualTo(0.0625F);
         // Then up, at full brightness.
-        assertThat(vertices.getInt(4 * 28 + 12)).isEqualTo(0xFFFFFFFF);
+        assertThat(faces.getInt(32 + 8)).isEqualTo(0xFFFFFFFF);
+        assertThat(faces.getInt(32 + 20)).isEqualTo(1);
+    }
+
+    @Test
+    void cubesOfOneModelShareTheirQuads() {
+        SectionMesher mesher = new SectionMesher(tables(false));
+        MeshResult result = new MeshResult();
+        mesher.mesh(snapshot(1, 1, 1, STONE, 3, 1, 1, STONE, 1, 1, 3, STONE), result);
+        assertThat(result.vertexCount(MeshTables.LAYER_SOLID)).isEqualTo(3 * 24);
+        assertThat(result.quadCount(MeshTables.LAYER_SOLID)).isEqualTo(6);
+    }
+
+    private static ByteBuffer faces(MeshResult result, int layer) {
+        return ByteBuffer.wrap(result.vertexBytes(layer), 0, result.vertexByteCount(layer))
+                .order(ByteOrder.LITTLE_ENDIAN);
+    }
+
+    private static ByteBuffer quads(MeshResult result, int layer) {
+        return ByteBuffer.wrap(result.quadTableBytes(layer), 0, result.quadTableByteCount(layer))
+                .order(ByteOrder.LITTLE_ENDIAN);
     }
 
     @Test
@@ -170,17 +197,16 @@ class SectionMesherTest {
         assertThat(quadPlanesY(result)).containsExactly(1.0F, 2.0F, 3.0F, 4.0F);
     }
 
-    /** Each translucent quad's y, in the order the sorted indices draw them (the vanilla format). */
+    /** Each translucent face's y, in the order the sorted indices draw them. */
     private static float[] quadPlanesY(MeshResult result) {
         ByteBuffer indices = ByteBuffer.wrap(result.sortedIndexBytes()).order(ByteOrder.LITTLE_ENDIAN);
-        ByteBuffer vertices = ByteBuffer.wrap(result.vertexBytes(MeshTables.LAYER_TRANSLUCENT))
-                .order(ByteOrder.LITTLE_ENDIAN);
-        int vertexSize =
-                result.vertexByteCount(MeshTables.LAYER_TRANSLUCENT) / result.vertexCount(MeshTables.LAYER_TRANSLUCENT);
+        ByteBuffer faces = faces(result, MeshTables.LAYER_TRANSLUCENT);
+        ByteBuffer quads = quads(result, MeshTables.LAYER_TRANSLUCENT);
         float[] planes = new float[result.translucentQuadCount()];
         for (int q = 0; q < planes.length; q++) {
-            int first = indices.getShort(q * 12) & 0xFFFF;
-            planes[q] = vertices.getFloat(first * vertexSize + 4);
+            int face = (indices.getShort(q * 12) & 0xFFFF) / 4;
+            int y = faces.get(face * 32 + 1) & 0xFF;
+            planes[q] = (y - 7) / 15.0F + quads.getFloat(faces.getInt(face * 32 + 20) * 128 + 4);
         }
         return planes;
     }
@@ -247,6 +273,9 @@ class SectionMesherTest {
             assertThat(remote.vertexCount(layer)).isEqualTo(local.vertexCount(layer));
             assertThat(java.util.Arrays.copyOf(remote.vertexBytes(layer), remote.vertexByteCount(layer)))
                     .isEqualTo(java.util.Arrays.copyOf(local.vertexBytes(layer), local.vertexByteCount(layer)));
+            assertThat(remote.quadCount(layer)).isEqualTo(local.quadCount(layer));
+            assertThat(java.util.Arrays.copyOf(remote.quadTableBytes(layer), remote.quadTableByteCount(layer)))
+                    .isEqualTo(java.util.Arrays.copyOf(local.quadTableBytes(layer), local.quadTableByteCount(layer)));
         }
         assertThat(remote.visibility).isEqualTo(local.visibility);
         assertThat(remote.translucentQuadCount()).isEqualTo(local.translucentQuadCount());
@@ -271,17 +300,19 @@ class SectionMesherTest {
             runs[run] = result.facingRun(MeshTables.LAYER_SOLID, run);
         }
         assertThat(runs).containsExactly(0, 2, 2, 2, 2, 1, 1);
-        ByteBuffer vertices =
-                ByteBuffer.wrap(result.vertexBytes(MeshTables.LAYER_SOLID)).order(ByteOrder.LITTLE_ENDIAN);
-        int quad = 4 * 28;
-        // Both down faces first (at y 5, the first cube's at x 5 to 6, then the second's)...
-        assertThat(vertices.getFloat(4)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(quad + 4)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(0)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(quad)).isEqualTo(6.0F);
-        // ...and the west face (the first cube's, at x 5) just before the east one (at x 7).
-        assertThat(vertices.getFloat(8 * quad)).isEqualTo(5.0F);
-        assertThat(vertices.getFloat(9 * quad)).isEqualTo(7.0F);
+        ByteBuffer faces = faces(result, MeshTables.LAYER_SOLID);
+        int face = 32;
+        // Both down faces first (the first cube's at x 5, then the second's at 6), the same quad...
+        assertThat(faces.get(0) & 0xFF).isEqualTo(5 * 15 + 7);
+        assertThat(faces.get(face) & 0xFF).isEqualTo(6 * 15 + 7);
+        assertThat(faces.getInt(20)).isEqualTo(faces.getInt(face + 20));
+        // ...and the west face (the first cube's, at x 5) just before the east one (the second's).
+        assertThat(faces.get(8 * face) & 0xFF).isEqualTo(5 * 15 + 7);
+        assertThat(faces.get(9 * face) & 0xFF).isEqualTo(6 * 15 + 7);
+        // The table keeps the order the quads were first written in: the first cube's down, up,
+        // north, south and west, then the second's east.
+        assertThat(faces.getInt(8 * face + 20)).isEqualTo(4);
+        assertThat(faces.getInt(9 * face + 20)).isEqualTo(5);
         // The translucent layer is never regrouped: it's sorted.
         assertThat(result.facingRun(MeshTables.LAYER_TRANSLUCENT, 0)).isZero();
     }
@@ -376,14 +407,15 @@ class SectionMesherTest {
         MeshResult result = new MeshResult();
         new SectionMesher(tables(false)).mesh(decoded, result);
         assertThat(result.vertexCount(MeshTables.LAYER_CUTOUT)).isEqualTo(4);
-        ByteBuffer vertices =
-                ByteBuffer.wrap(result.vertexBytes(MeshTables.LAYER_CUTOUT)).order(ByteOrder.LITTLE_ENDIAN);
-        assertThat(vertices.getFloat(0)).isEqualTo(4.0F);
-        assertThat(vertices.getFloat(4)).isEqualTo(1.0F);
-        // Colors as given (ARGB in, ABGR bytes out), the light as given.
-        assertThat(vertices.getInt(12)).isEqualTo(0xFF666666);
-        assertThat(vertices.getInt(2 * 28 + 12)).isEqualTo(0xFF999999);
-        assertThat(vertices.getInt(24)).isEqualTo(0xF000A0);
+        ByteBuffer faces = faces(result, MeshTables.LAYER_CUTOUT);
+        ByteBuffer quads = quads(result, MeshTables.LAYER_CUTOUT);
+        // At the section's corner, the corners as given; the colors' gray as their brightness.
+        assertThat(faces.getInt(0)).isEqualTo(7 | 7 << 8 | 7 << 16);
+        assertThat(quads.getFloat(0)).isEqualTo(4.0F);
+        assertThat(quads.getFloat(4)).isEqualTo(1.0F);
+        assertThat(faces.getInt(8)).isEqualTo(0x99996666);
+        // The light as given: block 10, sky 15, in sixteenths.
+        assertThat(faces.getShort(12) & 0xFFFF).isEqualTo(0xF0A0);
         // It's an up face: its run is the up run.
         assertThat(result.facingRun(MeshTables.LAYER_CUTOUT, Facings.runOf(Dirs.UP)))
                 .isEqualTo(1);
@@ -391,23 +423,5 @@ class SectionMesherTest {
 
     private static int facing(float[] p) {
         return Facings.of(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11]);
-    }
-
-    @Test
-    void compactVerticesQuantizeWithinHalfAStep() {
-        SectionMesher mesher = new SectionMesher(tables(false));
-        Snapshot s = snapshot(15, 0, 7, STONE);
-        s.vertexFormat = Snapshot.FORMAT_COMPACT;
-        MeshResult result = new MeshResult();
-        mesher.mesh(s, result);
-        ByteBuffer vertices =
-                ByteBuffer.wrap(result.vertexBytes(MeshTables.LAYER_SOLID)).order(ByteOrder.LITTLE_ENDIAN);
-        assertThat(result.vertexByteCount(MeshTables.LAYER_SOLID)).isEqualTo(24 * 16);
-        // The down face's first corner: (15, 0, 8).
-        assertThat((vertices.getShort(0) & 0xFFFF) / 2048.0F - 8.0F).isEqualTo(15.0F);
-        assertThat((vertices.getShort(2) & 0xFFFF) / 2048.0F - 8.0F).isEqualTo(0.0F);
-        assertThat((vertices.getShort(4) & 0xFFFF) / 2048.0F - 8.0F).isEqualTo(8.0F);
-        assertThat(vertices.get(7) & 0xFF).isEqualTo(240);
-        assertThat((vertices.getShort(14) & 0xFFFF) / 32768.0F).isEqualTo(0.0F);
     }
 }

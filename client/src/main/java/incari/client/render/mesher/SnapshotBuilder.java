@@ -71,10 +71,7 @@ final class SnapshotBuilder {
         directReads = on;
     }
 
-    /**
-     * Reads the 27 sections' copies for {@link #stateAt}; false where they can't be read directly
-     * (a debug world's copies make their blocks up).
-     */
+    /** Reads the 27 sections' copies for {@link #stateAt}; false where direct reads are off. */
     private boolean readContainers(RenderSectionRegion region, SectionPos section) {
         if (!directReads) {
             return false;
@@ -83,9 +80,6 @@ final class SnapshotBuilder {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dx = -1; dx <= 1; dx++) {
                     SectionCopy copy = region.incariSection(section.x() + dx, section.y() + dy, section.z() + dz);
-                    if (copy.incariDebug()) {
-                        return false;
-                    }
                     containers[(dy + 1) * 9 + (dz + 1) * 3 + dx + 1] = copy.incariStates();
                 }
             }
@@ -117,7 +111,6 @@ final class SnapshotBuilder {
             RenderSectionRegion region,
             SectionPos section,
             Vec3 camera,
-            int vertexFormat,
             List<BlockEntity> blockEntities) {
         s.clearLists();
         int ox = section.minBlockX();
@@ -129,7 +122,6 @@ final class SnapshotBuilder {
         s.cameraX = (float) (camera.x - ox);
         s.cameraY = (float) (camera.y - oy);
         s.cameraZ = (float) (camera.z - oz);
-        s.vertexFormat = vertexFormat;
         CardinalLighting cardinal = region.cardinalLighting();
         for (Direction direction : DIRECTIONS) {
             s.cardinalLighting[direction.get3DDataValue()] = cardinal.byFace(direction);

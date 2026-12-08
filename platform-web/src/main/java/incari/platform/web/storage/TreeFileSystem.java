@@ -499,6 +499,12 @@ public final class TreeFileSystem implements VirtualFileSystem {
                         // A replay, read a block at a time: it stays in the store.
                         return new StreamedFileAccessor(store, path, stored.size);
                     }
+                    if (!writable && InPlaceFiles.readEachTime(path)) {
+                        // A cache read once a start: read whole for this open only, so the tree
+                        // keeps its size and not its bytes (the mesher's tables are 11 MB).
+                        return new FileAccessor(
+                                new DataFile(stored.name, stored.lastModified, readStored(path)), null, clock, 0);
+                    }
                     // The page's way: the whole file read into memory, then opened as any other.
                     file = materialize(stored, path);
                 } catch (IOException e) {

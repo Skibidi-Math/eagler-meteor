@@ -23,9 +23,9 @@
 // Messages are handled one at a time, in order, whichever port they come from.
 //
 // In-place files (ADR 0041): with OPFS, "open" lists the files `inPlace` describes (a world's
-// region files, replays) with their sizes and without their bytes ({stored: true}). The page reads
-// one only when it opens it (a replay a range at a time), and singleplayer's server in a worker
-// reads and writes region files where they are.
+// region files, the page's kept caches, replays) with their sizes and without their bytes
+// ({stored: true}). The page reads one only when it opens it (a replay a range at a time), and
+// singleplayer's server in a worker reads and writes region files where they are.
 
 "use strict";
 
@@ -43,9 +43,10 @@
  */
 
 /**
- * Which files stay where they are, never loaded whole: for any one rule, those inside a folder
- * named `within` (anywhere in the path) whose names end with one of `suffixes`.
- * @typedef {{within: string, suffixes: string[]}[]} InPlace
+ * Which files stay where they are, never loaded whole: those inside a folder named `within`
+ * (anywhere in the path) whose names end with one of `suffixes`. The page sends a list of them.
+ * @typedef {{within: string, suffixes: string[]}} InPlaceRule
+ * @typedef {InPlaceRule | InPlaceRule[]} InPlace
  */
 
 /**
@@ -53,10 +54,11 @@
  * @param {string} path
  */
 function isInPlace(inPlace, path) {
-  return (
-    inPlace?.some((rule) => path.includes(rule.within) && rule.suffixes.some((suffix) => path.endsWith(suffix))) ??
-    false
-  );
+  if (inPlace === null) {
+    return false;
+  }
+  const rules = Array.isArray(inPlace) ? inPlace : [inPlace];
+  return rules.some((rule) => path.includes(rule.within) && rule.suffixes.some((suffix) => path.endsWith(suffix)));
 }
 
 /**
