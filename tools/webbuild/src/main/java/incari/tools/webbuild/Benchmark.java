@@ -340,10 +340,21 @@ public final class Benchmark {
 
     /**
      * Waits for the page's "world" mark; with --profile, also records the server worker's CPU profile
-     * ({@code <name>.server.cpuprofile}) from when it shows up to then: what generating or loading
-     * the world costs it.
+     * ({@code <name>.server.cpuprofile}) from when it shows up to then, and the page's ({@code
+     * <name>.page.cpuprofile}): what generating or loading the world costs each.
      */
     private static double awaitWorld(Page browser, Options options, String name)
+            throws IOException, InterruptedException {
+        try {
+            return awaitWorldMark(browser, options, name);
+        } catch (IOException e) {
+            // A crash report's cause is far above the tail the exception shows: keep all of it.
+            Files.write(options.out().resolve("console.txt"), browser.consoleHistory());
+            throw e;
+        }
+    }
+
+    private static double awaitWorldMark(Page browser, Options options, String name)
             throws IOException, InterruptedException {
         if (!options.profile()) {
             return browser.awaitMark("world", 900);
@@ -358,10 +369,14 @@ public final class Benchmark {
             throw new IOException("No server worker started for '" + name + "'");
         }
         browser.devTools.startProfile(worker);
+        browser.devTools.startProfile();
         double mark = browser.awaitMark("world", 900);
         Path file = options.out().resolve(name + ".server.cpuprofile");
         Files.writeString(file, browser.devTools.stopProfile(worker));
         System.out.println("    the server worker's CPU profile in " + file);
+        Path page = options.out().resolve(name + ".page.cpuprofile");
+        Files.writeString(page, browser.devTools.stopProfile());
+        System.out.println("    the page's CPU profile in " + page);
         return mark;
     }
 
@@ -510,7 +525,13 @@ public final class Benchmark {
             browser.devTools.startHeapSampling();
         }
         browser.go(page + join);
-        figures.put("load.joinMillis", browser.awaitMark("world", 600));
+        try {
+            figures.put("load.joinMillis", browser.awaitMark("world", 600));
+        } catch (IOException e) {
+            // Why the join failed is in the page's console: keep all of it.
+            Files.write(options.out().resolve("console.txt"), browser.consoleHistory());
+            throw e;
+        }
         // And again from a reload, as a player's every join after the first (ADR 0032): what the
         // first join kept (the mesher's tables) is read back. The wait lets the storage worker
         // finish writing it.
@@ -1016,7 +1037,13 @@ public final class Benchmark {
                 }
                 idle(500);
             }
-            throw new IOException("The page never reached '" + name + "' in " + seconds + " s");
+            // The console's tail says why (a crash, a refused connection); the run ends here.
+            List<String> console = consoleHistory().stream()
+                    .filter(line -> !line.contains("Main loop running"))
+                    .toList();
+            throw new IOException("The page never reached '" + name + "' in " + seconds
+                    + " s. Its console's last lines:\n  "
+                    + String.join("\n  ", console.subList(Math.max(0, console.size() - 20), console.size())));
         }
 
         /** Lets the page run, moving the mouse now and then so the game doesn't throttle as if idle. */
