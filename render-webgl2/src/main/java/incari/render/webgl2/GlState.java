@@ -23,7 +23,7 @@ final class GlState {
 
     private final WebGL2RenderingContext gl;
     /** Who owns the current program: JavaScript handles don't compare reliably across the boundary. */
-    private @Nullable WebGl2Pipeline programOwner;
+    private @Nullable GlProgram programOwner;
 
     private int colorMask = -1;
     private int depthMask = -1;
@@ -51,7 +51,7 @@ final class GlState {
         }
     }
 
-    void program(WebGl2Pipeline owner, WebGLProgram next) {
+    void program(GlProgram owner, WebGLProgram next) {
         if (owner != programOwner) {
             gl.useProgram(next);
             programOwner = owner;

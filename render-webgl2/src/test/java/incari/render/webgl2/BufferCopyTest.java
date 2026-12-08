@@ -17,6 +17,23 @@ class BufferCopyTest {
     }
 
     @Test
+    void theTerrainsTexelHeapsKeepNone() {
+        // 26.4's heaps: texel buffers, read through a texture each write updates (TexelBufferTexture).
+        int texelHeap = GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER | GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_COPY_SRC;
+        assertThat(BufferCopies.keepsCopy(texelHeap, 16 << 20)).isFalse();
+        assertThat(BufferCopies.keepsCopy(texelHeap, 64 << 20)).isFalse();
+    }
+
+    @Test
+    void mappedTexelBuffersKeepTheirs() {
+        // The clouds' faces: a ring of mapped texel buffers.
+        int clouds = GpuBuffer.USAGE_MAP_WRITE | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER;
+        assertThat(BufferCopies.keepsCopy(clouds, 32 << 20)).isTrue();
+        assertThat(BufferCopies.keepsCopy(GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, 4096))
+                .isTrue();
+    }
+
+    @Test
     void smallVertexBuffersKeepTheirs() {
         // Per-instance rows the render pass reads.
         assertThat(BufferCopies.keepsCopy(GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, 8192))

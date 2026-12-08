@@ -1,8 +1,6 @@
 package incari.render.webgl2;
 
-import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_COLOR_ATTACHMENTS;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_COMBINED_TEXTURE_IMAGE_UNITS;
-import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_DRAW_BUFFERS;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_TEXTURE_SIZE;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_UNIFORM_BUFFER_BINDINGS;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.MAX_VERTEX_ATTRIBS;
@@ -14,17 +12,17 @@ import static org.teavm.jso.webgl.WebGL2RenderingContext.UNPACK_ALIGNMENT;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.VENDOR;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.VERSION;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.GpuQueryPool;
 import com.mojang.renderpearl.api.device.DeviceFeatures;
 import com.mojang.renderpearl.api.device.DeviceInfo;
-import com.mojang.renderpearl.api.device.DeviceLimits;
 import com.mojang.renderpearl.api.device.DeviceType;
 import com.mojang.renderpearl.api.device.HintsAndWorkarounds;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
@@ -43,8 +41,6 @@ import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -72,16 +68,12 @@ import org.teavm.jso.webgl.WebGLTexture;
  */
 final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, GpuFrameStats {
 
-    /** The memory the game may plan to allocate; it sizes large textures from this. Chromebooks share 4 GB. */
-    private static final long MAX_ALLOCATION = 512L * 1024 * 1024;
-
-    /** Sub-draws the game may put in one indirect draw; the render pass splits them as it needs. */
-    private static final int MAX_INDIRECT_DRAWS = 1 << 16;
-
     private final WebGL2RenderingContext gl;
     private final Staging staging = new Staging();
     private final PendingUploads pendingUploads = new PendingUploads();
     private final Framebuffers framebuffers = new Framebuffers(this);
+    private final java.util.IdentityHashMap<RenderPassLayout, SubpassClears> subpassClears =
+            new java.util.IdentityHashMap<>();
     private final GlState state;
     private final Bindings bindings;
     private final PipelineCompiler pipelines;
@@ -90,12 +82,14 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
     private final boolean floatBlend;
     private final boolean zeroToOne;
     private final boolean polygonMode;
+    private final boolean parallelShaderCompile;
     private final @Nullable JSObject multiDraw;
     private final GpuTimer gpuTimer;
     private final GpuCensus gpuCensus;
     private final @Nullable QuadIndices quadIndices;
     private final @Nullable DrawRows drawRows;
     private final @Nullable RebasedIndices rebasedIndices;
+    private @Nullable WebGl2Sampler inputAttachmentSampler;
     /** Counters for {@link WebGl#publishStats}. */
     int frames;
 
@@ -142,6 +136,9 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
             this.drawRows = null;
             this.rebasedIndices = null;
         }
+        // Lets the browser link programs on threads of their own, and say when one is done without
+        // waiting (PipelineCompiler); without it, programs still link while the game goes on.
+        this.parallelShaderCompile = WebGl.enableExtension(gl, "KHR_parallel_shader_compile");
         this.pipelines = new PipelineCompiler(this, manifest, eagerShaders);
         // Rendering to float targets (the game's HDR and translucency buffers) is an extension in
         // WebGL2; so is anisotropic filtering.
@@ -180,19 +177,16 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
                 zeroToOne,
                 "WebGL2",
                 1.0F,
-                new DeviceLimits(
+                WebGl2Limits.of(
                         maxAnisotropy,
                         gl.getParameteri(UNIFORM_BUFFER_OFFSET_ALIGNMENT),
                         gl.getParameteri(MAX_TEXTURE_SIZE),
-                        MAX_ALLOCATION,
-                        0,
-                        Math.min(gl.getParameteri(MAX_COLOR_ATTACHMENTS), gl.getParameteri(MAX_DRAW_BUFFERS)),
-                        multiDraw != null ? MAX_INDIRECT_DRAWS : 0),
+                        multiDraw != null),
                 // Indirect draws and a base instance are emulated (WebGl2RenderPass), so they're
                 // only claimed where the terrain they're for can be multi-drawn.
                 multiDraw != null
-                        ? new DeviceFeatures(false, false, false, false, true, true, true, false)
-                        : new DeviceFeatures(false, false, false, false, false, false, false, false),
+                        ? new DeviceFeatures(false, false, false, false, false, true, true, true, false)
+                        : new DeviceFeatures(false, false, false, false, false, false, false, false, false),
                 Set.copyOf(extensions),
                 new HintsAndWorkarounds(false, false, false, false),
                 DeviceType.OTHER);
@@ -215,6 +209,16 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
         return framebuffers;
     }
 
+    /** Where a pass of {@code layout} clears its attachments; worked out once per layout. */
+    SubpassClears subpassClears(RenderPassLayout layout) {
+        SubpassClears clears = subpassClears.get(layout);
+        if (clears == null) {
+            clears = SubpassClears.of(layout);
+            subpassClears.put(layout, clears);
+        }
+        return clears;
+    }
+
     GlState state() {
         return state;
     }
@@ -230,6 +234,11 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
     /** Whether depth runs from 0 to 1 (EXT_clip_control), as the game's desktop backends set it. */
     boolean depthZeroToOne() {
         return zeroToOne;
+    }
+
+    /** Whether the browser says when a program has linked without waiting for it (KHR_parallel_shader_compile). */
+    boolean parallelShaderCompile() {
+        return parallelShaderCompile;
     }
 
     /** Whether wireframe pipelines can draw (WEBGL_polygon_mode). */
@@ -270,6 +279,10 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
     static volatile boolean timeDraws;
 
     private static final int CENSUS_FRAMES = 600;
+
+    /** Programs {@link #frameEnded} finishes at most, once the browser has linked them. */
+    private static final int FINISHED_PROGRAMS_PER_FRAME = 8;
+
     private final java.util.Map<String, Integer> censusDraws = new java.util.TreeMap<>();
     private int censusFrames;
 
@@ -347,6 +360,8 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
     /** Called once a frame, after the blit to the canvas: the frame's counts become the last frame's. */
     void frameEnded() {
         gpuTimer.frameEnded();
+        // A few programs a frame, so their first draws don't wait for their links.
+        pipelines.finishCompleted(FINISHED_PROGRAMS_PER_FRAME);
         if (timeDraws) {
             gpuCensus.frameEnded();
         }
@@ -381,6 +396,23 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
         return lastTerrainSections;
     }
 
+    /** The sampler input attachments are read through: one level, nearest, clamped. */
+    WebGl2Sampler inputAttachmentSampler() {
+        WebGl2Sampler sampler = inputAttachmentSampler;
+        if (sampler == null) {
+            sampler = new WebGl2Sampler(
+                    this,
+                    AddressMode.CLAMP_TO_EDGE,
+                    AddressMode.CLAMP_TO_EDGE,
+                    FilterMode.NEAREST,
+                    FilterMode.NEAREST,
+                    1,
+                    OptionalDouble.of(0.0));
+            inputAttachmentSampler = sampler;
+        }
+        return sampler;
+    }
+
     /** Binds a texture to change it, on a unit of its own so the draw bindings stay as they are. */
     void bindTextureForUpdate(int target, WebGLTexture texture) {
         gl.activeTexture(TEXTURE0 + updateUnit);
@@ -393,7 +425,7 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
     }
 
     @Override
-    public GpuSurfaceBackend createSurface(long windowHandle, BooleanSupplier isIconified) {
+    public GpuSurfaceBackend createSurface(long windowHandle, BooleanSupplier isIconified, boolean dxgi) {
         return new WebGl2Surface(this);
     }
 
@@ -463,16 +495,16 @@ final class WebGl2Device implements GpuDeviceBackend, PipelineCompilingBackend, 
         return false;
     }
 
-    /** Never called: the frontend hands pipelines to {@link #compilePipeline(RenderPipeline, ShaderSource, Executor)}. */
+    /** Never called: the game's pipeline builder hands pipelines to {@link #compilePipeline(RenderPipeline, RenderPassLayout.Subpass, ShaderSource)}. */
     @Override
-    public BackendRenderPipeline.Pending compilePipeline(BackendRenderPipeline.CreateInfo pipelineCreateInfo) {
+    public BackendRenderPipeline.Pending compilePipeline(CompiledRenderPipeline.CreateInfo pipelineCreateInfo) {
         throw new UnsupportedOperationException("WebGL2 pipelines are compiled from the build's translated shaders");
     }
 
     @Override
-    public CompletableFuture<CompiledRenderPipeline.Pending> compilePipeline(
-            RenderPipeline pipeline, ShaderSource shaderSource, Executor executor) {
-        return pipelines.compile(pipeline, shaderSource);
+    public CompiledRenderPipeline.Pending compilePipeline(
+            RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource shaderSource) {
+        return pipelines.compile(pipeline, subpass, shaderSource);
     }
 
     @Override

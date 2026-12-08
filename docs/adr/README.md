@@ -99,3 +99,4 @@ when you make a decision someone would otherwise have to rediscover.
 | [0078](0078-replay.md) | Replay: worlds recorded as the client heard them, watched from a free camera |
 | [0079](0079-incari-in-the-players-language.md) | Incari in the player's language: English keys, the game's language picks |
 | [0080](0080-replay-on-demand.md) | Replay records on demand (F7), keeps to a storage limit, and stays out of memory |
+| [0081](0081-webgl2-subpasses-and-dynamic-pipelines.md) | WebGL2 draws 26.4's subpasses one framebuffer at a time |
