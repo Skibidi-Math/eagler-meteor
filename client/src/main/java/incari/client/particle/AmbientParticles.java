@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
  * scene that was a tenth of the page's work.
  *
  * <p>Exact: the attribute's only layer that reads the position is the biome's
- * ({@code EnvironmentAttributeSystem.addBiomeLayerForAttribute}), which looks the biome up as
- * {@link net.minecraft.world.level.biome.BiomeManager#getNoiseBiomeAtPosition(BlockPos)} does, and
+ * ({@code EnvironmentAttributeSystem.addBiomeLayerForAttribute}), which looks up the block's biome
+ * ({@code BiomeResolver.getBiome} at the floored position, per block since 26.4), and
  * the other layers (constants, the clock, the weather) don't change within one tick. So two
  * positions of one biome get the same value, and the first is kept for the rest of the tick. The
  * biome is still looked up per position.
@@ -63,10 +63,11 @@ public final class AmbientParticles {
      */
     @SuppressWarnings("ReferenceEquality") // A biome's holder is the registry's one instance.
     public static List<AmbientParticle> at(ClientLevel level, BlockPos pos) {
-        if (!enabled || EnvironmentAttributes.AMBIENT_PARTICLES.isFullResolutionBiomes()) {
+        if (!enabled) {
             return level.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos);
         }
-        Holder<Biome> biome = level.getBiomeManager().getNoiseBiomeAtPosition(pos);
+        // The biome layer reads the block's own biome (biomes are per block since 26.4).
+        Holder<Biome> biome = level.getBiome(pos);
         for (int i = 0; i < kept; i++) {
             if (BIOMES[i] == biome) {
                 return VALUES[i];

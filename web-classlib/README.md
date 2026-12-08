@@ -17,6 +17,7 @@ for the browser build only. The desktop runs on a real JDK and never loads it.
 | `resources.ClassPathResources` | Class-path resources from the unpacked client jar |
 | `security.Digest` | MD5, SHA-1 and SHA-256 behind `MessageDigest` (Guava's hashing needs them) |
 | `security.RsaPublicKey`, `RsaPrivateKey` | RSA keys behind `KeyFactory`, `Cipher` (RSA/PKCS#1, AES/CFB8), `Signature` (SHA256withRSA) and `KeyGenerator`: the login handshake and chat signing, over Bouncy Castle (ADR 0070) |
+| `security.XdhPublicKey`, `XdhPrivateKey` | X25519 keys behind `KeyFactory`, `KeyPairGenerator` and `KeyAgreement`, with `KDF` (HKDF-SHA256) and `Mac` (HmacSHA256): 26.4's login key exchange. Its packet codecs ask for the XDH `KeyFactory` as they load, so the game can't start without it |
 | `logging`, `concurrent`, `nio`, `util` | Helpers: the console SLF4J binding, file channels, and more |
 
 ## TeaVM behaviour to design around

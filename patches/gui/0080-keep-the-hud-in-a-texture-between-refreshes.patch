@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 2 Oct 2026 15:15:39 -0400
+Subject: [PATCH] gui: Keep the HUD in a texture between refreshes
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/Gui.java b/src/main/java/net/minecraft/client/gui/Gui.java
+index 84c908ecbf1fd1139ed5b92935f5cea25a177719..5d79cd51b73d2a0d12ee99b476e024c5a710a5cb 100644
+--- a/src/main/java/net/minecraft/client/gui/Gui.java
++++ b/src/main/java/net/minecraft/client/gui/Gui.java
+@@ -175,2 +175,5 @@
+         this.guiRenderState.reset();
++        // Incari start: the HUD kept in a texture between refreshes (ADR 0030)
++        incari.client.gui.HudCache.beginFrame(shouldRenderLevel && this.overlay == null && this.screen == null);
++        // Incari end
+         GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(this.minecraft, this.guiRenderState, xMouse, yMouse);
+@@ -215,2 +218,9 @@
+ 
++        // Incari start: the HUD kept in a texture between refreshes (ADR 0030)
++        if (incari.client.gui.HudCache.reusing()) {
++            profiler.pop();
++            graphics.applyCursor(this.minecraft.getWindow());
++            return;
++        }
++        // Incari end
+         if (shouldRenderLevel) {
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index 1931defecd4305bcb33bcbbef2156bde4d8495bf..e15d91c0492d175a8b6af087b6727b9638e8ed53 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -236,2 +236,5 @@
+                 graphics.nextStratum();
++                // Incari start: the HUD kept in a texture between refreshes (ADR 0030)
++                if (incari.client.gui.HudCache.split(this.minecraft.gameRenderer.gameRenderState().guiRenderState)) return;
++                // Incari end
+                 this.extractHotbarAndDecorations(graphics);
+diff --git a/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java b/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
+index 830ec4ea566430f67b2d99d0003fc76890eec7a3..99e9dd3114b029c2e61f334b69eae3f23058f377 100644
+--- a/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
++++ b/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
+@@ -130,2 +130,5 @@
+         this.draw();
++        // Incari start: the HUD kept in a texture between refreshes (ADR 0030)
++        incari.client.gui.HudCache.composite();
++        // Incari end
+         profiler.popPush("endFrame");
+@@ -197,2 +200,8 @@
+ 
++            // Incari start: the HUD above the crosshair goes into its texture, not after a blur (ADR 0030)
++            if (incari.client.gui.HudCache.divided()) {
++                if (this.draws.size() > this.firstDrawIndexAfterBlur) this.executeDrawRange(() -> "Incari HUD", incari.client.gui.HudCache.target(), dynamicTransforms, this.firstDrawIndexAfterBlur, this.draws.size());
++                return;
++            }
++            // Incari end
+             if (this.draws.size() > this.firstDrawIndexAfterBlur) {

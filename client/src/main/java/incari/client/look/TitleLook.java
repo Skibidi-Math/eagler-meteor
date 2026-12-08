@@ -206,7 +206,7 @@ public final class TitleLook {
         // A newer Incari Client: shown once the online service says so (release builds only).
         Ui.MenuButton notice =
                 Ui.menuButton(Component.empty(), Icons.ARROW, UPDATE_HINT, 0, () -> UpdateNotice.open(title));
-        notice.visible = false;
+        notice.setVisible(false);
         update = notice;
         updateRevision = -1;
         rise(add, notice);
@@ -327,7 +327,7 @@ public final class TitleLook {
         }
         updateRevision = revision;
         String newer = UpdateNotice.newer(online);
-        button.visible = newer != null;
+        button.setVisible(newer != null);
         if (newer == null) {
             return;
         }
@@ -376,7 +376,8 @@ public final class TitleLook {
     }
 
     /** {@code TitleScreen.extractRenderState}, before its widgets: the backdrop, snow, wordmark and card. */
-    public static void extractBehind(Screen title, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public static void extractBehind(Screen title, GuiGraphicsExtractor graphics) {
+        float a = graphics.partialTicks();
         int width = title.width;
         int height = title.height;
         boolean normal = Look.normal();
@@ -432,7 +433,7 @@ public final class TitleLook {
      * {@code TitleScreen.extractRenderState}, after its widgets: the version in the bottom left
      * corner, a line up where the screen is too narrow for it beside the copyright.
      */
-    public static void extractFront(Screen title, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public static void extractFront(Screen title, GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
         int copyrightLeft = title.width - font.width(COPYRIGHT) - 6;
         int y = 6 + font.width(VERSION) + Theme.GAP * 2 > copyrightLeft ? title.height - 24 : title.height - 12;

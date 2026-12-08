@@ -64,8 +64,8 @@ final class SkinDropdown extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        int border = isHoveredOrFocused() || open ? BORDER_FOCUSED : BORDER;
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int border = isHighlighted() || open ? BORDER_FOCUSED : BORDER;
         int arrowLeft = getRight() - getHeight();
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF000000);
         graphics.outline(getX(), getY(), getWidth(), getHeight(), border);

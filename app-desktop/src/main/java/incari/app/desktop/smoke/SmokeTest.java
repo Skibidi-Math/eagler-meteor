@@ -22,6 +22,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
@@ -2165,13 +2166,13 @@ public final class SmokeTest {
                 "execute as @p at @s run tp @s ~ ~ ~ 0 60");
         sleep(Duration.ofSeconds(2));
         screenshot("cosmetics-outline-glint");
-        // Painted, it's Incari's own reloadable texture in the game's slot, not the game's SimpleTexture.
-        boolean tinted = onGameThread(() -> minecraft
-                .getTextureManager()
-                .getTexture(net.minecraft.client.renderer.feature.ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
-                .getClass()
-                .getSimpleName()
-                .equals("TintedGlint"));
+        // Painted, Incari's tinting provider loads the game's slot (the manager hands out its texture).
+        boolean tinted = onGameThread(() -> incari.client.modules.ModuleEffects.glintTinted()
+                && minecraft
+                                .getTextureManager()
+                                .getTexture(
+                                        net.minecraft.client.renderer.feature.ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
+                        != null);
         report.check("Enchant Glint paints the glint", tinted, "");
         java.util.concurrent.atomic.AtomicInteger kills = new java.util.concurrent.atomic.AtomicInteger();
         incari.framework.event.KillListener killProbe = kills::incrementAndGet;
@@ -2204,11 +2205,7 @@ public final class SmokeTest {
             effects.setEnabled(false);
             return null;
         });
-        boolean restored = onGameThread(() -> minecraft
-                        .getTextureManager()
-                        .getTexture(net.minecraft.client.renderer.feature.ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
-                        .getClass()
-                == net.minecraft.client.renderer.texture.SimpleTexture.class);
+        boolean restored = onGameThread(() -> !incari.client.modules.ModuleEffects.glintTinted());
         report.check("the game's glint comes back", restored, "");
 
         // The ways in from a world: the pause menu and the module menu.
@@ -2339,7 +2336,8 @@ public final class SmokeTest {
             sleep(Duration.ofMillis(300));
             injector().moveTo(x + 1, y);
             sleep(Duration.ofMillis(500));
-            String mouse = onGameThread(() -> minecraft.mouseHandler.xpos() + "," + minecraft.mouseHandler.ypos()
+            String mouse = onGameThread(() -> minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) + ","
+                    + minecraft.mouseHandler.getScaledYPos(minecraft.getWindow())
                     + " grabbed " + minecraft.mouseHandler.isMouseGrabbed() + " window "
                     + minecraft.getWindow().getScreenWidth() + "x"
                     + minecraft.getWindow().getScreenHeight());
@@ -2769,8 +2767,13 @@ public final class SmokeTest {
                 throw new IllegalStateException("No integrated server");
             }
             server.submit(() -> {
+                        // Null before the server has a level to respawn in (26.4).
+                        CommandSourceStack source = server.createCommandSourceStack();
+                        if (source == null) {
+                            throw new IllegalStateException("The integrated server has no level yet");
+                        }
                         for (String command : commands) {
-                            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+                            server.getCommands().performPrefixedCommand(source, command);
                         }
                     })
                     .get(30, TimeUnit.SECONDS);
@@ -4178,12 +4181,12 @@ public final class SmokeTest {
         if (!texture.getNamespace().equals("incari")) {
             return null;
         }
-        var loaded = minecraft.getTextureManager().getTexture(texture);
-        if (!(loaded instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic)
-                || dynamic.getPixels() == null) {
+        var loaded = incari.client.render.ImageTexture.registered(texture);
+        var pixels = loaded == null ? null : loaded.getPixels();
+        if (pixels == null) {
             return "(no pixels)";
         }
-        return "#" + Integer.toHexString(dynamic.getPixels().getPixel(x, y));
+        return "#" + Integer.toHexString(pixels.getPixel(x, y));
     }
 
     /** Whether the last join translates through Via (the server speaks another version). */
@@ -4218,7 +4221,9 @@ public final class SmokeTest {
         report.check(
                 "server list ping to " + address,
                 answered,
-                answered ? "motd '" + data.motd.getString() + "', " + data.ping + " ms" : "no status reply");
+                answered
+                        ? "motd '" + (data.motd == null ? "" : data.motd.getString()) + "', " + data.ping + " ms"
+                        : "no status reply");
         pinger.removeAll();
     }
 
@@ -4646,7 +4651,11 @@ public final class SmokeTest {
     }
 
     private void sound() {
-        String channels = onGameThread(() -> minecraft.getSoundManager().getChannelDebugString());
+        String channels = onGameThread(() -> {
+            var fact = new net.minecraft.client.gui.components.debug.DebugFact();
+            minecraft.getSoundManager().fillChannelDebug(fact);
+            return fact.result().getString(Integer.MAX_VALUE);
+        });
         report.check("sound engine", !channels.isBlank(), channels);
     }
 
@@ -4678,7 +4687,9 @@ public final class SmokeTest {
         report.check(
                 "server list ping over the platform transport",
                 answered,
-                answered ? "motd '" + data.motd.getString() + "', " + data.ping + " ms" : "no status reply");
+                answered
+                        ? "motd '" + (data.motd == null ? "" : data.motd.getString()) + "', " + data.ping + " ms"
+                        : "no status reply");
         pinger.removeAll();
 
         if (waitForJoinSeconds > 0) {

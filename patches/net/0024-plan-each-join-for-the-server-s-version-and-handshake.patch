@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 07:59:41 -0400
+Subject: [PATCH] net: Plan each join for the server's version and handshake
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java b/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
+index ddf3126abfc8a4db7be3d406a05e9f3efc937e4c..f0c1edd125920fce84fdf760ddaf3be3aedacd84 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
+@@ -118,2 +118,5 @@
+                     address = resolvedAddress.get();
++                    // Incari start: work out the server's version (Via) and its handshake (Eagler)
++                    incari.client.net.ServerConnections.prepare(server, hostAndPort);
++                    // Incari end
+                     Connection pendingConnection;

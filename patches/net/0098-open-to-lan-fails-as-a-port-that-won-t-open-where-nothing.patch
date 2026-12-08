@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 6 Oct 2026 22:30:42 -0400
+Subject: [PATCH] net: Open to LAN fails as a port that won't open where
+ nothing can listen
+
+
+diff --git a/src/main/java/net/minecraft/server/network/ServerConnectionListener.java b/src/main/java/net/minecraft/server/network/ServerConnectionListener.java
+index ba95a90b39190a4fc7b77893870c4f7b7a7fd85b..1bc7ed10a6b9c4b043291026e34bc2cf64d68a62 100644
+--- a/src/main/java/net/minecraft/server/network/ServerConnectionListener.java
++++ b/src/main/java/net/minecraft/server/network/ServerConnectionListener.java
+@@ -58,2 +58,5 @@
+     public void startTcpServerListener(final @Nullable InetAddress address, final int port) throws IOException {
++        // Incari start: a page can't listen for connections; fail as a port that won't open does
++        incari.client.net.LanHosting.checkCanListen();
++        // Incari end
+         synchronized (this.channels) {

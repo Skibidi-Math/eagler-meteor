@@ -191,8 +191,8 @@ public final class IncariSettingsScreen extends ListScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         AbstractWidget title = titleWidget;
         if (title != null) {
             // Incari's badge to the title's left, a little taller than the text.

@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 22:13:56 -0400
+Subject: [PATCH] modules: Let modules see how far a hit reached
+
+The attack event (ADR 0052): the distance from the player's eyes to where the crosshair met the target, for Reach Display.
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 902e0de3dc1e6748466eda5dabb02d6b8d5c285f..a4fec74fdbb20a44d213e57c7cc6eceb49b572b3 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1741,2 +1741,5 @@
+                             this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
++                            // Incari start: modules see the hit's reach (Reach Display)
++                            incari.client.modules.ModuleInput.attacked(this.player, this.hitResult);
++                            // Incari end
+                         }

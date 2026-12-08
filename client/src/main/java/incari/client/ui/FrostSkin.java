@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -69,11 +68,13 @@ final class FrostSkin implements GuiSkin {
     private static final Identifier MENU_BACKGROUND = Screen.MENU_BACKGROUND;
     private static final Identifier INWORLD_MENU_BACKGROUND = texture("inworld_menu_background");
     private static final Identifier LIST_BACKGROUND = texture("menu_list_background");
-    private static final Identifier INWORLD_LIST_BACKGROUND = AbstractSelectionList.INWORLD_MENU_LIST_BACKGROUND;
+    private static final Identifier INWORLD_LIST_BACKGROUND = Screen.INWORLD_MENU_LIST_BACKGROUND;
     private static final Identifier HEADER_SEPARATOR = Screen.HEADER_SEPARATOR;
     private static final Identifier FOOTER_SEPARATOR = Screen.FOOTER_SEPARATOR;
-    private static final Identifier INWORLD_HEADER_SEPARATOR = Screen.INWORLD_HEADER_SEPARATOR;
-    private static final Identifier INWORLD_FOOTER_SEPARATOR = Screen.INWORLD_FOOTER_SEPARATOR;
+    private static final Identifier INWORLD_HEADER_SEPARATOR =
+            Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
+    private static final Identifier INWORLD_FOOTER_SEPARATOR =
+            Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
 
     /** How long a hovered button's light sweep takes to cross it, in milliseconds. */
     private static final int SWEEP_MILLIS = 650;

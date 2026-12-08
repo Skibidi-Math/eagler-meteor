@@ -68,7 +68,12 @@ interface IncariWindow {
     pack: string | null;
     programs: Record<string, { runtime: string; module: string }>;
     /** The game's own build as this page loaded it, for copies of it in workers (ADR 0039). */
-    program?: { runtime: string; module: string; jspi: boolean };
+    program?: {
+      runtime: string;
+      module: string;
+      jspi: boolean;
+      debug: { path: string; externalInfoPath: string } | undefined;
+    };
   };
   TeaVM?: TeaVmRuntime;
   /**
@@ -313,7 +318,16 @@ async function startBuild(manifest: BuildManifest, kind: BuildKind, target: Wasm
     page.incariTimer = pageTimer;
   }
   if (page.incariBuild !== undefined) {
-    page.incariBuild.program = { runtime: versioned(manifest, target.runtime), module: moduleUrl, jspi: jspi !== null };
+    page.incariBuild.program = {
+      runtime: versioned(manifest, target.runtime),
+      module: moduleUrl,
+      jspi: jspi !== null,
+      // The workers deobfuscate their stack traces with the page's files, where the build has them.
+      debug:
+        target.deobfuscator !== undefined && target.debugInfo !== undefined
+          ? { path: versioned(manifest, target.deobfuscator), externalInfoPath: versioned(manifest, target.debugInfo) }
+          : undefined,
+    };
   }
   const teavm = await withDownloadProgress(moduleUrl, sizeOf(manifest, target.module), "Downloading the game", () =>
     runtime.wasmGC.load(moduleUrl, {

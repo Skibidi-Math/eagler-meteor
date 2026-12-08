@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 17:09:52 -0400
+Subject: [PATCH] multiplayer: Saved copies of featured servers left out of the
+ list
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ServerList.java b/src/main/java/net/minecraft/client/multiplayer/ServerList.java
+index afc34ab03a72fc6fd0547374df14060c2d1ebdc7..c7029cc697f2ad06658a1dbd223b0f359f82cad7 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ServerList.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ServerList.java
+@@ -43,2 +43,5 @@
+                 ServerData serverData = ServerData.read(serverTag);
++                // Incari start: featured servers first, never saved
++                if (incari.client.net.FeaturedServers.isSavedCopy(serverData)) return;
++                // Incari end
+                 if (serverTag.getBooleanOr("hidden", false)) {

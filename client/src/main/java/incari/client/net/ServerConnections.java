@@ -44,6 +44,7 @@ import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.network.BandwidthDebugMonitor;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
@@ -397,7 +398,8 @@ public final class ServerConnections {
             }
         }
         connection.initiateServerboundStatusConnection(
-                address.getHost(), address.getPort(), new ClientStatusPacketListener() {
+                new ServerConnectionDetails(address.getHost(), address.getPort(), address.getProperties()),
+                new ClientStatusPacketListener() {
                     @Override
                     public void handleStatusResponse(ClientboundStatusResponsePacket packet) {
                         result.complete(packet.status()

@@ -86,7 +86,7 @@ final class UiAtlas {
             }
             int x = Shelves.x(spot) + 1;
             int y = Shelves.y(spot) + 1;
-            RenderSystem.getDevice().createCommandEncoder().writeToTexture(page.texture, image, 0, 0, x, y);
+            incari.client.render.ImageTexture.write(page.texture, image, x, y);
             return new Region(page.setup, x, y, width, height);
         } finally {
             image.close();
@@ -127,7 +127,7 @@ final class UiAtlas {
                     view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             // A new texture's contents are undefined: the gaps between images must be clear.
             try (NativeImage clear = new NativeImage(SIZE, SIZE, true)) {
-                device.createCommandEncoder().writeToTexture(texture, clear);
+                clear.writeToGpuTexture(device.createCommandEncoder(), texture);
             }
         }
     }

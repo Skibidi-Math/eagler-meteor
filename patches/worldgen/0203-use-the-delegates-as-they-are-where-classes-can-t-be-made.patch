@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:29:25 -0500
+Subject: [PATCH] worldgen: Use the delegates as they are where classes can't
+ be made
+
+
+diff --git a/src/main/java/net/minecraft/util/monomorphizer/MonomorphizableDelegate.java b/src/main/java/net/minecraft/util/monomorphizer/MonomorphizableDelegate.java
+index 9f5c2d730d439f6f1f4917c1902cec7121775f01..cddd770ee3282a7a89578730e03573d5f5e3475e 100644
+--- a/src/main/java/net/minecraft/util/monomorphizer/MonomorphizableDelegate.java
++++ b/src/main/java/net/minecraft/util/monomorphizer/MonomorphizableDelegate.java
+@@ -20,5 +20,7 @@
+         this.target = target;
+-        this.delegateTemplate = (MonomorphicDelegateTemplate<Target>)TEMPLATES.computeIfAbsent(
++        // Incari start: no template where classes can't be made at run time (the browser)
++        this.delegateTemplate = !incari.client.platform.RuntimeClasses.available() ? null : (MonomorphicDelegateTemplate<Target>)TEMPLATES.computeIfAbsent(
+             this.getClass(), MonomorphizableDelegate::validateAndCreateTemplate
+         );
++        // Incari end
+     }
+@@ -66,3 +68,5 @@
+     public Interface makeMonomorphic(final Lookup lookup) {
+-        if (SharedConstants.DEBUG_DISABLE_RUNTIME_MONOMORPHIZATION) {
++        // Incari start: the delegate itself where classes can't be made at run time
++        if (SharedConstants.DEBUG_DISABLE_RUNTIME_MONOMORPHIZATION || this.delegateTemplate == null) {
++        // Incari end
+             return this.asInterface();

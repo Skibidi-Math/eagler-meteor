@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 22:49:21 -0500
+Subject: [PATCH] commands: Recognise the default requirement by its lambda
+ site, not its identity
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/commands/CommandBox.java b/src/main/java/net/minecraft/commands/CommandBox.java
+index 3e8e5cc111eb9fc1eb6b77c1a54ffd65a1c822d5..4bb7db7a99eb47000e89339e466cc44fb02b5aca 100644
+--- a/src/main/java/net/minecraft/commands/CommandBox.java
++++ b/src/main/java/net/minecraft/commands/CommandBox.java
+@@ -51,3 +51,5 @@
+             return check.cast();
+-        } else if (original == DEFAULT_ARGUMENT_PREDICATE) {
++        // Incari start: the browser makes a new default requirement per builder; same lambda site, same check
++        } else if (incari.client.platform.Lambdas.sameSite(original, DEFAULT_ARGUMENT_PREDICATE)) {
++        // Incari end
+             return PermissionProviderCheck.ALWAYS_PASS.cast();

@@ -305,11 +305,17 @@ public final class ProfileScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         SkinDropdown dropdown = skins;
         boolean listOpen = dropdown != null && dropdown.isOpen();
         // Nothing under the open list is hovered.
-        super.extractRenderState(graphics, listOpen ? -1 : mouseX, listOpen ? -1 : mouseY, a);
+        if (listOpen) {
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
         graphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
         int controls = previewX + PREVIEW_WIDTH + GAP;
         graphics.text(this.font, username, controls, previewY + 2, LABEL);
@@ -338,8 +344,8 @@ public final class ProfileScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         // The model's box: Eagler's dark blue, with a border.
         graphics.fill(previewX, previewY, previewX + PREVIEW_WIDTH, previewY + PREVIEW_HEIGHT, 0xFF000018);
         graphics.outline(previewX, previewY, PREVIEW_WIDTH, PREVIEW_HEIGHT, 0xFFA0A0A0);

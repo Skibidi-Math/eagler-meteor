@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 1 Oct 2026 00:17:10 -0400
+Subject: [PATCH] startup: Load models after the title screen where the entry
+ point asks
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index d525e02b980be8736fda6d7183bbeed7428aaea3..8bf7e1c2baa6e004e93e2c54a3784e8ebbc49c40 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -2078,2 +2078,5 @@
+     ) {
++        // Incari start: a world needs the models, which may still be loading after the title screen
++        if (incari.client.startup.DeferredModels.whenReady(() -> this.doWorldLoad(levelSourceAccess, packRepository, worldStem, gameRules, newWorld))) return;
++        // Incari end
+         this.disconnectWithProgressScreen();
+diff --git a/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java b/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
+index f0c1edd125920fce84fdf760ddaf3be3aedacd84..2868eb37e56ce1ee77d8a4a251a1f5c6cfe83483 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/ConnectScreen.java
+@@ -62,2 +62,5 @@
+     ) {
++        // Incari start: a world needs the models, which may still be loading after the title screen
++        if (incari.client.startup.DeferredModels.whenReady(() -> startConnecting(parent, minecraft, hostAndPort, data, isQuickPlay, transferState))) return;
++        // Incari end
+         if (minecraft.gui.screen() instanceof ConnectScreen) {
+diff --git a/src/main/java/net/minecraft/server/packs/resources/ReloadableResourceManager.java b/src/main/java/net/minecraft/server/packs/resources/ReloadableResourceManager.java
+index 433a72f01d8d059ce6130f7c239f913a72fe18f2..2397e1969cb3fefa6d7d0d1a88a115f18ff7261d 100644
+--- a/src/main/java/net/minecraft/server/packs/resources/ReloadableResourceManager.java
++++ b/src/main/java/net/minecraft/server/packs/resources/ReloadableResourceManager.java
+@@ -47,3 +47,5 @@
+         this.resources = new MultiPackResourceManager(this.type, resourcePacks);
+-        return SimpleReloadInstance.create(this.resources, this.listeners, backgroundExecutor, mainThreadExecutor, initialTask, LOGGER.isDebugEnabled());
++        // Incari start: the first reload may leave the models until after the title screen
++        return incari.client.startup.DeferredModels.createReload(this.resources, this.listeners, backgroundExecutor, mainThreadExecutor, initialTask, LOGGER.isDebugEnabled());
++        // Incari end
+     }

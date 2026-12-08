@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:36:09 -0400
+Subject: [PATCH] voice: Open voice chat's screen from the pause menu
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java b/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
+index 5114936277c7d4f4bc0d2c3d03f70861def13c89..d9684ed4b076bd296ea436b197a6f48b59b53cca 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
+@@ -148,2 +148,5 @@
+         helper.addChild(iconButtonRow, 2, gridLayout.newCellSettings().alignHorizontallyCenter());
++        // Incari start: voice chat's screen, on a server with Eagler voice
++        incari.client.eagler.VoiceScreen.addPauseButton(helper, this);
++        // Incari end
+         Optional<? extends Holder<Dialog>> additions = this.getCustomAdditions();

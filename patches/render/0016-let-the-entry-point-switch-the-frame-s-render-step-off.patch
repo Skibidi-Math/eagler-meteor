@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 13:38:50 -0400
+Subject: [PATCH] render: Let the entry point switch the frame's render step
+ off
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index e3b0bbba5659a9294a401c42e3c2e385b95fbc5d..46d6c0a4baffa2cd3d3e4806907d8cd4e3ae597d 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1325,3 +1325,7 @@
+                 profiler.pop();
+-                this.gameRenderer.render();
++                // Incari start: rendering can be switched off (the browser build can boot headless)
++                if (incari.client.platform.GraphicsBackends.isRendering()) {
++                    this.gameRenderer.render();
++                }
++                // Incari end
+             }

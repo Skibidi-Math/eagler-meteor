@@ -213,19 +213,19 @@ final class WaypointListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, panelX + PADDING, panelY + PADDING, Theme.TEXT, false);
         String count = countText(waypoints.all().size());
         graphics.text(
                 font, count, panelX + panelWidth - PADDING - font.width(count), panelY + PADDING, Theme.MUTED, false);
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
 
         graphics.enableScissor(listX - 4, listY, listX + listWidth + 4, listY + listHeight);
         int y = listY - (int) scroll;
         for (Object line : lines) {
             if (line instanceof Row row) {
                 if (row.getBottom() > listY && row.getY() < listY + listHeight) {
-                    row.extractRenderState(graphics, mouseX, mouseY, a);
+                    row.extractRenderState(graphics);
                 }
                 y += ROW + GAP;
             } else {
@@ -450,12 +450,13 @@ final class WaypointListScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             boolean shown = waypoint.isVisible();
             boolean confirming = Util.getMillis() < confirmUntil;
             int hover = isHovered() ? button(mouseX, mouseY) : -1;
-            Panels.card(
-                    graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused() && hover < 0, false, 1.0F);
+            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHighlighted() && hover < 0, false, 1.0F);
             int color = shown ? waypoint.argb() : ARGB.multiplyAlpha(waypoint.argb(), 0.4F);
             Shapes.draw(graphics, waypoint.icon(), getX() + 15, getY() + ROW / 2.0F, 13, 0, color);
             Font font = Minecraft.getInstance().font;

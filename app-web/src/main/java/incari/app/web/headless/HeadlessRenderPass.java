@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.commands.GpuQueryPool;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.nio.ByteBuffer;
@@ -16,6 +17,34 @@ import org.lwjgl.PointerBuffer;
 
 /** A render pass that draws nothing. */
 final class HeadlessRenderPass implements RenderPass {
+
+    private final RenderPassLayout layout;
+    private int subpass;
+
+    HeadlessRenderPass(RenderPassLayout layout) {
+        this.layout = layout;
+    }
+
+    @Override
+    public RenderPassLayout layout() {
+        return layout;
+    }
+
+    @Override
+    public RenderPassLayout.Subpass activeSubpass() {
+        return layout.subpass(subpass);
+    }
+
+    @Override
+    public void nextSubpass() {
+        subpass++;
+    }
+
+    @Override
+    public void setUniform(String name, @Nullable GpuTextureView textureView) {}
+
+    @Override
+    public void setViewport(int x, int y, int width, int height) {}
 
     @Override
     public void pushDebugGroup(java.util.function.Supplier<String> label) {}
@@ -68,11 +97,7 @@ final class HeadlessRenderPass implements RenderPass {
 
     @Override
     public <T> void drawMultipleIndexed(
-            Collection<RenderPass.Draw<T>> draws,
-            @Nullable GpuBuffer defaultIndexBuffer,
-            @Nullable IndexType defaultIndexType,
-            Collection<String> dynamicUniforms,
-            T uniformArgument) {}
+            Collection<RenderPass.Draw<T>> draws, Collection<String> dynamicUniforms, T uniformArgument) {}
 
     @Override
     public void draw(int vertexCount, int instanceCount, int firstVertex, int firstInstance) {}

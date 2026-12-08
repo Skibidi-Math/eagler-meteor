@@ -293,7 +293,10 @@ final class ReplayRecorder {
                         info,
                         phase,
                         new ClientboundLoginFinishedPacket(
-                                new GameProfile(cameraId, CAMERA_NAME), finishedLogin.sessionId()));
+                                new GameProfile(cameraId, CAMERA_NAME),
+                                finishedLogin.sessionId(),
+                                // No compression or encryption: playback reads the packets as they are.
+                                (byte) 0));
             }
             return;
         }
@@ -370,7 +373,11 @@ final class ReplayRecorder {
         write(
                 loginInfo,
                 ReplayPhase.LOGIN,
-                new ClientboundLoginFinishedPacket(new GameProfile(cameraId, CAMERA_NAME), finishedLogin.sessionId()));
+                new ClientboundLoginFinishedPacket(
+                        new GameProfile(cameraId, CAMERA_NAME),
+                        finishedLogin.sessionId(),
+                        // No compression or encryption: playback reads the packets as they are.
+                        (byte) 0));
         for (ReplayJoin.Raw raw : join.configuration()) {
             if (!LEFT_OUT.contains(raw.type())) {
                 writeRaw(ReplayPhase.CONFIGURATION, raw.bytes());
@@ -608,10 +615,8 @@ final class ReplayRecorder {
         return new CommonPlayerSpawnInfo(
                 info.dimensionType(),
                 info.dimension(),
-                info.seed(),
                 GameType.SPECTATOR,
                 Optional.empty(),
-                info.isDebug(),
                 info.isFlat(),
                 Optional.empty(),
                 info.portalCooldown(),

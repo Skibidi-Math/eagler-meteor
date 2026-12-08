@@ -29,6 +29,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.QueryProperties;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.util.Util;
@@ -138,8 +140,7 @@ final class ReplayPlayback {
                 .connect(link.address())
                 .syncUninterruptibly();
         connection.initiateServerboundPlayConnection(
-                "replay",
-                0,
+                new ServerConnectionDetails("replay", 0, QueryProperties.EMPTY),
                 new ClientHandshakePacketListenerImpl(
                         connection, minecraft, null, null, false, null, status -> {}, tracker, null));
         // Its answer is the recording's first packet: the server's login reply.
@@ -189,7 +190,7 @@ final class ReplayPlayback {
         while (minecraft.options.keyAdvancements.consumeClick()) {
             // Swallowed: rolls the camera here.
         }
-        while (minecraft.options.keySocialInteractions.consumeClick()) {
+        while (minecraft.options.keyOtherPlayers.consumeClick()) {
             // Swallowed: plays and pauses here.
         }
         // The pause menu pauses the replay too. So does loading the world after a jump back (its

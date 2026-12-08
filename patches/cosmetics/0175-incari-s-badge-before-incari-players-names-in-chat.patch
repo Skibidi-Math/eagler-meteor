@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 15 Oct 2026 18:43:22 -0400
+Subject: [PATCH] cosmetics: Incari's badge before Incari players' names in
+ chat
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/components/ChatComponent.java b/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
+index 532ec5c0087427f1f09f3df50cb094dd37a99518..27123fb2381279cbc0cb0cc8ad365466995399dd 100644
+--- a/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
++++ b/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
+@@ -257,3 +257,5 @@
+     ) {
+-        GuiMessage message = new GuiMessage(this.minecraft.gui.hud.getGuiTicks(), contents, signature, source, tag);
++        // Incari start: Incari's badge before Incari players' names, as in the tab list
++        GuiMessage message = new GuiMessage(this.minecraft.gui.hud.getGuiTicks(), incari.client.cosmetics.Cosmetics.chatMessage(contents), signature, source, tag);
++        // Incari end
+         if (this.visibleMessageFilter.test(message)) {

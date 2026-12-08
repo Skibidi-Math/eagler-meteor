@@ -1,12 +1,14 @@
 package incari.client.render.entity;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
@@ -23,8 +25,8 @@ import org.jspecify.annotations.Nullable;
  * behind it is hidden by depth, as it was when drawn first. Only fragments at exactly equal depth
  * could come out differently.
  *
- * <p>Which textures qualify is learned as their pixels are uploaded ({@link #uploaded}, hooks in
- * {@code DynamicTexture} for downloaded skins and {@code ReloadableTexture} for the game's own); a
+ * <p>Which textures qualify is learned as their pixels are uploaded ({@link #uploaded}, a hook in
+ * {@code TextureResources.from2dImage}, which downloaded skins and the game's own go through); a
  * texture never seen goes the game's way. Not with improved transparency (OIT), whose accumulation of
  * translucent models a solid draw doesn't reproduce.
  *
@@ -48,13 +50,27 @@ public final class OpaqueSkins {
 
     private OpaqueSkins() {}
 
+    /** The game's translucent entity pipeline, outside improved transparency (pipelines are made on demand since 26.4). */
+    private static @Nullable RenderPipeline entityTranslucent;
+
+    @SuppressWarnings("ReferenceEquality") // the game caches each pipeline: one instance per variant
+    private static boolean isEntityTranslucent(RenderPipeline pipeline) {
+        RenderPipeline translucent = entityTranslucent;
+        if (translucent == null) {
+            translucent = RenderPipelines.entity(
+                    new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.TRANSLUCENT, null));
+            entityTranslucent = translucent;
+        }
+        return pipeline == translucent;
+    }
+
     /** On in the page; the page's {@code ?skins=game} leaves every translucent model sorted with the rest. */
     public static void setEnabled(boolean on) {
         enabled = on;
     }
 
     /**
-     * Hook ({@code DynamicTexture.upload}, {@code ReloadableTexture.doLoad}): {@code image} is now
+     * Hook ({@code TextureResources.from2dImage}, and {@code ImageTexture.upload}): {@code image} is now
      * {@code texture}'s contents.
      */
     public static void uploaded(@Nullable GpuTexture texture, NativeImage image) {
@@ -84,11 +100,10 @@ public final class OpaqueSkins {
      * Hook ({@code SubmitNodeCollection.submitModel}), and {@link ModelBatches#take}: whether a model
      * submit of {@code renderType}, tinted {@code tintedColor}, draws as an opaque one would.
      */
-    @SuppressWarnings("ReferenceEquality") // the game's pipeline constant
     public static boolean drawsAsSolid(RenderType renderType, int tintedColor) {
         if (!enabled
                 || (tintedColor >>> 24) != 0xFF
-                || renderType.pipeline() != RenderPipelines.ENTITY_TRANSLUCENT
+                || !isEntityTranslucent(renderType.incariPipeline())
                 || Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
             return false;
         }

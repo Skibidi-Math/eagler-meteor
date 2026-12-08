@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 4 Oct 2026 16:07:48 -0400
+Subject: [PATCH] render: Drop kept tint biomes only near a chunk that came or
+ went
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+index 880fac10b33e76fd52e9bee8a41683dfcd040132..48678000c573fbb768bb8b728299da3d9bdc27fd 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+@@ -502,3 +502,3 @@
+     public void unload(final LevelChunk levelChunk) {
+-        incari.client.render.TintBlend.changed(); // Incari: the biomes held changed (ADR 0027)
++        incari.client.render.TintBlend.chunkChanged(levelChunk.getPos().x(), levelChunk.getPos().z()); // Incari: the biomes held changed (ADR 0027, 0034)
+         levelChunk.clearAllBlockEntities();
+@@ -509,3 +509,3 @@
+     public void onChunkLoaded(final ChunkPos pos) {
+-        incari.client.render.TintBlend.changed(); // Incari: the biomes held changed (ADR 0027)
++        incari.client.render.TintBlend.chunkChanged(pos.x(), pos.z()); // Incari: the biomes held changed (ADR 0027, 0034)
+         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x(), pos.z()));

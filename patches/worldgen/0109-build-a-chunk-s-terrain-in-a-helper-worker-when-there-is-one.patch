@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 8 Oct 2026 08:50:00 -0400
+Subject: [PATCH] worldgen: Build a chunk's terrain in a helper worker when
+ there is one
+
+
+diff --git a/src/main/java/net/minecraft/world/level/levelgen/Beardifier.java b/src/main/java/net/minecraft/world/level/levelgen/Beardifier.java
+index 2c2dc13ba6755aa44390ac718a49bf15ff68ecbd..d0d1d0095d8fad13b5c53b430b9dc8272fd7f69b 100644
+--- a/src/main/java/net/minecraft/world/level/levelgen/Beardifier.java
++++ b/src/main/java/net/minecraft/world/level/levelgen/Beardifier.java
+@@ -110,2 +110,16 @@
+ 
++    // Incari start: what it holds, to send to a helper worker
++    public List<Beardifier.Rigid> pieces() {
++        return this.pieces;
++    }
++
++    public List<JigsawJunction> junctions() {
++        return this.junctions;
++    }
++
++    public @Nullable BoundingBox affectedBox() {
++        return this.affectedBox;
++    }
++    // Incari end
++
+     @Override
+diff --git a/src/main/java/net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.java b/src/main/java/net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.java
+index 9ba98cbea88554140488f10d056c48f55aedd66d..2ff49e460d8bd33872a13eeb21c1b66f96c555bc 100644
+--- a/src/main/java/net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.java
++++ b/src/main/java/net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.java
+@@ -100,3 +100,4 @@
+     ) {
+-        ContextMap.Builder userFields = ContextMap.builder().set(Beardifier.CONTEXT_KEY, Beardifier.forStructuresInChunk(structureManager, chunk.getPos()));
++        ContextMap.Builder userFields = ContextMap.builder()
++            .set(Beardifier.CONTEXT_KEY, incari.client.world.RemoteTerrain.beardifier(structureManager, chunk.getPos())); // Incari: the helper's comes with its job
+         if (!blender.isEmpty()) {
+@@ -235,2 +236,6 @@
+     ) {
++        // Incari start: the terrain step in a helper worker when there is one
++        CompletableFuture<ChunkAccess> elsewhere = incari.client.world.RemoteTerrain.buildTerrain(this, chunk, blender, structureManager, carverBiomeRegion);
++        if (elsewhere != null) return elsewhere;
++        // Incari end
+         NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(chunk.getHeightAccessorForGeneration());

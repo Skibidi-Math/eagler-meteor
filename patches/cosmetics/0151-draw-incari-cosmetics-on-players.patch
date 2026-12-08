@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Mon, 12 Oct 2026 19:04:57 -0400
+Subject: [PATCH] cosmetics: Draw Incari cosmetics on players
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/entity/player/AvatarRenderer.java b/src/main/java/net/minecraft/client/renderer/entity/player/AvatarRenderer.java
+index de9a079cc54e803cbd556a0cd6bb1510985b9f43..f923daed3d52c2546c07b16b5c88dd80fcb1db2d 100644
+--- a/src/main/java/net/minecraft/client/renderer/entity/player/AvatarRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/entity/player/AvatarRenderer.java
+@@ -64,2 +64,3 @@
+         this.addLayer(new BeeStingerLayer<>(this, context));
++        this.addLayer(incari.client.cosmetics.Cosmetics.layer(this)); // Incari: cosmetics (ADR 0061)
+     }
+@@ -187,2 +188,3 @@
+         }
++        incari.client.cosmetics.Cosmetics.extract(entity, state); // Incari: cosmetics (ADR 0061)
+     }
+diff --git a/src/main/java/net/minecraft/client/renderer/entity/state/AvatarRenderState.java b/src/main/java/net/minecraft/client/renderer/entity/state/AvatarRenderState.java
+index 527486f4dbf896213e0485fcc87e706a68e313a7..64b3b15046a49fb2ae111afee7c552464b9a48ff 100644
+--- a/src/main/java/net/minecraft/client/renderer/entity/state/AvatarRenderState.java
++++ b/src/main/java/net/minecraft/client/renderer/entity/state/AvatarRenderState.java
+@@ -31,2 +31,3 @@
+     public final ItemStackRenderState heldOnHead = new ItemStackRenderState();
++    public incari.client.cosmetics.Worn incariWorn = incari.client.cosmetics.Worn.NONE; // Incari: cosmetics (ADR 0061)
+ 

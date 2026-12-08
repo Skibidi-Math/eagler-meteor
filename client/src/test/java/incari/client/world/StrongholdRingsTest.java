@@ -96,7 +96,7 @@ class StrongholdRingsTest {
                     .lookupOrThrow(Registries.NOISE_SETTINGS)
                     .getOrThrow(NoiseGeneratorSettings.OVERWORLD)
                     .value();
-            randomState = RandomState.create(registries.lookupOrThrow(Registries.NOISE), seed, settings);
+            randomState = RandomState.createForTesting(registries.lookupOrThrow(Registries.NOISE), seed, settings);
             placement = (ConcentricRingsStructurePlacement) registries
                     .lookupOrThrow(Registries.STRUCTURE_SET)
                     .getOrThrow(BuiltinStructureSets.STRONGHOLDS)

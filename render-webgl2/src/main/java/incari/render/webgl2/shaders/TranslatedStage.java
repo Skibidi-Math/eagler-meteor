@@ -22,16 +22,40 @@ public record TranslatedStage(
         List<Attribute> attributes,
         List<String> uniformBlocks,
         List<String> samplers,
+        List<InputAttachment> inputAttachments,
         @Nullable String unsupported) {
 
     public TranslatedStage {
         attributes = List.copyOf(attributes);
         uniformBlocks = List.copyOf(uniformBlocks);
         samplers = List.copyOf(samplers);
+        inputAttachments = List.copyOf(inputAttachments);
+    }
+
+    /** A stage that reads no input attachments: every vertex stage, and most fragment stages. */
+    public TranslatedStage(
+            String key,
+            String sourceHash,
+            String glsl,
+            List<Attribute> attributes,
+            List<String> uniformBlocks,
+            List<String> samplers,
+            @Nullable String unsupported) {
+        this(key, sourceHash, glsl, attributes, uniformBlocks, samplers, List.of(), unsupported);
     }
 
     public static TranslatedStage unsupported(String key, String sourceHash, String reason) {
         return new TranslatedStage(key, sourceHash, "", List.of(), List.of(), List.of(), reason);
+    }
+
+    /** The input attachment {@code name} reads (its {@code input_attachment_index}), or -1. */
+    public int inputAttachmentIndex(String name) {
+        for (InputAttachment attachment : inputAttachments) {
+            if (attachment.name().equals(name)) {
+                return attachment.index();
+            }
+        }
+        return -1;
     }
 
     public boolean isSupported() {
@@ -45,4 +69,10 @@ public record TranslatedStage(
      *     decides between {@code vertexAttribIPointer} and {@code vertexAttribPointer}
      */
     public record Attribute(String name, int location, boolean integer) {}
+
+    /**
+     * A subpass input (ADR 0081): read as a texture here, since WebGL2 has no subpasses, and
+     * named with the {@code input_attachment_index} the game binds it by.
+     */
+    public record InputAttachment(String name, int index) {}
 }

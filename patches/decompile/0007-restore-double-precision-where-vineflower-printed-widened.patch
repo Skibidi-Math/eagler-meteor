@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 12:44:17 -0400
+Subject: [PATCH] decompile: Restore double precision where Vineflower printed
+ widened float constants
+
+
+diff --git a/src/main/java/net/minecraft/world/attribute/LerpFunction.java b/src/main/java/net/minecraft/world/attribute/LerpFunction.java
+index d4c9ddf3bde1c5093a03d09bcbf7e07a1930ea21..bbdaba8767ea6e41ba5f46c9f088020ef070773d 100644
+--- a/src/main/java/net/minecraft/world/attribute/LerpFunction.java
++++ b/src/main/java/net/minecraft/world/attribute/LerpFunction.java
+@@ -24,3 +24,3 @@
+             float delta = Mth.wrapDegrees(to - from);
+-            return Math.abs(delta) >= maxDelta ? to : from + alpha * delta;
++            return Math.abs(delta) >= maxDelta ? to : Float.valueOf(from + alpha * delta);
+         };
+diff --git a/src/main/java/net/minecraft/world/entity/LivingEntity.java b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+index a16c4106e6b75d7e4e88985dfa2d9965ce3c6dc5..231dfd1074c135d7ebfc52ca7ab0b09a4f45634f 100644
+--- a/src/main/java/net/minecraft/world/entity/LivingEntity.java
++++ b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+@@ -3875,3 +3875,3 @@
+                 Vec3 lookDirection = Vec3.atBottomCenterOf(bedPosition).subtract(standUp).normalize();
+-                float yaw = (float)Mth.wrapDegrees(Mth.atan2(lookDirection.z, lookDirection.x) * 180.0F / (float)Math.PI - 90.0);
++                float yaw = (float)Mth.wrapDegrees(Mth.atan2(lookDirection.z, lookDirection.x) * (180.0F / (float)Math.PI) - 90.0);
+                 this.setPos(standUp.x, standUp.y, standUp.z);
+diff --git a/src/main/java/net/minecraft/world/level/levelgen/BitRandomSource.java b/src/main/java/net/minecraft/world/level/levelgen/BitRandomSource.java
+index 53b3900ca27164d4a1ba57e8998d484c3f772813..f17861a73779633cc8b519839412a07a3a033599 100644
+--- a/src/main/java/net/minecraft/world/level/levelgen/BitRandomSource.java
++++ b/src/main/java/net/minecraft/world/level/levelgen/BitRandomSource.java
+@@ -58,3 +58,3 @@
+         long combined = ((long)upper << 27) + lower;
+-        return combined * 1.110223E-16F;
++        return combined * 1.1102230246251565E-16;
+     }
+diff --git a/src/main/java/net/minecraft/world/level/levelgen/XoroshiroRandomSource.java b/src/main/java/net/minecraft/world/level/levelgen/XoroshiroRandomSource.java
+index fe3f1777546504cab9c9d1fcf7d5c2efe59d100a..7aa4e52d4d526925525fa5f88069218d1be2f737 100644
+--- a/src/main/java/net/minecraft/world/level/levelgen/XoroshiroRandomSource.java
++++ b/src/main/java/net/minecraft/world/level/levelgen/XoroshiroRandomSource.java
+@@ -92,3 +92,3 @@
+     public double nextDouble() {
+-        return this.nextBits(53) * 1.110223E-16F;
++        return this.nextBits(53) * 1.1102230246251565E-16;
+     }

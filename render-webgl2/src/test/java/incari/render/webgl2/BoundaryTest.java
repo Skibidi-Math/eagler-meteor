@@ -29,6 +29,9 @@ class BoundaryTest {
                     "com.mojang.renderpearl.backend.common..",
                     "com.mojang.renderpearl.frontend",
                     "com.mojang.renderpearl.util..",
+                    // Since 26.4 the pipeline description and vertex formats live in blaze3d.
+                    "com.mojang.blaze3d.pipeline",
+                    "com.mojang.blaze3d.vertex",
                     "net.minecraft.resources..",
                     "net.minecraft.client.renderer",
                     "com.google.gson..",

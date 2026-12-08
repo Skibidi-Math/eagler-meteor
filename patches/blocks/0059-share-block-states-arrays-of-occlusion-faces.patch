@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 30 Sep 2026 23:13:24 -0400
+Subject: [PATCH] blocks: Share block states' arrays of occlusion faces
+
+
+diff --git a/src/main/java/net/minecraft/world/level/block/Blocks.java b/src/main/java/net/minecraft/world/level/block/Blocks.java
+index 912b2944cc55e35fed0351eb906e4a299513e115..a8e64de845eb1e6542a9ef739c592df63d09a5c3 100644
+--- a/src/main/java/net/minecraft/world/level/block/Blocks.java
++++ b/src/main/java/net/minecraft/world/level/block/Blocks.java
+@@ -5906,2 +5906,5 @@
+         });
++        // Incari start: what the states share is settled
++        incari.client.memory.BlockStateSharing.done();
++        // Incari end
+     }
+diff --git a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+index ad1943f57bfe32a502de4a867f499b3235cc2dcb..5b07af34c243deaaf97fe4452669a97b9666706c 100644
+--- a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -539,2 +539,5 @@
+                 }
++                // Incari start: states with the same faces share one array of them
++                this.occlusionShapesByFace = incari.client.memory.BlockStateSharing.faces(this.occlusionShapesByFace);
++                // Incari end
+             }

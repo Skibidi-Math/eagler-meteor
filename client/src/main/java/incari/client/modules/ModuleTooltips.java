@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -67,7 +68,7 @@ public final class ModuleTooltips {
                 && stack.getItem() instanceof BlockItem block
                 && block.getBlock() instanceof ShulkerBoxBlock box) {
             DyeColor color = box.getColor();
-            tint = color == null ? 0xFF8E6A9A : color.getTextureDiffuseColor() | 0xFF000000;
+            tint = color == null ? 0xFF8E6A9A : CommonColors.TEXTURE_TINT_COLORS.pick(color) | 0xFF000000;
         }
         return Optional.of(new Preview(items, tint));
     }

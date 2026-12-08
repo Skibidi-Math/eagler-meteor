@@ -164,7 +164,12 @@ tasks.register<JavaExec>("teavm") {
     classpath = webbuildTool
     mainClass = "incari.tools.webbuild.Main"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
-    maxHeapSize = "20g"
+    // -Pteavm.heap=<size> where 20g isn't enough (26.4-snapshot-10 needed more).
+    maxHeapSize = providers.gradleProperty("teavm.heap").getOrElse("20g")
+    // -Pteavm.heapDump: a heap dump in build/ if the compile runs out of memory, to see what filled it.
+    if (providers.gradleProperty("teavm.heapDump").isPresent) {
+        jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile}/teavm-oom.hprof")
+    }
     val libraries = repoRoot.dir("work/cache/libraries").asFile
     // Incari's classes and the game as :client compiled it; the tool adds the Mojang libraries
     // tools/survey/rules.txt keeps. Mojang's other jars (LWJGL, JNA...) stay out on purpose.

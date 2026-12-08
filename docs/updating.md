@@ -34,8 +34,11 @@ code reads `IncariBuild.MINECRAFT_VERSION` or the game's `SharedConstants`, and
   changed, and prints the `git diff --no-index` between the two decompiled versions. Bring each
   replacement in line, then `./incari classes --stamp`. `./incari rebuild --check` fails until you do.
 - **Gone classes:** a `classes.txt` line for a class that no longer exists stops `apply` with its name.
-- **Decompile fixes** (`patches/decompile/`) are the most likely to break. They change no behaviour, so
-  redo them from the compile errors rather than merging old hunks.
+- **Decompile fixes** (`patches/decompile/`) are the most likely to break. Redo the type fixes from the
+  compile errors rather than merging old hunks. Some fix code that compiles but runs wrong, so for
+  each rejected hunk of those, look for the same pattern in the new tree: a loop whose exit
+  Vineflower printed as an empty `;` branch (an endless loop), and a float constant added to an int
+  where the bytecode adds a double (`javap -c` shows `ldc2_w`).
 
 Then `./incari rebuild` and check `tools/ci/check-patch-budget.sh`.
 

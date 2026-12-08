@@ -4,12 +4,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import incari.client.render.ImageTexture;
 import java.io.IOException;
 import java.io.InputStream;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
@@ -77,7 +76,7 @@ public final class MenuBackdrop {
             u0 = (1.0F - uSpan) / 2;
         }
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEXTURE,
                 0,
                 0,
@@ -102,7 +101,15 @@ public final class MenuBackdrop {
                 } else {
                     NativeImage image = NativeImage.read(in);
                     float read = (float) image.getWidth() / image.getHeight();
-                    Minecraft.getInstance().getTextureManager().register(TEXTURE, new Photo(image));
+                    // Sampled smoothly (it's stretched past its size on most screens) and clamped (repeating
+                    // would bleed the opposite edge in along the border); uploaded once, so its 2.4 MB of
+                    // pixels needn't stay in memory too.
+                    new ImageTexture(
+                                    TEXTURE::toString,
+                                    image,
+                                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
+                            .dropPixels()
+                            .register(TEXTURE);
                     aspect = read;
                 }
             } catch (IOException e) {
@@ -110,19 +117,5 @@ public final class MenuBackdrop {
             }
         }
         return aspect;
-    }
-
-    /**
-     * The photo's texture, sampled smoothly (it's stretched past its size on most screens) and
-     * clamped (the default repeat would bleed the opposite edge in along the border).
-     */
-    private static final class Photo extends DynamicTexture {
-
-        Photo(NativeImage image) {
-            super(TEXTURE::toString, image);
-            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            // Uploaded once and never changed: its 2.4 MB of pixels needn't stay in memory too.
-            image.close();
-        }
     }
 }

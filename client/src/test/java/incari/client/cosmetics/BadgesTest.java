@@ -35,7 +35,7 @@ class BadgesTest {
         assertEquals("§7[§aVIP§7]  §7§a§7Steve: hi", badged.getString());
         // The cut after the badge repeats the codes before it, so "Steve" stays grey (§7).
         StringBuilder pieces = new StringBuilder();
-        badged.visit(
+        badged.visitUnbounded(
                 (style, text) -> {
                     if (text.contains("Steve")) {
                         assertEquals(green.getColor(), style.getColor());

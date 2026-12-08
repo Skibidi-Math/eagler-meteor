@@ -240,12 +240,14 @@ final class ReplayTimelineScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // The replay is what's being looked at: no blur, no tint.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, Theme.GLASS_SOLID);
         long position = replays.position();
         long length = replays.length();
@@ -323,7 +325,7 @@ final class ReplayTimelineScreen extends Screen {
                     Math.min(panelX + panelWidth - this.font.width(fitted), tipX - this.font.width(fitted) / 2));
             graphics.text(this.font, fitted, x, tipY, Theme.ACCENT, true);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     private static void diamond(GuiGraphicsExtractor graphics, int x, int y, int color) {

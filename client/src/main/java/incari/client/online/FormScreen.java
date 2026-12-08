@@ -145,7 +145,7 @@ abstract class FormScreen extends Screen {
             widget.setY(baseY[i] - scroll);
             // Wholly off the screen, a widget isn't drawn: a label too long for its button (some
             // languages') is clipped to the button, and a clip off the window stops the game.
-            widget.visible = widget.getBottom() > 0 && widget.getY() < this.height;
+            widget.setVisible(widget.getBottom() > 0 && widget.getY() < this.height);
         }
         ScreenPanels.clear(this);
         ScreenPanels.add(this, left - PADDING, top - scroll, CONTENT_WIDTH + 2 * PADDING, panelHeight);
@@ -393,8 +393,8 @@ abstract class FormScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         Ui.title(graphics, this.font, this.title, this.width / 2, top - scroll + PADDING);
         int base = contentTop();
         for (Line line : lines) {

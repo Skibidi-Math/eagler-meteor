@@ -8,8 +8,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.multiplayer.ProfileKeyPairManager;
-import net.minecraft.util.Crypt;
-import net.minecraft.util.CryptException;
+import net.minecraft.util.crypto.CryptException;
+import net.minecraft.util.crypto.SigningCryptoUtils;
 import net.minecraft.world.entity.player.ProfileKeyPair;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
@@ -75,10 +75,10 @@ public final class MicrosoftProfileKeys implements ProfileKeyPairManager {
         try {
             ProfilePublicKey.Data publicKey = new ProfilePublicKey.Data(
                     Instant.parse(certificates.expiresAt()),
-                    Crypt.stringToRsaPublicKey(certificates.publicKeyPem()),
+                    SigningCryptoUtils.stringToRsaPublicKey(certificates.publicKeyPem()),
                     certificates.publicKeySignature());
             return Optional.of(new ProfileKeyPair(
-                    Crypt.stringToPemRsaPrivateKey(certificates.privateKeyPem()),
+                    SigningCryptoUtils.stringToPemRsaPrivateKey(certificates.privateKeyPem()),
                     new ProfilePublicKey(publicKey),
                     Instant.parse(certificates.refreshedAfter())));
         } catch (CryptException | RuntimeException e) {

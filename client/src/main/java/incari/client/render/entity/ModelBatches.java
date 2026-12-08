@@ -1,12 +1,13 @@
 package incari.client.render.entity;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -308,6 +310,9 @@ public final class ModelBatches {
         return (packed & 0xFFFF) | (packed >> 16 & 0xFFFF) << 16;
     }
 
+    /** Where the solid phase draws: the world's color and depth (asked before its pass is open). */
+    private static final RenderPassLayout.Subpass SOLID_PHASE = RenderPassLayouts.COLOR_DEPTH.subpass(0);
+
     private @Nullable RenderPipeline pipeline(RenderType renderType) {
         if (pipelines.containsKey(renderType)) {
             return pipelines.get(renderType);
@@ -316,12 +321,12 @@ public final class ModelBatches {
         // with depth, so the order of its draws doesn't show.
         RenderPipeline pipeline = renderType.hasBlending() || renderType.isOutline() || isWaterMask(renderType)
                 ? null
-                : InstancedPipelines.of(renderType.pipeline());
-        if (pipeline != null && RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
+                : InstancedPipelines.of(renderType.incariPipeline());
+        if (pipeline != null && RenderSystem.getCompiledPipelineNullable(pipeline, SOLID_PHASE) == null) {
             // The backend can't draw it (it refuses the copy rather than skip its draws).
             LOGGER.warn(
                     "Entity models drawn with {} go the game's way: the backend has no instanced pipeline for it",
-                    renderType.pipeline().getLocation());
+                    renderType.incariPipeline().getLocation());
             pipeline = null;
         }
         pipelines.put(renderType, pipeline);
@@ -330,8 +335,8 @@ public final class ModelBatches {
 
     /** The instanced copy of a translucent pipeline whose model draws as an opaque one. */
     private @Nullable RenderPipeline opaqueSkinPipeline(RenderType renderType) {
-        RenderPipeline pipeline = InstancedPipelines.of(renderType.pipeline());
-        if (pipeline != null && RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
+        RenderPipeline pipeline = InstancedPipelines.of(renderType.incariPipeline());
+        if (pipeline != null && RenderSystem.getCompiledPipelineNullable(pipeline, SOLID_PHASE) == null) {
             return null;
         }
         return pipeline;
@@ -461,14 +466,7 @@ public final class ModelBatches {
                 continue;
             }
             renderPass.pushDebugGroup(() -> "Instanced " + type.name());
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-            if (type.scissorState().enabled()) {
-                renderPass.enableScissor(
-                        type.scissorState().x(),
-                        type.scissorState().y(),
-                        type.scissorState().width(),
-                        type.scissorState().height());
-            }
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", type.dynamicTransforms());
             renderPass.setUniform(
