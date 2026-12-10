@@ -29,6 +29,8 @@ for the browser build only. The desktop runs on a real JDK and never loads it.
 | `ThreadLocal` reads a weak map (a JavaScript call) every time | `TThreadLocal` caches the last thread's slot (11,000 → 900 calls/s) |
 | `ConcurrentMap.computeIfAbsent` returns null after inserting | `TConcurrentMap` has correct defaults |
 | `Files.find` fails on non-matching directories | `FilesAdditions.find` replaces it |
+| `Charset.forName` knows only canonical names (`"ISO_8859_1"` threw, failing 26.3's online-mode login) | `CharsetAdditions.forName` takes the JDK's aliases; `isSupported` added |
+| `Base64` has no MIME coders | `TBase64` replaces it whole: the MIME decoder skips line breaks and PEM dashes, as Mojang's chat keys need |
 | `Inflater.reset` starts a new zlib stream (32 KB window) for every packet | `TInflater` and `TDeflater` reset in place, through jzlib's package (`com.jcraft.jzlib.StreamResets`; ADR 0075, `InflatePacketProbe`) |
 | `java.lang.invoke` is empty, so `MethodHandles.lookup()` fails | A lookup that finds nothing, so libraries fall back |
 | `Class.forName("java.lang.Float")` fails | JOML's `Runtime` is substituted |
