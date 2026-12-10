@@ -19,7 +19,7 @@ These keep the project safe from takedowns. CI enforces what it can.
 Needs JDK 25+, git and Node 24+.
 
 ```sh
-./incari setup      # download 26.3, decompile, patch into work/client; installs the pre-commit hook
+./incari setup      # download 26.4, decompile, patch into work/client; installs the pre-commit hook
 npm ci              # TypeScript tooling
 ```
 

@@ -1,6 +1,6 @@
 # Updating Minecraft
 
-How to move the tree to a new release (26.3 → 26.4). Do the steps in order on their own branch.
+How to move the tree to a new release (for example 26.3 → 26.4). Do the steps in order on their own branch.
 Each has a check that fails loudly when it's missed.
 
 ## 1. Before you start

@@ -40,7 +40,7 @@ You need JDK 25 or newer, git, Node 24 or newer, and network access to Mojang's 
 Maven Central. Compiling the browser build needs about 20 GB of free memory.
 
 ```sh
-./incari setup                    # download 26.3, decompile it, apply the patches into work/client
+./incari setup                    # download 26.4, decompile it, apply the patches into work/client
 npm ci                            # the TypeScript tooling
 
 ./incari assets                   # once: the game's sounds and languages (~480 MB)

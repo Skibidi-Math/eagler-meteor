@@ -165,7 +165,7 @@ listOf("A" to "B", "B" to "A").forEach { (me, peer) ->
 
 // Incari accounts and chat (ADR 0058, ADR 0059) against a real online service: smokeOnlineA and
 // smokeOnlineB, run at the same time, each make an account on -Pincari.online (default a local
-// online service, ws://127.0.0.1:8080/v1/ws), join -Pincari.server (default the local 26.3 server,
+// online service, ws://127.0.0.1:8080/v1/ws), join -Pincari.server (default the local 26.4 server,
 // 127.0.0.1:25582), see each other as Incari players, become friends, message, block, and delete
 // their accounts.
 listOf("A" to "B", "B" to "A").forEach { (me, peer) ->

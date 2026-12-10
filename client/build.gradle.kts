@@ -121,7 +121,7 @@ val buildInfoSource = tasks.register("buildInfoSource") {
             |    /** The featured servers built in, as "name|address" joined by ";" (ADR 0062). */
             |    public static final String FEATURED = ${quoted(featured)};
             |    /**
-            |     * The Minecraft release this tree targets ("26.3"). For code that runs before the game's
+            |     * The Minecraft release this tree targets ("26.4"). For code that runs before the game's
             |     * own SharedConstants can be read, such as the page naming its cached client jar.
             |     */
             |    public static final String MINECRAFT_VERSION = ${quoted(minecraftVersion)};
