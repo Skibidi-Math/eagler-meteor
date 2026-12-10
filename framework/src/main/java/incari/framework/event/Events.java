@@ -93,7 +93,14 @@ public final class Events {
      */
     public static final Channel<KillListener> KILL = new Channel<>(15, "kill");
 
-    static final int COUNT = 16;
+    /**
+     * When the left mouse button goes down over a container screen, and as the pointer moves while
+     * it's held: listeners may quick-move the slot under it ({@link SlotSweep}). Game thread, as the
+     * mouse moves.
+     */
+    public static final Channel<SlotSweepListener> SLOT_SWEEP = new Channel<>(16, "slot-sweep");
+
+    static final int COUNT = 17;
 
     private Events() {}
 }

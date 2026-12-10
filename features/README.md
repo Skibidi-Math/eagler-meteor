@@ -41,6 +41,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Schematics](schematics/README.md) | Utility | Ghost blocks of a schematic to build by | Ported |
 | [Shield & Totem HUD](shieldtotem/README.md) | HUD | Shield durability and totem count | Ported |
 | [Short Items](shortitems/README.md) | Visual | Smaller first-person held items | Ported |
+| [Shift Drag](shiftdrag/README.md) | Utility | Shift-drag across slots to move each stack | Ported (not in the creative inventory) |
 | [Shulker Tooltips](shulkertooltips/README.md) | Utility | Shulker contents as a grid | Ported |
 | [Theme Editor](theme/README.md) | Visual | Client colours and font (always on) | Ported |
 | [Toggle Sprint](togglesprint/README.md) | Movement | Latch sprint and sneak | Ported |

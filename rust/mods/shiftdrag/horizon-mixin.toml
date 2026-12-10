@@ -1,0 +1,39 @@
+# Incari's Shift Drag (features/shiftdrag) for the Rust build (ADR 0068, 0069). Hooks by name
+# (native-hooks.json). Its toggle is the client's (rust/mods/incari), shown in the module menu.
+[mod]
+id = "incari_shiftdrag"
+version = "0.1.0"
+priority = 100
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "incari_shiftdrag"
+source = "runtime.rs"
+
+[[injection]]
+id = "press"
+hook = "screen_mouse_button_pressed_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "press.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "modifiers", ty = "u32", value = "modifiers" },
+]
+
+[[injection]]
+id = "drag"
+# v2 lends the game mutably, so the slot entered can be clicked where the drag happens.
+hook = "screen_mouse_dragged_pre_v2"
+hook_version = 1
+kind = "HEAD"
+helper = "drag.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "screen", ty = "&str", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]

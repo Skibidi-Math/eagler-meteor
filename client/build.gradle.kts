@@ -195,6 +195,7 @@ dependencies {
     implementation(project(":features:fastcrystal"))
     implementation(project(":features:oldanimations"))
     implementation(project(":features:shulkertooltips"))
+    implementation(project(":features:shiftdrag"))
     implementation(project(":features:theme"))
     api(files(vendorLibraries))
     // Annotations Mojang compiled against but doesn't ship in the game's libraries.
