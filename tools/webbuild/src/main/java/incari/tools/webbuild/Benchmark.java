@@ -539,6 +539,17 @@ public final class Benchmark {
         browser.idle(REJOIN_SETTLE_MILLIS);
         browser.go(page + join);
         figures.put("load.rejoinMillis", browser.awaitMark("world", 600));
+        if (options.profile()) {
+            // The join's CPU profile, from one more reload after the timed ones (the profiler slows
+            // the page, and the first join stores what later ones read back).
+            browser.idle(REJOIN_SETTLE_MILLIS);
+            browser.devTools.startProfile();
+            browser.go(page + join);
+            browser.awaitMark("world", 600);
+            Path file = options.out().resolve("rejoin.cpuprofile");
+            Files.writeString(file, browser.devTools.stopProfile());
+            System.out.println("    CPU profile in " + file);
+        }
         figures.forEach((name, value) -> System.out.println("    " + name + " = " + PerfBaseline.format(value)));
     }
 
