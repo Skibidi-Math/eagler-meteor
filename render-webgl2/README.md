@@ -30,6 +30,9 @@ every call first (ADR 0007). Every vanilla pipeline runs (ADR 0012). The browser
 - **State is cached.** `GlState` and `Bindings` skip calls that change nothing; on a Chromebook
   call overhead, not the GPU, limits the draw rate.
 - **Uploads bind on the last texture unit**, so draw bindings stay cached.
+- **A closed texture lives while it has open views**, as in Mojang's backends: 26.4's `UiLightmap`
+  keeps only a view, and deleting the WebGL texture early made every player preview draw a
+  "bindTexture: attempt to use a deleted object" error.
 - **Only terrain draws indirectly, one instance per draw.** The multi-draw path relies on it.
 - **Depends only on the game's render API, `incari.client.render` and TeaVM JSO** (`BoundaryTest`).
   Since 26.4 that API includes `com.mojang.blaze3d.pipeline` and `com.mojang.blaze3d.vertex`.

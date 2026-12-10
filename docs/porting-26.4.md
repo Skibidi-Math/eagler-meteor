@@ -103,6 +103,7 @@ Replaced classes brought in line: `Window` (`show()`, `isWayland()`, borderless 
 | Shaders | GLSL to backend | `PipelineBuilder` (now in `com.mojang.blaze3d.pipeline`) compiles GLSL to SPIR-V with shaderc; the device takes SPIR-V `CreateInfo` |
 | Textures | `DynamicTexture`, `ReloadableTexture`, `SimpleTexture` | `TextureProvider` + `TextureResources`; Incari's `ImageTexture` stands in for `DynamicTexture` |
 | Uploads | `writeToTexture(texture, image, ..)` | `image.writeToGpuTexture(encoder, texture, ..)` |
+| Texture lifetime | textures closed after their views | `UiLightmap` closes its texture and keeps the view: a backend deletes a texture only once its views are closed |
 | Quads | `QuadInstance.getColor(vertex)` | one color, per-vertex `getBrightness` |
 | Biomes | 4x4x4 noise biomes, `BiomeManager` blur | per-block biomes in each section; new `NOISE_BIOMES` status; `level.getBiome(pos)` |
 | Fluids | `WATER` and `FLOWING_WATER` | one fluid with a `SOURCE` property; `FluidState.isFalling()` |

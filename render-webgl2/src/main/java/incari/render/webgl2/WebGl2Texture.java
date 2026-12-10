@@ -16,6 +16,10 @@ import org.teavm.jso.webgl.WebGLTexture;
  * A texture with immutable storage ({@code texStorage2D}): every mip level exists from the start,
  * so the texture is always complete, whatever gets uploaded when. A cubemap-compatible texture is
  * a WebGL cube map with its six faces as the game's six layers.
+ *
+ * <p>Closing it deletes the WebGL texture only once its views are closed too, as Mojang's backends
+ * do: the game may keep just a view (26.4's {@code UiLightmap} closes its texture straight away),
+ * and binding a deleted texture is a WebGL error on every draw that samples it.
  */
 final class WebGl2Texture extends BaseGpuTexture {
 
@@ -26,6 +30,8 @@ final class WebGl2Texture extends BaseGpuTexture {
     private int baseLevel;
     private int maxLevel;
     private boolean closed;
+    /** Views not yet closed; the WebGL texture outlives a close until this is 0. */
+    private int views;
 
     WebGl2Texture(
             WebGl2Device device,
@@ -98,8 +104,24 @@ final class WebGl2Texture extends BaseGpuTexture {
     public void close() {
         if (!closed) {
             closed = true;
-            device.framebuffers().forget(this);
-            device.gl().deleteTexture(handle);
+            if (views == 0) {
+                delete();
+            }
         }
+    }
+
+    void addView() {
+        views++;
+    }
+
+    void removeView() {
+        if (--views == 0 && closed) {
+            delete();
+        }
+    }
+
+    private void delete() {
+        device.framebuffers().forget(this);
+        device.gl().deleteTexture(handle);
     }
 }
