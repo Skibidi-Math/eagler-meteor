@@ -11,6 +11,7 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
@@ -24,9 +25,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>For the same reason it works out which faces are sturdy once per support shape rather than
  * once per state: each of a state's 18 answers depends only on its support shape and the
- * face, most states share their shape object with others, and the 630,000 answers were 60% of
- * building the block states' caches at start-up. Whether a shape fills the block is asked once per
- * shape too.
+ * face, and the 680,000 answers were 60% of building the block states' caches at start-up. Shapes
+ * are matched by their boxes, not as objects: 26.4's 37,840 states have 7,000 support shape
+ * objects but only 347 different shapes (each answer is about the region the shape covers, which
+ * its boxes describe). Whether a shape fills the block is asked once per shape too.
  *
  * <p>Built once, at bootstrap, on one thread; the interning maps are dropped with it.
  */
@@ -37,7 +39,9 @@ public final class BlockStateSharing {
     private static @Nullable Map<List<VoxelShape>, VoxelShape[]> faces = new HashMap<>();
     private static @Nullable Map<BooleanKey, boolean[]> flags = new HashMap<>();
     // Per support shape: bit i set if answer i is known, bit 32 + i its value (i = type, face).
+    // Found by the shape object first, then by its boxes, so equal shapes share one entry.
     private static @Nullable IdentityHashMap<VoxelShape, long[]> support = new IdentityHashMap<>();
+    private static @Nullable Map<List<AABB>, long[]> supportByBoxes = new HashMap<>();
     private static @Nullable IdentityHashMap<VoxelShape, Boolean> fullBlocks = new IdentityHashMap<>();
 
     private BlockStateSharing() {}
@@ -67,13 +71,19 @@ public final class BlockStateSharing {
             return type.isSupporting(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction);
         }
         long[] answers = known.computeIfAbsent(
-                state.getBlockSupportShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), shape -> new long[1]);
+                state.getBlockSupportShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), BlockStateSharing::answersFor);
         int bit = type.ordinal() * Direction.values().length + direction.ordinal();
         if ((answers[0] & (1L << bit)) == 0) {
             boolean value = type.isSupporting(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction);
             answers[0] |= (1L << bit) | (value ? 1L << (32 + bit) : 0);
         }
         return (answers[0] & (1L << (32 + bit))) != 0;
+    }
+
+    /** The answers kept for shapes with {@code shape}'s boxes, shared with every other such shape. */
+    private static long[] answersFor(VoxelShape shape) {
+        Map<List<AABB>, long[]> byBoxes = supportByBoxes;
+        return byBoxes == null ? new long[1] : byBoxes.computeIfAbsent(shape.toAabbs(), boxes -> new long[1]);
     }
 
     /**
@@ -91,6 +101,7 @@ public final class BlockStateSharing {
         faces = null;
         flags = null;
         support = null;
+        supportByBoxes = null;
         fullBlocks = null;
     }
 
