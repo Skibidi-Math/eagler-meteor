@@ -12,6 +12,7 @@ import {
   createAsyncImports,
   createPageAsyncImports,
   createPageTimer,
+  installClock,
   pageWakeupScope,
   startTimerWorker,
   type PageTimer,
@@ -333,6 +334,7 @@ async function startBuild(manifest: BuildManifest, kind: BuildKind, target: Wasm
     runtime.wasmGC.load(moduleUrl, {
       stackDeobfuscator: debug,
       installImports: (imports) => {
+        installClock(imports);
         if (jspi !== null) {
           imports.teavmJspi = jspi.module;
         }

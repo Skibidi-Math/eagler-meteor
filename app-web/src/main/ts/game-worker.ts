@@ -11,7 +11,7 @@
  * are; a start that fails is reported to the page, which prints it.
  */
 import { createJspiImports } from "./jspi.ts";
-import { createAsyncImports } from "./wakeups.ts";
+import { createAsyncImports, installClock } from "./wakeups.ts";
 
 /** A numbered message of bytes; kind -1 ends the channel. */
 export interface Envelope {
@@ -227,6 +227,7 @@ export function serve(scope: WorkerScope): void {
       // Readable stack traces in the worker too (singleplayer's server, terrain helpers).
       stackDeobfuscator: message.debug === undefined ? { enabled: false } : { enabled: true, ...message.debug },
       installImports: (imports) => {
+        installClock(imports);
         if (jspi !== null) {
           imports.teavmJspi = jspi.module;
         }

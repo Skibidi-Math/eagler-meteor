@@ -8,8 +8,11 @@ import incari.client.PacketPacing;
 import incari.client.TickPacing;
 import incari.client.datafix.DataFixing;
 import incari.client.gui.HudCache;
+import incari.client.memory.ChunkReuse;
+import incari.client.memory.LightArrays;
 import incari.client.memory.LightCopies;
 import incari.client.memory.PackedUnihex;
+import incari.client.memory.PaletteDetectors;
 import incari.client.modules.IncariModules;
 import incari.client.net.PacketHandoff;
 import incari.client.net.PlatformEventLoopGroupHolder;
@@ -290,6 +293,11 @@ public final class WebMain {
         // ADR 0032's light maps brought up to date in place; ?light=game copies them as the game does.
         LightCopies.setEnabled(!"game".equals(option("light")));
         LightCopies.setVerify("verify".equals(option("light")));
+        // ADR 0086: unloaded chunks' sections and light arrays used again, one threading detector for
+        // every block container; ?sections=game, ?lightarrays=game and ?detectors=game make them new.
+        ChunkReuse.setEnabled(!"game".equals(option("sections")));
+        LightArrays.setEnabled(!"game".equals(option("lightarrays")));
+        PaletteDetectors.setEnabled(!"game".equals(option("detectors")));
         // ADR 0033: packets their handlers only hand to the game's thread queued without the round
         // trip; ?handoff=game calls the handler on the network's thread first, as the game does.
         PacketHandoff.setEnabled(!"game".equals(option("handoff")));

@@ -25,7 +25,7 @@ patches call. It's one compilation because the calls go both ways (ARCHITECTURE.
 | `audio`, `resources` | Sounds through the platform's decoder (ADR 0013); resources fetched from the asset index (ADR 0037); `PackDownloads` fetches servers' resource packs in a page (hosts must allow CORS) |
 | `render`, `gui`, `particle`, `world` | Performance work in the game's own paths (ADR 0022 to 0034, 0083, 0084); in `world`, the browser's world generation changes (ADR 0041 to 0043), each off by default and turned on by the page, with `?<option>=game` to compare (26.4: `surfacebuffers`, `biomescratch`, `carverbiomes`, `upscales`) |
 | `render.terrain`, `render.mesher` | Terrain in 26.4's format (ADR 0023, 0030): the frame's indirect draw list from each section's kept draws, no objects per section (`TerrainDrawLists`, checked against the game's by `DrawListBuilderTest`); terrain pipelines from a table (`TerrainPipelines`); model quads looked up by identity as sections are built (`SectionQuadIndex`). Incari's mesher writes the face format (`smokeMesher` checks it against the game's compiler; `Meshing.MESHES_GAME_FORMAT`) |
-| `memory`, `datafix`, `startup`, `tier` | The memory diet (ADR 0025), start-up (ADR 0026), the device's quality tier |
+| `memory`, `datafix`, `startup`, `tier` | The memory diet (ADR 0025) and chunks' memory used again (ADR 0086), start-up (ADR 0026), the device's quality tier |
 | `profiler` | The F9 profiler overlay (ADR 0021) |
 | `modules` | The game's side of the module framework (ADR 0046): events, keybinds, the HUD, the module menu |
 | `ui`, `look` | Incari's UI kit, screen edits and skins (ADR 0047), and the Frost look (ADR 0048) |
