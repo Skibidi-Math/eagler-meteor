@@ -49,6 +49,14 @@ public final class GlyphQuads {
     }
 
     /**
+     * {@code consumer} as the builder to write a world text vertex into whole ({@code incariVertex}),
+     * or null if it must be written the game's way.
+     */
+    static @Nullable BufferBuilder textBuilder(VertexConsumer consumer) {
+        return enabled && consumer instanceof BufferBuilder builder && textFormat(builder) ? builder : null;
+    }
+
+    /**
      * Hook ({@code BakedSheetGlyph.render}): the quad the game writes as four vertices at
      * {@code (xa, ya)} to {@code (xd, yd)}, all at {@code z}, with the texture's corners
      * {@code (u0, v0)}, {@code (u0, v1)}, {@code (u1, v1)}, {@code (u1, v0)} in that order. False

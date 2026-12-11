@@ -4,6 +4,7 @@ import com.mojang.renderpearl.api.device.GpuBackend;
 import incari.app.web.headless.HeadlessBackend;
 import incari.classlib.concurrent.Waits;
 import incari.classlib.resources.ClassPathResources;
+import incari.client.PacketPacing;
 import incari.client.TickPacing;
 import incari.client.datafix.DataFixing;
 import incari.client.gui.HudCache;
@@ -24,6 +25,7 @@ import incari.client.platform.RuntimeClasses;
 import incari.client.profile.PlayerName;
 import incari.client.profiler.Profiling;
 import incari.client.render.AnimatedSprites;
+import incari.client.render.BlockEntityCulling;
 import incari.client.render.EntityOcclusion;
 import incari.client.render.GlyphQuads;
 import incari.client.render.GraphUpdates;
@@ -31,6 +33,7 @@ import incari.client.render.QuadSort;
 import incari.client.render.SignLines;
 import incari.client.render.SpriteCache;
 import incari.client.render.TextLayouts;
+import incari.client.render.TextReplay;
 import incari.client.render.TintBlend;
 import incari.client.render.VertexMath;
 import incari.client.render.entity.ModelBatches;
@@ -201,6 +204,8 @@ public final class WebMain {
         // section holds, and ?instancing=off entity models the game's way, to compare; ?particles=potato,
         // standard or high picks the particle cap whatever the device's tier.
         EntityOcclusion.setEnabled(!"off".equals(option("entityculling")));
+        // ADR 0084: block entities outside the view left out; ?beculling=off draws every one a visible section holds.
+        BlockEntityCulling.setEnabled(!"off".equals(option("beculling")));
         if (!"off".equals(option("instancing")) && !"headless".equals(option("renderer"))) {
             ModelBatches.enable();
             // Particles too (ADR 0032); ?particlequads=game builds their vertices as the game does.
@@ -223,6 +228,8 @@ public final class WebMain {
         // The memory diet's reuse of world text and its baked-quad writer: ?text=game and
         // ?quads=game take the game's own paths, to compare.
         TextLayouts.setEnabled(!"game".equals(option("text")));
+        // ADR 0084: kept world text written again from its recorded vertices; ?textreplay=game builds them each frame.
+        TextReplay.setEnabled(!"game".equals(option("textreplay")));
         VertexMath.setQuadsEnabled(!"game".equals(option("quads")));
         // ADR 0027's changes, each with the game's (or ADR 0025's) way to compare.
         QuadSort.setEnabled(!"game".equals(option("sort")));
@@ -246,6 +253,8 @@ public final class WebMain {
         ParticleLight.setAcrossFrames(!"frame".equals(option("particlelight")));
         // ADR 0032's catch-up ticks spread over frames; ?ticks=game runs them back to back.
         TickPacing.setEnabled(!"game".equals(option("ticks")));
+        // ADR 0084's packets handled a frame's share at a time; ?packets=game handles them all at once.
+        PacketPacing.setEnabled(!"game".equals(option("packets")));
         // The background pool's least share of a frame while it has work (ADR 0035);
         // ?poolfloor=<ms> to compare, 1 being the old minimum.
         String poolFloor = option("poolfloor");

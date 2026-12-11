@@ -102,3 +102,4 @@ when you make a decision someone would otherwise have to rediscover.
 | [0081](0081-webgl2-subpasses-and-dynamic-pipelines.md) | WebGL2 draws 26.4's subpasses one framebuffer at a time |
 | [0082](0082-shift-drag.md) | Shift Drag: Shift and a held left button quick-move every slot swept |
 | [0083](0083-26-4-start-up-pass.md) | 26.4's start-up pass: shapes compared by their boxes, walls shared, the font read in blocks |
+| [0084](0084-26-4-play-pass.md) | 26.4's play pass: packets paced, chunk changes batched, world text replayed |
