@@ -81,8 +81,10 @@ Record a machine, or accept a deliberate change (say why in the PR):
 | `-Pbenchmark.connect=<host:port>`, `-Pbenchmark.pageHost=<addr>` | Drive a Chrome on another device (below) |
 | `-Pbenchmark.skipBuild` | Use the existing build |
 | `-Pbenchmark.profile` | CPU profiles per scenario and warm start (figures don't count) |
-| `-Pbenchmark.gcTrace` | V8's GC events per scenario |
+| `-Pbenchmark.gcTrace` | V8's GC events per scenario, and the raw trace (Blink's and Oilpan's collector events, the main thread's tasks) |
+| `-Pbenchmark.noTrace` | No trace while measuring, so frames are free of the tracer's own work in each collection (no GC figures) |
 | `-Pbenchmark.heapProfile`, `-Pbenchmark.heapSnapshot` | Heap sampling or snapshots at the title and after each scenario (`-Pteavm.names` names the types) |
+| `-Pbenchmark.heapProfile=allocations` | Each scenario's every allocation, garbage too, by allocating stack. WebAssembly frames aren't shown: the module's allocations land on the JavaScript that called in, so this finds the runtime's and the page's own allocations |
 | `-Pbenchmark.desktopJfr` | Play on the desktop under Flight Recorder, for allocation sites (no figures) |
 
 Every run also writes each scenario's frames to `build/benchmark/<scenario>.frames.csv`.

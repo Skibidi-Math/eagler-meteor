@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  *     --version-json &lt;file&gt; --cache &lt;dir&gt; [--machine &lt;name&gt;] [--update-baseline]
  *     [--only &lt;scenario&gt;,...] [--query &lt;extra page options&gt;] [--download-report &lt;json&gt;]
  *     [--history &lt;jsonl&gt;] [--port 18310] [--gpu gl|vulkan|swiftshader] [--headed] [--chrome &lt;path&gt;]
- *     [--cpu-throttle &lt;rate&gt;] [--gc-trace]
+ *     [--cpu-throttle &lt;rate&gt;] [--gc-trace | --no-trace] [--heap-profile | --heap-allocations]
  *     [--connect &lt;host:port&gt; --page-host &lt;address&gt;]
  * </pre>
  *
@@ -135,12 +135,17 @@ public final class Benchmark {
             @Nullable Path desktopLaunch,
             double cpuThrottle,
             boolean gcTrace,
-            boolean singleplayer) {}
+            boolean singleplayer,
+            boolean heapAllocations,
+            boolean noTrace) {}
 
     /** Where the scenario being played saves its CPU profiles (--profile), or null. */
     private static @Nullable Path profiles;
 
     private static int profileCount;
+
+    /** --no-trace: the measured stretches record no trace. */
+    private static boolean noTraceOption;
 
     /** Where the scenario being played saves its GC traces (--gc-trace), or null. */
     private static @Nullable Path gcTraces;
@@ -426,7 +431,12 @@ public final class Benchmark {
             profiles = options.profile() ? options.out().resolve(scenario.name()) : null;
             profileCount = 0;
             gcTraces = options.gcTrace() ? options.out().resolve(scenario.name()) : null;
+            noTraceOption = options.noTrace();
             gcTraceCount = 0;
+            if (options.heapAllocations()) {
+                // Every allocation the scenario makes, collected or not: what makes its garbage.
+                browser.devTools.startHeapSampling(true);
+            }
             frameRows = options.out().resolve(scenario.name() + ".frames.csv");
             Files.deleteIfExists(frameRows);
             FrameStats stats = new FrameStats();
@@ -734,17 +744,29 @@ public final class Benchmark {
                     }
                 }
                 Path gcTrace = gcTraces;
-                page.devTools.startTracing(
-                        gcTrace == null
-                                ? List.of(GcStats.CATEGORY)
-                                : List.of(GcStats.CATEGORY, GcStats.DETAIL_CATEGORY));
+                List<String> categories = new ArrayList<>(List.of(GcStats.CATEGORY));
+                if (gcTrace != null) {
+                    categories.add(GcStats.DETAIL_CATEGORY);
+                    categories.addAll(GcStats.EMBEDDER_CATEGORIES);
+                }
+                // --no-trace: nothing recorded, so the tracer's own work in each collection (its
+                // statistics, its epilogue callbacks) is out of the frames too; no GC figures then.
+                boolean tracing = !noTraceOption;
+                if (tracing) {
+                    page.devTools.startTracing(categories);
+                }
                 page.idle(TimeUnit.SECONDS.toMillis(seconds));
-                List<JsonObject> traced = page.devTools.stopTracing();
-                stats.add(GcStats.of(traced));
+                List<JsonObject> traced = tracing ? page.devTools.stopTracing() : List.of();
+                stats.add(tracing ? GcStats.of(traced) : GcStats.NONE);
                 if (gcTrace != null) {
                     Path file = Path.of(gcTrace + "-" + ++gcTraceCount + ".gc.txt");
                     Files.writeString(file, GcStats.timeline(traced));
-                    System.out.println("    GC timeline in " + file);
+                    // The whole trace too, embedder events included (DevTools' Performance panel opens it).
+                    Path raw = Path.of(gcTrace + "-" + gcTraceCount + ".trace.json");
+                    JsonArray all = new JsonArray();
+                    traced.forEach(all::add);
+                    Files.writeString(raw, all.toString());
+                    System.out.println("    GC timeline in " + file + ", the trace in " + raw);
                 }
                 if (profile != null) {
                     Path file = Path.of(profile + "-" + ++profileCount + ".cpuprofile");
@@ -1196,6 +1218,8 @@ public final class Benchmark {
         boolean headed = false;
         boolean profile = false;
         boolean heapProfile = false;
+        boolean heapAllocations = false;
+        boolean noTrace = false;
         boolean heapSnapshot = false;
         boolean gcTrace = false;
         boolean singleplayer = false;
@@ -1208,8 +1232,13 @@ public final class Benchmark {
                 case "--headed" -> headed = true;
                 case "--profile" -> profile = true;
                 case "--heap-profile" -> heapProfile = true;
+                case "--heap-allocations" -> {
+                    heapProfile = true;
+                    heapAllocations = true;
+                }
                 case "--heap-snapshot" -> heapSnapshot = true;
                 case "--gc-trace" -> gcTrace = true;
+                case "--no-trace" -> noTrace = true;
                 case "--singleplayer" -> singleplayer = true;
                 case "--script",
                         "--options",
@@ -1289,7 +1318,9 @@ public final class Benchmark {
                 single.containsKey("--desktop-launch") ? Path.of(single.get("--desktop-launch")) : null,
                 Double.parseDouble(single.getOrDefault("--cpu-throttle", "1")),
                 gcTrace,
-                singleplayer);
+                singleplayer,
+                heapAllocations,
+                noTrace);
     }
 
     private static String value(String[] args, int index, String option) {

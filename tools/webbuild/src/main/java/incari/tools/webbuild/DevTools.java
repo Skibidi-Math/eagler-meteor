@@ -422,10 +422,27 @@ final class DevTools implements AutoCloseable {
      * it was allocated). WebAssembly GC objects are sampled like JavaScript ones.
      */
     void startHeapSampling() throws IOException, InterruptedException {
+        startHeapSampling(false);
+    }
+
+    /**
+     * {@link #startHeapSampling()}, keeping the samples of objects the collector frees too if
+     * {@code garbage}: every allocation, by the stack that made it. Starts afresh if sampling.
+     */
+    void startHeapSampling(boolean garbage) throws IOException, InterruptedException {
         call("HeapProfiler.enable", new JsonObject());
+        try {
+            call("HeapProfiler.stopSampling", new JsonObject());
+        } catch (IOException notSampling) {
+            // Nothing to stop.
+        }
         JsonObject params = new JsonObject();
         // Bytes between samples, on average: fine enough for the structures that matter.
         params.addProperty("samplingInterval", 16384);
+        if (garbage) {
+            params.addProperty("includeObjectsCollectedByMajorGC", true);
+            params.addProperty("includeObjectsCollectedByMinorGC", true);
+        }
         call("HeapProfiler.startSampling", params);
     }
 

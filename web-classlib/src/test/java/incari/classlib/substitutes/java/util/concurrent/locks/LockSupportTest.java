@@ -59,6 +59,25 @@ class LockSupportTest {
     }
 
     @Test
+    void finishedThreadsAreLetGo() throws InterruptedException {
+        for (int i = 0; i < 5; i++) {
+            Worker worker = start(() -> {
+                TLockSupport.unpark(Thread.currentThread());
+                TLockSupport.park(new Object());
+            });
+            worker.join();
+        }
+        // A new thread parking lets the finished ones go: it, this thread, and at most one other
+        // test's thread still alive are left, not the five.
+        Worker last = start(() -> {
+            TLockSupport.unpark(Thread.currentThread());
+            TLockSupport.park();
+        });
+        last.join();
+        assertThat(TLockSupport.threadsKept()).isLessThanOrEqualTo(3);
+    }
+
+    @Test
     void parkUntilAPastDeadlineReturns() {
         TLockSupport.parkUntil(System.currentTimeMillis() - 1);
         TLockSupport.parkUntil(new Object(), System.currentTimeMillis() + 10);
