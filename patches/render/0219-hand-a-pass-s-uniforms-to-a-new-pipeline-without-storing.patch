@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 16:54:54 -0500
+Subject: [PATCH] render: Hand a pass's uniforms to a new pipeline without
+ storing each again
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+index 02f9efe6a154bc23c6d10ca64535f2ce9d5de4e6..1f65f1466c20b90201a984f92575ebd76afdf996 100644
+--- a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
++++ b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+@@ -176,3 +176,5 @@
+                 this.backend.setPipeline(frontendPipeline.backendRenderPipeline());
+-                this.uniforms.forEach(this::setUniform);
++                // Incari start: uniforms handed to the pipeline without putting each back in the map
++                incari.client.render.PassUniforms.rebind(this.uniforms, frontendPipeline.uniformIndices(), this.backend);
++                // Incari end
+                 this.constantsPushed = false;
