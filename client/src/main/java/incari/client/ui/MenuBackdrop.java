@@ -14,12 +14,12 @@ import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
 /**
- * What menus show behind them out of a world, in place of the game's panorama: an Alpine photo,
+ * What menus show behind them out of a world, in place of the game's panorama: a mountain photo,
  * already blurred and darkened by {@code tools/backdrop}. The loading screen, the title screen,
  * every screen's backdrop ({@link FrostSkin}) and the game's own panorama draws ({@code
  * Screen.extractPanorama}: the connecting and loading screens) all draw it, so moving between them
  * never changes the picture. It covers the screen whatever its shape, cropping the photo's sides
- * on narrow screens and mostly its bottom (the cloud) on wide ones, so the peaks stay.
+ * on narrow screens and mostly its bottom (the frozen lake) on wide ones, so the peaks stay.
  *
  * <p>Read from the class path, not through the resource system: the loading screen draws it during
  * the first resource reload, before any pack's textures are loaded, and a reload leaves it alone.
