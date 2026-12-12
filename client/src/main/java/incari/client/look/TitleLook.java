@@ -3,7 +3,6 @@ package incari.client.look;
 import incari.client.IncariBuild;
 import incari.client.cosmetics.Cosmetics;
 import incari.client.cosmetics.WardrobeScreen;
-import incari.client.modules.IncariModules;
 import incari.client.online.AccountScreen;
 import incari.client.online.IncariOnline;
 import incari.client.online.UpdateNotice;
@@ -18,7 +17,6 @@ import incari.client.ui.Panels;
 import incari.client.ui.RoundRects;
 import incari.client.ui.Theme;
 import incari.client.ui.Ui;
-import incari.framework.MenuButton;
 import incari.framework.lang.Lang;
 import java.util.ArrayList;
 import java.util.List;
@@ -138,15 +136,7 @@ public final class TitleLook {
 
         int columnWidth = Math.clamp(Math.round(width * 0.27F), 124, 168);
         columnX = Math.max(14, Math.round(width * 0.07F));
-        // Incari Settings and modules' own buttons on a row under Multiplayer (the gallery is in there).
-        List<MenuButton> extra = new ArrayList<>();
-        extra.add(new MenuButton(
-                "incari",
-                IncariSettingsScreen.TITLE.getString(),
-                "",
-                "incari",
-                () -> minecraft.gui.setScreen(new IncariSettingsScreen(minecraft.gui.screen()))));
-        extra.addAll(IncariModules.system().menuButtons());
+        // Incari Settings on a row under Multiplayer: the gallery, Replays and the rest are in there.
         int rows = 4;
         int block = WORDMARK_HEIGHT + 18 + rows * ROW + (rows - 1) * ROW_GAP;
         wordmarkY = Math.max(8, (height - block) / 2 - 6);
@@ -172,25 +162,17 @@ public final class TitleLook {
         multiplayer.active = minecraft.allowsMultiplayer();
         rise(add, place(multiplayer, columnX, y));
         y += ROW + ROW_GAP;
-        if (!extra.isEmpty()) {
-            int count = Math.min(3, extra.size());
-            int each = (columnWidth - (count - 1) * ROW_GAP) / count;
-            for (int i = 0; i < count; i++) {
-                MenuButton button = extra.get(i);
-                int buttonWidth = i == count - 1 ? columnWidth - (count - 1) * (each + ROW_GAP) : each;
-                rise(
-                        add,
-                        place(
-                                Ui.menuButton(
-                                        Component.literal(button.label()),
-                                        MenuIcons.of(button.icon()),
-                                        buttonWidth,
-                                        button.action()),
-                                columnX + i * (each + ROW_GAP),
-                                y));
-            }
-            y += ROW + ROW_GAP;
-        }
+        rise(
+                add,
+                place(
+                        Ui.menuButton(
+                                IncariSettingsScreen.title(),
+                                Icons.INCARI,
+                                columnWidth,
+                                () -> minecraft.gui.setScreen(new IncariSettingsScreen(minecraft.gui.screen()))),
+                        columnX,
+                        y));
+        y += ROW + ROW_GAP;
         rise(
                 add,
                 place(

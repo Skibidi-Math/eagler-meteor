@@ -17,8 +17,8 @@ fonts at the time, for download size).
 
 - **Events:** `CONTAINER_TOOLTIP` (whether Shift is held; listeners set `preview`, `tinted`) and
   `SCREENSHOT` (the saved file's name, on the game thread).
-- **Menu buttons:** `Module.menuButton(...)` shows a module's buttons on the title screen, and as
-  tiles in Incari Settings, while it's on. Not on the pause menu: Incari Settings is its one way in.
+- **Menu buttons:** `Module.menuButton(...)` shows a module's buttons as tiles in Incari Settings
+  while it's on. Not on the title screen or pause menu: Incari Settings is their one way in.
 - **`Game`:** `openScreenshots()`, `copyScreenshot()`, `applyTheme(ThemeColors)`, `clipboard()`,
   `copy()`. **`ThemeColors`** with `FROST`.
 - **`PlatformShell.setClipboardImage(png)`:** the browser's Clipboard API; false on the desktop.

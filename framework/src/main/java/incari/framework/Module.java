@@ -242,8 +242,7 @@ public abstract class Module {
     }
 
     /**
-     * Puts a button on the title screen, and a tile in Incari Settings, while the module is on. Call
-     * from the constructor.
+     * Puts a tile in Incari Settings while the module is on. Call from the constructor.
      */
     protected final MenuButton menuButton(
             String buttonId, String label, String description, String icon, Runnable action) {

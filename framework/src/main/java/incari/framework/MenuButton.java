@@ -3,8 +3,7 @@ package incari.framework;
 import incari.framework.lang.Lang;
 
 /**
- * A button a module puts on the title screen, and a tile it puts in Incari Settings, while it's on
- * (Replay's "Replays"). The client lays them out in its menus' style.
+ * A tile a module puts in Incari Settings while it's on (Replay's "Replays"). The client lays them out in its menus' style.
  *
  * @param id unique among the module's buttons; stable
  * @param label what the button says, in English ({@link #label()} gives it translated)

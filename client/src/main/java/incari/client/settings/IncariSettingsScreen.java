@@ -2,7 +2,6 @@ package incari.client.settings;
 
 import incari.client.IncariBuild;
 import incari.client.cosmetics.WardrobeScreen;
-import incari.client.look.MenuIcons;
 import incari.client.modules.IncariModules;
 import incari.client.modules.ModuleScreenshots;
 import incari.client.online.AccountScreen;
@@ -37,12 +36,6 @@ import org.jspecify.annotations.Nullable;
  * and the client's own switches ({@link ClientSettings}). The title carries Incari's badge.
  */
 public final class IncariSettingsScreen extends ListScreen {
-
-    /**
-     * The title in English, for what translates it itself (a {@code MenuButton}'s label). Shown text
-     * uses {@link #title()}: a constant would keep the language of the time it was made.
-     */
-    public static final Component TITLE = Component.literal("Incari Settings");
 
     private long revision;
     private @Nullable StringWidget titleWidget;
