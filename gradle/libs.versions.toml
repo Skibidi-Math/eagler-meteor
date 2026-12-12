@@ -20,7 +20,7 @@ viaversion = "5.12.3"
 viabackwards = "5.12.3"
 # Must match the version in Minecraft's version JSON: :via compiles against it (Via's own signatures
 # use it), and the game runs with Mojang's copy.
-guava = "33.6.0-jre"
+guava = "33.7.2-jre"
 gson = "2.14.0"
 jspecify = "1.0.1"
 # Bouncy Castle (MIT): TLS for Microsoft sign-in over a Wisp stream (ADR 0070), and the browser
