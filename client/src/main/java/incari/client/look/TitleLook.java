@@ -143,6 +143,7 @@ public final class TitleLook {
         extra.add(new MenuButton(
                 "incari",
                 IncariSettingsScreen.TITLE.getString(),
+                "",
                 "incari",
                 () -> minecraft.gui.setScreen(new IncariSettingsScreen(minecraft.gui.screen()))));
         extra.addAll(IncariModules.system().menuButtons());

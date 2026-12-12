@@ -2,6 +2,7 @@ package incari.client.settings;
 
 import incari.client.IncariBuild;
 import incari.client.cosmetics.WardrobeScreen;
+import incari.client.look.MenuIcons;
 import incari.client.modules.IncariModules;
 import incari.client.modules.ModuleScreenshots;
 import incari.client.online.AccountScreen;
@@ -14,6 +15,7 @@ import incari.client.ui.Icons;
 import incari.client.ui.ListScreen;
 import incari.client.ui.Theme;
 import incari.client.ui.Ui;
+import incari.framework.MenuButton;
 import incari.framework.lang.Lang;
 import incari.framework.online.Online;
 import incari.online.OnlineService;
@@ -30,7 +32,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Incari Settings: the pause menu's one way into everything Incari adds (the module menu, the HUD
- * editor, the Wardrobe, the screenshot gallery, the screen recorder, Incari Chat and the account),
+ * editor, the Wardrobe, the screenshot gallery, the screen recorder, modules' own screens such as
+ * Replay's, Incari Chat and the account),
  * and the client's own switches ({@link ClientSettings}). The title carries Incari's badge.
  */
 public final class IncariSettingsScreen extends ListScreen {
@@ -88,6 +91,11 @@ public final class IncariSettingsScreen extends ListScreen {
                 () -> minecraft.gui.setScreen(new RecorderScreen(this)));
         record.active = ScreenRecorder.supported();
         tiles.add(record);
+        // Modules' own screens (Replay's replays), here rather than on the pause menu.
+        for (MenuButton button : IncariModules.system().menuButtons()) {
+            Icons icon = MenuIcons.of(button.icon());
+            tiles.add(tile(icon != null ? icon : Icons.GRID, button.label(), button.description(), button.action()));
+        }
         tiles.add(tile(Icons.CHAT, Lang.tr("Incari Chat"), Lang.tr("Friends and messages with Incari players."), () -> {
             ChatMenu.open(this);
         }));

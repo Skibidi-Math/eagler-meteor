@@ -290,7 +290,7 @@ public final class ModuleSystem {
         waypoints.tick();
     }
 
-    /** The menu buttons of every enabled module, in module order: the title's and pause menu's. */
+    /** The menu buttons of every enabled module, in module order: the title's and Incari Settings'. */
     public List<MenuButton> menuButtons() {
         List<MenuButton> buttons = new ArrayList<>();
         for (Module module : modules) {
