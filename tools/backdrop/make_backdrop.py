@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the title screen's backdrop: a frozen glacier lake photo, blurred and shrunk.
 
-    python3 tools/backdrop/make_backdrop.py [--blur 1.5] [--darken 25] [--width 960] [--preview DIR]
+    python3 tools/backdrop/make_backdrop.py [--blur 1.0] [--darken 25] [--width 960] [--preview DIR]
 
 The photo is "View down to shore of frozen Hooker Glacier Lake in winter" by Pseudopanax, public
 domain (see SOURCE below and title_backdrop.txt beside the texture). The 4896 x 3264 original is downloaded
@@ -107,7 +107,7 @@ def preview(directory, width):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--blur", type=float, default=1.5, help="blur radius, percent of the width")
+    parser.add_argument("--blur", type=float, default=1.0, help="blur radius, percent of the width")
     parser.add_argument("--darken", type=float, default=25, help="darkening at the bottom, percent")
     parser.add_argument("--width", type=int, default=960, help="width of the texture in pixels")
     parser.add_argument("--preview", type=Path, help="also write each screen shape's crop here")
