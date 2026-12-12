@@ -207,8 +207,8 @@ Still open:
    GPU); OIT (translucent water, glass) hasn't been looked at closely.
 2. **Browser check scripts:** `singleplayer.steps` and the others click 26.3's button positions.
 3. **The heap:** decide whether 24 GB becomes the default, or find what 26.4 adds to the analysis.
-4. **ViaVersion** 5.13.0 adds 26.4 and is pinned. `ViaPipelineTest` passes; joining real older
-   servers (`:app-desktop:smokeServer`, the browser) hasn't been re-run.
+4. **ViaVersion** 5.13.0 adds 26.4 and is pinned. `:app-desktop:smokeServer` passes every check
+   on vanilla 1.8.9, 1.12.2 and 1.20.4 through `tools/wsbridge`; the browser hasn't been re-run.
 5. **Eagler servers** run offline, so they never send 26.4's key exchange; nothing to change.
 
 ## Vulkan device loss

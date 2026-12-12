@@ -3216,7 +3216,8 @@ public final class SmokeTest {
      * connection went and returns to it.
      */
     private void connectionDetails() {
-        command("kick @s Connection details check");
+        // By name: before 1.13, /kick takes no selector.
+        command("kick " + minecraft.getUser().getName() + " Connection details check");
         boolean disconnected =
                 waitUntil(Duration.ofSeconds(30), () -> minecraft.gui.screen() instanceof DisconnectedScreen);
         report.check("kicked", disconnected, stateDescription());
