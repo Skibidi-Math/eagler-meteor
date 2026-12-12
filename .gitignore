@@ -47,6 +47,10 @@ test-results/
 blob-report/
 *.log
 
+# Code coverage reports (cobertura XML, intermediate data)
+/coverage/
+/rust/coverage.xml
+
 # IDEs and editors
 .idea/
 *.iml
