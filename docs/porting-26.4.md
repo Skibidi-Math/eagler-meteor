@@ -7,9 +7,8 @@ guide can't know ahead.
 
 Status on 26.4-pre-3: the vendor tree applies, every module compiles, `./gradlew check` passes,
 the shaders translate (404 pipelines, all link) and `:app-desktop:smokeTest` passes all 16 checks
-on OpenGL. On Vulkan (vanilla's default since 26.4) the same run still loses the device on its
-first presents (`VK_ERROR_DEVICE_LOST`, radv, Wayland); whether that's Incari or the game isn't
-known yet. The browser build links on pre-3 (50,928 classes, 0 warnings) and `:app-web:browserCheck`
+on OpenGL. On Vulkan (vanilla's default since 26.4) the same run lost the device on its first
+presents (`VK_ERROR_DEVICE_LOST`, radv, Wayland) until `render/0227` (see "Vulkan device loss"). The browser build links on pre-3 (50,928 classes, 0 warnings) and `:app-web:browserCheck`
 passes: the main loop runs at 42-60 frames a second in headless Chromium. On the GPU
 (`-Pbrowser.gpu=gl`) a new singleplayer world opens with the server in its worker and plays: terrain,
 sky, third person, chat commands, night, rain, the Nether, inventory, F3 and pause, at 60 fps.
@@ -211,6 +210,16 @@ Still open:
 4. **ViaVersion** 5.13.0 adds 26.4 and is pinned. `ViaPipelineTest` passes; joining real older
    servers (`:app-desktop:smokeServer`, the browser) hasn't been re-run.
 5. **Eagler servers** run offline, so they never send 26.4's key exchange; nothing to change.
+
+## Vulkan device loss
+
+Fixed in `render/0227`. Mojang's `VulkanCommandEncoder.writeToTexture` staged each upload at 1-byte
+alignment, but a buffer-to-image copy's offset must be a multiple of the texel size (and of 4).
+Incari's title screen uploads font glyphs (R8, odd sizes) and UI atlas images (RGBA8) in the same
+frame, so an atlas write started misaligned and RADV (RX 9060 XT, Mesa 26.3) hung the GPU: a whole
+GPU reset, then `VK_ERROR_DEVICE_LOST` at present. Vanilla's title screen never mixes the two, so
+it ran fine. Found with `RADV_DEBUG=hang` (the hung draw was `meta_blit2d` into the 512x512 atlas)
+and a log of 512-wide writes. After the fix `:app-desktop:smokeTest` passes all 16 checks on Vulkan.
 
 ## Smaller follow-ups
 
