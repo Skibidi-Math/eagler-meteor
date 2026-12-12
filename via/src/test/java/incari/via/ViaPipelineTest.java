@@ -18,10 +18,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Via between a 26.3 game and servers of other versions, in a pipeline shaped like the game's. */
+/** Via between a 26.4 game and servers of other versions, in a pipeline shaped like the game's. */
 class ViaPipelineTest {
 
-    private static final int GAME = 777;
+    private static final int GAME = 778;
 
     @TempDir
     static File folder;
@@ -83,7 +83,7 @@ class ViaPipelineTest {
         assertThat(readString(sentHello)).isEqualTo("Steve");
         assertThat(sentHello.isReadable()).isFalse(); // 1.8's Login Start is the name alone
 
-        // 1.8's Login Success names the UUID as a string; the game gets 26.3's layout.
+        // 1.8's Login Success names the UUID as a string; the game gets 26.4's layout.
         ByteBuf success = Unpooled.buffer();
         writeVarInt(success, 0x02);
         writeString(success, uuid.toString());
@@ -96,7 +96,9 @@ class ViaPipelineTest {
         assertThat(new UUID(translated.readLong(), translated.readLong())).isEqualTo(uuid);
         assertThat(readString(translated)).isEqualTo("Steve");
         assertThat(readVarInt(translated)).isZero(); // properties
-        assertThat(translated.readableBytes()).isEqualTo(16); // 26.2's session id
+        translated.skipBytes(16); // 26.2's session id
+        assertThat(translated.readByte()).isZero(); // 26.4's login options
+        assertThat(translated.isReadable()).isFalse();
     }
 
     @Test

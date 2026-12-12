@@ -30,8 +30,7 @@ version 5136, and the release protocol 778 in place of the snapshot one) and `Mu
 (hitting a new block no longer resets the break delay; nothing in Incari uses it). Same Java (25)
 and libraries. All 215 patches apply as they were, the replaced classes match their stamps,
 `./gradlew check` passes and `:app-desktop:smokeTest` passes all 16 checks on OpenGL. ViaVersion
-still has no release with 26.4 (5.12.3; 5.12.4 is a snapshot), so older servers still can't be
-joined. The browser build, `smokeReplay` and the Rust build weren't re-run on the release.
+had no release with 26.4 then; 5.13.0 (2026-12) adds it, and Incari now pins it. The browser build, `smokeReplay` and the Rust build weren't re-run on the release.
 
 ## From pre-3 to rc-1
 
@@ -209,8 +208,8 @@ Still open:
    GPU); OIT (translucent water, glass) hasn't been looked at closely.
 2. **Browser check scripts:** `singleplayer.steps` and the others click 26.3's button positions.
 3. **The heap:** decide whether 24 GB becomes the default, or find what 26.4 adds to the analysis.
-4. **ViaVersion** has no 26.4 protocol yet: older servers need it to map the new key exchange back
-   to RSA encryption. Wait for Via's 26.4 support.
+4. **ViaVersion** 5.13.0 adds 26.4 and is pinned. `ViaPipelineTest` passes; joining real older
+   servers (`:app-desktop:smokeServer`, the browser) hasn't been re-run.
 5. **Eagler servers** run offline, so they never send 26.4's key exchange; nothing to change.
 
 ## Smaller follow-ups
