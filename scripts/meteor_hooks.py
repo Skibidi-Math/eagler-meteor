@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Installs the Meteor port's event-channel hooks into the decompiled Minecraft tree
+(work/client) and commits them, so `./incari rebuild` bakes them into patches/.
+
+Run ON A MACHINE THAT HAS RUN ./incari setup (needs work/client):
+
+    python3 scripts/meteor_hooks.py
+
+Every hook is wrapped in `// Meteor start:` / `// Meteor end:` like Incari's own
+(// Incari start:) hooks, calls incari.client.modules.MeteorHooks (the adapter that
+fires the framework's channels), and is idempotent: an already-installed hook is
+skipped. A hook whose anchor doesn't match is reported and skipped WITHOUT failing
+the rest; the commit only covers what installed. After this, run:
+
+    ./incari rebuild          # regenerates patches/ from the work/client commit
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = "/home/z/my-project/work/incari-client"
+TREE = os.path.join(ROOT, "work/client/src/main/java")
+NET = "incari.client.modules.MeteorHooks"
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def install(name, rel, pattern, lines, capture_group=None, template=None):
+    """Returns 'installed' | 'already' | 'failed', with a reason for failed."""
+    path = os.path.join(TREE, rel)
+    if not os.path.exists(path):
+        print(f"  [FAIL] {name}: {rel} not found")
+        return "failed"
+    text = read(path)
+    if "// Meteor start:" in text and name in text:
+        print(f"  [SKIP] {name}: already installed")
+        return "already"
+    matches = list(re.finditer(pattern, text, re.M))
+    if not matches:
+        print(f"  [FAIL] {name}: anchor not found in {rel}: {pattern}")
+        return "failed"
+    match = matches[0]
+    if template:
+        names = match.groups()
+        block = template.format(*names)
+    else:
+        block = lines
+    # Insert right after the method body's opening brace: the first '{' from the
+    # signature onwards (Vineflower puts it on the signature line).
+    insert_at = text.index("{", match.start()) + 1
+    new_text = text[:insert_at] + "\n" + block + text[insert_at:]
+    write(path, new_text)
+    print(f"  [OK]   {name}: installed in {rel}")
+    return "installed"
+
+
+print("Installing Meteor port hooks:")
+
+results = {}
+
+# CHAT_SEND: the message the player sends, before the packet is made. The parameter
+# name comes from the decompile; the hook uses it.
+results["chat-send"] = install(
+    "chat-send",
+    "net/minecraft/client/multiplayer/ClientPacketListener.java",
+    r"public void sendChat\(String (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules see and change outgoing chat (the . commands).\n"
+        "        {0} = incari.client.modules.MeteorHooks.chatSend({0});\n"
+        "        if ({0} == null) {{\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
+# CHAT_RECEIVE: system messages (join/leave, server chat) as the client shows them.
+results["chat-receive"] = install(
+    "chat-receive",
+    "net/minecraft/client/multiplayer/chat/ChatListener.java",
+    r"public void handleSystemMessage\(Component (\w+), boolean (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules see incoming chat.\n"
+        "        if (incari.client.modules.MeteorHooks.chatReceive({0}.getString())) {{\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
+# PACKET_SEND: the connection's send path, the one chokepoint every packet passes.
+results["packet-send"] = install(
+    "packet-send",
+    "net/minecraft/network/Connection.java",
+    r"public void send\(Packet<\?> (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules see outgoing packets.\n"
+        "        if (incari.client.modules.MeteorHooks.packetSend({0})) {{\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
+# PACKET_RECEIVE: right where a decoded packet hands off to the game's thread, the
+# shape Incari's own ADR 0033 hook sits beside.
+path = os.path.join(TREE, "net/minecraft/network/Connection.java")
+if os.path.exists(path):
+    text = read(path)
+    if "MeteorHooks.packetReceive" in text:
+        print("  [SKIP] packet-receive: already installed")
+        results["packet-receive"] = "already"
+    elif "genericsFtw(packet, packetListener);" in text:
+        text = text.replace(
+            "genericsFtw(packet, packetListener);",
+            "// Meteor start: modules see incoming packets.\n"
+            "        if (incari.client.modules.MeteorHooks.packetReceive(packet)) {\n"
+            "            return;\n"
+            "        }\n"
+            "        // Meteor end\n"
+            "        genericsFtw(packet, packetListener);",
+            1,
+        )
+        write(path, text)
+        print("  [OK]   packet-receive: installed in net/minecraft/network/Connection.java")
+        results["packet-receive"] = "installed"
+    else:
+        print("  [FAIL] packet-receive: genericsFtw anchor not found")
+        results["packet-receive"] = "failed"
+else:
+    results["packet-receive"] = "failed"
+
+# MOVE: the physics step's start, where Meteor's PlayerMoveEvent fires. All entities
+# travel; the adapter filters to the local player.
+results["move"] = install(
+    "move",
+    "net/minecraft/world/entity/LivingEntity.java",
+    r"(public|protected) void travel\(Vec3 (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules drive the local player's step.\n"
+        "        if (incari.client.modules.MeteorHooks.move(this)) {\n"
+        "            return;\n"
+        "        }\n"
+        "        // Meteor end"),
+)
+
+# KNOCKBACK: the motion packet applied to entities; the adapter filters to the player.
+results["knockback"] = install(
+    "knockback",
+    "net/minecraft/client/multiplayer/ClientPacketListener.java",
+    r"public void handleSetEntityMotion\(ClientboundSetEntityMotionPacket (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules can cancel knockback.\n"
+        "        if (incari.client.modules.MeteorHooks.knockbackMotion({0})) {{\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
+# BLOCK_BREAK: the continue-destroy path, where the client actually breaks a block.
+results["block-break"] = install(
+    "block-break",
+    "net/minecraft/client/multiplayer/MultiPlayerGameMode.java",
+    r"public boolean continueDestroyBlock\(BlockPos (\w+)",
+    None,
+    template=(
+        "        // Meteor start: modules can cancel the break.\n"
+        "        if (incari.client.modules.MeteorHooks.blockBreak({0})) {{\n"
+        "            return false;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
+installed = [k for k, v in results.items() if v == "installed"]
+failed = [k for k, v in results.items() if v == "failed"]
+print(f"\ninstalled: {', '.join(installed) or 'none'}")
+if failed:
+    print(f"FAILED (skipped): {', '.join(failed)}")
+    print("Nothing is committed. Paste the failure lines and the missing anchors will be adapted.")
+
+if installed:
+    subprocess.run(["git", "add", "-A"], cwd=os.path.join(ROOT, "work/client"), check=True)
+    subprocess.run(
+        ["git", "commit", "-m",
+         "meteor: fire the port's event channels (chat, packets, move, knockback, break)"],
+        cwd=os.path.join(ROOT, "work/client"),
+        check=True,
+    )
+    print("\nCommitted to work/client. Now bake it into patches/:")
+    print("    ./incari rebuild")
+    print("Then commit the regenerated patches/ in the repo and rebuild:")
+    print("    ./gradlew :app-web:teavm -Pteavm.release")
+    sys.exit(0)
+sys.exit(1)

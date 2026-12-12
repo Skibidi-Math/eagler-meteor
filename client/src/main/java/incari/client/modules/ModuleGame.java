@@ -18,6 +18,7 @@ import incari.framework.game.PlayerView;
 import incari.framework.game.ThemeColors;
 import incari.framework.game.UiFont;
 import incari.framework.game.Weather;
+import incari.framework.event.PacketEvent;
 import incari.framework.waypoint.Waypoint;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -61,6 +62,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
+import meteorport.MeteorGame;
+import meteorport.game.EntityView;
+import meteorport.game.SelfView;
+import meteorport.game.WorldView;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -70,10 +75,52 @@ import org.jspecify.annotations.Nullable;
  * Game and render thread; the HUD reads the player a few dozen times a second, so nothing here
  * allocates once an effect's name is known.
  */
-final class ModuleGame implements Game {
+final class ModuleGame implements Game, MeteorGame {
 
     /** Longest-lasting first, as the game's HUD orders them. */
     private static final Comparator<MobEffectInstance> ORDER = Collections.reverseOrder();
+
+    // The Meteor port's facade (docs/meteor/PATCHES.md): the game as the port's modules see it,
+    // over the same client types this class already reads. Game thread.
+    @Override
+    public @Nullable SelfView self() {
+        return MeteorGameViews.self();
+    }
+
+    @Override
+    public @Nullable WorldView worldView() {
+        return MeteorGameViews.worldView();
+    }
+
+    @Override
+    public List<EntityView> entities() {
+        return MeteorGameViews.entities();
+    }
+
+    @Override
+    public @Nullable EntityView entity(int id) {
+        return MeteorGameViews.entity(id);
+    }
+
+    @Override
+    public void sendPacket(PacketEvent packet) {
+        MeteorGameViews.sendPacket(packet);
+    }
+
+    @Override
+    public void sendChat(String message) {
+        MeteorGameViews.sendChat(message);
+    }
+
+    @Override
+    public void disconnect(String reason) {
+        MeteorGameViews.disconnect(reason);
+    }
+
+    @Override
+    public float tickDelta() {
+        return MeteorGameViews.tickDelta();
+    }
 
     /** Made once: {@code values()} copies its array each call. */
     private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();

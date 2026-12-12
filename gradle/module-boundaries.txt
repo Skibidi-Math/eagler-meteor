@@ -13,6 +13,7 @@
 :via                  -
 :mesher               -
 :framework            -
+:meteor               :framework
 :online               :platform-api :framework
 :features:togglesprint :framework
 :features:lowfire :framework
@@ -53,7 +54,7 @@
 :features:schematics :framework
 :features:norender :framework
 :features:fastcrystal :framework
-:client               :platform-api :net :via :mesher :framework :online :features:togglesprint :features:lowfire :features:nohurtcam :features:clearchat :features:armorpotionview :features:customscoreboard :features:waypoints :features:minimap :features:fpsdisplay :features:cps :features:reachdisplay :features:keystrokes :features:coordinates :features:shieldtotem :features:cooldownindicator :features:crosshair :features:freelook :features:zoom :features:saturation :features:weatherchanger :features:lowshield :features:shortitems :features:oldanimations :features:shulkertooltips :features:theme :features:oldtextures :features:blockoutline :features:hitcolor :features:glintcolor :features:hiteffects :features:fullbright :features:customsky :features:hitboxes :features:schematics :features:norender :features:fastcrystal :features:nofog :features:replay :features:motionblur
+:client :features:activemodules :features:aimassist :features:airjump :features:airplace :features:ambience :features:anchor :features:anchoraura :features:antiafk :features:antianchor :features:antianvil :features:antibed :features:antihunger :features:antipacketkick :features:antivoid :features:armorpotionview :features:arrowdodge :features:attributeswap :features:aura-bed :features:autoanvil :features:autoarmor :features:autobreed :features:autobrewer :features:autocity :features:autoclicker :features:autoeat :features:autoexp :features:autofish :features:autogap :features:autojump :features:autolog :features:automend :features:automount :features:autonametag :features:autoreconnect :features:autoreplenish :features:autorespawn :features:autoshearer :features:autosign :features:autosmelter :features:autosurround :features:autotool :features:autototem :features:autotrap :features:autowalk :features:autowasp :features:autoweapon :features:autoweb :features:betterbeacons :features:betterchat :features:bettertab :features:bettertooltips :features:blink :features:blockoutline :features:blur :features:bookbot :features:bossstack :features:bowaimbot :features:bowspam :features:breadcrumbs :features:breakdelay :features:breakindicators :features:buildheight :features:burrow :features:cameratweaks :features:chams :features:chestswap :features:cityesp :features:clearchat :features:clicktp :features:collisions :features:combathud :features:commandhost :features:compasshud :features:cooldownindicator :features:coordinates :features:cps :features:criticals :features:crosshair :features:crystalaura :features:customscoreboard :features:customsky :features:discordpresence :features:echestfarmer :features:elytraboost :features:endermanlook :features:entitycontrol :features:entityowner :features:esp :features:excavator :features:expthrower :features:fakeplayer :features:fastclimb :features:fastcrystal :features:fastuse :features:flamethrower :features:flight :features:fpsdisplay :features:freecam :features:freelook :features:fullbright :features:ghosthand :features:glintcolor :features:guimove :features:handview :features:highjump :features:highwaybuilder :features:hitboxes :features:hitcolor :features:hiteffects :features:holeesp :features:holefiller :features:holehud :features:infinityminer :features:instantrebreak :features:inventoryhud :features:inventorytweaks :features:itemhighlight :features:itemhud :features:itemphysics :features:jesus :features:keystrokes :features:killaura :features:lagnotifier :features:lightoverlay :features:liquidfiller :features:liquidinteract :features:logoutspots :features:longjump :features:lowfire :features:lowshield :features:messageaura :features:middleclickextra :features:minimap :features:moduleinfos :features:motionblur :features:multitask :features:nameprotect :features:nametags :features:nofall :features:nofog :features:noghostblocks :features:nohurtcam :features:nointeract :features:nominingtrace :features:norender :features:norotate :features:noslow :features:nostatuseffects :features:notebot :features:notifier :features:nuker :features:oldanimations :features:oldtextures :features:packetcanceller :features:packetlogger :features:packetmine :features:parkour :features:playermodel :features:playerradar :features:popchams :features:portals :features:potionsaver :features:potiontimers :features:quiver :features:reach :features:reachdisplay :features:replay :features:reversestep :features:rotation :features:safewalk :features:saturation :features:scaffold :features:schematics :features:selftrap :features:selfweb :features:serverspoof :features:shieldtotem :features:shortitems :features:shulkertooltips :features:slippy :features:sneak :features:soundblocker :features:spam :features:spawnproofer :features:speedmine :features:spider :features:sprint :features:stashfinder :features:step :features:storageesp :features:texthud :features:theme :features:timechanger :features:timer :features:togglesprint :features:tracers :features:trail :features:trajectories :features:tridentboost :features:triggerbot :features:tunnelesp :features:veinminer :features:velocity :features:voidesp :features:waypoints :features:weatherchanger :features:xray :features:zoom :framework :mesher :net :online :platform-api :via
 :render-webgl2        :client
 :app-desktop          :client :platform-api :platform-desktop
 :app-web              :client :platform-api :platform-web :web-classlib :render-webgl2 :tools:webbuild :tools:shaders :tools:sprites
@@ -87,3 +88,511 @@
 
 # Planned, each added when it's needed:
 #   :server-plugin      -   (EaglerXServer API only)
+
+// Meteor port modules (docs/meteor/).
+:features:killaura :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:triggerbot :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:aimassist :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:velocity :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:criticals :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autototem :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoweapon :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bowaimbot :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bowspam :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autolog :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoexp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autosurround :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autocity :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autotrap :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:selftrap :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:selfweb :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:holefiller :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:burrow :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antianvil :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antibed :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antianchor :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:aura-bed :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:crystalaura :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:anchoraura :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoanvil :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:quiver :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:arrowdodge :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:attributeswap :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoarmor :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoweb :meteor
+
+
+// Meteor port modules (docs/meteor/).
+:features:airjump :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:anchor :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antivoid :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autojump :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autowalk :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autowasp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:blink :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:clicktp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:elytraboost :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:entitycontrol :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:fastclimb :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:flight :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:guimove :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:highjump :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:jesus :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:longjump :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nofall :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:noslow :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:parkour :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:reversestep :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:safewalk :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:scaffold :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:slippy :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:sneak :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:spider :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:sprint :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:step :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:tridentboost :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:esp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:tracers :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nametags :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:chams :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:xray :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:storageesp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:holeesp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:cityesp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:tunnelesp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:voidesp :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:trajectories :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:breadcrumbs :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:trail :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:breakindicators :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:lightoverlay :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:logoutspots :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:itemhighlight :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:handview :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:entityowner :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bettertab :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bettertooltips :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bossstack :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:timechanger :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:cameratweaks :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:blur :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:itemphysics :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:popchams :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:freecam :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:airplace :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antiafk :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antihunger :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoclicker :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoeat :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autofish :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autogap :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:automend :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoreplenish :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autorespawn :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autotool :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:breakdelay :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:chestswap :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:expthrower :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:fakeplayer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:fastuse :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:ghosthand :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:instantrebreak :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:liquidinteract :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:middleclickextra :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:multitask :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nameprotect :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nointeract :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nominingtrace :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:norotate :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nostatuseffects :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:portals :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:potionsaver :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:reach :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:rotation :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:speedmine :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:ambience :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autobreed :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autobrewer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:automount :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autonametag :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoshearer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autosign :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autosmelter :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:buildheight :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:collisions :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:echestfarmer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:endermanlook :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:excavator :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:flamethrower :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:highwaybuilder :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:infinityminer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:liquidfiller :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:noghostblocks :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:nuker :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:packetmine :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:spawnproofer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:stashfinder :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:timer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:veinminer :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:antipacketkick :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:autoreconnect :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:betterbeacons :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:betterchat :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:bookbot :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:discordpresence :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:inventorytweaks :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:messageaura :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:notebot :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:notifier :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:packetcanceller :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:packetlogger :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:serverspoof :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:soundblocker :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:spam :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:activemodules :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:combathud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:compasshud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:holehud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:inventoryhud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:itemhud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:lagnotifier :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:moduleinfos :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:playermodel :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:playerradar :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:potiontimers :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:texthud :meteor
+
+// Meteor port modules (docs/meteor/).
+:features:commandhost :meteor
