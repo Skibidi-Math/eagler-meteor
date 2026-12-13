@@ -70,15 +70,6 @@ def main():
     surface["MeteorGame"] |= surface.get("Game", set())
     surface["MeteorModule"] |= surface.get("Module", set())
 
-    # meteorport classes that exist (for import checks)
-    existing_types = set(surface.keys()) | {
-        "MeteorCategory", "MeteorModule", "MeteorGame", "SelfView", "WorldView",
-        "BlockStateView", "EntityView", "HitView", "SlotView", "PacketEvent",
-        "PlayerMove", "Knockback", "ChatEvent", "BlockBreak", "Rotations",
-        "InvUtils", "EntityUtils", "DamageUtils", "Utils", "FriendSystem",
-        "RenderUtils", "Command", "Commands",
-    }
-
     call_re = re.compile(r"\b([A-Za-z_]\w*)\s*\.\s*(\w+)\s*\(")
     problems = []
     checked = 0

@@ -148,9 +148,9 @@ results["move"] = install(
     None,
     template=(
         "        // Meteor start: modules drive the local player's step.\n"
-        "        if (incari.client.modules.MeteorHooks.move(this)) {\n"
+        "        if (incari.client.modules.MeteorHooks.move(this)) {{\n"
         "            return;\n"
-        "        }\n"
+        "        }}\n"
         "        // Meteor end"),
 )
 

@@ -15,7 +15,6 @@ and appends registrations to:
 Existing files are never overwritten (except Features.java, which is regenerated).
 """
 import os
-import re
 import sys
 
 ROOT = "/home/z/my-project/work/incari-client"
@@ -332,7 +331,7 @@ def main():
         build_path = os.path.join(folder, "build.gradle.kts")
         if not os.path.exists(build_path):
             with open(build_path, "w") as f:
-                f.write(BUILD_GRADLE.format(id=mod_id, name=cls, description=description))
+                f.write(BUILD_GRADLE.format(name=cls, description=description))
 
         pkg_path = os.path.join(java_dir, "package-info.java")
         if not os.path.exists(pkg_path):
@@ -347,7 +346,7 @@ def main():
                 meteor_path = f"src/main/java/meteordevelopment/meteorclient/systems/hud/elements/{meteor_class}Hud.java"
             with open(readme_path, "w") as f:
                 f.write(README.format(
-                    id=mod_id, name=cls, description=description,
+                    name=cls, description=description,
                     meteor_class=meteor_class, meteor_path=meteor_path,
                     status="Shipped with the port scaffold; see the module's javadoc for behavior parity notes.",
                     test="join the world, enable the module in the menu, and exercise it against a spawned target.",
