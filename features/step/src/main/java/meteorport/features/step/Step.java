@@ -39,17 +39,19 @@ public final class Step extends MeteorModule {
     /** The vanilla jump impulse: enough to land on top of one block. */
     private static final double CLIMB_VELOCITY = 0.42;
 
-    private final FloatSetting height = settings().decimal("height", "Height", 0, 2.5f, 0.25f, 1.25f)
+    private final FloatSetting height = settings()
+            .decimal("height", "Height", 0, 2.5f, 0.25f, 1.25f)
             .describedAs("Step height; the assist scales below one block and holds above it.");
-    private final ChoiceSetting<ActiveWhen> activeWhen = settings().choice(
-            "active-when", "Active when", ActiveWhen.values(), ActiveWhen.Always, value -> switch (value) {
+    private final ChoiceSetting<ActiveWhen> activeWhen = settings()
+            .choice("active-when", "Active when", ActiveWhen.values(), ActiveWhen.Always, value -> switch (value) {
                 case Always -> "Always";
                 case Sneaking -> "Sneaking";
                 case NotSneaking -> "Not sneaking";
             });
-    private final BooleanSetting safeStep = settings().bool("safe-step", "Safe step", false)
-            .describedAs("Doesn't let you step while low on health.");
-    private final IntSetting stepHealth = settings().integer("step-health", "Step health", 1, 36, 5)
+    private final BooleanSetting safeStep =
+            settings().bool("safe-step", "Safe step", false).describedAs("Doesn't let you step while low on health.");
+    private final IntSetting stepHealth = settings()
+            .integer("step-health", "Step health", 1, 36, 5)
             .describedAs("The health you stop being able to step at.");
 
     private boolean forward;
@@ -86,11 +88,12 @@ public final class Step extends MeteorModule {
             return;
         }
         boolean sneaking = sneakHeld || self.sneaking();
-        boolean work = switch (activeWhen.get()) {
-            case Always -> true;
-            case Sneaking -> sneaking;
-            case NotSneaking -> !sneaking;
-        };
+        boolean work =
+                switch (activeWhen.get()) {
+                    case Always -> true;
+                    case Sneaking -> sneaking;
+                    case NotSneaking -> !sneaking;
+                };
         if (!work || (safeStep.get() && self.health() + self.absorption() <= stepHealth.get())) {
             return;
         }

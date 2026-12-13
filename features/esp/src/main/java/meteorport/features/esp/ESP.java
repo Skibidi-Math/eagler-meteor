@@ -3,8 +3,8 @@ package meteorport.features.esp;
 import incari.framework.event.Events;
 import incari.framework.hud.WorldCanvas;
 import incari.framework.setting.BooleanSetting;
-import incari.framework.setting.ColorSetting;
 import incari.framework.setting.ChoiceSetting;
+import incari.framework.setting.ColorSetting;
 import incari.framework.setting.FloatSetting;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
@@ -38,25 +38,29 @@ public final class ESP extends MeteorModule {
         Sides
     }
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 256, 1, 64)
-            .describedAs("How far away a drawn entity may be.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 256, 1, 64).describedAs("How far away a drawn entity may be.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", false);
     private final BooleanSetting others = settings().bool("others", "Other living things", false);
-    private final ChoiceSetting<ShapeMode> shape = settings().choice(
-            "shape-mode", "Shape mode", ShapeMode.values(), ShapeMode.Both, mode -> switch (mode) {
+    private final ChoiceSetting<ShapeMode> shape = settings()
+            .choice("shape-mode", "Shape mode", ShapeMode.values(), ShapeMode.Both, mode -> switch (mode) {
                 case Both -> "Both";
                 case Lines -> "Lines";
                 case Sides -> "Sides";
             });
     private final FloatSetting fillOpacity = settings().decimal("fill-opacity", "Fill opacity", 0, 1, 0.05f, 0.3f);
-    private final FloatSetting fadeDistance = settings().decimal("fade-distance", "Fade distance", 0, 12, 0.5f, 3)
+    private final FloatSetting fadeDistance = settings()
+            .decimal("fade-distance", "Fade distance", 0, 12, 0.5f, 3)
             .describedAs("The distance from the camera where the color begins to fade.");
 
-    private final ColorSetting playersColor = settings().add(new ColorSetting("players-color", "Players", 0xFFFFFFFF, true));
-    private final ColorSetting animalsColor = settings().add(new ColorSetting("animals-color", "Animals", 0x19FF19, true));
-    private final ColorSetting monstersColor = settings().add(new ColorSetting("monsters-color", "Monsters", 0xFF1919, true));
+    private final ColorSetting playersColor =
+            settings().add(new ColorSetting("players-color", "Players", 0xFFFFFFFF, true));
+    private final ColorSetting animalsColor =
+            settings().add(new ColorSetting("animals-color", "Animals", 0x19FF19, true));
+    private final ColorSetting monstersColor =
+            settings().add(new ColorSetting("monsters-color", "Monsters", 0xFF1919, true));
     private final ColorSetting othersColor = settings().add(new ColorSetting("others-color", "Other", 0xAFAFAF, true));
 
     public ESP() {

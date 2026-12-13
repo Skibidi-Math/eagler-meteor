@@ -27,8 +27,10 @@ public final class Sneak extends MeteorModule {
         Packet
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Vanilla, value -> switch (value) {
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Vanilla, value -> switch (value) {
                 case Vanilla -> "Vanilla";
                 case Packet -> "Packet";
             });

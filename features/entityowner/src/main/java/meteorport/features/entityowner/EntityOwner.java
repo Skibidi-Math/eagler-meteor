@@ -28,11 +28,17 @@ import meteorport.util.RenderUtils;
  */
 public final class EntityOwner extends MeteorModule {
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 64, 1, 16)
-            .describedAs("How far away a marked animal may be.");
-    private final FloatSetting scale = settings().decimal("scale", "Scale", 0.1f, 3, 0.1f, 1)
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 64, 1, 16).describedAs("How far away a marked animal may be.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting scale = settings()
+            .decimal("scale", "Scale", 0.1f, 3, 0.1f, 1)
             .describedAs("How big the owner's name will draw once the name hook lands.");
-    private final FloatSetting markerAlpha = settings().decimal("marker-alpha", "Marker alpha", 0, 1, 0.1f, 0.5f)
+
+    private final FloatSetting markerAlpha = settings()
+            .decimal("marker-alpha", "Marker alpha", 0, 1, 0.1f, 0.5f)
             .describedAs("How strong the stand-in marker draws.");
 
     private static final int MARKER = 0x9D7BFF;
@@ -67,15 +73,29 @@ public final class EntityOwner extends MeteorModule {
         int argb = RenderUtils.withAlpha(MARKER, (int) (markerAlpha.get() * 255));
         double half = 0.25;
         double y = target.y() + target.eyeHeight() + 0.4;
-        RenderUtils.box(canvas, target.x() - half, y, target.z() - half,
-                target.x() + half, y + 0.25, target.z() + half, argb, 0);
+        RenderUtils.box(
+                canvas,
+                target.x() - half,
+                y,
+                target.z() - half,
+                target.x() + half,
+                y + 0.25,
+                target.z() + half,
+                argb,
+                0);
     }
 
     /** Whether the type is one of the tameable families, by id. */
     private static boolean tameable(EntityView entity) {
         String type = entity.type();
-        return type.endsWith("wolf") || type.endsWith("cat") || type.endsWith("parrot")
-                || type.endsWith("horse") || type.endsWith("donkey") || type.endsWith("mule")
-                || type.endsWith("llama") || type.endsWith("camel") || type.endsWith("fox");
+        return type.endsWith("wolf")
+                || type.endsWith("cat")
+                || type.endsWith("parrot")
+                || type.endsWith("horse")
+                || type.endsWith("donkey")
+                || type.endsWith("mule")
+                || type.endsWith("llama")
+                || type.endsWith("camel")
+                || type.endsWith("fox");
     }
 }

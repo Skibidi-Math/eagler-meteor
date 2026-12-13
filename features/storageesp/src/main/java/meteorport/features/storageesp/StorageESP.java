@@ -33,14 +33,17 @@ public final class StorageESP extends MeteorModule {
 
     /** Containers found in the last scan. */
     private final int[] xs = new int[1024];
+
     private final int[] ys = new int[1024];
     private final int[] zs = new int[1024];
     /** The family of the container at the same index: 0 chest, 1 trapped, 2 shulker, 3 ender, 4 other. */
     private final byte[] families = new byte[1024];
+
     private int found;
     private int cooldown;
 
-    private final IntSetting scanRadius = settings().integer("scan-radius", "Scan radius", 1, 32, 12)
+    private final IntSetting scanRadius = settings()
+            .integer("scan-radius", "Scan radius", 1, 32, 12)
             .describedAs("How many blocks around you are searched.");
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 100, 10);
     private final IntSetting verticalRange = settings().integer("vertical-range", "Vertical range", 1, 16, 4);
@@ -50,13 +53,17 @@ public final class StorageESP extends MeteorModule {
     private final BooleanSetting enderChests = settings().bool("ender-chests", "Ender chests", true);
     private final BooleanSetting others = settings().bool("others", "Furnaces and other", true);
     private final BooleanSetting tracers = settings().bool("tracers", "Tracers", false);
-    private final FloatSetting fadeDistance = settings().decimal("fade-distance", "Fade distance", 0, 32, 1, 12)
+    private final FloatSetting fadeDistance = settings()
+            .decimal("fade-distance", "Fade distance", 0, 32, 1, 12)
             .describedAs("Where the outline begins to fade with distance.");
 
     private final ColorSetting chestColor = settings().add(new ColorSetting("chest-color", "Chests", 0xFFA000, true));
-    private final ColorSetting trappedColor = settings().add(new ColorSetting("trapped-color", "Trapped chests", 0xFF0000, true));
-    private final ColorSetting shulkerColor = settings().add(new ColorSetting("shulker-color", "Shulkers", 0xFFA000, true));
-    private final ColorSetting enderColor = settings().add(new ColorSetting("ender-color", "Ender chests", 0x7800FF, true));
+    private final ColorSetting trappedColor =
+            settings().add(new ColorSetting("trapped-color", "Trapped chests", 0xFF0000, true));
+    private final ColorSetting shulkerColor =
+            settings().add(new ColorSetting("shulker-color", "Shulkers", 0xFFA000, true));
+    private final ColorSetting enderColor =
+            settings().add(new ColorSetting("ender-color", "Ender chests", 0x7800FF, true));
     private final ColorSetting otherColor = settings().add(new ColorSetting("other-color", "Other", 0x8C8C8C, true));
 
     public StorageESP() {
@@ -126,9 +133,15 @@ public final class StorageESP extends MeteorModule {
         if (id.endsWith("chest")) return chests.get() ? (byte) 0 : -1;
         if (id.endsWith("shulker_box")) return shulkers.get() ? (byte) 2 : -1;
         if (id.endsWith("ender_chest")) return enderChests.get() ? (byte) 3 : -1;
-        if (id.contains("furnace") || id.contains("hopper") || id.contains("dispenser")
-                || id.contains("dropper") || id.contains("barrel") || id.contains("brewing")
-                || id.contains("crafter") || id.contains("decorated_pot") || id.contains("bookshelf")) {
+        if (id.contains("furnace")
+                || id.contains("hopper")
+                || id.contains("dispenser")
+                || id.contains("dropper")
+                || id.contains("barrel")
+                || id.contains("brewing")
+                || id.contains("crafter")
+                || id.contains("decorated_pot")
+                || id.contains("bookshelf")) {
             return others.get() ? (byte) 4 : -1;
         }
         return -1;
@@ -147,10 +160,9 @@ public final class StorageESP extends MeteorModule {
             int x = xs[i];
             int y = ys[i];
             int z = zs[i];
-            double distance = Math.sqrt(
-                    (x + 0.5 - cameraX) * (x + 0.5 - cameraX)
-                            + (y + 0.5 - cameraY) * (y + 0.5 - cameraY)
-                            + (z + 0.5 - cameraZ) * (z + 0.5 - cameraZ));
+            double distance = Math.sqrt((x + 0.5 - cameraX) * (x + 0.5 - cameraX)
+                    + (y + 0.5 - cameraY) * (y + 0.5 - cameraY)
+                    + (z + 0.5 - cameraZ) * (z + 0.5 - cameraZ));
             int alpha = fade <= 0 || distance >= fade ? 255 : Math.max(16, (int) (distance / fade * 255));
             int argb = RenderUtils.withAlpha(color(families[i]), alpha);
             RenderUtils.box(canvas, x, y, z, x + 1, y + 1, z + 1, argb, 0);

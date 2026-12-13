@@ -1,9 +1,9 @@
 package meteorport.features.xray;
 
 import incari.framework.event.Events;
-import incari.framework.hud.WorldCanvas;
-import incari.framework.hud.BlockGhosts;
 import incari.framework.game.Blocks;
+import incari.framework.hud.BlockGhosts;
+import incari.framework.hud.WorldCanvas;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.IntSetting;
 import java.util.HashMap;
@@ -31,11 +31,12 @@ import meteorport.game.WorldView;
  */
 public final class Xray extends MeteorModule implements BlockGhosts {
 
-    private final IntSetting radius = settings().integer("radius", "Radius", 8, 48, 24)
+    private final IntSetting radius = settings()
+            .integer("radius", "Radius", 8, 48, 24)
             .describedAs("How many blocks around you are searched and ghosted.");
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 100, 20);
-    private final IntSetting alpha = settings().integer("opacity", "Opacity", 10, 255, 200)
-            .describedAs("How see-through the ore ghosts are.");
+    private final IntSetting alpha =
+            settings().integer("opacity", "Opacity", 10, 255, 200).describedAs("How see-through the ore ghosts are.");
 
     private final BooleanSetting coal = settings().bool("coal", "Coal", true);
     private final BooleanSetting copper = settings().bool("copper", "Copper", true);
@@ -51,11 +52,13 @@ public final class Xray extends MeteorModule implements BlockGhosts {
 
     /** Ore block ids resolved into the game's state numbers, filled on demand at mesh time. */
     private final HashMap<String, Integer> palette = new HashMap<>();
+
     private int cooldown;
     /** Bumped whenever the ores in the region change: the ghosts' mesh revision. */
     private long revision;
     /** The last scan's checksum and whether it found anything, to notice changes. */
     private long lastCheck = Long.MIN_VALUE;
+
     private boolean lastFound;
     /** The radius the region was built with, read by the renderer between ticks. */
     private int regionRadius = 24;

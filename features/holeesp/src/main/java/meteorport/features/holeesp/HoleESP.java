@@ -33,6 +33,7 @@ public final class HoleESP extends MeteorModule {
 
     /** Holes found in the last scan, one cell per entry (a double is two entries). */
     private final int[] xs = new int[512];
+
     private final int[] ys = new int[512];
     private final int[] zs = new int[512];
     private final byte[] types = new byte[512];
@@ -41,21 +42,26 @@ public final class HoleESP extends MeteorModule {
 
     /** The cell classes, as the scan records them. */
     private static final byte TYPE_BEDROCK = 0;
+
     private static final byte TYPE_OBSIDIAN = 1;
     private static final byte TYPE_MIXED = 2;
 
-    private final IntSetting horizontalRadius = settings().integer("horizontal-radius", "Horizontal radius", 0, 32, 10)
+    private final IntSetting horizontalRadius = settings()
+            .integer("horizontal-radius", "Horizontal radius", 0, 32, 10)
             .describedAs("How many blocks around you are searched.");
     private final IntSetting verticalRadius = settings().integer("vertical-radius", "Vertical radius", 0, 32, 5);
-    private final IntSetting minHeight = settings().integer("min-height", "Min height", 1, 8, 3)
+    private final IntSetting minHeight = settings()
+            .integer("min-height", "Min height", 1, 8, 3)
             .describedAs("How many cells of air above a hole must hold.");
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 40, 10);
-    private final BooleanSetting doubles = settings().bool("doubles", "Doubles", true)
-            .describedAs("Highlights two-cell holes you can stand across.");
+    private final BooleanSetting doubles =
+            settings().bool("doubles", "Doubles", true).describedAs("Highlights two-cell holes you can stand across.");
     private final BooleanSetting ignoreOwn = settings().bool("ignore-own", "Ignore own", false);
 
-    private final ColorSetting bedrockColor = settings().add(new ColorSetting("bedrock-color", "Bedrock", 0x64FF00, true));
-    private final ColorSetting obsidianColor = settings().add(new ColorSetting("obsidian-color", "Obsidian", 0xFF0000, true));
+    private final ColorSetting bedrockColor =
+            settings().add(new ColorSetting("bedrock-color", "Bedrock", 0x64FF00, true));
+    private final ColorSetting obsidianColor =
+            settings().add(new ColorSetting("obsidian-color", "Obsidian", 0xFF0000, true));
     private final ColorSetting mixedColor = settings().add(new ColorSetting("mixed-color", "Mixed", 0xFF7F00, true));
 
     public HoleESP() {
@@ -131,8 +137,10 @@ public final class HoleESP extends MeteorModule {
 
     /** Whether all four sides of the cell are solid full cubes: a single hole. */
     private boolean walled(WorldView world, int x, int y, int z) {
-        return fullCube(world, x - 1, y, z) && fullCube(world, x + 1, y, z)
-                && fullCube(world, x, y, z - 1) && fullCube(world, x, y, z + 1);
+        return fullCube(world, x - 1, y, z)
+                && fullCube(world, x + 1, y, z)
+                && fullCube(world, x, y, z - 1)
+                && fullCube(world, x, y, z + 1);
     }
 
     /**
@@ -144,13 +152,21 @@ public final class HoleESP extends MeteorModule {
             return;
         }
         if (x < px) {
-            if (!fullCube(world, x - 1, y, z) || !fullCube(world, x, y, z - 1) || !fullCube(world, x, y, z + 1)
-                    || !fullCube(world, px + 1, y, pz) || !fullCube(world, px, y, pz - 1) || !fullCube(world, px, y, pz + 1)) {
+            if (!fullCube(world, x - 1, y, z)
+                    || !fullCube(world, x, y, z - 1)
+                    || !fullCube(world, x, y, z + 1)
+                    || !fullCube(world, px + 1, y, pz)
+                    || !fullCube(world, px, y, pz - 1)
+                    || !fullCube(world, px, y, pz + 1)) {
                 return;
             }
         } else {
-            if (!fullCube(world, x, y, z - 1) || !fullCube(world, x - 1, y, z) || !fullCube(world, x + 1, y, z)
-                    || !fullCube(world, px, y, pz + 1) || !fullCube(world, px - 1, y, pz) || !fullCube(world, px + 1, y, pz)) {
+            if (!fullCube(world, x, y, z - 1)
+                    || !fullCube(world, x - 1, y, z)
+                    || !fullCube(world, x + 1, y, z)
+                    || !fullCube(world, px, y, pz + 1)
+                    || !fullCube(world, px - 1, y, pz)
+                    || !fullCube(world, px + 1, y, pz)) {
                 return;
             }
         }
@@ -215,8 +231,16 @@ public final class HoleESP extends MeteorModule {
         }
         for (int i = 0; i < found; i++) {
             int rgb = color(types[i]);
-            RenderUtils.box(canvas, xs[i], ys[i], zs[i], xs[i] + 1, ys[i] + 1, zs[i] + 1,
-                    RenderUtils.withAlpha(rgb, 200), RenderUtils.withAlpha(rgb, 100));
+            RenderUtils.box(
+                    canvas,
+                    xs[i],
+                    ys[i],
+                    zs[i],
+                    xs[i] + 1,
+                    ys[i] + 1,
+                    zs[i] + 1,
+                    RenderUtils.withAlpha(rgb, 200),
+                    RenderUtils.withAlpha(rgb, 100));
         }
     }
 

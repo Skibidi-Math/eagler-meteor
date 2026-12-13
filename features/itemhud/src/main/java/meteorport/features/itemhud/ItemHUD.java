@@ -1,11 +1,11 @@
 package meteorport.features.itemhud;
 
 import incari.framework.game.ItemView;
+import incari.framework.game.PlayerView;
 import incari.framework.hud.Anchor;
 import incari.framework.hud.HudCanvas;
 import incari.framework.hud.HudElement;
 import incari.framework.hud.Tone;
-import incari.framework.game.PlayerView;
 import incari.framework.setting.StringSetting;
 import meteorport.MeteorCategory;
 import meteorport.MeteorModule;
@@ -21,8 +21,8 @@ import meteorport.MeteorModule;
  */
 public final class ItemHUD extends MeteorModule {
 
-    private final StringSetting item = settings().add(new StringSetting(
-            "item", "Item", "minecraft:totem_of_undying"))
+    private final StringSetting item = settings()
+            .add(new StringSetting("item", "Item", "minecraft:totem_of_undying"))
             .describedAs("The item id to count; edit through the profile config until text settings render.");
 
     private String cachedId = "";

@@ -24,12 +24,14 @@ import meteorport.game.WorldView;
  */
 public final class Notebot extends MeteorModule {
 
-    private final BooleanSetting poly = settings().bool("poly", "Polyphonic", false)
+    private final BooleanSetting poly = settings()
+            .bool("poly", "Polyphonic", false)
             .describedAs("Presses several blocks per tick when the song needs it; needs the note read (P-27).");
-    private final IntSetting pressDelay = settings().integer("press-delay", "Press delay (ticks)", 0, 20, 2)
+    private final IntSetting pressDelay = settings()
+            .integer("press-delay", "Press delay (ticks)", 0, 20, 2)
             .describedAs("Ticks between pressing the same block again.");
-    private final IntSetting range = settings().integer("range", "Range", 1, 6, 4)
-            .describedAs("How far away note blocks count.");
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 6, 4).describedAs("How far away note blocks count.");
 
     private boolean warnedEmpty;
 
@@ -70,8 +72,10 @@ public final class Notebot extends MeteorModule {
         }
         if (found > 0 && !warnedEmpty) {
             warnedEmpty = true;
-            info("Found " + found + " note blocks in range; their pitches need the note read (P-27), so nothing plays yet. "
-                    + "Profile: " + (poly.get() ? "polyphonic, " : "monophonic, ") + "press delay " + pressDelay.get() + ".");
+            info("Found " + found
+                    + " note blocks in range; their pitches need the note read (P-27), so nothing plays yet. "
+                    + "Profile: " + (poly.get() ? "polyphonic, " : "monophonic, ") + "press delay " + pressDelay.get()
+                    + ".");
         }
     }
 }

@@ -30,13 +30,16 @@ public final class Breadcrumbs extends MeteorModule {
 
     /** The ring of points, three doubles a point, oldest first while {@code count} fills. */
     private final double[] points = new double[MAX_SECTIONS * 3];
+
     private int head;
     private int count;
     private String lastDimension = "";
 
-    private final IntSetting maxSections = settings().integer("max-sections", "Max sections", 1, MAX_SECTIONS, 1000)
+    private final IntSetting maxSections = settings()
+            .integer("max-sections", "Max sections", 1, MAX_SECTIONS, 1000)
             .describedAs("How many sections of the trail are kept.");
-    private final FloatSetting sectionLength = settings().decimal("section-length", "Section length", 0, 1, 0.1f, 0.5f)
+    private final FloatSetting sectionLength = settings()
+            .decimal("section-length", "Section length", 0, 1, 0.1f, 0.5f)
             .describedAs("How far you move before the next point is taken.");
     private final ColorSetting color = settings().add(new ColorSetting("color", "Color", 0xE11919, true));
 

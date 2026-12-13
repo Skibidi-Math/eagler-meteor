@@ -30,12 +30,12 @@ public final class AutoShearer extends MeteorModule {
     private static final String SHEARS = "minecraft:shears";
     private static final String SHEEP = "minecraft:sheep";
 
-    private final IntSetting distance = settings().integer("distance", "Distance", 1, 6, 5)
-            .describedAs("How far away a sheep may be.");
-    private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", false)
-            .describedAs("Skips shears one hit from breaking.");
-    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true)
-            .describedAs("Turns toward the sheep being sheared.");
+    private final IntSetting distance =
+            settings().integer("distance", "Distance", 1, 6, 5).describedAs("How far away a sheep may be.");
+    private final BooleanSetting antiBreak =
+            settings().bool("anti-break", "Anti break", false).describedAs("Skips shears one hit from breaking.");
+    private final BooleanSetting rotate =
+            settings().bool("rotate", "Rotate", true).describedAs("Turns toward the sheep being sheared.");
 
     public AutoShearer() {
         super("autoshearer", "Auto Shearer", "Automatically shears sheep.", MeteorCategory.WORLD);
@@ -58,7 +58,9 @@ public final class AutoShearer extends MeteorModule {
             return;
         }
 
-        List<EntityView> sheep = EntityUtils.targets(game, distance.get(),
+        List<EntityView> sheep = EntityUtils.targets(
+                game,
+                distance.get(),
                 entity -> entity.isLiving() && !entity.dead() && entity.type().equals(SHEEP));
         for (EntityView target : sheep) {
             InvUtils.select(self, shearSlot);

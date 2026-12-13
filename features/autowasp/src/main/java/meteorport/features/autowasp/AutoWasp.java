@@ -41,28 +41,41 @@ public final class AutoWasp extends MeteorModule {
 
     private static final String ELYTRA = "minecraft:elytra";
 
-    private final FloatSetting horizontalSpeed = settings().decimal("horizontal-speed", "Horizontal speed", 0, 10, 0.1f, 2.0f)
+    private final FloatSetting horizontalSpeed = settings()
+            .decimal("horizontal-speed", "Horizontal speed", 0, 10, 0.1f, 2.0f)
             .describedAs("Horizontal elytra speed, blocks per tick.");
-    private final FloatSetting verticalSpeed = settings().decimal("vertical-speed", "Vertical speed", 0, 10, 0.1f, 3.0f)
+    private final FloatSetting verticalSpeed = settings()
+            .decimal("vertical-speed", "Vertical speed", 0, 10, 0.1f, 3.0f)
             .describedAs("Vertical elytra speed, blocks per tick.");
-    private final BooleanSetting avoidLanding = settings().bool("avoid-landing", "Avoid landing", true)
+    private final BooleanSetting avoidLanding = settings()
+            .bool("avoid-landing", "Avoid landing", true)
             .describedAs("Tries to avoid landing if your target is on the ground.");
-    private final BooleanSetting predictMovement = settings().bool("predict-movement", "Predict movement", true)
+    private final BooleanSetting predictMovement = settings()
+            .bool("predict-movement", "Predict movement", true)
             .describedAs("Aims where the target is going, not where they are.");
-    private final BooleanSetting onlyFriends = settings().bool("only-friends", "Only friends", false)
+    private final BooleanSetting onlyFriends = settings()
+            .bool("only-friends", "Only friends", false)
             .describedAs("Only follows players on your friends list.");
-    private final FloatSetting offsetX = settings().decimal("offset-x", "Offset X", -5, 5, 0.1f, 0)
+    private final FloatSetting offsetX = settings()
+            .decimal("offset-x", "Offset X", -5, 5, 0.1f, 0)
             .describedAs("How far to hover from the target, along X.");
-    private final FloatSetting offsetY = settings().decimal("offset-y", "Offset Y", -5, 5, 0.1f, 0)
+    private final FloatSetting offsetY = settings()
+            .decimal("offset-y", "Offset Y", -5, 5, 0.1f, 0)
             .describedAs("How far to hover from the target, along Y.");
-    private final FloatSetting offsetZ = settings().decimal("offset-z", "Offset Z", -5, 5, 0.1f, 0)
+    private final FloatSetting offsetZ = settings()
+            .decimal("offset-z", "Offset Z", -5, 5, 0.1f, 0)
             .describedAs("How far to hover from the target, along Z.");
-    private final ChoiceSetting<Action> action = settings().choice(
-            "action-on-target-loss", "Action on target loss", Action.values(), Action.Toggle, value -> switch (value) {
-                case Toggle -> "Toggle module";
-                case ChooseNewTarget -> "Choose new target";
-                case Disconnect -> "Disconnect";
-            });
+    private final ChoiceSetting<Action> action = settings()
+            .choice(
+                    "action-on-target-loss",
+                    "Action on target loss",
+                    Action.values(),
+                    Action.Toggle,
+                    value -> switch (value) {
+                        case Toggle -> "Toggle module";
+                        case ChooseNewTarget -> "Choose new target";
+                        case Disconnect -> "Disconnect";
+                    });
 
     private int targetId = -1;
     private int jumpTimer;
@@ -160,7 +173,9 @@ public final class AutoWasp extends MeteorModule {
             return null;
         }
         EntityView entity = game.entity(targetId);
-        if (entity == null || entity.dead() || entity.health() <= 0
+        if (entity == null
+                || entity.dead()
+                || entity.health() <= 0
                 || entity.distanceTo(self.x(), self.y(), self.z()) <= 0.5) {
             return null;
         }

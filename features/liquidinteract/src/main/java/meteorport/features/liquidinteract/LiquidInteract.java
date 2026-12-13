@@ -29,11 +29,13 @@ public final class LiquidInteract extends MeteorModule {
 
     private static final float RANGE = 4.5f;
 
-    private final BooleanSetting render = settings().bool("render", "Render", true)
+    private final BooleanSetting render = settings()
+            .bool("render", "Render", true)
             .describedAs("Draws a box over the liquid cell a click would target.");
 
     /** The liquid cell found this tick, or a null face when there is none. */
     private int targetX;
+
     private int targetY;
     private int targetZ;
     private String targetFace = "";
@@ -111,8 +113,8 @@ public final class LiquidInteract extends MeteorModule {
         if (!render.get() || targetFace.isEmpty()) {
             return;
         }
-        RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                0x80CC0000, 0x14CC0000);
+        RenderUtils.box(
+                canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1, 0x80CC0000, 0x14CC0000);
     }
 
     private void onClick(int button) {

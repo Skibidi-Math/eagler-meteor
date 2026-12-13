@@ -8,6 +8,7 @@ import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.BlockStateView;
+import meteorport.game.HitView;
 import meteorport.game.SelfView;
 import meteorport.game.WorldView;
 import meteorport.util.InvUtils;
@@ -34,12 +35,15 @@ public final class EChestFarmer extends MeteorModule {
     private static final String ENDER_CHEST = "minecraft:ender_chest";
     private static final String OBSIDIAN = "minecraft:obsidian";
 
-    private final BooleanSetting selfToggle = settings().bool("self-toggle", "Self toggle", false)
+    private final BooleanSetting selfToggle = settings()
+            .bool("self-toggle", "Self toggle", false)
             .describedAs("Turns the module off once the obsidian target is reached.");
-    private final BooleanSetting ignoreExisting = settings().bool("ignore-existing", "Ignore existing", true)
+    private final BooleanSetting ignoreExisting = settings()
+            .bool("ignore-existing", "Ignore existing", true)
             .describedAs("Counts only the obsidian mined since the module started.")
             .visibleWhen(selfToggle::get);
-    private final IntSetting amount = settings().integer("amount", "Amount", 8, 512, 64)
+    private final IntSetting amount = settings()
+            .integer("amount", "Amount", 8, 512, 64)
             .describedAs("How much obsidian to farm before stopping.")
             .visibleWhen(selfToggle::get);
 
@@ -50,7 +54,11 @@ public final class EChestFarmer extends MeteorModule {
     private int startCount;
 
     public EChestFarmer() {
-        super("echestfarmer", "Ender Chest Farmer", "Places and breaks ender chests to farm obsidian.", MeteorCategory.WORLD);
+        super(
+                "echestfarmer",
+                "Ender Chest Farmer",
+                "Places and breaks ender chests to farm obsidian.",
+                MeteorCategory.WORLD);
         tickEveryTick();
         on(Events.WORLD, this::onWorldRender);
     }
@@ -65,8 +73,16 @@ public final class EChestFarmer extends MeteorModule {
         if (!hasTarget) {
             return;
         }
-        RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                RenderUtils.withAlpha(0xCC0000, 50), RenderUtils.withAlpha(0xCC0000, 255));
+        RenderUtils.box(
+                canvas,
+                targetX,
+                targetY,
+                targetZ,
+                targetX + 1,
+                targetY + 1,
+                targetZ + 1,
+                RenderUtils.withAlpha(0xCC0000, 50),
+                RenderUtils.withAlpha(0xCC0000, 255));
     }
 
     @Override
@@ -82,7 +98,8 @@ public final class EChestFarmer extends MeteorModule {
         }
 
         if (selfToggle.get()) {
-            int obsidian = ignoreExisting.get() ? carriedObsidian(self) - Math.max(0, startCount) : carriedObsidian(self);
+            int obsidian =
+                    ignoreExisting.get() ? carriedObsidian(self) - Math.max(0, startCount) : carriedObsidian(self);
             if (startCount < 0) {
                 startCount = carriedObsidian(self);
             }

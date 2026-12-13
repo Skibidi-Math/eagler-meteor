@@ -37,11 +37,13 @@ public final class AirPlace extends MeteorModule {
     private final ColorSetting sideColor = settings().color("side-color", "Side color", 0xCC0000);
     private final ColorSetting lineColor = settings().color("line-color", "Line color", 0xCC0000);
     private final BooleanSetting customRange = settings().bool("custom-range", "Custom range", false);
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 5)
+    private final FloatSetting range = settings()
+            .decimal("range", "Range", 0, 6, 0.1f, 5)
             .describedAs("How far the placement ray reaches past the crosshair.");
 
     /** The block the placement ray met, and the face to place against; empty when idle. */
     private int targetX;
+
     private int targetY;
     private int targetZ;
     private String targetFace = "";
@@ -128,8 +130,16 @@ public final class AirPlace extends MeteorModule {
         if (neighbour == null || !neighbour.isReplaceable()) {
             return;
         }
-        RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                lineColor.get(), RenderUtils.withAlpha(sideColor.get(), 10));
+        RenderUtils.box(
+                canvas,
+                targetX,
+                targetY,
+                targetZ,
+                targetX + 1,
+                targetY + 1,
+                targetZ + 1,
+                lineColor.get(),
+                RenderUtils.withAlpha(sideColor.get(), 10));
     }
 
     /** The cell a placement against the target's face would fill, or null off world. */

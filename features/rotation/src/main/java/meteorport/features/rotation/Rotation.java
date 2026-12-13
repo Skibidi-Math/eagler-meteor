@@ -25,26 +25,30 @@ import meteorport.util.Rotations;
 public final class Rotation extends MeteorModule {
 
     private enum LockMode {
-        None, Smart, Simple
+        None,
+        Smart,
+        Simple
     }
 
-    private final ChoiceSetting<LockMode> yawLockMode = settings().choice(
-            "yaw-lock-mode", "Yaw lock mode", LockMode.values(), LockMode.Simple, mode -> switch (mode) {
+    private final ChoiceSetting<LockMode> yawLockMode = settings()
+            .choice("yaw-lock-mode", "Yaw lock mode", LockMode.values(), LockMode.Simple, mode -> switch (mode) {
                 case None -> "None";
                 case Smart -> "Smart";
                 case Simple -> "Simple";
             });
     private final FloatSetting yawAngle = settings().decimal("yaw-angle", "Yaw angle", 0, 360, 1, 0);
-    private final ChoiceSetting<LockMode> pitchLockMode = settings().choice(
-            "pitch-lock-mode", "Pitch lock mode", LockMode.values(), LockMode.Simple, mode -> switch (mode) {
+    private final ChoiceSetting<LockMode> pitchLockMode = settings()
+            .choice("pitch-lock-mode", "Pitch lock mode", LockMode.values(), LockMode.Simple, mode -> switch (mode) {
                 case None -> "None";
                 case Smart -> "Smart";
                 case Simple -> "Simple";
             });
     private final FloatSetting pitchAngle = settings().decimal("pitch-angle", "Pitch angle", -90, 90, 1, 0);
-    private final BooleanSetting hold = settings().bool("hold", "Hold", false)
+    private final BooleanSetting hold = settings()
+            .bool("hold", "Hold", false)
             .describedAs("Locks through the server-side rotation queue instead of your view.");
-    private final IntSetting priority = settings().integer("priority", "Priority", 1, 3, 2)
+    private final IntSetting priority = settings()
+            .integer("priority", "Priority", 1, 3, 2)
             .describedAs("The queue priority while holding; 3 beats every other module.");
 
     public Rotation() {
@@ -68,16 +72,18 @@ public final class Rotation extends MeteorModule {
             return;
         }
 
-        float yaw = switch (yawLockMode.get()) {
-            case None -> self.yaw();
-            case Simple -> yawAngle.get() % 360.0f;
-            case Smart -> Math.round((self.yaw() + 1.0f) / 45.0f) * 45.0f;
-        };
-        float pitch = switch (pitchLockMode.get()) {
-            case None -> self.pitch();
-            case Simple -> pitchAngle.get();
-            case Smart -> Math.round((self.pitch() + 1.0f) / 30.0f) * 30.0f;
-        };
+        float yaw =
+                switch (yawLockMode.get()) {
+                    case None -> self.yaw();
+                    case Simple -> yawAngle.get() % 360.0f;
+                    case Smart -> Math.round((self.yaw() + 1.0f) / 45.0f) * 45.0f;
+                };
+        float pitch =
+                switch (pitchLockMode.get()) {
+                    case None -> self.pitch();
+                    case Simple -> pitchAngle.get();
+                    case Smart -> Math.round((self.pitch() + 1.0f) / 30.0f) * 30.0f;
+                };
         if (yaw == self.yaw() && pitch == self.pitch()) {
             return;
         }

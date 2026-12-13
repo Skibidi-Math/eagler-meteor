@@ -38,13 +38,15 @@ public final class Trail extends MeteorModule {
 
     /** The ring of points, three doubles a point. */
     private final double[] points = new double[MAX_POINTS * 3];
+
     private int head;
     private int count;
     private int trackedId = -1;
 
-    private final IntSetting length = settings().integer("length", "Length", 8, MAX_POINTS, 128)
-            .describedAs("How many points the trail keeps.");
-    private final FloatSetting range = settings().decimal("acquire-range", "Acquire range", 0, 16, 0.5f, 8)
+    private final IntSetting length =
+            settings().integer("length", "Length", 8, MAX_POINTS, 128).describedAs("How many points the trail keeps.");
+    private final FloatSetting range = settings()
+            .decimal("acquire-range", "Acquire range", 0, 16, 0.5f, 8)
             .describedAs("How close a fresh projectile must appear to be taken as yours.");
     private final BooleanSetting pause = settings().bool("pause-when-stationary", "Pause when stationary", true);
     private final ColorSetting color = settings().add(new ColorSetting("color", "Color", 0xE1E1E1, true));

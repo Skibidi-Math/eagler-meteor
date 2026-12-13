@@ -26,7 +26,8 @@ public final class PotionTimers extends MeteorModule {
     private static final int PAD_X = 4;
     private static final int PAD_Y = 3;
 
-    private final BooleanSetting showAmplifier = settings().bool("show-amplifier", "Amplifier", true)
+    private final BooleanSetting showAmplifier = settings()
+            .bool("show-amplifier", "Amplifier", true)
             .describedAs("Shows the level as a roman numeral beside the name.");
 
     private final List<String> names = new ArrayList<>(MAX_EFFECTS);

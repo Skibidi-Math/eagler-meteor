@@ -26,9 +26,11 @@ public final class ActiveModules extends MeteorModule {
     private static final int PAD_X = 4;
     private static final int PAD_Y = 3;
 
-    private final BooleanSetting biggest = settings().bool("biggest", "Biggest", true)
-            .describedAs("Sorts longest name first, Meteor's default.");
+    private final BooleanSetting alphabetical = settings()
+            .bool("alphabetical", "Alphabetical", false)
             .describedAs("Sorts the names alphabetically instead of menu order.");
+    private final BooleanSetting biggest =
+            settings().bool("biggest", "Biggest", true).describedAs("Sorts longest name first, Meteor's default.");
     private final BooleanSetting background = settings().bool("background", "Background", true);
 
     private final List<String> names = new ArrayList<>(MAX_LINES);

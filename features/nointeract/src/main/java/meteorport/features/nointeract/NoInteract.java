@@ -27,9 +27,11 @@ public final class NoInteract extends MeteorModule {
     /** Splits the block list; {@code ,} is no regex. */
     private static final java.util.regex.Pattern LIST_SPLIT = java.util.regex.Pattern.compile(",");
 
-    private final BooleanSetting blockMine = settings().bool("block-mine", "Cancel block mining", false)
+    private final BooleanSetting blockMine = settings()
+            .bool("block-mine", "Cancel block mining", false)
             .describedAs("Cancels mining; with a list below, only those blocks.");
-    private final StringSetting blockMineIds = settings().add(new StringSetting("block-mine-ids", "Mined block ids", ""))
+    private final StringSetting blockMineIds = settings()
+            .add(new StringSetting("block-mine-ids", "Mined block ids", ""))
             .describedAs("Block ids mining is cancelled for, separated by commas; empty means every block.");
 
     public NoInteract() {

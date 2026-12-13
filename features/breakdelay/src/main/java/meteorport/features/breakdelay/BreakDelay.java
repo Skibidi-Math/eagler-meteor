@@ -26,9 +26,10 @@ import meteorport.game.SelfView;
  */
 public final class BreakDelay extends MeteorModule {
 
-    private final IntSetting cooldown = settings().integer("cooldown", "Cooldown (ticks)", 0, 5, 0)
-            .describedAs("Block break cooldown in ticks.");
-    private final BooleanSetting noInstaBreak = settings().bool("no-insta-break", "No insta break", false)
+    private final IntSetting cooldown =
+            settings().integer("cooldown", "Cooldown (ticks)", 0, 5, 0).describedAs("Block break cooldown in ticks.");
+    private final BooleanSetting noInstaBreak = settings()
+            .bool("no-insta-break", "No insta break", false)
             .describedAs("Prevents you from misbreaking blocks if you can instantly break them.");
 
     /** Ticks of mining still to hold back. */

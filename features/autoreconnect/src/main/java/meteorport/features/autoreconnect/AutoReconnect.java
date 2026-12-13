@@ -24,7 +24,8 @@ import meteorport.MeteorModule;
  */
 public final class AutoReconnect extends MeteorModule {
 
-    private final IntSetting delay = settings().integer("delay", "Delay (seconds)", 0, 60, 4)
+    private final IntSetting delay = settings()
+            .integer("delay", "Delay (seconds)", 0, 60, 4)
             .describedAs("Seconds to wait before reconnecting; the hook honours it once it lands.");
 
     private String lastServer = "";

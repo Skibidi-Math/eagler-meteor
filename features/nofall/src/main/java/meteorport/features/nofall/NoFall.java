@@ -1,6 +1,5 @@
 package meteorport.features.nofall;
 
-import incari.framework.event.Events;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ChoiceSetting;
 import meteorport.MeteorCategory;
@@ -52,23 +51,35 @@ public final class NoFall extends MeteorModule {
     private static final String WATER_BUCKET = "minecraft:water_bucket";
     private static final String MACE = "minecraft:mace";
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Packet, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Packet, value -> switch (value) {
                 case Packet -> "Packet";
                 case NoGround -> "No ground";
                 case AirPlace -> "Air place";
                 case Place -> "Place";
             });
-    private final ChoiceSetting<AirPlaceMode> airPlaceMode = settings().choice(
-            "air-place-mode", "Air place mode", AirPlaceMode.values(), AirPlaceMode.BeforeDamage, value -> switch (value) {
-                case BeforeDamage -> "Before damage";
-                case BeforeDeath -> "Before death";
-            });
-    private final BooleanSetting pauseOnMace = settings().bool("pause-on-mace", "Pause on mace", true)
+    private final ChoiceSetting<AirPlaceMode> airPlaceMode = settings()
+            .choice(
+                    "air-place-mode",
+                    "Air place mode",
+                    AirPlaceMode.values(),
+                    AirPlaceMode.BeforeDamage,
+                    value -> switch (value) {
+                        case BeforeDamage -> "Before damage";
+                        case BeforeDeath -> "Before death";
+                    });
+    private final BooleanSetting pauseOnMace = settings()
+            .bool("pause-on-mace", "Pause on mace", true)
             .describedAs("Pauses NoFall while a mace is in your hand, to keep its smash.");
-    private final BooleanSetting antiBounce = settings().bool("anti-bounce", "Anti bounce", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting antiBounce = settings()
+            .bool("anti-bounce", "Anti bounce", true)
             .describedAs("Disables bouncing on landing (needs the landing hook, P-16).");
-    private final BooleanSetting bucketScoop = settings().bool("bucket-scoop", "Bucket scoop", true)
+
+    private final BooleanSetting bucketScoop = settings()
+            .bool("bucket-scoop", "Bucket scoop", true)
             .describedAs("Picks the placed water back up after landing.");
 
     private boolean scooping;

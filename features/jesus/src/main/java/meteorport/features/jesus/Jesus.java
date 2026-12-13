@@ -36,31 +36,49 @@ public final class Jesus extends MeteorModule {
         Ignore
     }
 
-    private final ChoiceSetting<Mode> waterMode = settings().choice(
-            "water-mode", "Water mode", Mode.values(), Mode.Solid, value -> switch (value) {
+    private final ChoiceSetting<Mode> waterMode = settings()
+            .choice("water-mode", "Water mode", Mode.values(), Mode.Solid, value -> switch (value) {
                 case Solid -> "Solid";
                 case Ignore -> "Ignore";
             });
-    private final BooleanSetting dipOnSneakWater = settings().bool("dip-on-sneak-water", "Water dip on sneak", true)
+    private final BooleanSetting dipOnSneakWater = settings()
+            .bool("dip-on-sneak-water", "Water dip on sneak", true)
             .describedAs("Lets you go into the water when your sneak key is held.");
-    private final BooleanSetting dipOnFallWater = settings().bool("dip-on-fall-water", "Water dip on fall", true)
+    private final BooleanSetting dipOnFallWater = settings()
+            .bool("dip-on-fall-water", "Water dip on fall", true)
             .describedAs("Lets you go into the water when you fall over a certain height.");
-    private final IntSetting dipFallHeightWater = settings().integer("dip-fall-height-water", "Water dip fall height", 1, 255, 4);
-    private final ChoiceSetting<Mode> lavaMode = settings().choice(
-            "lava-mode", "Lava mode", Mode.values(), Mode.Solid, value -> switch (value) {
+    private final IntSetting dipFallHeightWater =
+            settings().integer("dip-fall-height-water", "Water dip fall height", 1, 255, 4);
+    private final ChoiceSetting<Mode> lavaMode = settings()
+            .choice("lava-mode", "Lava mode", Mode.values(), Mode.Solid, value -> switch (value) {
                 case Solid -> "Solid";
                 case Ignore -> "Ignore";
             });
-    private final BooleanSetting dipOnSneakLava = settings().bool("dip-on-sneak-lava", "Lava dip on sneak", true)
+    private final BooleanSetting dipOnSneakLava = settings()
+            .bool("dip-on-sneak-lava", "Lava dip on sneak", true)
             .describedAs("Lets you go into the lava when your sneak key is held.");
-    private final BooleanSetting dipOnFallLava = settings().bool("dip-on-fall-lava", "Lava dip on fall", true)
+    private final BooleanSetting dipOnFallLava = settings()
+            .bool("dip-on-fall-lava", "Lava dip on fall", true)
             .describedAs("Lets you go into the lava when you fall over a certain height.");
-    private final IntSetting dipFallHeightLava = settings().integer("dip-fall-height-lava", "Lava dip fall height", 1, 255, 4);
-    private final BooleanSetting powderSnow = settings().bool("powder-snow", "Powder snow", true)
+    private final IntSetting dipFallHeightLava =
+            settings().integer("dip-fall-height-lava", "Lava dip fall height", 1, 255, 4);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting powderSnow = settings()
+            .bool("powder-snow", "Powder snow", true)
             .describedAs("Walk on powder snow (needs the collision-shape hook, P-16).");
-    private final BooleanSetting ncpBypass = settings().bool("ncp-bypass", "NCP bypass", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting ncpBypass = settings()
+            .bool("ncp-bypass", "NCP bypass", false)
             .describedAs("Applies the NCP on-ground spoof (needs the packet hook, P-09).");
-    private final BooleanSetting slowDown = settings().bool("slow-down", "Slow down", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting slowDown = settings()
+            .bool("slow-down", "Slow down", false)
             .describedAs("Slows you at the end of a swim, part of the NCP bypass (needs P-09).");
 
     /** The surface pace, per tick: enough lift to keep the feet riding the top of the liquid. */
@@ -99,8 +117,10 @@ public final class Jesus extends MeteorModule {
             return;
         }
 
-        boolean waterSolid = waterMode.get() == Mode.Solid && !sneakBlocked(self, dipOnSneakWater.get(), dipOnFallWater.get(), dipFallHeightWater.get());
-        boolean lavaSolid = lavaMode.get() == Mode.Solid && !sneakBlocked(self, dipOnSneakLava.get(), dipOnFallLava.get(), dipFallHeightLava.get());
+        boolean waterSolid = waterMode.get() == Mode.Solid
+                && !sneakBlocked(self, dipOnSneakWater.get(), dipOnFallWater.get(), dipFallHeightWater.get());
+        boolean lavaSolid = lavaMode.get() == Mode.Solid
+                && !sneakBlocked(self, dipOnSneakLava.get(), dipOnFallLava.get(), dipFallHeightLava.get());
 
         boolean inWater = self.touchingWater();
         boolean inLava = self.touchingLava();

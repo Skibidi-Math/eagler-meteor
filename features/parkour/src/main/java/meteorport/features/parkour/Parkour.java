@@ -26,7 +26,8 @@ public final class Parkour extends MeteorModule {
     /** Half the player's box width, minus a hair, as Meteor's box math leaves it. */
     private static final double HALF_WIDTH = 0.3;
 
-    private final FloatSetting edgeDistance = settings().decimal("edge-distance", "Edge distance", 0.001f, 0.1f, 0.001f, 0.001f)
+    private final FloatSetting edgeDistance = settings()
+            .decimal("edge-distance", "Edge distance", 0.001f, 0.1f, 0.001f, 0.001f)
             .describedAs("How far from the edge you jump.");
 
     private boolean jumpHeld;

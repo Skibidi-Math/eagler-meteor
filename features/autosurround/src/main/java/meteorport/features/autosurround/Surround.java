@@ -13,7 +13,6 @@ import meteorport.util.DamageUtils;
 import meteorport.util.EntityUtils;
 import meteorport.util.InvUtils;
 import meteorport.util.Rotations;
-import meteorport.util.Utils;
 
 /**
  * Surround: surrounds you in blast-resistant blocks to blunt crystal damage, Meteor's Surround.
@@ -32,20 +31,23 @@ import meteorport.util.Utils;
 public final class Surround extends MeteorModule {
 
     private static final String[] BLOCKS = {
-            "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:netherite_block"};
+        "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:netherite_block"
+    };
     /** Only the sides; up and down are handled by the caller. */
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0)
-            .describedAs("Ticks between block placements.");
+    private final IntSetting delay =
+            settings().integer("delay", "Delay (ticks)", 0, 20, 0).describedAs("Ticks between block placements.");
     private final IntSetting blocksPerTick = settings().integer("blocks-per-tick", "Blocks per tick", 1, 5, 1);
-    private final BooleanSetting doubleHeight = settings().bool("double-height", "Double height", false)
+    private final BooleanSetting doubleHeight = settings()
+            .bool("double-height", "Double height", false)
             .describedAs("Also fills the cells above the side blocks (anti face place).");
     private final BooleanSetting onlyOnGround = settings().bool("only-on-ground", "Only on ground", true);
     private final BooleanSetting toggleOnYChange = settings().bool("toggle-on-y-change", "Toggle on Y change", true);
     private final BooleanSetting toggleOnComplete = settings().bool("toggle-on-complete", "Toggle on complete", false);
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
-    private final BooleanSetting protect = settings().bool("protect", "Protect", true)
+    private final BooleanSetting protect = settings()
+            .bool("protect", "Protect", true)
             .describedAs("Breaks crystals that threaten an unfilled surround position.");
 
     private int timer;
@@ -53,7 +55,10 @@ public final class Surround extends MeteorModule {
     private boolean placed;
 
     public Surround() {
-        super("surround", "Surround", "Surrounds you in blocks to prevent massive crystal damage.",
+        super(
+                "surround",
+                "Surround",
+                "Surrounds you in blocks to prevent massive crystal damage.",
                 MeteorCategory.COMBAT);
         tickEveryTick();
     }
@@ -148,12 +153,11 @@ public final class Surround extends MeteorModule {
             }
             InvUtils.select(self, slot);
             if (rotate) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(), self.eyeY(), self.z(), support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 1, false);
             }
-            boolean placedNow = self.useBlock(support[0], support[1], support[2],
-                    SUPPORT_FACES[support[3]], false);
+            boolean placedNow = self.useBlock(support[0], support[1], support[2], SUPPORT_FACES[support[3]], false);
             if (placedNow) {
                 placed = true;
             }
@@ -167,8 +171,7 @@ public final class Surround extends MeteorModule {
 
     /** The solid neighbour of a cell and the face to click: x, y, z, index into {@link #SUPPORT_FACES}. */
     static int[] supportFace(WorldView world, int x, int y, int z) {
-        int[][] candidates = {
-                {x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
+        int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         for (int i = 0; i < candidates.length; i++) {
             BlockStateView block = world.block(candidates[i][0], candidates[i][1], candidates[i][2]);
             if (block.isSolid() && !block.isReplaceable()) {
@@ -183,13 +186,17 @@ public final class Surround extends MeteorModule {
         EntityView own = selfEntity(game, self);
         double selfHealth = own == null ? 0 : own.health() + own.absorption();
         for (EntityView entity : EntityUtils.targets(game, 4, e -> "minecraft:end_crystal".equals(e.type()))) {
-            if (own != null && DamageUtils.explosionDamage(world, own, entity.x(), entity.y(), entity.z(),
-                    DamageUtils.CRYSTAL_POWER) >= selfHealth) {
+            if (own != null
+                    && DamageUtils.explosionDamage(
+                                    world, own, entity.x(), entity.y(), entity.z(), DamageUtils.CRYSTAL_POWER)
+                            >= selfHealth) {
                 continue;
             }
-            if (Math.abs(entity.x() - (x + 0.5)) < 1.5 && Math.abs(entity.z() - (z + 0.5)) < 1.5
+            if (Math.abs(entity.x() - (x + 0.5)) < 1.5
+                    && Math.abs(entity.z() - (z + 0.5)) < 1.5
                     && Math.abs(entity.y() - y) < 2.5) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(), entity.x(), entity.y(), entity.z());
+                Rotations.Rotation aim =
+                        Rotations.to(self.x(), self.eyeY(), self.z(), entity.x(), entity.y(), entity.z());
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
                 self.attack(entity.id());
             }

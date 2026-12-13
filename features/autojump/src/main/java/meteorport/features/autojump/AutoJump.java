@@ -40,18 +40,19 @@ public final class AutoJump extends MeteorModule {
         Always
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
                 case Jump -> "Jump";
                 case LowHop -> "Low hop";
             });
-    private final ChoiceSetting<JumpWhen> jumpIf = settings().choice(
-            "jump-if", "Jump if", JumpWhen.values(), JumpWhen.Always, value -> switch (value) {
+    private final ChoiceSetting<JumpWhen> jumpIf = settings()
+            .choice("jump-if", "Jump if", JumpWhen.values(), JumpWhen.Always, value -> switch (value) {
                 case Sprinting -> "Sprinting";
                 case Walking -> "Walking";
                 case Always -> "Always";
             });
-    private final FloatSetting velocityHeight = settings().decimal("velocity-height", "Velocity height", 0, 2, 0.05f, 0.25f)
+    private final FloatSetting velocityHeight = settings()
+            .decimal("velocity-height", "Velocity height", 0, 2, 0.05f, 0.25f)
             .describedAs("How high LowHop's hop lifts you.");
 
     private boolean moving;
@@ -67,7 +68,7 @@ public final class AutoJump extends MeteorModule {
         moving = input.forward() || input.backward() || input.left() || input.right();
     }
 
-    private boolean shouldJump(MeteorGame game, SelfView self) {
+    private boolean shouldJump(SelfView self) {
         return switch (jumpIf.get()) {
             case Sprinting -> self.sprinting() && moving;
             case Walking -> moving;
@@ -85,7 +86,7 @@ public final class AutoJump extends MeteorModule {
             return;
         }
         SelfView self = game.self();
-        if (self == null || self.dead() || !self.onGround() || self.sneaking() || !shouldJump(game, self)) {
+        if (self == null || self.dead() || !self.onGround() || self.sneaking() || !shouldJump(self)) {
             return;
         }
         self.jump();
@@ -100,7 +101,7 @@ public final class AutoJump extends MeteorModule {
             return;
         }
         SelfView self = game.self();
-        if (self == null || self.dead() || !move.onGround() || self.sneaking() || !shouldJump(game, self)) {
+        if (self == null || self.dead() || !move.onGround() || self.sneaking() || !shouldJump(self)) {
             return;
         }
         move.setY(velocityHeight.get());

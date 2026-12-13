@@ -29,12 +29,12 @@ public final class PlayerRadar extends MeteorModule {
     private static final int PAD_X = 4;
     private static final int PAD_Y = 3;
 
-    private final IntSetting limit = settings().integer("limit", "Limit", 1, MAX_LINES, 10)
-            .describedAs("How many players to show.");
-    private final IntSetting range = settings().integer("range", "Range", 8, 256, 128)
-            .describedAs("How far away a player still counts.");
-    private final BooleanSetting distance = settings().bool("distance", "Distance", true)
-            .describedAs("Shows the distance beside each name.");
+    private final IntSetting limit =
+            settings().integer("limit", "Limit", 1, MAX_LINES, 10).describedAs("How many players to show.");
+    private final IntSetting range =
+            settings().integer("range", "Range", 8, 256, 128).describedAs("How far away a player still counts.");
+    private final BooleanSetting distance =
+            settings().bool("distance", "Distance", true).describedAs("Shows the distance beside each name.");
 
     private final List<String> names = new ArrayList<>(MAX_LINES);
     private final List<String> extras = new ArrayList<>(MAX_LINES);
@@ -65,14 +65,12 @@ public final class PlayerRadar extends MeteorModule {
 
         List<EntityView> players = new ArrayList<>();
         for (EntityView entity : game.entities()) {
-            if (entity.isPlayer() && !entity.dead()
-                    && entity.distanceTo(self.x(), self.y(), self.z()) <= range.get()) {
+            if (entity.isPlayer() && !entity.dead() && entity.distanceTo(self.x(), self.y(), self.z()) <= range.get()) {
                 players.add(entity);
             }
         }
-        players.sort((a, b) -> Double.compare(
-                a.distanceTo(self.x(), self.y(), self.z()),
-                b.distanceTo(self.x(), self.y(), self.z())));
+        players.sort((a, b) ->
+                Double.compare(a.distanceTo(self.x(), self.y(), self.z()), b.distanceTo(self.x(), self.y(), self.z())));
 
         names.clear();
         extras.clear();

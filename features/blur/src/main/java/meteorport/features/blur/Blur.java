@@ -21,12 +21,28 @@ import meteorport.MeteorModule;
  */
 public final class Blur extends MeteorModule {
 
-    private final IntSetting strength = settings().integer("strength", "Strength", 1, 20, 5)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting strength = settings()
+            .integer("strength", "Strength", 1, 20, 5)
             .describedAs("How strong the blur is, Meteor's 1 to 20 levels.");
-    private final IntSetting fadeTime = settings().integer("fade-time", "Fade time", 0, 500, 100)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting fadeTime = settings()
+            .integer("fade-time", "Fade time", 0, 500, 100)
             .describedAs("How long the blur fades in and out, in milliseconds.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting inventories = settings().bool("inventories", "Inventories", true);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting chat = settings().bool("chat", "Chat", false);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting other = settings().bool("other", "Other screens", true);
 
     public Blur() {

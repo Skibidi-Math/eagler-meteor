@@ -41,28 +41,35 @@ public final class Tracers extends MeteorModule {
         Feet
     }
 
-    private final IntSetting maxDistance = settings().integer("max-distance", "Max distance", 0, 256, 128)
+    private final IntSetting maxDistance = settings()
+            .integer("max-distance", "Max distance", 0, 256, 128)
             .describedAs("How far away a traced entity may be.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", true);
     private final BooleanSetting others = settings().bool("others", "Other living things", false);
     private final BooleanSetting showInvisible = settings().bool("show-invisible", "Show invisible", true);
-    private final BooleanSetting stem = settings().bool("stem", "Stem", true)
+    private final BooleanSetting stem = settings()
+            .bool("stem", "Stem", true)
             .describedAs("Draws a line through the entity's middle, feet to head.");
-    private final ChoiceSetting<Target> target = settings().choice(
-            "target", "Target", Target.values(), Target.Body, mode -> switch (mode) {
+    private final ChoiceSetting<Target> target = settings()
+            .choice("target", "Target", Target.values(), Target.Body, mode -> switch (mode) {
                 case Body -> "Body";
                 case Head -> "Head";
                 case Feet -> "Feet";
             });
-    private final FloatSetting fadeDistance = settings().decimal("fade-distance", "Fade distance", 0, 128, 1, 64)
+    private final FloatSetting fadeDistance = settings()
+            .decimal("fade-distance", "Fade distance", 0, 128, 1, 64)
             .describedAs("Where the line's color begins to fade with distance.");
 
-    private final ColorSetting playersColor = settings().add(new ColorSetting("players-color", "Players", 0x7FCDCDCD, true));
-    private final ColorSetting animalsColor = settings().add(new ColorSetting("animals-color", "Animals", 0x7F91FF91, true));
-    private final ColorSetting monstersColor = settings().add(new ColorSetting("monsters-color", "Monsters", 0x7FFF9191, true));
-    private final ColorSetting othersColor = settings().add(new ColorSetting("others-color", "Other", 0x7F919191, true));
+    private final ColorSetting playersColor =
+            settings().add(new ColorSetting("players-color", "Players", 0x7FCDCDCD, true));
+    private final ColorSetting animalsColor =
+            settings().add(new ColorSetting("animals-color", "Animals", 0x7F91FF91, true));
+    private final ColorSetting monstersColor =
+            settings().add(new ColorSetting("monsters-color", "Monsters", 0x7FFF9191, true));
+    private final ColorSetting othersColor =
+            settings().add(new ColorSetting("others-color", "Other", 0x7F919191, true));
 
     public Tracers() {
         super("tracers", "Tracers", "Draws tracer lines to the entities you choose.", MeteorCategory.RENDER);
@@ -82,11 +89,11 @@ public final class Tracers extends MeteorModule {
         double fade = fadeDistance.get();
 
         for (EntityView entity : game.entities()) {
-            if (entity.dead() || isSelf(entity, self) || !showInvisible.get() && entity.invisible()) {
+            if (entity.dead() || isSelf(entity, self) || (!showInvisible.get() && entity.invisible())) {
                 continue;
             }
             double distance = entity.distanceTo(self.x(), self.y(), self.z());
-            if (max > 0 && distance > max || !drawn(entity)) {
+            if ((max > 0 && distance > max) || !drawn(entity)) {
                 continue;
             }
             int alpha = alpha(distance, fade);

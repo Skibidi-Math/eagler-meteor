@@ -27,7 +27,10 @@ public final class AntiAnchor extends MeteorModule {
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
 
     public AntiAnchor() {
-        super("anti-anchor", "Anti Anchor", "Automatically prevents Anchor Aura by placing a slab on your head.",
+        super(
+                "anti-anchor",
+                "Anti Anchor",
+                "Automatically prevents Anchor Aura by placing a slab on your head.",
                 MeteorCategory.COMBAT);
         tickEveryTick();
     }
@@ -47,7 +50,8 @@ public final class AntiAnchor extends MeteorModule {
         int fx = (int) Math.floor(self.x());
         int fy = (int) Math.floor(self.y());
         int fz = (int) Math.floor(self.z());
-        boolean anchorAbove = "minecraft:respawn_anchor".equals(world.block(fx, fy + 2, fz).id());
+        boolean anchorAbove =
+                "minecraft:respawn_anchor".equals(world.block(fx, fy + 2, fz).id());
         boolean gapOpen = world.block(fx, fy + 1, fz).isReplaceable();
         if (!anchorAbove || !gapOpen) {
             return;
@@ -60,18 +64,26 @@ public final class AntiAnchor extends MeteorModule {
         if (slab < 0) {
             return;
         }
-        int[][] candidates = {{fx, fy, fz}, {fx, fy + 1, fz - 1}, {fx, fy + 1, fz + 1}, {fx - 1, fy + 1, fz}, {fx + 1, fy + 1, fz}};
+        int[][] candidates = {
+            {fx, fy, fz}, {fx, fy + 1, fz - 1}, {fx, fy + 1, fz + 1}, {fx - 1, fy + 1, fz}, {fx + 1, fy + 1, fz}
+        };
         String[] faces = {"up", "south", "north", "east", "west"};
         for (int i = 0; i < candidates.length; i++) {
-            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 continue;
             }
             if (InvUtils.selectItem(this, self, self.slot(slab).itemId()) < 0) {
                 return;
             }
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        candidates[i][0] + 0.5, candidates[i][1] + 0.5, candidates[i][2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(),
+                        self.eyeY(),
+                        self.z(),
+                        candidates[i][0] + 0.5,
+                        candidates[i][1] + 0.5,
+                        candidates[i][2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 1, false);
             }
             self.useBlock(candidates[i][0], candidates[i][1], candidates[i][2], faces[i], false);

@@ -10,9 +10,9 @@ import java.util.Locale;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
-import meteorport.util.ModuleFlags;
 import meteorport.game.SelfView;
 import meteorport.game.SlotView;
+import meteorport.util.ModuleFlags;
 
 /**
  * AutoGap: automatically eats Gaps or E-Gaps.
@@ -39,15 +39,17 @@ public final class AutoGap extends MeteorModule {
     private final BooleanSetting always = settings().bool("always", "Always", false);
     private final BooleanSetting pauseAuras = settings().bool("pause-auras", "Pause auras", true);
     private final BooleanSetting beforeExpiry = settings().bool("before-expiry", "Before expiry", false);
-    private final IntSetting expiryThreshold = settings().integer("expiry-threshold", "Expiry threshold", 0, 200, 60)
+    private final IntSetting expiryThreshold = settings()
+            .integer("expiry-threshold", "Expiry threshold", 0, 200, 60)
             .describedAs("Ticks before an effect ends that already count as ended.");
     private final BooleanSetting potionsRegeneration = settings().bool("potions-regeneration", "Regeneration", false);
-    private final BooleanSetting potionsFireResistance = settings().bool("potions-fire-resistance", "Fire Resistance", true)
-            .describedAs("Requires E-Gaps.");
-    private final BooleanSetting potionsAbsorption = settings().bool("potions-absorption", "Absorption", false)
-            .describedAs("Requires E-Gaps.");
+    private final BooleanSetting potionsFireResistance =
+            settings().bool("potions-fire-resistance", "Fire Resistance", true).describedAs("Requires E-Gaps.");
+    private final BooleanSetting potionsAbsorption =
+            settings().bool("potions-absorption", "Absorption", false).describedAs("Requires E-Gaps.");
     private final BooleanSetting healthEnabled = settings().bool("health-enabled", "Health enabled", true);
-    private final IntSetting healthThreshold = settings().integer("health-threshold", "Health threshold", 0, 40, 20)
+    private final IntSetting healthThreshold = settings()
+            .integer("health-threshold", "Health threshold", 0, 40, 20)
             .describedAs("Health plus absorption to eat at, in half-hearts.");
 
     private boolean requiresEGap;
@@ -109,8 +111,7 @@ public final class AutoGap extends MeteorModule {
         if (shouldEatPotions(game)) {
             return true;
         }
-        return healthEnabled.get()
-                && Math.round(self.health() + self.absorption()) < healthThreshold.get();
+        return healthEnabled.get() && Math.round(self.health() + self.absorption()) < healthThreshold.get();
     }
 
     /** The potion group: an effect missing (or near its end) asks for a gap. */

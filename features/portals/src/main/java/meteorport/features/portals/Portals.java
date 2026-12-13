@@ -14,7 +14,8 @@ import meteorport.MeteorModule;
  */
 public final class Portals extends MeteorModule {
 
-    private final BooleanSetting keepScreens = settings().bool("keep-screens", "Keep screens", true)
+    private final BooleanSetting keepScreens = settings()
+            .bool("keep-screens", "Keep screens", true)
             .describedAs("Keeps screens open while you stand in a portal.");
 
     public Portals() {

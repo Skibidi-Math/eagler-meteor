@@ -30,17 +30,21 @@ public final class AutoFish extends MeteorModule {
 
     private static final String ROD = "minecraft:fishing_rod";
 
-    private final BooleanSetting autoSwitch = settings().bool("auto-switch", "Auto switch", true)
-            .describedAs("Automatically switch to a fishing rod.");
-    private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", true)
+    private final BooleanSetting autoSwitch =
+            settings().bool("auto-switch", "Auto switch", true).describedAs("Automatically switch to a fishing rod.");
+    private final BooleanSetting antiBreak = settings()
+            .bool("anti-break", "Anti break", true)
             .describedAs("Avoid using rods that would break if they were cast.");
     private final BooleanSetting autoCast = settings().bool("auto-cast", "Auto cast", true);
-    private final IntSetting castDelay = settings().integer("cast-delay", "Cast delay", 1, 60, 14)
+    private final IntSetting castDelay = settings()
+            .integer("cast-delay", "Cast delay", 1, 60, 14)
             .describedAs("How long to wait between recasts, in ticks.");
-    private final IntSetting castDelayVariance = settings().integer("cast-delay-variance", "Cast delay variance", 0, 30, 0);
+    private final IntSetting castDelayVariance =
+            settings().integer("cast-delay-variance", "Cast delay variance", 0, 30, 0);
 
     private enum State {
-        Idle, Fishing
+        Idle,
+        Fishing
     }
 
     /** A bite yanks the bobber down; a quiet bobber drifts under 0.05 a tick. */
@@ -115,7 +119,9 @@ public final class AutoFish extends MeteorModule {
                     return;
                 }
                 bobberMissing = 0;
-                if (bobber.velY() < -BITE_PULL || Math.abs(bobber.velX()) > BITE_PULL || Math.abs(bobber.velZ()) > BITE_PULL) {
+                if (bobber.velY() < -BITE_PULL
+                        || Math.abs(bobber.velX()) > BITE_PULL
+                        || Math.abs(bobber.velZ()) > BITE_PULL) {
                     self.useItem(); // the bite: reel in
                     self.swingHand(false);
                     state = State.Idle;

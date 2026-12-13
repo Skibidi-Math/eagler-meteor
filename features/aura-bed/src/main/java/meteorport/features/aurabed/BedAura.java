@@ -38,14 +38,15 @@ public final class BedAura extends MeteorModule {
     private static final int[][] CARDINAL = {{1, 0, -90}, {-1, 0, 90}, {0, -1, 180}, {0, 1, 0}};
 
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 9);
-    private final BooleanSetting strictDirection = settings().bool("strict-direction", "Strict direction", false)
+    private final BooleanSetting strictDirection = settings()
+            .bool("strict-direction", "Strict direction", false)
             .describedAs("Only places beds in the direction you face.");
     private final FloatSetting targetRange = settings().decimal("target-range", "Target range", 0, 5, 0.1f, 4);
     private final FloatSetting minDamage = settings().decimal("min-damage", "Min damage", 0, 36, 0.5f, 7);
     private final FloatSetting maxSelfDamage = settings().decimal("max-self-damage", "Max self damage", 0, 36, 0.5f, 7);
     private final BooleanSetting antiSuicide = settings().bool("anti-suicide", "Anti suicide", true);
-    private final BooleanSetting autoMove = settings().bool("auto-move", "Auto move", false)
-            .describedAs("Moves beds into the chosen hotbar slot.");
+    private final BooleanSetting autoMove =
+            settings().bool("auto-move", "Auto move", false).describedAs("Moves beds into the chosen hotbar slot.");
     private final IntSetting autoMoveSlot = settings().integer("auto-move-slot", "Auto move slot", 1, 9, 9);
     private final BooleanSetting autoSwitch = settings().bool("auto-switch", "Auto switch", true);
     private final BooleanSetting pauseOnEat = settings().bool("pause-on-eat", "Pause on eat", true);
@@ -75,7 +76,11 @@ public final class BedAura extends MeteorModule {
     private int lastMineTick = -100;
 
     public BedAura() {
-        super("aura-bed", "Bed Aura", "Automatically places and explodes beds in the Nether and End.", MeteorCategory.COMBAT);
+        super(
+                "aura-bed",
+                "Bed Aura",
+                "Automatically places and explodes beds in the Nether and End.",
+                MeteorCategory.COMBAT);
         tickEveryTick();
         on(Events.WORLD, this::onRender);
         on(Events.BLOCK_BREAK, this::onBlockBreak);
@@ -123,8 +128,8 @@ public final class BedAura extends MeteorModule {
 
         EntityView target = game.entity(targetId);
         if (target == null || target.dead() || target.distanceTo(self.x(), self.y(), self.z()) > targetRange.get()) {
-            var candidates = EntityUtils.targets(game, targetRange.get(),
-                    entity -> EntityUtils.combatTarget(entity, true, false, false, false));
+            var candidates = EntityUtils.targets(
+                    game, targetRange.get(), entity -> EntityUtils.combatTarget(entity, true, false, false, false));
             target = candidates.isEmpty() ? null : candidates.get(0);
             targetId = target == null ? -1 : target.id();
             if (target == null) {
@@ -179,19 +184,25 @@ public final class BedAura extends MeteorModule {
                 int cz = tz;
                 int hx = cx + dir[0];
                 int hz = cz + dir[1];
-                if (!world.block(cx, cy, cz).isReplaceable() || !world.block(hx, cy, hz).isReplaceable()) {
+                if (!world.block(cx, cy, cz).isReplaceable()
+                        || !world.block(hx, cy, hz).isReplaceable()) {
                     continue;
                 }
                 if (!supported(world, cx, cy, cz) && !supported(world, hx, cy, hz)) {
                     continue;
                 }
 
-                double targetDamage = DamageUtils.explosionDamage(world, target, cx + 0.5, cy + 0.5, cz + 0.5, DamageUtils.BED_POWER);
-                double headSelfDamage = DamageUtils.explosionDamage(world, selfEntity, cx + 0.5, cy + 0.5, cz + 0.5, DamageUtils.BED_POWER);
-                double offsetSelfDamage = DamageUtils.explosionDamage(world, selfEntity, hx + 0.5, cy + 0.5, hz + 0.5, DamageUtils.BED_POWER);
+                double targetDamage =
+                        DamageUtils.explosionDamage(world, target, cx + 0.5, cy + 0.5, cz + 0.5, DamageUtils.BED_POWER);
+                double headSelfDamage = DamageUtils.explosionDamage(
+                        world, selfEntity, cx + 0.5, cy + 0.5, cz + 0.5, DamageUtils.BED_POWER);
+                double offsetSelfDamage = DamageUtils.explosionDamage(
+                        world, selfEntity, hx + 0.5, cy + 0.5, hz + 0.5, DamageUtils.BED_POWER);
                 double totalHealth = self.health() + self.absorption();
 
-                if (targetDamage >= minDamage.get() && offsetSelfDamage < maxSelfDamage.get() && headSelfDamage < maxSelfDamage.get()
+                if (targetDamage >= minDamage.get()
+                        && offsetSelfDamage < maxSelfDamage.get()
+                        && headSelfDamage < maxSelfDamage.get()
                         && (!antiSuicide.get() || totalHealth - headSelfDamage > 0)
                         && (!antiSuicide.get() || totalHealth - offsetSelfDamage > 0)) {
                     placeX = cx;
@@ -252,9 +263,12 @@ public final class BedAura extends MeteorModule {
                     if (!world.block(x, y, z).id().endsWith("_bed")) {
                         continue;
                     }
-                    double targetDamage = DamageUtils.explosionDamage(world, target, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
-                    double selfDamage = DamageUtils.explosionDamage(world, selfEntity, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
-                    if (targetDamage >= minDamage.get() && selfDamage < maxSelfDamage.get()
+                    double targetDamage = DamageUtils.explosionDamage(
+                            world, target, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
+                    double selfDamage = DamageUtils.explosionDamage(
+                            world, selfEntity, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
+                    if (targetDamage >= minDamage.get()
+                            && selfDamage < maxSelfDamage.get()
                             && (!antiSuicide.get() || totalHealth - selfDamage > 0)) {
                         breakX = x;
                         breakY = y;
@@ -286,7 +300,11 @@ public final class BedAura extends MeteorModule {
         for (int i = 0; i < neighbor.length; i++) {
             BlockStateView n = world.block(x + neighbor[i][0], y + neighbor[i][1], z + neighbor[i][2]);
             if (!n.isReplaceable() && !n.isAir() && n.isFullCube()) {
-                return self.useBlock(x + neighbor[i][0], y + neighbor[i][1], z + neighbor[i][2], faces[i],
+                return self.useBlock(
+                        x + neighbor[i][0],
+                        y + neighbor[i][1],
+                        z + neighbor[i][2],
+                        faces[i],
                         !n.blockEntity().isEmpty());
             }
         }
@@ -320,49 +338,212 @@ public final class BedAura extends MeteorModule {
         int y = placeY;
         int z = placeZ;
         if (placeYaw == 0) {
-            RenderUtils.box(canvas, x, y, z, x + 1, y + 0.6, z + 2, lineColor.get(), RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
+            RenderUtils.box(
+                    canvas,
+                    x,
+                    y,
+                    z,
+                    x + 1,
+                    y + 0.6,
+                    z + 2,
+                    lineColor.get(),
+                    RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
         } else if (placeYaw == 180) {
-            RenderUtils.box(canvas, x, y, z - 1, x + 1, y + 0.6, z + 1, lineColor.get(), RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
+            RenderUtils.box(
+                    canvas,
+                    x,
+                    y,
+                    z - 1,
+                    x + 1,
+                    y + 0.6,
+                    z + 1,
+                    lineColor.get(),
+                    RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
         } else if (placeYaw == -90) {
-            RenderUtils.box(canvas, x, y, z, x + 2, y + 0.6, z + 1, lineColor.get(), RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
+            RenderUtils.box(
+                    canvas,
+                    x,
+                    y,
+                    z,
+                    x + 2,
+                    y + 0.6,
+                    z + 1,
+                    lineColor.get(),
+                    RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
         } else {
-            RenderUtils.box(canvas, x - 1, y, z, x + 1, y + 0.6, z + 1, lineColor.get(), RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
+            RenderUtils.box(
+                    canvas,
+                    x - 1,
+                    y,
+                    z,
+                    x + 1,
+                    y + 0.6,
+                    z + 1,
+                    lineColor.get(),
+                    RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
         }
     }
 
     /** The self player as an entity view, so the damage util ranks blasts against you. */
     private final class SelfEntityView implements EntityView {
-        @Override public int id() { return -1; }
-        @Override public String type() { return "minecraft:player"; }
-        @Override public String name() { return ""; }
-        @Override public double x() { return player != null ? player.x() : 0; }
-        @Override public double y() { return player != null ? player.y() : 0; }
-        @Override public double z() { return player != null ? player.z() : 0; }
-        @Override public double velX() { return player != null ? player.velX() : 0; }
-        @Override public double velY() { return player != null ? player.velY() : 0; }
-        @Override public double velZ() { return player != null ? player.velZ() : 0; }
-        @Override public float yaw() { return player != null ? player.yaw() : 0; }
-        @Override public float pitch() { return player != null ? player.pitch() : 0; }
-        @Override public float health() { return player != null ? player.health() : 0; }
-        @Override public float maxHealth() { return 20; }
-        @Override public float absorption() { return player != null ? player.absorption() : 0; }
-        @Override public boolean onGround() { return true; }
-        @Override public boolean sneaking() { return false; }
-        @Override public boolean sprinting() { return false; }
-        @Override public boolean dead() { return player != null && player.dead(); }
-        @Override public boolean invisible() { return false; }
-        @Override public boolean onFire() { return false; }
-        @Override public boolean isPlayer() { return true; }
-        @Override public boolean isLiving() { return true; }
-        @Override public boolean isHostile() { return false; }
-        @Override public boolean isPassive() { return false; }
-        @Override public boolean isProjectile() { return false; }
-        @Override public boolean isArmorStand() { return false; }
-        @Override public int ageTicks() { return 0; }
-        @Override public String heldItemId() { return ""; }
-        @Override public double eyeHeight() { return 1.62; }
-        @Override public double boxWidth() { return 0.3; }
-        @Override public double distanceTo(double x, double y, double z) { return 0; }
-        @Override public double distanceTo(EntityView other) { return 0; }
+        @Override
+        public int id() {
+            return -1;
+        }
+
+        @Override
+        public String type() {
+            return "minecraft:player";
+        }
+
+        @Override
+        public String name() {
+            return "";
+        }
+
+        @Override
+        public double x() {
+            return player != null ? player.x() : 0;
+        }
+
+        @Override
+        public double y() {
+            return player != null ? player.y() : 0;
+        }
+
+        @Override
+        public double z() {
+            return player != null ? player.z() : 0;
+        }
+
+        @Override
+        public double velX() {
+            return player != null ? player.velX() : 0;
+        }
+
+        @Override
+        public double velY() {
+            return player != null ? player.velY() : 0;
+        }
+
+        @Override
+        public double velZ() {
+            return player != null ? player.velZ() : 0;
+        }
+
+        @Override
+        public float yaw() {
+            return player != null ? player.yaw() : 0;
+        }
+
+        @Override
+        public float pitch() {
+            return player != null ? player.pitch() : 0;
+        }
+
+        @Override
+        public float health() {
+            return player != null ? player.health() : 0;
+        }
+
+        @Override
+        public float maxHealth() {
+            return 20;
+        }
+
+        @Override
+        public float absorption() {
+            return player != null ? player.absorption() : 0;
+        }
+
+        @Override
+        public boolean onGround() {
+            return true;
+        }
+
+        @Override
+        public boolean sneaking() {
+            return false;
+        }
+
+        @Override
+        public boolean sprinting() {
+            return false;
+        }
+
+        @Override
+        public boolean dead() {
+            return player != null && player.dead();
+        }
+
+        @Override
+        public boolean invisible() {
+            return false;
+        }
+
+        @Override
+        public boolean onFire() {
+            return false;
+        }
+
+        @Override
+        public boolean isPlayer() {
+            return true;
+        }
+
+        @Override
+        public boolean isLiving() {
+            return true;
+        }
+
+        @Override
+        public boolean isHostile() {
+            return false;
+        }
+
+        @Override
+        public boolean isPassive() {
+            return false;
+        }
+
+        @Override
+        public boolean isProjectile() {
+            return false;
+        }
+
+        @Override
+        public boolean isArmorStand() {
+            return false;
+        }
+
+        @Override
+        public int ageTicks() {
+            return 0;
+        }
+
+        @Override
+        public String heldItemId() {
+            return "";
+        }
+
+        @Override
+        public double eyeHeight() {
+            return 1.62;
+        }
+
+        @Override
+        public double boxWidth() {
+            return 0.3;
+        }
+
+        @Override
+        public double distanceTo(double x, double y, double z) {
+            return 0;
+        }
+
+        @Override
+        public double distanceTo(EntityView other) {
+            return 0;
+        }
     }
 }

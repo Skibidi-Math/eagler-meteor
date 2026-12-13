@@ -36,13 +36,17 @@ public final class BreakIndicators extends MeteorModule {
     private final long[] touched = new long[MAX_BLOCKS];
     private int used;
 
-    private final IntSetting forget = settings().integer("forget-after", "Forget after (ticks)", 1, 100, 20)
+    private final IntSetting forget = settings()
+            .integer("forget-after", "Forget after (ticks)", 1, 100, 20)
             .describedAs("How long a block stays drawn after its last break tick.");
     private final ColorSetting startColor = settings().add(new ColorSetting("start-color", "Start", 0x19FC19, true));
     private final ColorSetting endColor = settings().add(new ColorSetting("end-color", "End", 0xFF1919, true));
 
     public BreakIndicators() {
-        super("break-indicators", "Break Indicators", "Shows the progress of the block you are breaking.",
+        super(
+                "break-indicators",
+                "Break Indicators",
+                "Shows the progress of the block you are breaking.",
                 MeteorCategory.RENDER);
         tickEveryTick();
         on(Events.BLOCK_BREAK, this::onBlockBreak);

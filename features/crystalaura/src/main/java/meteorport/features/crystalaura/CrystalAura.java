@@ -44,9 +44,11 @@ public final class CrystalAura extends MeteorModule {
     private final FloatSetting minDamage = settings().decimal("min-damage", "Min damage", 0, 20, 0.5f, 4);
     private final FloatSetting maxSelfDamage = settings().decimal("max-self-damage", "Max self damage", 0, 36, 0.5f, 8);
     private final BooleanSetting antiSuicide = settings().bool("anti-suicide", "Anti suicide", true);
-    private final BooleanSetting facePlace = settings().bool("face-place", "Face place", true)
+    private final BooleanSetting facePlace = settings()
+            .bool("face-place", "Face place", true)
             .describedAs("Relaxes the damage floor against targets boxed into a hole.");
-    private final BooleanSetting support = settings().bool("support", "Support", false)
+    private final BooleanSetting support = settings()
+            .bool("support", "Support", false)
             .describedAs("Places obsidian support under the crystal when needed.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", false);
@@ -92,9 +94,11 @@ public final class CrystalAura extends MeteorModule {
     /** Attacks the best crystal in range when the blast clears the damage floors. */
     private void doBreak(MeteorGame game, SelfView self, WorldView world, EntityView[] targets) {
         EntityView selfEntity = selfEntity(game, self);
-        for (EntityView crystal : EntityUtils.targets(game, breakRange.get(),
-                entity -> CRYSTAL.equals(entity.type()))) {
-            if (antiSuicide.get() && selfEntity != null && blastDamage(world, selfEntity, crystal) >= maxSelfDamage.get()) {
+        for (EntityView crystal :
+                EntityUtils.targets(game, breakRange.get(), entity -> CRYSTAL.equals(entity.type()))) {
+            if (antiSuicide.get()
+                    && selfEntity != null
+                    && blastDamage(world, selfEntity, crystal) >= maxSelfDamage.get()) {
                 continue;
             }
             double damage = 0;
@@ -105,8 +109,8 @@ public final class CrystalAura extends MeteorModule {
                 continue;
             }
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        crystal.x(), crystal.y(), crystal.z());
+                Rotations.Rotation aim =
+                        Rotations.to(self.x(), self.eyeY(), self.z(), crystal.x(), crystal.y(), crystal.z());
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
             }
             if (self.attack(crystal.id())) {
@@ -117,8 +121,8 @@ public final class CrystalAura extends MeteorModule {
     }
 
     private static double blastDamage(WorldView world, EntityView target, EntityView crystal) {
-        return DamageUtils.explosionDamage(world, target, crystal.x(), crystal.y(), crystal.z(),
-                DamageUtils.CRYSTAL_POWER);
+        return DamageUtils.explosionDamage(
+                world, target, crystal.x(), crystal.y(), crystal.z(), DamageUtils.CRYSTAL_POWER);
     }
 
     /** Places a crystal on the highest-damage free cell around the best target. */
@@ -152,8 +156,8 @@ public final class CrystalAura extends MeteorModule {
     }
 
     /** The damage a crystal on top of one support cell would deal, or 0 when it can't go there. */
-    private double cellDamage(MeteorGame game, SelfView self, WorldView world, EntityView[] targets,
-            EntityView selfEntity, int[] cell) {
+    private double cellDamage(
+            MeteorGame game, SelfView self, WorldView world, EntityView[] targets, EntityView selfEntity, int[] cell) {
         int sx = cell[0];
         int sy = cell[1];
         int sz = cell[2];
@@ -164,22 +168,23 @@ public final class CrystalAura extends MeteorModule {
         double cy = sy + 1;
         double cz = sz + 0.5;
         BlockStateView supportBlock = world.block(sx, sy, sz);
-        boolean hardSupport = "minecraft:obsidian".equals(supportBlock.id())
-                || "minecraft:bedrock".equals(supportBlock.id());
+        boolean hardSupport =
+                "minecraft:obsidian".equals(supportBlock.id()) || "minecraft:bedrock".equals(supportBlock.id());
         if (!hardSupport && (!support.get() || !supportBlock.isReplaceable() || !placeSupport(self, world, cell))) {
             return 0;
         }
         if (!world.block(sx, sy + 1, sz).isReplaceable() || intersectsEntities(game, cx, cy, cz)) {
             return 0;
         }
-        if (selfEntity != null && DamageUtils.explosionDamage(world, selfEntity, cx, cy, cz,
-                DamageUtils.CRYSTAL_POWER) > maxSelfDamage.get()) {
+        if (selfEntity != null
+                && DamageUtils.explosionDamage(world, selfEntity, cx, cy, cz, DamageUtils.CRYSTAL_POWER)
+                        > maxSelfDamage.get()) {
             return 0;
         }
         double damage = 0;
         for (EntityView target : targets) {
-            damage = Math.max(damage, DamageUtils.explosionDamage(world, target, cx, cy, cz,
-                    DamageUtils.CRYSTAL_POWER));
+            damage =
+                    Math.max(damage, DamageUtils.explosionDamage(world, target, cx, cy, cz, DamageUtils.CRYSTAL_POWER));
         }
         return damage >= effectiveMinDamage(targets) ? damage : 0;
     }
@@ -187,15 +192,19 @@ public final class CrystalAura extends MeteorModule {
     /** Obsidian support under a crystal cell, clicked against a solid neighbour. */
     private boolean placeSupport(SelfView self, WorldView world, int[] cell) {
         for (int i = 0; i < NEIGHBOURS.length; i++) {
-            if (!world.block(cell[0] + NEIGHBOURS[i][0], cell[1] + NEIGHBOURS[i][1],
-                    cell[2] + NEIGHBOURS[i][2]).isSolid()) {
+            if (!world.block(cell[0] + NEIGHBOURS[i][0], cell[1] + NEIGHBOURS[i][1], cell[2] + NEIGHBOURS[i][2])
+                    .isSolid()) {
                 continue;
             }
             if (InvUtils.selectItem(this, self, "minecraft:obsidian") < 0) {
                 return false;
             }
-            boolean placed = self.useBlock(cell[0] + NEIGHBOURS[i][0], cell[1] + NEIGHBOURS[i][1],
-                    cell[2] + NEIGHBOURS[i][2], FACES[i], false);
+            boolean placed = self.useBlock(
+                    cell[0] + NEIGHBOURS[i][0],
+                    cell[1] + NEIGHBOURS[i][1],
+                    cell[2] + NEIGHBOURS[i][2],
+                    FACES[i],
+                    false);
             InvUtils.restore(this, self);
             return placed;
         }
@@ -220,8 +229,10 @@ public final class CrystalAura extends MeteorModule {
                 continue;
             }
             double half = entity.boxWidth() + 0.5;
-            if (Math.abs(entity.x() - cx) < half && Math.abs(entity.z() - cz) < half
-                    && entity.y() < cy + 2 && entity.y() + entity.eyeHeight() * 1.2 > cy) {
+            if (Math.abs(entity.x() - cx) < half
+                    && Math.abs(entity.z() - cz) < half
+                    && entity.y() < cy + 2
+                    && entity.y() + entity.eyeHeight() * 1.2 > cy) {
                 return true;
             }
         }
@@ -257,8 +268,10 @@ public final class CrystalAura extends MeteorModule {
     }
 
     private EntityView[] targets(MeteorGame game) {
-        return EntityUtils.targets(game, targetRange.get(),
-                entity -> EntityUtils.combatTarget(entity, players.get(), false, monsters.get(), false))
+        return EntityUtils.targets(
+                        game,
+                        targetRange.get(),
+                        entity -> EntityUtils.combatTarget(entity, players.get(), false, monsters.get(), false))
                 .toArray(new EntityView[0]);
     }
 

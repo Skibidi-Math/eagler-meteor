@@ -19,13 +19,16 @@ import meteorport.MeteorModule;
  */
 public final class NameProtect extends MeteorModule {
 
-    private final BooleanSetting nameProtect = settings().bool("name-protect", "Name protect", true)
-            .describedAs("Hides your name in chat.");
-    private final StringSetting username = settings().add(new StringSetting("username", "Your username", ""))
+    private final BooleanSetting nameProtect =
+            settings().bool("name-protect", "Name protect", true).describedAs("Hides your name in chat.");
+    private final StringSetting username = settings()
+            .add(new StringSetting("username", "Your username", ""))
             .describedAs("The name to hide; filled automatically once the session hook (P-44) lands.");
-    private final StringSetting name = settings().add(new StringSetting("name", "Replacement name", "seasnail"))
+    private final StringSetting name = settings()
+            .add(new StringSetting("name", "Replacement name", "seasnail"))
             .describedAs("What your name shows as instead.");
-    private final BooleanSetting skinProtect = settings().bool("skin-protect", "Skin protect", true)
+    private final BooleanSetting skinProtect = settings()
+            .bool("skin-protect", "Skin protect", true)
             .describedAs("Makes players render as Steve once the skin hook (P-44) lands.");
 
     public NameProtect() {
@@ -44,8 +47,7 @@ public final class NameProtect extends MeteorModule {
     // Meteor replaces the name client-side only; the real name must go out, so the
     // outgoing message is left untouched here (the facade's chat lines are replaced on
     // receive, which covers the visible history).
-    private void onChatSend(ChatEvent chat) {
-    }
+    private void onChatSend(ChatEvent chat) {}
 
     /** The text with the username swapped out, or the text as it came. */
     private String replace(String text) {

@@ -22,10 +22,10 @@ public final class NoMiningTrace extends MeteorModule {
     /** Splits the entity list; {@code ,} is no regex. */
     private static final java.util.regex.Pattern LIST_SPLIT = java.util.regex.Pattern.compile(",");
 
-    private final BooleanSetting onlyWhenHoldingPickaxe = settings().bool(
-            "only-when-holding-a-pickaxe", "Only when holding a pickaxe", true);
-    private final StringSetting blacklistedEntities = settings().add(new StringSetting(
-            "blacklisted-entities", "Blacklisted entities", ""))
+    private final BooleanSetting onlyWhenHoldingPickaxe =
+            settings().bool("only-when-holding-a-pickaxe", "Only when holding a pickaxe", true);
+    private final StringSetting blacklistedEntities = settings()
+            .add(new StringSetting("blacklisted-entities", "Blacklisted entities", ""))
             .describedAs("Entity type ids to interact with normally, separated by commas.");
 
     public NoMiningTrace() {

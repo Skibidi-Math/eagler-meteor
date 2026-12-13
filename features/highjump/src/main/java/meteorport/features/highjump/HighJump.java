@@ -22,7 +22,8 @@ import meteorport.game.SelfView;
  */
 public final class HighJump extends MeteorModule {
 
-    private final FloatSetting multiplier = settings().decimal("jump-multiplier", "Jump multiplier", 0, 5, 0.1f, 1)
+    private final FloatSetting multiplier = settings()
+            .decimal("jump-multiplier", "Jump multiplier", 0, 5, 0.1f, 1)
             .describedAs("Jump height multiplier.");
 
     private boolean wasOnGround = true;

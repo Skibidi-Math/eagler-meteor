@@ -84,13 +84,13 @@ public final class EntityUtils {
         if (horizontal < 0.001) {
             horizontal = 0.001;
         }
-        return clearLine(world, self.x(), self.eyeY(), self.z(), entity.x(), entity.y() + entity.eyeHeight(), entity.z())
+        return clearLine(
+                        world, self.x(), self.eyeY(), self.z(), entity.x(), entity.y() + entity.eyeHeight(), entity.z())
                 || clearLine(world, self.x(), self.eyeY(), self.z(), entity.x(), entity.y() + 0.2, entity.z());
     }
 
     private static boolean clearLine(
-            WorldView world, double fromX, double fromY, double fromZ,
-            double toX, double toY, double toZ) {
+            WorldView world, double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
         double distX = toX - fromX;
         double distY = toY - fromY;
         double distZ = toZ - fromZ;

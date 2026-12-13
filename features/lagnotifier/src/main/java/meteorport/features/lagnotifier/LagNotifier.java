@@ -2,8 +2,8 @@ package meteorport.features.lagnotifier;
 
 import incari.framework.event.Events;
 import incari.framework.event.JoinListener;
-import incari.framework.event.PacketListener;
 import incari.framework.event.PacketEvent;
+import incari.framework.event.PacketListener;
 import incari.framework.hud.Anchor;
 import incari.framework.hud.HudCanvas;
 import incari.framework.hud.TextElement;
@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LagNotifier extends MeteorModule {
 
-    private final IntSetting threshold = settings().integer("threshold", "Threshold (ms)", 250, 10000, 1000)
+    private final IntSetting threshold = settings()
+            .integer("threshold", "Threshold (ms)", 250, 10000, 1000)
             .describedAs("How long without a received packet counts as lagging.");
 
     private long lastPacketMs;

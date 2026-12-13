@@ -26,15 +26,16 @@ public final class PacketLogger extends MeteorModule {
 
     private static final int MAX_TYPES = 64;
 
-    private final StringSetting s2c = settings().add(new StringSetting(
-            "s2c-packets", "S2C packets", ""))
+    private final StringSetting s2c = settings()
+            .add(new StringSetting("s2c-packets", "S2C packets", ""))
             .describedAs("Comma-separated received-packet type names to log (empty = nothing).");
-    private final StringSetting c2s = settings().add(new StringSetting(
-            "c2s-packets", "C2S packets", ""))
+    private final StringSetting c2s = settings()
+            .add(new StringSetting("c2s-packets", "C2S packets", ""))
             .describedAs("Comma-separated sent-packet type names to log.");
     private final BooleanSetting showTimestamp = settings().bool("show-timestamp", "Show timestamp", true);
     private final BooleanSetting showCount = settings().bool("show-count", "Show count", true);
-    private final BooleanSetting showSummary = settings().bool("show-summary", "Show summary", true)
+    private final BooleanSetting showSummary = settings()
+            .bool("show-summary", "Show summary", true)
             .describedAs("Prints the per-type counts when the module turns off.");
 
     private final String[] types = new String[MAX_TYPES];

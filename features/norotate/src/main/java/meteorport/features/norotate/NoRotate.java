@@ -17,7 +17,11 @@ import meteorport.MeteorModule;
 public final class NoRotate extends MeteorModule {
 
     public NoRotate() {
-        super("norotate", "No Rotate", "Attempts to block rotations sent from server to client.", MeteorCategory.PLAYER);
+        super(
+                "norotate",
+                "No Rotate",
+                "Attempts to block rotations sent from server to client.",
+                MeteorCategory.PLAYER);
         on(Events.PACKET_RECEIVE, this::onPacketReceive);
     }
 

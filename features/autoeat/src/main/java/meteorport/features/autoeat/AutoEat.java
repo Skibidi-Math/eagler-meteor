@@ -12,9 +12,9 @@ import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.SelfView;
+import meteorport.game.SlotView;
 import meteorport.util.InvUtils;
 import meteorport.util.ModuleFlags;
-import meteorport.game.SlotView;
 
 /**
  * AutoEat: automatically eats food.
@@ -41,26 +41,38 @@ public final class AutoEat extends MeteorModule {
     private static final String[] AURAS = {"killaura", "anchoraura", "crystal-aura", "aura-bed"};
 
     private enum ThresholdMode {
-        Health, Hunger, Any, Both
+        Health,
+        Hunger,
+        Any,
+        Both
     }
 
-    private final StringSetting blacklist = settings().add(new StringSetting(
-            "blacklist", "Blacklist",
-            "minecraft:enchanted_golden_apple,minecraft:golden_apple,minecraft:chorus_fruit,"
-                    + "minecraft:poisonous_potato,minecraft:pufferfish,minecraft:chicken,"
-                    + "minecraft:rotten_flesh,minecraft:spider_eye,minecraft:suspicious_stew"))
+    private final StringSetting blacklist = settings()
+            .add(new StringSetting(
+                    "blacklist",
+                    "Blacklist",
+                    "minecraft:enchanted_golden_apple,minecraft:golden_apple,minecraft:chorus_fruit,"
+                            + "minecraft:poisonous_potato,minecraft:pufferfish,minecraft:chicken,"
+                            + "minecraft:rotten_flesh,minecraft:spider_eye,minecraft:suspicious_stew"))
             .describedAs("Item ids not to eat, separated by commas.");
     private final BooleanSetting pauseAuras = settings().bool("pause-auras", "Pause auras", true);
-    private final BooleanSetting searchInventory = settings().bool("search-inventory", "Search inventory", false)
+    private final BooleanSetting searchInventory = settings()
+            .bool("search-inventory", "Search inventory", false)
             .describedAs("Search the full inventory for food, not only the hotbar.");
-    private final ChoiceSetting<ThresholdMode> thresholdMode = settings().choice(
-            "threshold-mode", "Threshold mode", ThresholdMode.values(), ThresholdMode.Any, mode -> switch (mode) {
-                case Health -> "Health";
-                case Hunger -> "Hunger";
-                case Any -> "Any";
-                case Both -> "Both";
-            });
-    private final FloatSetting healthThreshold = settings().decimal("health-threshold", "Health threshold", 1, 19, 1, 10);
+    private final ChoiceSetting<ThresholdMode> thresholdMode = settings()
+            .choice(
+                    "threshold-mode",
+                    "Threshold mode",
+                    ThresholdMode.values(),
+                    ThresholdMode.Any,
+                    mode -> switch (mode) {
+                        case Health -> "Health";
+                        case Hunger -> "Hunger";
+                        case Any -> "Any";
+                        case Both -> "Both";
+                    });
+    private final FloatSetting healthThreshold =
+            settings().decimal("health-threshold", "Health threshold", 1, 19, 1, 10);
     private final IntSetting hungerThreshold = settings().integer("hunger-threshold", "Hunger threshold", 1, 19, 16);
 
     private boolean eating;
@@ -145,12 +157,13 @@ public final class AutoEat extends MeteorModule {
     private boolean shouldEat(SelfView self) {
         boolean healthLow = self.health() + self.absorption() <= healthThreshold.get();
         boolean hungerLow = self.food() <= hungerThreshold.get();
-        boolean trigger = switch (thresholdMode.get()) {
-            case Health -> healthLow;
-            case Hunger -> hungerLow;
-            case Any -> healthLow || hungerLow;
-            case Both -> healthLow && hungerLow;
-        };
+        boolean trigger =
+                switch (thresholdMode.get()) {
+                    case Health -> healthLow;
+                    case Hunger -> hungerLow;
+                    case Any -> healthLow || hungerLow;
+                    case Both -> healthLow && hungerLow;
+                };
         if (ModuleFlags.AUTO_GAP_EATING.get()) {
             return false; // AutoGap is mid-eat; the two don't fight over the hotbar (Meteor's isEating)
         }

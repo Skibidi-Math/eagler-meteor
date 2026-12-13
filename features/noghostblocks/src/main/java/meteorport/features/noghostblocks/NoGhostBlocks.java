@@ -25,11 +25,14 @@ import meteorport.game.WorldView;
  */
 public final class NoGhostBlocks extends MeteorModule {
 
-    private final BooleanSetting breaking = settings().bool("breaking", "Breaking", true)
+    private final BooleanSetting breaking = settings()
+            .bool("breaking", "Breaking", true)
             .describedAs("Cancels the client-side removal of blocks you break.");
-    private final BooleanSetting placing = settings().bool("placing", "Placing", true)
+    private final BooleanSetting placing = settings()
+            .bool("placing", "Placing", true)
             .describedAs("Needs the place-block event hook (P-48); ships dormant until then.");
-    private final BooleanSetting reportStale = settings().bool("report-stale", "Report stale blocks", false)
+    private final BooleanSetting reportStale = settings()
+            .bool("report-stale", "Report stale blocks", false)
             .describedAs("Says when the cancelled block is still in the client's world a tick later.");
 
     private int lastX;
@@ -75,8 +78,8 @@ public final class NoGhostBlocks extends MeteorModule {
         }
         String id = world.block(lastX, lastY, lastZ).id();
         if (id.equals(lastName)) {
-            warning("Client still shows " + lastName + " at "
-                    + lastX + ", " + lastY + ", " + lastZ + "; waiting for the server.");
+            warning("Client still shows " + lastName + " at " + lastX + ", " + lastY + ", " + lastZ
+                    + "; waiting for the server.");
         }
     }
 

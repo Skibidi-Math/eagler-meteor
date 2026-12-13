@@ -1,6 +1,5 @@
 package meteorport.features.fakeplayer;
 
-import incari.framework.setting.ActionSetting;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.IntSetting;
 import incari.framework.setting.StringSetting;
@@ -21,15 +20,21 @@ import meteorport.MeteorModule;
  */
 public final class FakePlayer extends MeteorModule {
 
-    private final StringSetting name = settings().add(new StringSetting("name", "Name", "seasnail8169"))
+    private final StringSetting name = settings()
+            .add(new StringSetting("name", "Name", "seasnail8169"))
             .describedAs("The name of the fake player.");
-    private final BooleanSetting copyInv = settings().bool("copy-inv", "Copy inventory", true)
+    private final BooleanSetting copyInv = settings()
+            .bool("copy-inv", "Copy inventory", true)
             .describedAs("Copies your inventory to the fake player.");
-    private final IntSetting health = settings().integer("health", "Health", 1, 100, 20)
-            .describedAs("The fake player's default health.");
+    private final IntSetting health =
+            settings().integer("health", "Health", 1, 100, 20).describedAs("The fake player's default health.");
 
     public FakePlayer() {
-        super("fakeplayer", "Fake Player", "Spawns a client-side fake player for testing usages.", MeteorCategory.PLAYER);
+        super(
+                "fakeplayer",
+                "Fake Player",
+                "Spawns a client-side fake player for testing usages.",
+                MeteorCategory.PLAYER);
         settings().action("spawn", "Spawn", "Spawn", this::trySpawn);
     }
 

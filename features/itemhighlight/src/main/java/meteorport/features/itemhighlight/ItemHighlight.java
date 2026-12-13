@@ -22,8 +22,8 @@ import meteorport.MeteorModule;
  */
 public final class ItemHighlight extends MeteorModule {
 
-    private final StringSetting items = settings().add(new StringSetting(
-            "items", "Items", "minecraft:totem_of_undying"))
+    private final StringSetting items = settings()
+            .add(new StringSetting("items", "Items", "minecraft:totem_of_undying"))
             .describedAs("Item ids to highlight, separated by commas. The settings screen doesn't render "
                     + "text settings yet; edit the profile or leave the default.");
 
@@ -31,7 +31,10 @@ public final class ItemHighlight extends MeteorModule {
     private final ColorSetting color = settings().add(new ColorSetting("color", "Color", 0x32E119FF, true));
 
     public ItemHighlight() {
-        super("item-highlight", "Item Highlight", "Highlights the items you choose inside GUIs.",
+        super(
+                "item-highlight",
+                "Item Highlight",
+                "Highlights the items you choose inside GUIs.",
                 MeteorCategory.RENDER);
     }
 
@@ -39,6 +42,7 @@ public final class ItemHighlight extends MeteorModule {
      * The color a slot with {@code itemId} would draw, or 0: the one piece of the logic the
      * facade can hold, ready for the slot hook.
      */
+    @SuppressWarnings("StringSplitter") // the setting is a plain comma list; entries are stripped below.
     public int colorFor(String itemId) {
         if (!enabled.get() || itemId.isEmpty()) {
             return 0;

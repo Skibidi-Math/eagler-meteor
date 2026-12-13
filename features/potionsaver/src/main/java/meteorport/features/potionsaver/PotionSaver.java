@@ -22,18 +22,34 @@ public final class PotionSaver extends MeteorModule {
 
     /** The effects the module freezes by default, matched on their display names. */
     private static final String[] DEFAULT_EFFECTS = {
-        "strength", "absorption", "resistance", "fire resistance", "speed", "haste",
-        "regeneration", "water breathing", "saturation", "luck", "slow falling",
-        "dolphin", "conduit power", "hero of the village"
+        "strength",
+        "absorption",
+        "resistance",
+        "fire resistance",
+        "speed",
+        "haste",
+        "regeneration",
+        "water breathing",
+        "saturation",
+        "luck",
+        "slow falling",
+        "dolphin",
+        "conduit power",
+        "hero of the village"
     };
 
-    private final BooleanSetting onlyWhenStationary = settings().bool("only-when-stationary", "Only when stationary", false)
+    private final BooleanSetting onlyWhenStationary = settings()
+            .bool("only-when-stationary", "Only when stationary", false)
             .describedAs("Only freezes effects when you aren't moving.");
 
     private boolean stationary = true;
 
     public PotionSaver() {
-        super("potionsaver", "Potion Saver", "Stops potion effects ticking when you stand still.", MeteorCategory.PLAYER);
+        super(
+                "potionsaver",
+                "Potion Saver",
+                "Stops potion effects ticking when you stand still.",
+                MeteorCategory.PLAYER);
         tickEveryTick();
     }
 

@@ -28,21 +28,26 @@ import meteorport.util.InvUtils;
 public final class AttributeSwap extends MeteorModule {
 
     private enum Mode {
-        Simple, Smart
+        Simple,
+        Smart
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Simple, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Simple, value -> switch (value) {
                 case Simple -> "Simple";
                 case Smart -> "Smart";
             });
-    private final IntSetting targetSlot = settings().integer("target-slot", "Target slot", 1, 9, 1)
+    private final IntSetting targetSlot = settings()
+            .integer("target-slot", "Target slot", 1, 9, 1)
             .describedAs("Hotbar slot to swap to, counted from 1.");
     private final BooleanSetting swapBack = settings().bool("swap-back", "Swap back", true);
-    private final IntSetting swapBackDelay = settings().integer("swap-back-delay", "Swap back delay (ticks)", 0, 100, 2);
-    private final BooleanSetting smartShieldBreak = settings().bool("shield-breaker", "Shield breaker", true)
+    private final IntSetting swapBackDelay =
+            settings().integer("swap-back-delay", "Swap back delay (ticks)", 0, 100, 2);
+    private final BooleanSetting smartShieldBreak = settings()
+            .bool("shield-breaker", "Shield breaker", true)
             .describedAs("Swaps to an axe when the target holds a shield.");
-    private final BooleanSetting onlyOnWeapon = settings().bool("only-on-weapon", "Only on weapon", false)
+    private final BooleanSetting onlyOnWeapon = settings()
+            .bool("only-on-weapon", "Only on weapon", false)
             .describedAs("Only swaps while holding a weapon family (Meteor's weapon toggles, as one).");
 
     private int previousSlot = -1;
@@ -133,8 +138,13 @@ public final class AttributeSwap extends MeteorModule {
 
     private boolean holdingWeapon(SelfView self) {
         String id = self.heldItemId();
-        return id.endsWith("_sword") || id.endsWith("_axe") || id.endsWith("_pickaxe") || id.endsWith("_shovel")
-                || id.endsWith("_hoe") || id.equals("minecraft:mace") || id.equals("minecraft:trident");
+        return id.endsWith("_sword")
+                || id.endsWith("_axe")
+                || id.endsWith("_pickaxe")
+                || id.endsWith("_shovel")
+                || id.endsWith("_hoe")
+                || id.equals("minecraft:mace")
+                || id.equals("minecraft:trident");
     }
 
     private EntityView crosshairTarget(MeteorGame game, SelfView self) {

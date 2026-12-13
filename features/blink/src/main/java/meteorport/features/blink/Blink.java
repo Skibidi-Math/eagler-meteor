@@ -30,9 +30,14 @@ public final class Blink extends MeteorModule {
 
     private static final int MAX_HELD = 400;
 
-    private final BooleanSetting renderOriginal = settings().bool("render-original", "Render original", true)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting renderOriginal = settings()
+            .bool("render-original", "Render original", true)
             .describedAs("Renders your player model at the original position (needs the fake-player hook, P-18).");
-    private final IntSetting delay = settings().integer("pulse-delay", "Pulse delay (ticks)", 0, 60, 0)
+
+    private final IntSetting delay = settings()
+            .integer("pulse-delay", "Pulse delay (ticks)", 0, 60, 0)
             .describedAs("After this many ticks, send all packets and start blinking again. 0 to disable.");
 
     private final List<HeldPacket> held = new ArrayList<>();

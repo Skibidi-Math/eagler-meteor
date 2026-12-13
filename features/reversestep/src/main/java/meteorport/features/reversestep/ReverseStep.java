@@ -26,11 +26,17 @@ import meteorport.game.WorldView;
  */
 public final class ReverseStep extends MeteorModule {
 
-    private final FloatSetting fallSpeed = settings().decimal("fall-speed", "Fall speed", 0, 3, 0.1f, 3)
+    private final FloatSetting fallSpeed = settings()
+            .decimal("fall-speed", "Fall speed", 0, 3, 0.1f, 3)
             .describedAs("How fast to snap down, in blocks per tick.");
-    private final FloatSetting fallDistance = settings().decimal("fall-distance", "Fall distance", 0, 64, 0.5f, 3)
+    private final FloatSetting fallDistance = settings()
+            .decimal("fall-distance", "Fall distance", 0, 64, 0.5f, 3)
             .describedAs("The maximum fall distance this activates at.");
-    private final BooleanSetting vehicles = settings().bool("vehicles", "Vehicles", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting vehicles = settings()
+            .bool("vehicles", "Vehicles", false)
             .describedAs("Reverse steps vehicles too (needs the vehicle hook, P-15).");
 
     private boolean forward;
@@ -40,7 +46,11 @@ public final class ReverseStep extends MeteorModule {
     private boolean jumpHeld;
 
     public ReverseStep() {
-        super("reverse-step", "Reverse Step", "Allows you to fall down blocks at a greater speed.", MeteorCategory.MOVEMENT);
+        super(
+                "reverse-step",
+                "Reverse Step",
+                "Allows you to fall down blocks at a greater speed.",
+                MeteorCategory.MOVEMENT);
         on(Events.MOVE, this::onMove);
         on(Events.MOVEMENT, this::onMovementInput);
     }
@@ -63,7 +73,12 @@ public final class ReverseStep extends MeteorModule {
         }
         SelfView self = game.self();
         WorldView world = game.worldView();
-        if (self == null || world == null || self.dead() || self.climbing() || self.touchingWater() || self.touchingLava()) {
+        if (self == null
+                || world == null
+                || self.dead()
+                || self.climbing()
+                || self.touchingWater()
+                || self.touchingLava()) {
             return;
         }
         if (onBed(world, self.x(), self.y(), self.z())) {
@@ -85,7 +100,8 @@ public final class ReverseStep extends MeteorModule {
             int cellY = baseY - d;
             for (double sx : xs) {
                 for (double sz : zs) {
-                    if (world.block((int) Math.floor(sx), cellY, (int) Math.floor(sz)).isSolid()) {
+                    if (world.block((int) Math.floor(sx), cellY, (int) Math.floor(sz))
+                            .isSolid()) {
                         return true;
                     }
                 }

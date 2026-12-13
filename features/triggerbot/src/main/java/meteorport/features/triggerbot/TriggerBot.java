@@ -22,8 +22,8 @@ import meteorport.util.Utils;
  */
 public final class TriggerBot extends MeteorModule {
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f)
-            .describedAs("How far the crosshair may reach.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f).describedAs("How far the crosshair may reach.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", true);
@@ -53,7 +53,8 @@ public final class TriggerBot extends MeteorModule {
             return;
         }
         EntityView target = game.entity(hit.entityId());
-        if (target == null || !EntityUtils.combatTarget(target, players.get(), animals.get(), monsters.get(), others.get())) {
+        if (target == null
+                || !EntityUtils.combatTarget(target, players.get(), animals.get(), monsters.get(), others.get())) {
             return;
         }
         if (!EntityUtils.isVisible(world, self, target)) {

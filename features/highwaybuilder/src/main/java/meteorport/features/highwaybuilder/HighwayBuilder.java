@@ -64,13 +64,14 @@ public final class HighwayBuilder extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<Direction> direction = settings().choice(
-            "direction", "Direction", Direction.values(), Direction.North, value -> value.label);
-    private final ChoiceSetting<Material> material = settings().choice(
-            "material", "Paving material", Material.values(), Material.Obsidian, value -> value.label);
-    private final IntSetting depth = settings().integer("depth", "Depth", 1, 6, 4)
-            .describedAs("How many blocks ahead the module works on.");
-    private final BooleanSetting paveFloor = settings().bool("pave-floor", "Pave floor", true)
+    private final ChoiceSetting<Direction> direction =
+            settings().choice("direction", "Direction", Direction.values(), Direction.North, value -> value.label);
+    private final ChoiceSetting<Material> material = settings()
+            .choice("material", "Paving material", Material.values(), Material.Obsidian, value -> value.label);
+    private final IntSetting depth =
+            settings().integer("depth", "Depth", 1, 6, 4).describedAs("How many blocks ahead the module works on.");
+    private final BooleanSetting paveFloor = settings()
+            .bool("pave-floor", "Pave floor", true)
             .describedAs("Fills missing floor blocks ahead with the material.");
 
     private int digX;
@@ -96,12 +97,28 @@ public final class HighwayBuilder extends MeteorModule {
 
     private void onWorldRender(WorldCanvas canvas) {
         if (hasDigTarget) {
-            RenderUtils.box(canvas, digX, digY, digZ, digX + 1, digY + 1, digZ + 1,
-                    RenderUtils.withAlpha(0xCC0000, 50), RenderUtils.withAlpha(0xCC0000, 255));
+            RenderUtils.box(
+                    canvas,
+                    digX,
+                    digY,
+                    digZ,
+                    digX + 1,
+                    digY + 1,
+                    digZ + 1,
+                    RenderUtils.withAlpha(0xCC0000, 50),
+                    RenderUtils.withAlpha(0xCC0000, 255));
         }
         if (hasPaveTarget) {
-            RenderUtils.box(canvas, paveX, paveY, paveZ, paveX + 1, paveY + 1, paveZ + 1,
-                    RenderUtils.withAlpha(0x00CC66, 50), RenderUtils.withAlpha(0x00CC66, 255));
+            RenderUtils.box(
+                    canvas,
+                    paveX,
+                    paveY,
+                    paveZ,
+                    paveX + 1,
+                    paveY + 1,
+                    paveZ + 1,
+                    RenderUtils.withAlpha(0x00CC66, 50),
+                    RenderUtils.withAlpha(0x00CC66, 255));
         }
     }
 
@@ -135,8 +152,8 @@ public final class HighwayBuilder extends MeteorModule {
                 pave(world, self, x, footY, z);
             }
             if (hasDigTarget) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        digX + 0.5, digY + 0.5, digZ + 0.5);
+                Rotations.Rotation aim =
+                        Rotations.to(self.x(), self.eyeY(), self.z(), digX + 0.5, digY + 0.5, digZ + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
                 self.swingHand(false);
                 return;

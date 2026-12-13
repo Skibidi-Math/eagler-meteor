@@ -23,15 +23,20 @@ import meteorport.MeteorModule;
  */
 public final class HandView extends MeteorModule {
 
-    private final FloatSetting mainScale = settings().decimal("main-scale", "Main hand scale", 0.1f, 5, 0.1f, 1)
+    private final FloatSetting mainScale = settings()
+            .decimal("main-scale", "Main hand scale", 0.1f, 5, 0.1f, 1)
             .describedAs("How big the main hand's item draws.");
-    private final FloatSetting mainLower = settings().decimal("main-lower", "Main hand lower", 0, 1, 0.05f, 0)
+    private final FloatSetting mainLower = settings()
+            .decimal("main-lower", "Main hand lower", 0, 1, 0.05f, 0)
             .describedAs("How far down the main hand's item sits.");
-    private final FloatSetting offScale = settings().decimal("off-scale", "Off hand scale", 0.1f, 5, 0.1f, 1)
+    private final FloatSetting offScale = settings()
+            .decimal("off-scale", "Off hand scale", 0.1f, 5, 0.1f, 1)
             .describedAs("How big the off hand's item draws.");
-    private final FloatSetting offLower = settings().decimal("off-lower", "Off hand lower", 0, 1, 0.05f, 0)
+    private final FloatSetting offLower = settings()
+            .decimal("off-lower", "Off hand lower", 0, 1, 0.05f, 0)
             .describedAs("How far down the off hand's item sits.");
-    private final BooleanSetting whileUsing = settings().bool("while-using", "While using", false)
+    private final BooleanSetting whileUsing = settings()
+            .bool("while-using", "While using", false)
             .describedAs("Keeps the tweaks on while the item is in use (eating, blocking).");
 
     public HandView() {
@@ -41,7 +46,7 @@ public final class HandView extends MeteorModule {
 
     private void onHeldItem(HeldItem hand) {
         MeteorGame game = meteor();
-        if (game == null || !whileUsing.get() && hand.using()) {
+        if (game == null || (!whileUsing.get() && hand.using())) {
             return;
         }
         float scale = hand.mainHand() ? mainScale.get() : offScale.get();

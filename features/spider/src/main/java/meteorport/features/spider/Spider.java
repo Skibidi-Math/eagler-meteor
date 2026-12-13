@@ -25,7 +25,8 @@ import meteorport.game.WorldView;
  */
 public final class Spider extends MeteorModule {
 
-    private final FloatSetting speed = settings().decimal("climb-speed", "Climb speed", 0, 1, 0.01f, 0.2f)
+    private final FloatSetting speed = settings()
+            .decimal("climb-speed", "Climb speed", 0, 1, 0.01f, 0.2f)
             .describedAs("The speed you go up blocks.");
 
     private boolean forward;

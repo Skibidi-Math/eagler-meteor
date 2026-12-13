@@ -41,9 +41,10 @@ public final class AutoBrewer extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<PotionChoice> potion = settings().choice(
-            "potion", "Potion", PotionChoice.values(), PotionChoice.Strength, choice -> choice.label);
-    private final BooleanSetting autoClose = settings().bool("auto-close", "Auto close", false)
+    private final ChoiceSetting<PotionChoice> potion =
+            settings().choice("potion", "Potion", PotionChoice.values(), PotionChoice.Strength, choice -> choice.label);
+    private final BooleanSetting autoClose = settings()
+            .bool("auto-close", "Auto close", false)
             .describedAs("Closes the brewing stand once a round of steps would finish.");
 
     private boolean warned;

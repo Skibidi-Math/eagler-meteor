@@ -26,11 +26,17 @@ import meteorport.game.SelfView;
  */
 public final class FastClimb extends MeteorModule {
 
-    private final BooleanSetting timerMode = settings().bool("timer-mode", "Timer mode", false)
+    private final BooleanSetting timerMode = settings()
+            .bool("timer-mode", "Timer mode", false)
             .describedAs("Uses Timer to speed the game up instead (needs the tick-rate hook, P-13).");
-    private final FloatSetting speed = settings().decimal("climb-speed", "Climb speed", 0, 1, 0.005f, 0.2872f)
+    private final FloatSetting speed = settings()
+            .decimal("climb-speed", "Climb speed", 0, 1, 0.005f, 0.2872f)
             .describedAs("Your climb speed, blocks per tick.");
-    private final FloatSetting timer = settings().decimal("timer", "Timer", 1, 3, 0.01f, 1.436f)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting timer = settings()
+            .decimal("timer", "Timer", 1, 3, 0.01f, 1.436f)
             .describedAs("The Timer value while climbing (needs the tick-rate hook, P-13).");
 
     private boolean pushing;

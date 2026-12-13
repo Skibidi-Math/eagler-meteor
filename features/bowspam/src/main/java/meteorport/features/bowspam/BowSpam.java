@@ -24,10 +24,11 @@ import meteorport.game.SelfView;
  */
 public final class BowSpam extends MeteorModule {
 
-    private final IntSetting charge = settings().integer("charge", "Charge (ticks)", 4, 20, 5)
+    private final IntSetting charge = settings()
+            .integer("charge", "Charge (ticks)", 4, 20, 5)
             .describedAs("How long to charge the bow before releasing.");
-    private final BooleanSetting onlyWhenHoldingRightClick = settings().bool(
-            "when-holding-right-click", "When holding right click", false);
+    private final BooleanSetting onlyWhenHoldingRightClick =
+            settings().bool("when-holding-right-click", "When holding right click", false);
 
     private int ticks;
     private boolean drawing;

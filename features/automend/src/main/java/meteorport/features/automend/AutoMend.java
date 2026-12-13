@@ -27,9 +27,11 @@ public final class AutoMend extends MeteorModule {
     /** Splits the blacklist; {@code ,} is no regex. */
     private static final java.util.regex.Pattern LIST_SPLIT = java.util.regex.Pattern.compile(",");
 
-    private final StringSetting blacklist = settings().add(new StringSetting("blacklist", "Blacklist", ""))
+    private final StringSetting blacklist = settings()
+            .add(new StringSetting("blacklist", "Blacklist", ""))
             .describedAs("Item ids never to mend, separated by commas.");
-    private final BooleanSetting force = settings().bool("force", "Force", false)
+    private final BooleanSetting force = settings()
+            .bool("force", "Force", false)
             .describedAs("Replaces the offhand even when it holds something without mending.");
     private final BooleanSetting autoDisable = settings().bool("auto-disable", "Auto disable", true);
 

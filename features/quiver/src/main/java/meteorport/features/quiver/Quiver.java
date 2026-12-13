@@ -32,21 +32,27 @@ import meteorport.util.Rotations;
 public final class Quiver extends MeteorModule {
 
     private enum Effect {
-        Strength, Speed, FireResistance, Regeneration, InstantHealth, JumpBoost
+        Strength,
+        Speed,
+        FireResistance,
+        Regeneration,
+        InstantHealth,
+        JumpBoost
     }
 
     // Meteor moves only arrows tipped with the chosen effect; the facade can't read the tip
     // (P-31, item data components), so any tipped arrow counts and plain/spectral stay put.
     private static final String ARROW_ID = "minecraft:tipped_arrow";
-    private final ChoiceSetting<Effect> effect = settings().choice(
-            "effect", "Effect", Effect.values(), Effect.Strength, value -> switch (value) {
+    private final ChoiceSetting<Effect> effect = settings()
+            .choice("effect", "Effect", Effect.values(), Effect.Strength, value -> switch (value) {
                 case Strength -> "Strength";
                 case Speed -> "Speed";
                 case FireResistance -> "Fire resistance";
                 case Regeneration -> "Regeneration";
                 case InstantHealth -> "Instant health";
                 case JumpBoost -> "Jump boost";
-            }).describedAs("Meteor's effect list, as one choice.");
+            })
+            .describedAs("Meteor's effect list, as one choice.");
     private final IntSetting cooldown = settings().integer("cooldown", "Cooldown (ticks)", 0, 40, 10);
     private final BooleanSetting checkEffects = settings().bool("check-effects", "Check effects", true);
     private final BooleanSetting silentBow = settings().bool("silent-bow", "Silent bow", true);
@@ -95,7 +101,10 @@ public final class Quiver extends MeteorModule {
         }
         if (arrowCount == 0) {
             if (chatInfo.get()) {
-                error(arrowCount == 0 && hasEffect(game, effect.get()) ? "Already have the effect, disabling." : "No tipped arrows found, disabling.");
+                error(
+                        arrowCount == 0 && hasEffect(game, effect.get())
+                                ? "Already have the effect, disabling."
+                                : "No tipped arrows found, disabling.");
             }
             toggle();
         }
@@ -236,14 +245,15 @@ public final class Quiver extends MeteorModule {
         if (player == null) {
             return false;
         }
-        String needle = switch (wanted) {
-            case Strength -> "strength";
-            case Speed -> "speed";
-            case FireResistance -> "fire resistance";
-            case Regeneration -> "regeneration";
-            case InstantHealth -> "instant health";
-            case JumpBoost -> "jump";
-        };
+        String needle =
+                switch (wanted) {
+                    case Strength -> "strength";
+                    case Speed -> "speed";
+                    case FireResistance -> "fire resistance";
+                    case Regeneration -> "regeneration";
+                    case InstantHealth -> "instant health";
+                    case JumpBoost -> "jump";
+                };
         for (int i = 0; i < player.effectCount(); i++) {
             if (player.effect(i).name().toLowerCase(java.util.Locale.ROOT).contains(needle)) {
                 return true;
@@ -263,8 +273,10 @@ public final class Quiver extends MeteorModule {
         int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] dir : dirs) {
             String id = world.block(x + dir[0], y, z + dir[1]).id();
-            if (!(id.equals("minecraft:obsidian") || id.equals("minecraft:crying_obsidian")
-                    || id.equals("minecraft:netherite_block") || id.equals("minecraft:respawn_anchor")
+            if (!(id.equals("minecraft:obsidian")
+                    || id.equals("minecraft:crying_obsidian")
+                    || id.equals("minecraft:netherite_block")
+                    || id.equals("minecraft:respawn_anchor")
                     || id.equals("minecraft:bedrock"))) {
                 return false;
             }

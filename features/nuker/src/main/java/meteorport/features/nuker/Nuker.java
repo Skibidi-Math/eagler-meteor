@@ -34,25 +34,37 @@ import meteorport.util.Utils;
  */
 public final class Nuker extends MeteorModule {
 
-    private enum Shape { Sphere, UniformCube }
+    private enum Shape {
+        Sphere,
+        UniformCube
+    }
 
-    private enum Mode { All, Flatten, Smash }
+    private enum Mode {
+        All,
+        Flatten,
+        Smash
+    }
 
-    private enum SortMode { Closest, Furthest, TopDown }
+    private enum SortMode {
+        Closest,
+        Furthest,
+        TopDown
+    }
 
     private static final int MAX_TARGETS = 64;
 
-    private final ChoiceSetting<Shape> shape = settings().choice(
-            "shape", "Shape", Shape.values(), Shape.Sphere, value -> value.name());
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Flatten, value -> value.name());
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f)
-            .visibleWhen(() -> shape.get() == Shape.Sphere);
+    private final ChoiceSetting<Shape> shape =
+            settings().choice("shape", "Shape", Shape.values(), Shape.Sphere, value -> value.name());
+    private final ChoiceSetting<Mode> mode =
+            settings().choice("mode", "Mode", Mode.values(), Mode.Flatten, value -> value.name());
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f).visibleWhen(() -> shape.get() == Shape.Sphere);
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0);
-    private final IntSetting maxPerTick = settings().integer("max-blocks-per-tick", "Max per tick", 1, 8, 1)
+    private final IntSetting maxPerTick = settings()
+            .integer("max-blocks-per-tick", "Max per tick", 1, 8, 1)
             .describedAs("How many targets one batch marks and swings at.");
-    private final ChoiceSetting<SortMode> sortMode = settings().choice(
-            "sort-mode", "Sort mode", SortMode.values(), SortMode.Closest, value -> value.name());
+    private final ChoiceSetting<SortMode> sortMode =
+            settings().choice("sort-mode", "Sort mode", SortMode.values(), SortMode.Closest, value -> value.name());
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting swing = settings().bool("swing", "Swing", true);
     private final BooleanSetting render = settings().bool("render", "Render target", true);
@@ -79,9 +91,16 @@ public final class Nuker extends MeteorModule {
 
     private void onWorldRender(WorldCanvas canvas) {
         if (render.get() && targetCount > 0) {
-            RenderUtils.box(canvas, targetXs[0], targetYs[0], targetZs[0],
-                    targetXs[0] + 1, targetYs[0] + 1, targetZs[0] + 1,
-                    RenderUtils.withAlpha(0xFF0000, 50), RenderUtils.withAlpha(0xFF0000, 255));
+            RenderUtils.box(
+                    canvas,
+                    targetXs[0],
+                    targetYs[0],
+                    targetZs[0],
+                    targetXs[0] + 1,
+                    targetYs[0] + 1,
+                    targetZs[0] + 1,
+                    RenderUtils.withAlpha(0xFF0000, 50),
+                    RenderUtils.withAlpha(0xFF0000, 255));
         }
     }
 
@@ -106,8 +125,8 @@ public final class Nuker extends MeteorModule {
         int work = Math.min(targetCount, maxPerTick.get());
         for (int i = 0; i < work; i++) {
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        targetXs[i] + 0.5, targetYs[i] + 0.5, targetZs[i] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(), self.eyeY(), self.z(), targetXs[i] + 0.5, targetYs[i] + 0.5, targetZs[i] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
             }
             if (swing.get()) {
@@ -132,7 +151,7 @@ public final class Nuker extends MeteorModule {
                     int z = pz + dz;
                     if (shape.get() == Shape.Sphere
                             && Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5)
-                            > (double) range.get() * range.get()) {
+                                    > (double) range.get() * range.get()) {
                         continue;
                     }
                     if (shape.get() == Shape.UniformCube
@@ -149,11 +168,14 @@ public final class Nuker extends MeteorModule {
                     if (mode.get() == Mode.Smash && block.hardness() > 0) {
                         continue;
                     }
-                    double score = switch (sortMode.get()) {
-                        case Closest -> -Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
-                        case Furthest -> Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
-                        case TopDown -> y;
-                    };
+                    double score =
+                            switch (sortMode.get()) {
+                                case Closest ->
+                                    -Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
+                                case Furthest ->
+                                    Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
+                                case TopDown -> y;
+                            };
                     insert(x, y, z, score);
                 }
             }

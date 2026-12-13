@@ -21,11 +21,14 @@ public final class AutoEXP extends MeteorModule {
 
     private static final String BOTTLE = "minecraft:experience_bottle";
 
-    private final IntSetting minThreshold = settings().integer("min-threshold", "Start mending at (%)", 0, 100, 30)
+    private final IntSetting minThreshold = settings()
+            .integer("min-threshold", "Start mending at (%)", 0, 100, 30)
             .describedAs("Mend an armor piece once it falls under this durability percent.");
-    private final IntSetting maxThreshold = settings().integer("max-threshold", "Stop mending at (%)", 0, 100, 100)
+    private final IntSetting maxThreshold = settings()
+            .integer("max-threshold", "Stop mending at (%)", 0, 100, 100)
             .describedAs("Stop throwing once the piece reaches this durability percent.");
-    private final BooleanSetting onlyGround = settings().bool("only-ground", "Only while standing", true)
+    private final BooleanSetting onlyGround = settings()
+            .bool("only-ground", "Only while standing", true)
             .describedAs("Throws no bottles while moving, so none spill.");
 
     private int restoreSlot = -1;

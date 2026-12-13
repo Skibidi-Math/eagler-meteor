@@ -26,9 +26,12 @@ import meteorport.util.FriendSystem;
  */
 public final class MessageAura extends MeteorModule {
 
-    private final StringSetting message = settings().add(new StringSetting("message", "Message", "Meteor on Crack!"))
-            .describedAs("Sent to each player that enters render distance; text settings don't render in the settings screen yet.");
-    private final BooleanSetting ignoreFriends = settings().bool("ignore-friends", "Ignore friends", false)
+    private final StringSetting message = settings()
+            .add(new StringSetting("message", "Message", "Meteor on Crack!"))
+            .describedAs(
+                    "Sent to each player that enters render distance; text settings don't render in the settings screen yet.");
+    private final BooleanSetting ignoreFriends = settings()
+            .bool("ignore-friends", "Ignore friends", false)
             .describedAs("Skips players on the friends list.");
 
     private final Set<Integer> seen = new HashSet<>();

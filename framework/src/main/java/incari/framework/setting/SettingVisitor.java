@@ -38,6 +38,7 @@ public interface SettingVisitor<R> {
      * doesn't handle it yet fails when it reaches one, so the gap is loud rather than silent.
      */
     default R visit(StringSetting setting) {
-        throw new UnsupportedOperationException("This visitor does not handle " + setting.id() + " (a StringSetting) yet");
+        throw new UnsupportedOperationException(
+                "This visitor does not handle " + setting.id() + " (a StringSetting) yet");
     }
 }

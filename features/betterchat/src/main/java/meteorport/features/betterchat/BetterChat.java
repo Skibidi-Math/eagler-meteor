@@ -25,20 +25,26 @@ import meteorport.MeteorModule;
  */
 public final class BetterChat extends MeteorModule {
 
-    private final BooleanSetting annoy = settings().bool("annoy", "Annoy", false)
-            .describedAs("Makes your messages aNnOyInG.");
-    private final BooleanSetting timestamps = settings().bool("timestamps", "Timestamps", false)
+    private final BooleanSetting annoy =
+            settings().bool("annoy", "Annoy", false).describedAs("Makes your messages aNnOyInG.");
+    private final BooleanSetting timestamps = settings()
+            .bool("timestamps", "Timestamps", false)
             .describedAs("Prepends the client's time to received messages.");
-    private final BooleanSetting antiSpam = settings().bool("anti-spam", "Anti spam", true)
+    private final BooleanSetting antiSpam = settings()
+            .bool("anti-spam", "Anti spam", true)
             .describedAs("Hides duplicate received messages inside the depth window.");
-    private final IntSetting antiSpamDepth = settings().integer("depth", "Depth", 1, 100, 20)
+    private final IntSetting antiSpamDepth = settings()
+            .integer("depth", "Depth", 1, 100, 20)
             .describedAs("How many recent messages duplicates are hidden within.")
             .visibleWhen(antiSpam::get);
-    private final BooleanSetting coordsProtection = settings().bool("coords-protection", "Coords protection", true)
+    private final BooleanSetting coordsProtection = settings()
+            .bool("coords-protection", "Coords protection", true)
             .describedAs("Blocks your own messages that look like they carry coordinates.");
-    private final StringSetting prefix = settings().add(new StringSetting("prefix", "Prefix", ""))
+    private final StringSetting prefix = settings()
+            .add(new StringSetting("prefix", "Prefix", ""))
             .describedAs("Text prepended to your messages; empty for none.");
-    private final StringSetting suffix = settings().add(new StringSetting("suffix", "Suffix", ""))
+    private final StringSetting suffix = settings()
+            .add(new StringSetting("suffix", "Suffix", ""))
             .describedAs("Text appended to your messages; empty for none.");
 
     private final String[] recent = new String[64];
@@ -134,9 +140,7 @@ public final class BetterChat extends MeteorModule {
     private String annoyCase(String message) {
         char[] chars = message.toCharArray();
         for (int i = 0; i < chars.length; i++) {
-            chars[i] = i % 2 == 0
-                    ? Character.toUpperCase(chars[i])
-                    : Character.toLowerCase(chars[i]);
+            chars[i] = i % 2 == 0 ? Character.toUpperCase(chars[i]) : Character.toLowerCase(chars[i]);
         }
         return new String(chars);
     }

@@ -29,17 +29,35 @@ public final class AutoTool extends MeteorModule {
 
     /** The tool family a block asks for, by its id's words, checked in order. */
     private static final String[][] FAMILIES = {
-        {"pickaxe", "ore", "deepslate", "stone", "obsidian", "netherrack", "basalt", "blackstone",
-            "iron", "copper", "gold", "diamond", "emerald", "lapis", "redstone", "quartz", "concrete"},
+        {
+            "pickaxe",
+            "ore",
+            "deepslate",
+            "stone",
+            "obsidian",
+            "netherrack",
+            "basalt",
+            "blackstone",
+            "iron",
+            "copper",
+            "gold",
+            "diamond",
+            "emerald",
+            "lapis",
+            "redstone",
+            "quartz",
+            "concrete"
+        },
         {"shovel", "dirt", "sand", "gravel", "clay", "snow", "mud", "soul", "podzol", "moss", "farmland"},
         {"axe", "log", "wood", "planks", "stem", "hyphae", "bamboo", "crafting_table", "fence", "chest"},
         {"shears", "leaves", "wool", "cobweb"},
         {"hoe", "crop", "wheat", "carrots", "potatoes", "beetroots", "sculk", "sugar_cane", "vine"}
     };
 
-    private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", false)
-            .describedAs("Stops you from breaking your tool.");
-    private final IntSetting breakDurability = settings().integer("anti-break-percentage", "Anti break %", 1, 100, 10)
+    private final BooleanSetting antiBreak =
+            settings().bool("anti-break", "Anti break", false).describedAs("Stops you from breaking your tool.");
+    private final IntSetting breakDurability = settings()
+            .integer("anti-break-percentage", "Anti break %", 1, 100, 10)
             .describedAs("The durability percentage to stop using a tool at.");
     private final BooleanSetting switchBack = settings().bool("switch-back", "Switch back", false);
     private final IntSetting switchDelay = settings().integer("switch-delay", "Switch delay (ticks)", 0, 10, 0);
@@ -131,7 +149,9 @@ public final class AutoTool extends MeteorModule {
                 pendingTicks = switchDelay.get();
             }
         }
-        if (antiBreak.get() && unusable(self.slot(current)) && !self.slot(current).empty()) {
+        if (antiBreak.get()
+                && unusable(self.slot(current))
+                && !self.slot(current).empty()) {
             block.cancel();
         }
     }
@@ -173,9 +193,17 @@ public final class AutoTool extends MeteorModule {
         }
         // Destroy-speed order, Meteor's scoring truth: gold mines fastest, then
         // netherite, diamond, iron, stone. (Wood is the 0 floor.)
-        int material = id.equals("minecraft:shears") ? 6000 : id.startsWith("minecraft:golden") ? 5000
-                : id.startsWith("minecraft:netherite") ? 4000 : id.startsWith("minecraft:diamond") ? 3000
-                : id.startsWith("minecraft:iron") ? 2000 : id.startsWith("minecraft:stone") ? 1000 : 0;
+        int material = id.equals("minecraft:shears")
+                ? 6000
+                : id.startsWith("minecraft:golden")
+                        ? 5000
+                        : id.startsWith("minecraft:netherite")
+                                ? 4000
+                                : id.startsWith("minecraft:diamond")
+                                        ? 3000
+                                        : id.startsWith("minecraft:iron")
+                                                ? 2000
+                                                : id.startsWith("minecraft:stone") ? 1000 : 0;
         return material + enchantLevel(stack.enchantments(), "minecraft:efficiency");
     }
 

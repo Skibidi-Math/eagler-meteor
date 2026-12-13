@@ -1,7 +1,7 @@
 package incari.client.modules;
 
-import incari.framework.event.PacketEvent;
 import incari.framework.event.Events;
+import incari.framework.event.PacketEvent;
 import java.util.ArrayList;
 import java.util.List;
 import meteorport.MeteorGame;
@@ -196,13 +196,13 @@ public final class MeteorGameViews {
     /** Hook ({@code LivingEntity.travel}, local player only): true cancels this tick's movement. */
     public static boolean move(Object entity) {
         ModuleSystem system = IncariModules.current();
-        if (!(entity instanceof LocalPlayer player) || system == null
+        if (!(entity instanceof LocalPlayer player)
+                || system == null
                 || system.events().count(Events.MOVE) == 0) {
             return false;
         }
         Vec3 motion = player.getDeltaMovement();
-        MoveCarrier carrier = MoveCarrier.INSTANCE.reset(
-                player, motion.x, motion.y, motion.z, player.onGround());
+        MoveCarrier carrier = MoveCarrier.INSTANCE.reset(player, motion.x, motion.y, motion.z, player.onGround());
         if (system.events().fireMove(carrier.move)) {
             return true;
         }
@@ -214,13 +214,15 @@ public final class MeteorGameViews {
     public static boolean knockbackMotion(Object packet) {
         LocalPlayer player = Minecraft.getInstance().player;
         ModuleSystem system = IncariModules.current();
-        if (!(packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket
-                motion) || player == null || motion.getId() != player.getId() || system == null
+        if (!(packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket motion)
+                || player == null
+                || motion.getId() != player.getId()
+                || system == null
                 || system.events().count(Events.KNOCKBACK) == 0) {
             return false;
         }
-        KnockbackCarrier carrier = KnockbackCarrier.INSTANCE.reset(player,
-                motion.getXa() / 8000.0, motion.getYa() / 8000.0, motion.getZa() / 8000.0);
+        KnockbackCarrier carrier = KnockbackCarrier.INSTANCE.reset(
+                player, motion.getXa() / 8000.0, motion.getYa() / 8000.0, motion.getZa() / 8000.0);
         if (system.events().fireKnockback(carrier.knockback)) {
             return true;
         }
@@ -485,8 +487,8 @@ public final class MeteorGameViews {
         @Override
         public SlotView slot(int index) {
             Inventory inventory = player().getInventory();
-            return Slot.of(index >= 0 && index < inventory.getContainerSize()
-                    ? inventory.getItem(index) : ItemStack.EMPTY);
+            return Slot.of(
+                    index >= 0 && index < inventory.getContainerSize() ? inventory.getItem(index) : ItemStack.EMPTY);
         }
 
         @Override
@@ -524,7 +526,8 @@ public final class MeteorGameViews {
         @Override
         public boolean attack(int entityId) {
             Entity target = Minecraft.getInstance().level != null
-                    ? Minecraft.getInstance().level.getEntity(entityId) : null;
+                    ? Minecraft.getInstance().level.getEntity(entityId)
+                    : null;
             LocalPlayer player = player();
             var mode = Minecraft.getInstance().gameMode;
             if (target == null || mode == null) {
@@ -538,8 +541,8 @@ public final class MeteorGameViews {
         @Override
         public boolean useItem() {
             var mode = Minecraft.getInstance().gameMode;
-            return mode != null && mode.useItem(player(), InteractionHand.MAIN_HAND)
-                    .consumesAction();
+            return mode != null
+                    && mode.useItem(player(), InteractionHand.MAIN_HAND).consumesAction();
         }
 
         @Override
@@ -549,12 +552,17 @@ public final class MeteorGameViews {
             if (mode == null || level == null) {
                 return false;
             }
-            Direction direction = "up".equals(face) ? Direction.UP
-                    : "down".equals(face) ? Direction.DOWN
-                    : "north".equals(face) ? Direction.NORTH
-                    : "south".equals(face) ? Direction.SOUTH
-                    : "west".equals(face) ? Direction.WEST
-                    : "east".equals(face) ? Direction.EAST : null;
+            Direction direction = "up".equals(face)
+                    ? Direction.UP
+                    : "down".equals(face)
+                            ? Direction.DOWN
+                            : "north".equals(face)
+                                    ? Direction.NORTH
+                                    : "south".equals(face)
+                                            ? Direction.SOUTH
+                                            : "west".equals(face)
+                                                    ? Direction.WEST
+                                                    : "east".equals(face) ? Direction.EAST : null;
             if (direction == null) {
                 return false;
             }
@@ -563,8 +571,8 @@ public final class MeteorGameViews {
                     pos.getX() + 0.5 + direction.getStepX() * 0.5,
                     pos.getY() + 0.5 + direction.getStepY() * 0.5,
                     pos.getZ() + 0.5 + direction.getStepZ() * 0.5);
-            InteractionResult result = mode.useItemOn(player(), InteractionHand.MAIN_HAND,
-                    new BlockHitResult(hit, direction, pos, false));
+            InteractionResult result =
+                    mode.useItemOn(player(), InteractionHand.MAIN_HAND, new BlockHitResult(hit, direction, pos, false));
             if (result.consumesAction()) {
                 player().swing(InteractionHand.MAIN_HAND);
                 return true;
@@ -593,7 +601,8 @@ public final class MeteorGameViews {
             }
             String name = screen.getClass().getSimpleName();
             return name.endsWith("Screen") && name.length() > "Screen".length()
-                    ? name.substring(0, name.length() - "Screen".length()) : name;
+                    ? name.substring(0, name.length() - "Screen".length())
+                    : name;
         }
 
         @Override
@@ -666,16 +675,17 @@ public final class MeteorGameViews {
         }
 
         @Override
-        public HitView raycast(double x, double y, double z,
-                double dirX, double dirY, double dirZ, double maxDistance) {
+        public HitView raycast(
+                double x, double y, double z, double dirX, double dirY, double dirZ, double maxDistance) {
             ClientLevel level = level();
             Vec3 from = new Vec3(x, y, z);
             Vec3 to = from.add(new Vec3(dirX, dirY, dirZ).normalize().scale(maxDistance));
-            ClipContext context = new ClipContext(from, to, ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, Minecraft.getInstance().player);
+            ClipContext context = new ClipContext(
+                    from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, Minecraft.getInstance().player);
             BlockHitResult blockHit = level.clip(context);
             double blockDist = blockHit.getType() == HitResult.Type.MISS
-                    ? Double.MAX_VALUE : blockHit.getLocation().distanceTo(from);
+                    ? Double.MAX_VALUE
+                    : blockHit.getLocation().distanceTo(from);
             Entity entityHit = null;
             Vec3 entityLoc = null;
             double entityDist = Double.MAX_VALUE;
@@ -683,13 +693,20 @@ public final class MeteorGameViews {
                 if (entity.isSpectator() || entity == Minecraft.getInstance().player) {
                     continue;
                 }
-                double dist = entity.getBoundingBox().inflate(0.1).clip(from, to)
-                        .map(vec -> vec.distanceTo(from)).orElse(Double.MAX_VALUE);
+                double dist = entity.getBoundingBox()
+                        .inflate(0.1)
+                        .clip(from, to)
+                        .map(vec -> vec.distanceTo(from))
+                        .orElse(Double.MAX_VALUE);
                 if (dist < entityDist) {
                     entityDist = dist;
                     entityHit = entity;
-                    entityLoc = dist == Double.MAX_VALUE ? null
-                            : entity.getBoundingBox().inflate(0.1).clip(from, to).orElse(from);
+                    entityLoc = dist == Double.MAX_VALUE
+                            ? null
+                            : entity.getBoundingBox()
+                                    .inflate(0.1)
+                                    .clip(from, to)
+                                    .orElse(from);
                 }
             }
             if (entityHit != null && entityDist < blockDist) {
@@ -724,7 +741,8 @@ public final class MeteorGameViews {
 
         @Override
         public String id() {
-            return state == null ? "minecraft:air"
+            return state == null
+                    ? "minecraft:air"
                     : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         }
 
@@ -745,8 +763,7 @@ public final class MeteorGameViews {
 
         @Override
         public boolean isFullCube() {
-            return state != null && state.isCollisionShapeFullBlock(Minecraft.getInstance().level,
-                    BlockPos.ZERO);
+            return state != null && state.isCollisionShapeFullBlock(Minecraft.getInstance().level, BlockPos.ZERO);
         }
 
         @Override
@@ -1071,8 +1088,7 @@ public final class MeteorGameViews {
     /** A block the ray met. */
     private static final class BlockHit implements HitView {
 
-        private final BlockHitResult hit = new BlockHitResult(Vec3.ZERO, Direction.UP,
-                BlockPos.ZERO, false);
+        private final BlockHitResult hit = new BlockHitResult(Vec3.ZERO, Direction.UP, BlockPos.ZERO, false);
 
         void fill(BlockHitResult result) {
             hit.replaceWith(result);
@@ -1246,6 +1262,8 @@ public final class MeteorGameViews {
 
     /** The item's registry id, or "" for air. */
     private static String id(ItemStack stack) {
-        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return stack.isEmpty()
+                ? ""
+                : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 }

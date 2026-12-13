@@ -15,7 +15,8 @@ import meteorport.MeteorModule;
  */
 public final class Multitask extends MeteorModule {
 
-    private final BooleanSetting attackingEntities = settings().bool("attacking-entities", "Attacking entities", true)
+    private final BooleanSetting attackingEntities = settings()
+            .bool("attacking-entities", "Attacking entities", true)
             .describedAs("Lets you attack entities while using an item.");
 
     public Multitask() {

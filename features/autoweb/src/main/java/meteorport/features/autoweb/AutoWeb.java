@@ -1,7 +1,6 @@
 package meteorport.features.autoweb;
 
 import incari.framework.setting.BooleanSetting;
-import incari.framework.setting.ChoiceSetting;
 import incari.framework.setting.FloatSetting;
 import incari.framework.setting.IntSetting;
 import meteorport.MeteorCategory;
@@ -36,8 +35,8 @@ public final class AutoWeb extends MeteorModule {
     private final FloatSetting wallsRange = settings().decimal("walls-range", "Walls range", 0, 6, 0.1f, 4);
     private final BooleanSetting predictMovement = settings().bool("predict-movement", "Predict movement", true);
     private final IntSetting ticksToPredict = settings().integer("ticks-to-predict", "Ticks to predict", 1, 30, 5);
-    private final BooleanSetting doubles = settings().bool("doubles", "Doubles", false)
-            .describedAs("Also webs the target's upper hitbox.");
+    private final BooleanSetting doubles =
+            settings().bool("doubles", "Doubles", false).describedAs("Also webs the target's upper hitbox.");
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
 
     public AutoWeb() {
@@ -77,8 +76,8 @@ public final class AutoWeb extends MeteorModule {
     }
 
     private EntityView firstTarget(MeteorGame game) {
-        for (EntityView entity : EntityUtils.targets(game, targetRange.get(),
-                e -> EntityUtils.combatTarget(e, true, false, false, false))) {
+        for (EntityView entity : EntityUtils.targets(
+                game, targetRange.get(), e -> EntityUtils.combatTarget(e, true, false, false, false))) {
             return entity;
         }
         return null;
@@ -96,8 +95,8 @@ public final class AutoWeb extends MeteorModule {
         if (distance > placeRange.get()) {
             return false;
         }
-        meteorport.game.HitView hit = world.raycast(self.x(), self.eyeY(), self.z(),
-                cx - self.x(), cy - self.eyeY(), cz - self.z(), distance);
+        meteorport.game.HitView hit = world.raycast(
+                self.x(), self.eyeY(), self.z(), cx - self.x(), cy - self.eyeY(), cz - self.z(), distance);
         return "block".equals(hit.kind()) || distance <= wallsRange.get();
     }
 
@@ -106,15 +105,21 @@ public final class AutoWeb extends MeteorModule {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         String[] faces = {"up", "south", "north", "east", "west"};
         for (int i = 0; i < candidates.length; i++) {
-            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 continue;
             }
             if (InvUtils.selectItem(this, self, WEB) < 0) {
                 return;
             }
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        candidates[i][0] + 0.5, candidates[i][1] + 0.5, candidates[i][2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(),
+                        self.eyeY(),
+                        self.z(),
+                        candidates[i][0] + 0.5,
+                        candidates[i][1] + 0.5,
+                        candidates[i][2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
             }
             self.useBlock(candidates[i][0], candidates[i][1], candidates[i][2], faces[i], false);

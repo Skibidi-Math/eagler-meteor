@@ -24,9 +24,11 @@ import meteorport.game.SelfView;
  */
 public final class AntiHunger extends MeteorModule {
 
-    private final BooleanSetting sprint = settings().bool("sprint", "Sprint", true)
+    private final BooleanSetting sprint = settings()
+            .bool("sprint", "Sprint", true)
             .describedAs("Cancels start-sprint packets once packet fields are readable (P-42).");
-    private final BooleanSetting onGround = settings().bool("on-ground", "On ground", true)
+    private final BooleanSetting onGround = settings()
+            .bool("on-ground", "On ground", true)
             .describedAs("Withholds the ground status while it would cost hunger.");
 
     /** Whether the ground status was on last tick, to spot the landing tick. */
@@ -62,7 +64,9 @@ public final class AntiHunger extends MeteorModule {
     }
 
     private void onPacketSend(PacketEvent packet) {
-        if (!onGround.get() || !packet.typeName().contains("MovePlayer") || !packet.typeName().endsWith("Status")) {
+        if (!onGround.get()
+                || !packet.typeName().contains("MovePlayer")
+                || !packet.typeName().endsWith("Status")) {
             return;
         }
         MeteorGame game = meteor();

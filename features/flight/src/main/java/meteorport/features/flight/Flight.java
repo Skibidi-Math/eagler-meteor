@@ -42,25 +42,41 @@ public final class Flight extends MeteorModule {
         None
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Abilities, value -> switch (value) {
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Abilities, value -> switch (value) {
                 case Abilities -> "Abilities";
                 case Velocity -> "Velocity";
             });
-    private final FloatSetting speed = settings().decimal("speed", "Speed", 0, 5, 0.01f, 0.1f)
-            .describedAs("Your speed when flying.");
-    private final BooleanSetting verticalSpeedMatch = settings().bool("vertical-speed-match", "Vertical speed match", false)
+
+    private final FloatSetting speed =
+            settings().decimal("speed", "Speed", 0, 5, 0.01f, 0.1f).describedAs("Your speed when flying.");
+    private final BooleanSetting verticalSpeedMatch = settings()
+            .bool("vertical-speed-match", "Vertical speed match", false)
             .describedAs("Matches your vertical speed to your horizontal speed, otherwise uses the vanilla ratio.");
-    private final BooleanSetting noSneak = settings().bool("no-sneak", "No sneak", false)
-            .describedAs("Prevents you from sneaking while flying.");
-    private final ChoiceSetting<AntiKickMode> antiKickMode = settings().choice(
-            "anti-kick-mode", "Anti kick mode", AntiKickMode.values(), AntiKickMode.Packet, value -> switch (value) {
-                case Normal -> "Normal";
-                case Packet -> "Packet";
-                case None -> "None";
-            })
+    private final BooleanSetting noSneak =
+            settings().bool("no-sneak", "No sneak", false).describedAs("Prevents you from sneaking while flying.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ChoiceSetting<AntiKickMode> antiKickMode = settings()
+            .choice(
+                    "anti-kick-mode",
+                    "Anti kick mode",
+                    AntiKickMode.values(),
+                    AntiKickMode.Packet,
+                    value -> switch (value) {
+                        case Normal -> "Normal";
+                        case Packet -> "Packet";
+                        case None -> "None";
+                    })
             .describedAs("Needs the move-packet hook (P-09) to work; inert until then.");
-    private final IntSetting antiKickDelay = settings().integer("anti-kick-delay", "Anti kick delay", 1, 200, 20)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting antiKickDelay = settings()
+            .integer("anti-kick-delay", "Anti kick delay", 1, 200, 20)
             .describedAs("Ticks between anti-kick dips (needs the move-packet hook, P-09).");
 
     private boolean forward;
@@ -117,10 +133,14 @@ public final class Flight extends MeteorModule {
             double dirZ = Math.cos(Math.toRadians(yaw));
             double strafeX = -Math.sin(Math.toRadians(yaw + 90));
             double strafeZ = Math.cos(Math.toRadians(yaw + 90));
-            x = dirX * (forward ? horizontal : 0) - dirX * (backward ? horizontal : 0)
-                    + strafeX * (right ? horizontal : 0) - strafeX * (left ? horizontal : 0);
-            z = dirZ * (forward ? horizontal : 0) - dirZ * (backward ? horizontal : 0)
-                    + strafeZ * (right ? horizontal : 0) - strafeZ * (left ? horizontal : 0);
+            x = dirX * (forward ? horizontal : 0)
+                    - dirX * (backward ? horizontal : 0)
+                    + strafeX * (right ? horizontal : 0)
+                    - strafeX * (left ? horizontal : 0);
+            z = dirZ * (forward ? horizontal : 0)
+                    - dirZ * (backward ? horizontal : 0)
+                    + strafeZ * (right ? horizontal : 0)
+                    - strafeZ * (left ? horizontal : 0);
             double length = Math.hypot(x, z);
             if (length > horizontal) {
                 x = x / length * horizontal;

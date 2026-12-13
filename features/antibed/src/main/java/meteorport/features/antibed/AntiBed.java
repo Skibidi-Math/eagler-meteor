@@ -24,12 +24,14 @@ import meteorport.util.Rotations;
  */
 public final class AntiBed extends MeteorModule {
 
-    private final BooleanSetting placeStringTop = settings().bool("place-string-top", "Place string top", false)
+    private final BooleanSetting placeStringTop = settings()
+            .bool("place-string-top", "Place string top", false)
             .describedAs("Fills the cell above your head.");
-    private final BooleanSetting placeStringMiddle = settings().bool("place-string-middle", "Place string middle", true)
+    private final BooleanSetting placeStringMiddle = settings()
+            .bool("place-string-middle", "Place string middle", true)
             .describedAs("Fills your upper hitbox cell.");
-    private final BooleanSetting placeStringBottom = settings().bool("place-string-bottom", "Place string bottom", false)
-            .describedAs("Fills your feet cell.");
+    private final BooleanSetting placeStringBottom =
+            settings().bool("place-string-bottom", "Place string bottom", false).describedAs("Fills your feet cell.");
     private final BooleanSetting onlyInHole = settings().bool("only-in-hole", "Only in hole", true);
 
     public AntiBed() {
@@ -57,8 +59,7 @@ public final class AntiBed extends MeteorModule {
 
         // Breaking a bed that already appeared above the head needs P-27 (block-attack packets).
         if (world.block(fx, fy + 1, fz).id().endsWith("_bed")) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    fx + 0.5, fy + 1.5, fz + 0.5);
+            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(), fx + 0.5, fy + 1.5, fz + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 1, false);
         }
 
@@ -82,14 +83,20 @@ public final class AntiBed extends MeteorModule {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         String[] faces = {"up", "south", "north", "east", "west"};
         for (int i = 0; i < candidates.length; i++) {
-            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 continue;
             }
             if (InvUtils.selectItem(this, self, "minecraft:string") < 0) {
                 return;
             }
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    candidates[i][0] + 0.5, candidates[i][1] + 0.5, candidates[i][2] + 0.5);
+            Rotations.Rotation aim = Rotations.to(
+                    self.x(),
+                    self.eyeY(),
+                    self.z(),
+                    candidates[i][0] + 0.5,
+                    candidates[i][1] + 0.5,
+                    candidates[i][2] + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 1, false);
             self.useBlock(candidates[i][0], candidates[i][1], candidates[i][2], faces[i], false);
             InvUtils.restore(this, self);

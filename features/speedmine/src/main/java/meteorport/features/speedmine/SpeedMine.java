@@ -28,24 +28,31 @@ public final class SpeedMine extends MeteorModule {
     private static final java.util.regex.Pattern LIST_SPLIT = java.util.regex.Pattern.compile(",");
 
     private enum Mode {
-        Normal, Haste, Damage
+        Normal,
+        Haste,
+        Damage
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Damage, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Damage, value -> switch (value) {
                 case Normal -> "Normal";
                 case Haste -> "Haste";
                 case Damage -> "Damage";
             });
-    private final StringSetting blocks = settings().add(new StringSetting("blocks", "Blocks", ""))
+    private final StringSetting blocks = settings()
+            .add(new StringSetting("blocks", "Blocks", ""))
             .describedAs("Block ids the module works for, separated by commas; empty means every block.");
-    private final FloatSetting modifier = settings().decimal("modifier", "Modifier", 0, 10, 0.1f, 1.4f)
+    private final FloatSetting modifier = settings()
+            .decimal("modifier", "Modifier", 0, 10, 0.1f, 1.4f)
             .describedAs("Mining speed multiplier; 0.2 more is one haste level.");
-    private final IntSetting hasteAmplifier = settings().integer("haste-amplifier", "Haste amplifier", 1, 5, 2)
+    private final IntSetting hasteAmplifier = settings()
+            .integer("haste-amplifier", "Haste amplifier", 1, 5, 2)
             .describedAs("What level of haste to apply in Haste mode.");
-    private final BooleanSetting instamine = settings().bool("instamine", "Instamine", true)
+    private final BooleanSetting instamine = settings()
+            .bool("instamine", "Instamine", true)
             .describedAs("Instantly mines blocks under certain conditions.");
-    private final BooleanSetting grimBypass = settings().bool("grim-bypass", "Grim bypass", false)
+    private final BooleanSetting grimBypass = settings()
+            .bool("grim-bypass", "Grim bypass", false)
             .describedAs("Sends the abort packet Grim's fastbreak check looks for (needs P-42).");
 
     public SpeedMine() {

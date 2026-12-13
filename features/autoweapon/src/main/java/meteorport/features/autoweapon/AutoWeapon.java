@@ -31,19 +31,22 @@ public final class AutoWeapon extends MeteorModule {
         Axe
     }
 
-    private final ChoiceSetting<Weapon> weapon = settings().choice(
-            "weapon", "Weapon", Weapon.values(), Weapon.Sword, value -> switch (value) {
+    private final ChoiceSetting<Weapon> weapon = settings()
+            .choice("weapon", "Weapon", Weapon.values(), Weapon.Sword, value -> switch (value) {
                 case Sword -> "Sword";
                 case Axe -> "Axe";
             });
-    private final IntSetting threshold = settings().integer("threshold", "Anti-break threshold", 0, 100, 0)
+    private final IntSetting threshold = settings()
+            .integer("threshold", "Anti-break threshold", 0, 100, 0)
             .describedAs("Refuses a weapon with this much durability left or less.");
     private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", false);
 
     public AutoWeapon() {
         super("autoweapon", "Auto Weapon", "Swaps to your best weapon before a hit.", MeteorCategory.COMBAT);
         tickEveryTick();
-        on(Events.ATTACK, reach -> { /* readiness marker; the tick loop does the swap */ });
+        on(Events.ATTACK, reach -> {
+            /* readiness marker; the tick loop does the swap */
+        });
     }
 
     @Override

@@ -1,6 +1,5 @@
 package meteorport.features.inventorytweaks;
 
-import incari.framework.setting.ActionSetting;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.IntSetting;
 import meteorport.MeteorCategory;
@@ -26,12 +25,14 @@ import meteorport.util.InvUtils;
  */
 public final class InventoryTweaks extends MeteorModule {
 
-    private final BooleanSetting autoSort = settings().bool("auto-sort", "Auto sort", false)
-            .describedAs("Sorts continuously while the module is on.");
-    private final IntSetting autoSortInterval = settings().integer("auto-sort-interval", "Auto sort every (ticks)", 1, 200, 40)
+    private final BooleanSetting autoSort =
+            settings().bool("auto-sort", "Auto sort", false).describedAs("Sorts continuously while the module is on.");
+    private final IntSetting autoSortInterval = settings()
+            .integer("auto-sort-interval", "Auto sort every (ticks)", 1, 200, 40)
             .describedAs("Ticks between automatic sorts.")
             .visibleWhen(autoSort::get);
-    private final IntSetting sortingDelay = settings().integer("sorting-delay", "Sorting delay (ticks)", 0, 20, 1)
+    private final IntSetting sortingDelay = settings()
+            .integer("sorting-delay", "Sorting delay (ticks)", 0, 20, 1)
             .describedAs("Ticks between moves.");
 
     // The settings screen's Sort button: registers with the settings and starts a sort on the

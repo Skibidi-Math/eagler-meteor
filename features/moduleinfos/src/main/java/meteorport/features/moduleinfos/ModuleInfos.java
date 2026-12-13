@@ -28,7 +28,8 @@ public final class ModuleInfos extends MeteorModule {
     private static final int PAD_X = 4;
     private static final int PAD_Y = 3;
 
-    private final BooleanSetting showCount = settings().bool("show-count", "Show count", true)
+    private final BooleanSetting showCount = settings()
+            .bool("show-count", "Show count", true)
             .describedAs("Puts the number of enabled modules after each name.");
 
     private final List<String> names = new ArrayList<>(MAX_LINES);

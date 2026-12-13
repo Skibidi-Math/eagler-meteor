@@ -1,8 +1,8 @@
 package meteorport.features.autocity;
 
 import incari.framework.setting.BooleanSetting;
-import incari.framework.setting.FloatSetting;
 import incari.framework.setting.ChoiceSetting;
+import incari.framework.setting.FloatSetting;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -37,12 +37,13 @@ public final class AutoCity extends MeteorModule {
 
     private final FloatSetting targetRange = settings().decimal("target-range", "Target range", 0, 7, 0.1f, 5.5f);
     private final FloatSetting breakRange = settings().decimal("break-range", "Break range", 0, 6, 0.1f, 4.5f);
-    private final ChoiceSetting<SwitchMode> switchMode = settings().choice(
-            "switch-mode", "Switch mode", SwitchMode.values(), SwitchMode.Normal, mode -> switch (mode) {
+    private final ChoiceSetting<SwitchMode> switchMode = settings()
+            .choice("switch-mode", "Switch mode", SwitchMode.values(), SwitchMode.Normal, mode -> switch (mode) {
                 case Normal -> "Normal";
                 case Silent -> "Silent";
             });
-    private final BooleanSetting support = settings().bool("support", "Support", true)
+    private final BooleanSetting support = settings()
+            .bool("support", "Support", true)
             .describedAs("Places obsidian under the city block before mining.");
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
 
@@ -53,8 +54,7 @@ public final class AutoCity extends MeteorModule {
     private boolean warned;
 
     public AutoCity() {
-        super("auto-city", "Auto City", "Automatically mines blocks next to someone's feet.",
-                MeteorCategory.COMBAT);
+        super("auto-city", "Auto City", "Automatically mines blocks next to someone's feet.", MeteorCategory.COMBAT);
         tickEveryTick();
     }
 
@@ -101,8 +101,8 @@ public final class AutoCity extends MeteorModule {
             placeSupport(self, world, cityX, cityY - 1, cityZ);
         }
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    cityX + 0.5, cityY + 0.5, cityZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), cityX + 0.5, cityY + 0.5, cityZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
         }
         if (switchMode.get() == SwitchMode.Silent) {
@@ -117,8 +117,8 @@ public final class AutoCity extends MeteorModule {
     }
 
     private EntityView pickTarget(MeteorGame game) {
-        for (EntityView entity : EntityUtils.targets(game, targetRange.get(),
-                e -> EntityUtils.combatTarget(e, true, false, false, false))) {
+        for (EntityView entity : EntityUtils.targets(
+                game, targetRange.get(), e -> EntityUtils.combatTarget(e, true, false, false, false))) {
             return entity;
         }
         return null;
@@ -136,8 +136,9 @@ public final class AutoCity extends MeteorModule {
             if (!world.block(x, fy, z).isSolid() || !world.block(x, fy - 1, z).isReplaceable()) {
                 continue;
             }
-            if (Math.sqrt(meteorport.util.Utils.distanceSquared(self.x(), self.y(), self.z(),
-                    x + 0.5, fy + 0.5, z + 0.5)) > breakRange.get()) {
+            if (Math.sqrt(meteorport.util.Utils.distanceSquared(
+                            self.x(), self.y(), self.z(), x + 0.5, fy + 0.5, z + 0.5))
+                    > breakRange.get()) {
                 continue;
             }
             cityX = x;
@@ -150,9 +151,11 @@ public final class AutoCity extends MeteorModule {
 
     /** Obsidian support under the city block, the way Meteor places it. */
     private void placeSupport(SelfView self, WorldView world, int x, int y, int z) {
-        if (!world.block(x, y, z).isReplaceable() || y >= world.buildHeight()
-                || Math.sqrt(meteorport.util.Utils.distanceSquared(self.x(), self.y(), self.z(),
-                        x + 0.5, y + 0.5, z + 0.5)) > breakRange.get()) {
+        if (!world.block(x, y, z).isReplaceable()
+                || y >= world.buildHeight()
+                || Math.sqrt(meteorport.util.Utils.distanceSquared(
+                                self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5))
+                        > breakRange.get()) {
             return;
         }
         int obsidian = InvUtils.findHotbar(self, "minecraft:obsidian");
@@ -183,7 +186,8 @@ public final class AutoCity extends MeteorModule {
     private int[] supportFace(WorldView world, int x, int y, int z) {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         for (int i = 0; i < candidates.length; i++) {
-            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 return candidates[i];
             }
         }

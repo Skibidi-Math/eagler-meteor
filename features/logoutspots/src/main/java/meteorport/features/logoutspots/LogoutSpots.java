@@ -36,14 +36,15 @@ public final class LogoutSpots extends MeteorModule {
 
     /** The logout spots, oldest first; {@code 0} count means empty. */
     private final String[] names = new String[MAX_SPOTS];
+
     private final double[] xs = new double[MAX_SPOTS];
     private final double[] ys = new double[MAX_SPOTS];
     private final double[] zs = new double[MAX_SPOTS];
     private int count;
 
     private final BooleanSetting fullHeight = settings().bool("full-height", "Full height", true);
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 256, 1, 128)
-            .describedAs("How far away a spot is still drawn.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 256, 1, 128).describedAs("How far away a spot is still drawn.");
 
     private final ColorSetting fillColor = settings().add(new ColorSetting("fill-color", "Fill", 0xFF00FF, true));
     private final ColorSetting lineColor = settings().add(new ColorSetting("line-color", "Lines", 0xFF00FF, true));
@@ -174,8 +175,16 @@ public final class LogoutSpots extends MeteorModule {
             }
             double half = 0.3;
             double top = fullHeight.get() ? ys[i] + 1.8 : ys[i] + 0.1;
-            RenderUtils.box(canvas, xs[i] - half, ys[i], zs[i] - half, xs[i] + half, top, zs[i] + half,
-                    lineColor.get(), fillColor.get());
+            RenderUtils.box(
+                    canvas,
+                    xs[i] - half,
+                    ys[i],
+                    zs[i] - half,
+                    xs[i] + half,
+                    top,
+                    zs[i] + half,
+                    lineColor.get(),
+                    fillColor.get());
         }
     }
 

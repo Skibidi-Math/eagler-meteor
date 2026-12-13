@@ -24,9 +24,11 @@ import meteorport.MeteorModule;
 public final class CameraTweaks extends MeteorModule {
 
     private final BooleanSetting clip = settings().bool("clip", "Clip through blocks", true);
-    private final FloatSetting cameraDistance = settings().decimal("camera-distance", "Camera distance", 0, 64, 0.5f, 4)
+    private final FloatSetting cameraDistance = settings()
+            .decimal("camera-distance", "Camera distance", 0, 64, 0.5f, 4)
             .describedAs("How far the third-person camera sits from the player.");
-    private final BooleanSetting smooth = settings().bool("smooth-camera", "Smooth camera", false)
+    private final BooleanSetting smooth = settings()
+            .bool("smooth-camera", "Smooth camera", false)
             .describedAs("Glides the view like the game's cinematic camera while the module is on.");
 
     public CameraTweaks() {

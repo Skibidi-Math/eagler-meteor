@@ -20,9 +20,11 @@ import meteorport.MeteorModule;
  */
 public final class AntiPacketKick extends MeteorModule {
 
-    private final BooleanSetting catchExceptions = settings().bool("catch-exceptions", "Catch exceptions", false)
+    private final BooleanSetting catchExceptions = settings()
+            .bool("catch-exceptions", "Catch exceptions", false)
             .describedAs("Drops corrupted packets instead of disconnecting; needs the decode hook (P-46).");
-    private final BooleanSetting logExceptions = settings().bool("log-exceptions", "Log exceptions", true)
+    private final BooleanSetting logExceptions = settings()
+            .bool("log-exceptions", "Log exceptions", true)
             .describedAs("Reports every dropped packet's type to the client log.")
             .visibleWhen(catchExceptions::get);
 

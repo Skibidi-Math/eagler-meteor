@@ -33,21 +33,27 @@ public final class Scaffold extends MeteorModule {
 
     /** Common scaffold blocks, the stand-in for Meteor's block list. */
     private static final String[] PLACEABLE = {
-            "minecraft:cobblestone", "minecraft:cobbled_deepslate", "minecraft:stone", "minecraft:dirt",
-            "minecraft:netherrack", "minecraft:end_stone", "minecraft:obsidian", "minecraft:oak_planks",
-            "minecraft:sandstone", "minecraft:white_wool"};
+        "minecraft:cobblestone", "minecraft:cobbled_deepslate", "minecraft:stone", "minecraft:dirt",
+        "minecraft:netherrack", "minecraft:end_stone", "minecraft:obsidian", "minecraft:oak_planks",
+        "minecraft:sandstone", "minecraft:white_wool"
+    };
 
-    private final BooleanSetting autoSwitch = settings().bool("auto-switch", "Auto switch", true)
+    private final BooleanSetting autoSwitch = settings()
+            .bool("auto-switch", "Auto switch", true)
             .describedAs("Swaps to a block from the built-in list before placing.");
-    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true)
-            .describedAs("Rotates toward the blocks being placed.");
-    private final BooleanSetting fastTower = settings().bool("fast-tower", "Fast tower", false)
+    private final BooleanSetting rotate =
+            settings().bool("rotate", "Rotate", true).describedAs("Rotates toward the blocks being placed.");
+    private final BooleanSetting fastTower = settings()
+            .bool("fast-tower", "Fast tower", false)
             .describedAs("Towers upwards faster while you hold jump.");
-    private final FloatSetting towerSpeed = settings().decimal("tower-speed", "Tower speed", 0, 1, 0.05f, 0.5f)
+    private final FloatSetting towerSpeed = settings()
+            .decimal("tower-speed", "Tower speed", 0, 1, 0.05f, 0.5f)
             .describedAs("The speed at which to tower.");
-    private final BooleanSetting onlyOnClick = settings().bool("only-on-click", "Only on click", false)
+    private final BooleanSetting onlyOnClick = settings()
+            .bool("only-on-click", "Only on click", false)
             .describedAs("Places one block per right click instead of continuously.");
-    private final FloatSetting aheadDistance = settings().decimal("ahead-distance", "Ahead distance", 0, 1, 0.1f, 0)
+    private final FloatSetting aheadDistance = settings()
+            .decimal("ahead-distance", "Ahead distance", 0, 1, 0.1f, 0)
             .describedAs("How far ahead of you to place.");
 
     private boolean sneakHeld;
@@ -97,7 +103,8 @@ public final class Scaffold extends MeteorModule {
             return;
         }
         int headY = (int) Math.floor(self.y()) + 2;
-        if (world.block((int) Math.floor(self.x()), headY, (int) Math.floor(self.z())).isSolid()) {
+        if (world.block((int) Math.floor(self.x()), headY, (int) Math.floor(self.z()))
+                .isSolid()) {
             return;
         }
         if (move.y() < towerSpeed.get()) {
@@ -141,8 +148,9 @@ public final class Scaffold extends MeteorModule {
         int nx = neighbor[0];
         int ny = neighbor[1];
         int nz = neighbor[2];
-        String face = neighbor[3] == 0 ? "up" : neighbor[3] == 1 ? "south" : neighbor[3] == 2 ? "north"
-                : neighbor[3] == 3 ? "east" : "west";
+        String face = neighbor[3] == 0
+                ? "up"
+                : neighbor[3] == 1 ? "south" : neighbor[3] == 2 ? "north" : neighbor[3] == 3 ? "east" : "west";
 
         if (autoSwitch.get() && !holdingPlaceable(self)) {
             int slot = findPlaceable(self);
@@ -159,8 +167,7 @@ public final class Scaffold extends MeteorModule {
 
     /** Finds the solid neighbour of a cell: below first, then the four sides. */
     private int[] placeNeighbor(WorldView world, int x, int y, int z) {
-        int[][] candidates = {
-                {x, y - 1, z, 0}, {x, y, z - 1, 1}, {x, y, z + 1, 2}, {x - 1, y, z, 3}, {x + 1, y, z, 4}};
+        int[][] candidates = {{x, y - 1, z, 0}, {x, y, z - 1, 1}, {x, y, z + 1, 2}, {x - 1, y, z, 3}, {x + 1, y, z, 4}};
         for (int[] c : candidates) {
             if (world.block(c[0], c[1], c[2]).isSolid()) {
                 return c;

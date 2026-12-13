@@ -26,16 +26,19 @@ public final class AutoLog extends MeteorModule {
 
     private static final int OFFHAND = 40;
 
-    private final IntSetting health = settings().integer("health", "Health", 1, 36, 6)
-            .describedAs("Disconnect at this health, in half-hearts.");
-    private final IntSetting totemPops = settings().integer("totem-pops", "Totem pops", 0, 36, 0)
+    private final IntSetting health =
+            settings().integer("health", "Health", 1, 36, 6).describedAs("Disconnect at this health, in half-hearts.");
+    private final IntSetting totemPops = settings()
+            .integer("totem-pops", "Totem pops", 0, 36, 0)
             .describedAs("Disconnect after this many totems have popped in a row; 0 to ignore.");
-    private final IntSetting entityThreshold = settings().integer("entity-threshold", "Player threshold", 0, 64, 0)
+    private final IntSetting entityThreshold = settings()
+            .integer("entity-threshold", "Player threshold", 0, 64, 0)
             .describedAs("Disconnect when this many players are within range; 0 to ignore.");
-    private final IntSetting entityRange = settings().integer("entity-range", "Player range", 1, 128, 32)
+    private final IntSetting entityRange = settings()
+            .integer("entity-range", "Player range", 1, 128, 32)
             .describedAs("How near players count for the threshold.");
-    private final BooleanSetting toggleOff = settings().bool("toggle-off", "Toggle off", true)
-            .describedAs("Turns the module off once it has logged.");
+    private final BooleanSetting toggleOff =
+            settings().bool("toggle-off", "Toggle off", true).describedAs("Turns the module off once it has logged.");
 
     private int pops;
     private boolean offhandWasTotem;
@@ -78,8 +81,9 @@ public final class AutoLog extends MeteorModule {
         }
 
         if (entityThreshold.get() > 0) {
-            int near = EntityUtils.targets(game, entityRange.get(),
-                    entity -> entity.isPlayer() && entity.isLiving() && !entity.dead()).size();
+            int near = EntityUtils.targets(
+                            game, entityRange.get(), entity -> entity.isPlayer() && entity.isLiving() && !entity.dead())
+                    .size();
             if (near >= entityThreshold.get()) {
                 log(game, "players");
             }

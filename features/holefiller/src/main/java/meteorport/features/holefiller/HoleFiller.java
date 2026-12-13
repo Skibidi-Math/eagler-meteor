@@ -1,10 +1,10 @@
 package meteorport.features.holefiller;
 
-import java.util.ArrayList;
-import java.util.List;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.FloatSetting;
 import incari.framework.setting.IntSetting;
+import java.util.ArrayList;
+import java.util.List;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -34,7 +34,8 @@ import meteorport.util.Utils;
 public final class HoleFiller extends MeteorModule {
 
     private static final String[] BLOCKS = {
-            "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:netherite_block"};
+        "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:netherite_block"
+    };
 
     private final IntSetting searchRadius = settings().integer("search-radius", "Search radius", 0, 6, 5);
     private final FloatSetting placeRange = settings().decimal("place-range", "Place range", 0, 6, 0.1f, 4.5f);
@@ -43,7 +44,8 @@ public final class HoleFiller extends MeteorModule {
     private final IntSetting placeDelay = settings().integer("place-delay", "Place delay (ticks)", 0, 20, 1);
     private final IntSetting blocksPerTick = settings().integer("blocks-per-tick", "Blocks per tick", 1, 5, 3);
     private final BooleanSetting smart = settings().bool("smart", "Smart", true);
-    private final BooleanSetting ignoreSafe = settings().bool("ignore-safe", "Ignore safe", true)
+    private final BooleanSetting ignoreSafe = settings()
+            .bool("ignore-safe", "Ignore safe", true)
             .describedAs("Skips players already surrounded by blast-resistant walls.");
     private final BooleanSetting onlyMoving = settings().bool("only-moving", "Only moving", true);
     private final FloatSetting targetRange = settings().decimal("target-range", "Target range", 0, 10, 0.5f, 7);
@@ -119,8 +121,7 @@ public final class HoleFiller extends MeteorModule {
                 BlockStateView wall = world.block(x + sides[i][0], y, z + sides[i][1]);
                 if (blastResistant(wall)) {
                     blastWalls++;
-                } else if (openSide < 0 && doubles.get()
-                        && doubleHole(world, self, x, y, z, i)) {
+                } else if (openSide < 0 && doubles.get() && doubleHole(world, self, x, y, z, i)) {
                     openSide = i;
                 } else {
                     return;
@@ -165,7 +166,8 @@ public final class HoleFiller extends MeteorModule {
 
     /** A cell a block may go into, in reach, air above, and (smart) with a target near. */
     private boolean validHole(WorldView world, SelfView self, int x, int y, int z) {
-        if (!world.block(x, y, z).isReplaceable() || !world.block(x, y + 1, z).isReplaceable()
+        if (!world.block(x, y, z).isReplaceable()
+                || !world.block(x, y + 1, z).isReplaceable()
                 || y >= world.buildHeight()
                 || Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 1, z + 0.5)
                         > placeRange.get() * placeRange.get()) {
@@ -178,8 +180,8 @@ public final class HoleFiller extends MeteorModule {
         if (game == null) {
             return false;
         }
-        for (EntityView target : EntityUtils.targets(game, targetRange.get(),
-                e -> EntityUtils.combatTarget(e, true, false, false, false))) {
+        for (EntityView target : EntityUtils.targets(
+                game, targetRange.get(), e -> EntityUtils.combatTarget(e, true, false, false, false))) {
             if (ignoreSafe.get() && isSurrounded(world, target)) {
                 continue;
             }
@@ -242,8 +244,13 @@ public final class HoleFiller extends MeteorModule {
                     continue;
                 }
                 if (rotate.get()) {
-                    Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                            candidates[i][0] + 0.5, candidates[i][1] + 0.5, candidates[i][2] + 0.5);
+                    Rotations.Rotation aim = Rotations.to(
+                            self.x(),
+                            self.eyeY(),
+                            self.z(),
+                            candidates[i][0] + 0.5,
+                            candidates[i][1] + 0.5,
+                            candidates[i][2] + 0.5);
                     Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_LOW, 1, false);
                 }
                 boolean placed = self.useBlock(candidates[i][0], candidates[i][1], candidates[i][2], faces[i], false);

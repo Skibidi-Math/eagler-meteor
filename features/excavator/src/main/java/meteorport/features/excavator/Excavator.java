@@ -40,10 +40,11 @@ public final class Excavator extends MeteorModule {
         Working
     }
 
-    private final BooleanSetting keepActive = settings().bool("keep-active", "Keep active", false)
+    private final BooleanSetting keepActive = settings()
+            .bool("keep-active", "Keep active", false)
             .describedAs("After the excavation, waits for the next selection instead of turning off.");
-    private final BooleanSetting logSelection = settings().bool("log-selection", "Log selection", true)
-            .describedAs("Announces each corner as it's set.");
+    private final BooleanSetting logSelection =
+            settings().bool("log-selection", "Log selection", true).describedAs("Announces each corner as it's set.");
 
     private Status status = Status.SelectStart;
     private int minX;
@@ -119,11 +120,27 @@ public final class Excavator extends MeteorModule {
         if (status != Status.Working) {
             return;
         }
-        RenderUtils.box(canvas, minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1,
-                RenderUtils.withAlpha(0xFFFFFF, 50), RenderUtils.withAlpha(0xFFFFFF, 255));
+        RenderUtils.box(
+                canvas,
+                minX,
+                minY,
+                minZ,
+                maxX + 1,
+                maxY + 1,
+                maxZ + 1,
+                RenderUtils.withAlpha(0xFFFFFF, 50),
+                RenderUtils.withAlpha(0xFFFFFF, 255));
         if (hasTarget) {
-            RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                    RenderUtils.withAlpha(0xCC0000, 50), RenderUtils.withAlpha(0xCC0000, 255));
+            RenderUtils.box(
+                    canvas,
+                    targetX,
+                    targetY,
+                    targetZ,
+                    targetX + 1,
+                    targetY + 1,
+                    targetZ + 1,
+                    RenderUtils.withAlpha(0xCC0000, 50),
+                    RenderUtils.withAlpha(0xCC0000, 255));
         }
     }
 
@@ -146,8 +163,8 @@ public final class Excavator extends MeteorModule {
                     if (world.block(x, y, z).isAir()) {
                         continue;
                     }
-                    double distanceSquared = Utils.distanceSquared(
-                            self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
+                    double distanceSquared =
+                            Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
                     if (distanceSquared > 20.25) {
                         continue;
                     }
@@ -169,8 +186,8 @@ public final class Excavator extends MeteorModule {
             return;
         }
 
-        Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                targetX + 0.5, targetY + 0.5, targetZ + 0.5);
+        Rotations.Rotation aim =
+                Rotations.to(self.x(), self.eyeY(), self.z(), targetX + 0.5, targetY + 0.5, targetZ + 0.5);
         Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
         self.swingHand(false);
     }

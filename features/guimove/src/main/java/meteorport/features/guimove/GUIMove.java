@@ -26,12 +26,12 @@ import meteorport.game.SelfView;
  */
 public final class GUIMove extends MeteorModule {
 
-    private final BooleanSetting jump = settings().bool("jump", "Jump", true)
-            .describedAs("Allows you to jump while in GUIs.");
-    private final BooleanSetting sneak = settings().bool("sneak", "Sneak", true)
-            .describedAs("Allows you to sneak while in GUIs.");
-    private final BooleanSetting sprint = settings().bool("sprint", "Sprint", true)
-            .describedAs("Allows you to sprint while in GUIs.");
+    private final BooleanSetting jump =
+            settings().bool("jump", "Jump", true).describedAs("Allows you to jump while in GUIs.");
+    private final BooleanSetting sneak =
+            settings().bool("sneak", "Sneak", true).describedAs("Allows you to sneak while in GUIs.");
+    private final BooleanSetting sprint =
+            settings().bool("sprint", "Sprint", true).describedAs("Allows you to sprint while in GUIs.");
 
     private boolean forward;
     private boolean backward;
@@ -108,10 +108,8 @@ public final class GUIMove extends MeteorModule {
         float yaw = self.yaw();
         int forwardSign = forward == backward ? 0 : (forward ? 1 : -1);
         int strafeSign = left == right ? 0 : (right ? 1 : -1);
-        double dirX = -Math.sin(Math.toRadians(yaw)) * forwardSign
-                - Math.sin(Math.toRadians(yaw + 90)) * strafeSign;
-        double dirZ = Math.cos(Math.toRadians(yaw)) * forwardSign
-                + Math.cos(Math.toRadians(yaw + 90)) * strafeSign;
+        double dirX = -Math.sin(Math.toRadians(yaw)) * forwardSign - Math.sin(Math.toRadians(yaw + 90)) * strafeSign;
+        double dirZ = Math.cos(Math.toRadians(yaw)) * forwardSign + Math.cos(Math.toRadians(yaw + 90)) * strafeSign;
         double length = Math.hypot(dirX, dirZ);
         if (length > 0.001) {
             double speed = sprint.get() ? pace * 1.3 : pace;

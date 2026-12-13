@@ -19,8 +19,8 @@ import meteorport.MeteorModule;
  */
 public final class SoundBlocker extends MeteorModule {
 
-    private final StringSetting sounds = settings().add(new StringSetting(
-            "sounds", "Sounds", ""))
+    private final StringSetting sounds = settings()
+            .add(new StringSetting("sounds", "Sounds", ""))
             .describedAs("Comma-separated sound ids to block, e.g. minecraft:entity.creeper.primed.");
 
     public SoundBlocker() {

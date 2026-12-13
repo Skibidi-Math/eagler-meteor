@@ -21,9 +21,10 @@ import meteorport.util.Rotations;
  */
 public final class AimAssist extends MeteorModule {
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f)
-            .describedAs("How far away a target may be.");
-    private final FloatSetting maxTurn = settings().decimal("max-turn", "Max turn (degrees)", 1, 180, 1, 30)
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f).describedAs("How far away a target may be.");
+    private final FloatSetting maxTurn = settings()
+            .decimal("max-turn", "Max turn (degrees)", 1, 180, 1, 30)
             .describedAs("How far the view may turn in one tick.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
@@ -45,7 +46,9 @@ public final class AimAssist extends MeteorModule {
             return;
         }
 
-        List<EntityView> targets = EntityUtils.targets(game, range.get(),
+        List<EntityView> targets = EntityUtils.targets(
+                game,
+                range.get(),
                 entity -> EntityUtils.combatTarget(entity, players.get(), animals.get(), monsters.get(), false));
         for (EntityView target : targets) {
             if (!EntityUtils.isVisible(game.worldView(), self, target)) {

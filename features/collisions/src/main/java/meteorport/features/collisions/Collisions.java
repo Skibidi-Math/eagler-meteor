@@ -27,11 +27,15 @@ import meteorport.game.WorldView;
  */
 public final class Collisions extends MeteorModule {
 
-    private final BooleanSetting magma = settings().bool("magma", "Magma", false)
-            .describedAs("Holds you on top of magma blocks instead of sinking in; an approximation until the collision hook (P-20).");
-    private final BooleanSetting unloadedChunks = settings().bool("unloaded-chunks", "Unloaded chunks", false)
+    private final BooleanSetting magma = settings()
+            .bool("magma", "Magma", false)
+            .describedAs(
+                    "Holds you on top of magma blocks instead of sinking in; an approximation until the collision hook (P-20).");
+    private final BooleanSetting unloadedChunks = settings()
+            .bool("unloaded-chunks", "Unloaded chunks", false)
             .describedAs("Stops you from moving into unloaded chunks.");
-    private final BooleanSetting cancelMovePackets = settings().bool("cancel-move-packets", "Cancel move packets", true)
+    private final BooleanSetting cancelMovePackets = settings()
+            .bool("cancel-move-packets", "Cancel move packets", true)
             .describedAs("Drops movement packets while the player's chunk is unloaded.")
             .visibleWhen(unloadedChunks::get);
 
@@ -63,8 +67,8 @@ public final class Collisions extends MeteorModule {
         if (magma.get() && move.y() < 0) {
             // No collision-shape hook (P-20) to make the block's top solid, so hold the player
             // at the current height when the step would sink their feet into a magma cell.
-            meteorport.game.BlockStateView feet = world.block(
-                    self.x() + move.x(), self.y() + move.y(), self.z() + move.z());
+            meteorport.game.BlockStateView feet =
+                    world.block(self.x() + move.x(), self.y() + move.y(), self.z() + move.z());
             if (feet.id().equals("minecraft:magma_block")
                     && !world.block(self.x(), self.y(), self.z()).id().equals("minecraft:magma_block")) {
                 move.setY(0);

@@ -30,8 +30,8 @@ public final class AntiVoid extends MeteorModule {
         Jump
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
                 case Flight -> "Flight";
                 case Jump -> "Jump";
             });

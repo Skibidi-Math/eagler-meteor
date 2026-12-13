@@ -69,8 +69,7 @@ public final class InventoryHUD extends MeteorModule {
             for (int row = 0; row < 4; row++) {
                 for (int column = 0; column < 9; column++) {
                     int index = row == 3 ? column : 9 + row * 9 + column;
-                    drawSlot(canvas, self, index,
-                            PAD + column * CELL, PAD + row * CELL);
+                    drawSlot(canvas, self, index, PAD + column * CELL, PAD + row * CELL);
                 }
             }
         }
@@ -96,7 +95,8 @@ public final class InventoryHUD extends MeteorModule {
             canvas.item(view, x + 1, y + 1, false);
             if (slot.count() > 1) {
                 String count = Integer.toString(slot.count());
-                canvas.text(count, x + CELL - canvas.textWidth(count) - 2, y + CELL - canvas.lineHeight() - 1, Tone.TEXT);
+                canvas.text(
+                        count, x + CELL - canvas.textWidth(count) - 2, y + CELL - canvas.lineHeight() - 1, Tone.TEXT);
             }
         }
     }

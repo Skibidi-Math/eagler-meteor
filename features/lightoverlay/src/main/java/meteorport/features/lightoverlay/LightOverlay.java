@@ -31,19 +31,22 @@ public final class LightOverlay extends MeteorModule {
 
     /** Spawn spots found in the last scan. */
     private final int[] xs = new int[2048];
+
     private final int[] ys = new int[2048];
     private final int[] zs = new int[2048];
     private final boolean[] night = new boolean[2048];
     private int found;
     private int cooldown;
 
-    private final IntSetting horizontalRange = settings().integer("horizontal-range", "Horizontal range", 0, 32, 8)
+    private final IntSetting horizontalRange = settings()
+            .integer("horizontal-range", "Horizontal range", 0, 32, 8)
             .describedAs("How many blocks around you are searched.");
     private final IntSetting verticalRange = settings().integer("vertical-range", "Vertical range", 0, 16, 4);
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 40, 10);
 
     private final ColorSetting spawnColor = settings().add(new ColorSetting("color", "Spawns now", 0xE11919, true));
-    private final ColorSetting potentialColor = settings().add(new ColorSetting("potential-color", "Potential", 0xE1E119, true));
+    private final ColorSetting potentialColor =
+            settings().add(new ColorSetting("potential-color", "Potential", 0xE1E119, true));
 
     public LightOverlay() {
         super("light-overlay", "Light Overlay", "Shows the blocks mobs can spawn on.", MeteorCategory.RENDER);

@@ -46,14 +46,16 @@ public final class InfinityMiner extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<TargetOre> targetOre = settings().choice(
-            "target-ore", "Target ore", TargetOre.values(), TargetOre.DiamondOre, value -> value.label);
-    private final IntSetting repairThreshold = settings().integer("repair-threshold", "Repair threshold", 1, 99, 20)
+    private final ChoiceSetting<TargetOre> targetOre = settings()
+            .choice("target-ore", "Target ore", TargetOre.values(), TargetOre.DiamondOre, value -> value.label);
+    private final IntSetting repairThreshold = settings()
+            .integer("repair-threshold", "Repair threshold", 1, 99, 20)
             .describedAs("Durability percent at which to start mining the repair ore.");
-    private final IntSetting mineThreshold = settings().integer("mine-threshold", "Mine threshold", 1, 99, 70)
+    private final IntSetting mineThreshold = settings()
+            .integer("mine-threshold", "Mine threshold", 1, 99, 70)
             .describedAs("Durability percent at which to go back to the target ore.");
-    private final BooleanSetting logOut = settings().bool("log-out", "Log out", false)
-            .describedAs("Disconnects when the inventory is full.");
+    private final BooleanSetting logOut =
+            settings().bool("log-out", "Log out", false).describedAs("Disconnects when the inventory is full.");
     private final IntSetting scanRange = settings().integer("scan-range", "Scan range", 1, 5, 4);
 
     private boolean repairing;
@@ -63,7 +65,11 @@ public final class InfinityMiner extends MeteorModule {
     private boolean hasTarget;
 
     public InfinityMiner() {
-        super("infinityminer", "Infinity Miner", "Mines forever by repairing the pickaxe with mending.", MeteorCategory.WORLD);
+        super(
+                "infinityminer",
+                "Infinity Miner",
+                "Mines forever by repairing the pickaxe with mending.",
+                MeteorCategory.WORLD);
         tickEveryTick();
         on(Events.WORLD, this::onWorldRender);
     }
@@ -78,8 +84,16 @@ public final class InfinityMiner extends MeteorModule {
         if (!hasTarget) {
             return;
         }
-        RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                RenderUtils.withAlpha(0x3333CC, 50), RenderUtils.withAlpha(0x3333CC, 255));
+        RenderUtils.box(
+                canvas,
+                targetX,
+                targetY,
+                targetZ,
+                targetX + 1,
+                targetY + 1,
+                targetZ + 1,
+                RenderUtils.withAlpha(0x3333CC, 50),
+                RenderUtils.withAlpha(0x3333CC, 255));
     }
 
     @Override
@@ -96,8 +110,7 @@ public final class InfinityMiner extends MeteorModule {
 
         SlotView held = self.slot(self.selectedSlot());
         boolean isPickaxe = held.itemId().endsWith("_pickaxe");
-        int percent = held.maxDurability() > 0 && isPickaxe
-                ? held.durabilityLeft() * 100 / held.maxDurability() : 100;
+        int percent = held.maxDurability() > 0 && isPickaxe ? held.durabilityLeft() * 100 / held.maxDurability() : 100;
 
         if (isPickaxe) {
             if (repairing && percent >= mineThreshold.get()) {
@@ -115,8 +128,8 @@ public final class InfinityMiner extends MeteorModule {
         TargetOre ore = targetOre.get();
         scan(world, self, repairing ? "minecraft:coal_ore" : ore.first, repairing ? "minecraft:coal_ore" : ore.second);
         if (hasTarget) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    targetX + 0.5, targetY + 0.5, targetZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), targetX + 0.5, targetY + 0.5, targetZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
             self.swingHand(false);
         }

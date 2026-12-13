@@ -34,16 +34,21 @@ public final class Criticals extends MeteorModule {
         Packet
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Jump, value -> switch (value) {
                 case Jump -> "Jump";
                 case Packet -> "Packet";
             });
-    private final BooleanSetting ka = settings().bool("ka", "Only with aura", false)
+
+    private final BooleanSetting ka = settings()
+            .bool("ka", "Only with aura", false)
             .describedAs("Only hops while Kill Aura or Trigger Bot is active.");
-    private final BooleanSetting mace = settings().bool("mace", "Mace", true)
-            .describedAs("Raises the hop for the mace's fall-distance bonus.");
-    private final FloatSetting extraHeight = settings().decimal("extra-height", "Extra height", 0, 3, 0.1f, 0)
+    private final BooleanSetting mace =
+            settings().bool("mace", "Mace", true).describedAs("Raises the hop for the mace's fall-distance bonus.");
+    private final FloatSetting extraHeight = settings()
+            .decimal("extra-height", "Extra height", 0, 3, 0.1f, 0)
             .describedAs("How much higher the mace hop goes.");
 
     private boolean attackingRecently;

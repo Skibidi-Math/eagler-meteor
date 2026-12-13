@@ -31,8 +31,8 @@ public final class BowAimbot extends MeteorModule {
     /** Arrow gravity per tick. */
     private static final double ARROW_GRAVITY = 0.05;
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 256, 1, 128)
-            .describedAs("How far away a target may be.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 256, 1, 128).describedAs("How far away a target may be.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", true);
@@ -59,9 +59,13 @@ public final class BowAimbot extends MeteorModule {
             return;
         }
 
-        List<EntityView> targets = EntityUtils.targets(game, range.get(),
+        List<EntityView> targets = EntityUtils.targets(
+                game,
+                range.get(),
                 entity -> EntityUtils.combatTarget(entity, players.get(), animals.get(), monsters.get(), false)
-                        && !(ignoreNamed.get() && !entity.isPlayer() && !entity.name().isEmpty()));
+                        && !(ignoreNamed.get()
+                                && !entity.isPlayer()
+                                && !entity.name().isEmpty()));
         for (EntityView target : targets) {
             if (!EntityUtils.isVisible(game.worldView(), self, target)) {
                 continue;
@@ -81,8 +85,8 @@ public final class BowAimbot extends MeteorModule {
         double gravity = ARROW_GRAVITY;
         double speedSquared = speed * speed;
         // Standard ballistic solve: tan(angleUp) = (v^2 - sqrt(v^4 - g*(g*d^2 + 2*dy*v^2))) / (g*d).
-        double discriminant = speedSquared * speedSquared
-                - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speedSquared);
+        double discriminant =
+                speedSquared * speedSquared - gravity * (gravity * horizontal * horizontal + 2.0 * dy * speedSquared);
         float pitch;
         if (discriminant < 0) {
             // Out of reach for a flat arc: aim high and let the arrow fall into them.
@@ -92,7 +96,8 @@ public final class BowAimbot extends MeteorModule {
             // The game's pitch is positive looking DOWN, so the upward angle negates.
             pitch = (float) -Math.toDegrees(angleUp);
         }
-        Rotations.Rotation yawPitch = Rotations.to(self.x(), self.eyeY(), self.z(), target.x(), target.y() + target.eyeHeight() * 0.5, target.z());
+        Rotations.Rotation yawPitch = Rotations.to(
+                self.x(), self.eyeY(), self.z(), target.x(), target.y() + target.eyeHeight() * 0.5, target.z());
         Rotations.queue(yawPitch.yaw(), pitch, Rotations.PRIORITY_MEDIUM, 1, false);
     }
 }

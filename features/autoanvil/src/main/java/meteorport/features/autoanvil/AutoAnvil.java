@@ -29,10 +29,11 @@ import meteorport.util.Rotations;
 public final class AutoAnvil extends MeteorModule {
 
     private final FloatSetting targetRange = settings().decimal("target-range", "Target range", 0, 5, 0.1f, 4);
-    private final IntSetting height = settings().integer("height", "Height", 0, 5, 2)
-            .describedAs("How far above the target to place anvils.");
+    private final IntSetting height =
+            settings().integer("height", "Height", 0, 5, 2).describedAs("How far above the target to place anvils.");
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 50, 10);
-    private final BooleanSetting placeButton = settings().bool("place-at-feet", "Place at feet", true)
+    private final BooleanSetting placeButton = settings()
+            .bool("place-at-feet", "Place at feet", true)
             .describedAs("Drops a button or pressure plate at the target's feet to break the anvils.");
     private final BooleanSetting multiPlace = settings().bool("multi-place", "Multi place", true);
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
@@ -40,7 +41,10 @@ public final class AutoAnvil extends MeteorModule {
     private int timer;
 
     public AutoAnvil() {
-        super("auto-anvil", "Auto Anvil", "Automatically places anvils above players to destroy helmets.",
+        super(
+                "auto-anvil",
+                "Auto Anvil",
+                "Automatically places anvils above players to destroy helmets.",
                 MeteorCategory.COMBAT);
         tickEveryTick();
     }
@@ -106,8 +110,8 @@ public final class AutoAnvil extends MeteorModule {
     }
 
     private EntityView firstTarget(MeteorGame game) {
-        for (EntityView entity : EntityUtils.targets(game, targetRange.get(),
-                e -> EntityUtils.combatTarget(e, true, false, false, false))) {
+        for (EntityView entity : EntityUtils.targets(
+                game, targetRange.get(), e -> EntityUtils.combatTarget(e, true, false, false, false))) {
             return entity;
         }
         return null;
@@ -145,15 +149,21 @@ public final class AutoAnvil extends MeteorModule {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         String[] faces = {"up", "south", "north", "east", "west"};
         for (int i = 0; i < candidates.length; i++) {
-            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 continue;
             }
             if (InvUtils.selectItem(this, self, itemId) < 0) {
                 return false;
             }
             if (rotate) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        candidates[i][0] + 0.5, candidates[i][1] + 0.5, candidates[i][2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(),
+                        self.eyeY(),
+                        self.z(),
+                        candidates[i][0] + 0.5,
+                        candidates[i][1] + 0.5,
+                        candidates[i][2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
             }
             boolean placed = self.useBlock(candidates[i][0], candidates[i][1], candidates[i][2], faces[i], false);

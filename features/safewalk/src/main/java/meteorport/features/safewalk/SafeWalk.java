@@ -32,15 +32,23 @@ public final class SafeWalk extends MeteorModule {
     private static final double HALF_WIDTH = 0.3;
     private static final double STEP_HEIGHT = 0.6;
 
-    private final IntSetting fallDistance = settings().integer("minimum-fall-distance", "Minimum fall distance", 1, 32, 1)
+    private final IntSetting fallDistance = settings()
+            .integer("minimum-fall-distance", "Minimum fall distance", 1, 32, 1)
             .describedAs("The minimum number of blocks you are expected to fall before the module activates.");
-    private final BooleanSetting sneak = settings().bool("sneak", "Sneak", false)
-            .describedAs("Sneaks when approaching the edge of a block.");
-    private final BooleanSetting safeSneak = settings().bool("safe-sneak", "Safe sneak", true)
+    private final BooleanSetting sneak =
+            settings().bool("sneak", "Sneak", false).describedAs("Sneaks when approaching the edge of a block.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting safeSneak = settings()
+            .bool("safe-sneak", "Safe sneak", true)
             .describedAs("Also clips at the ledge when the sneak trigger misses (needs hook P-16).");
-    private final BooleanSetting sneakSprint = settings().bool("sneak-on-sprint", "Sneak on sprint", true)
+
+    private final BooleanSetting sneakSprint = settings()
+            .bool("sneak-on-sprint", "Sneak on sprint", true)
             .describedAs("Sneaks even when sprinting at the block edge.");
-    private final FloatSetting edgeDistance = settings().decimal("edge-distance", "Edge distance", 0, 0.3f, 0.01f, 0.3f)
+    private final FloatSetting edgeDistance = settings()
+            .decimal("edge-distance", "Edge distance", 0, 0.3f, 0.01f, 0.3f)
             .describedAs("How close to the edge the sneak kicks in.");
 
     private boolean sprintHeld;
@@ -62,8 +70,13 @@ public final class SafeWalk extends MeteorModule {
         }
         SelfView self = game.self();
         WorldView world = game.worldView();
-        if (self == null || world == null || self.dead() || !self.onGround()
-                || self.touchingWater() || self.touchingLava() || self.climbing()) {
+        if (self == null
+                || world == null
+                || self.dead()
+                || !self.onGround()
+                || self.touchingWater()
+                || self.touchingLava()
+                || self.climbing()) {
             return;
         }
         int minFall = fallDistance.get();
@@ -114,7 +127,7 @@ public final class SafeWalk extends MeteorModule {
         if (!sneak.get()) {
             return; // the plain clip path needs hook P-16 (collision shapes)
         }
-        if (input.sneak() || !input.forward() && !input.backward() && !input.left() && !input.right()) {
+        if (input.sneak() || (!input.forward() && !input.backward() && !input.left() && !input.right())) {
             return;
         }
         if (!edgeAhead()) {
@@ -148,7 +161,8 @@ public final class SafeWalk extends MeteorModule {
     private int fallDepth(WorldView world, double x, double y, double z) {
         int baseY = (int) Math.floor(y);
         for (int depth = 1; depth <= 32; depth++) {
-            if (world.block((int) Math.floor(x), baseY - depth, (int) Math.floor(z)).isSolid()) {
+            if (world.block((int) Math.floor(x), baseY - depth, (int) Math.floor(z))
+                    .isSolid()) {
                 return depth;
             }
         }

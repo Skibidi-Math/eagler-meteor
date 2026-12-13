@@ -20,7 +20,8 @@ import meteorport.game.SelfView;
  */
 public final class AutoRespawn extends MeteorModule {
 
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 100, 0)
+    private final IntSetting delay = settings()
+            .integer("delay", "Delay (ticks)", 0, 100, 0)
             .describedAs("Ticks on the death screen before respawning; 0 is Meteor's instant respawn.");
 
     private int deadTicks;

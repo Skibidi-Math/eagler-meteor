@@ -32,17 +32,18 @@ public final class AutoClicker extends MeteorModule {
         Press
     }
 
-    private final BooleanSetting inScreens = settings().bool("while-in-screens", "While in screens", true)
+    private final BooleanSetting inScreens = settings()
+            .bool("while-in-screens", "While in screens", true)
             .describedAs("Whether to click while a screen is open.");
-    private final ChoiceSetting<Mode> leftMode = settings().choice(
-            "mode-left", "Left mode", Mode.values(), Mode.Press, mode -> switch (mode) {
+    private final ChoiceSetting<Mode> leftMode = settings()
+            .choice("mode-left", "Left mode", Mode.values(), Mode.Press, mode -> switch (mode) {
                 case Disabled -> "Disabled";
                 case Hold -> "Hold";
                 case Press -> "Press";
             });
     private final IntSetting leftDelay = settings().integer("delay-left", "Left delay (ticks)", 0, 60, 2);
-    private final ChoiceSetting<Mode> rightMode = settings().choice(
-            "mode-right", "Right mode", Mode.values(), Mode.Press, mode -> switch (mode) {
+    private final ChoiceSetting<Mode> rightMode = settings()
+            .choice("mode-right", "Right mode", Mode.values(), Mode.Press, mode -> switch (mode) {
                 case Disabled -> "Disabled";
                 case Hold -> "Hold";
                 case Press -> "Press";
@@ -78,7 +79,7 @@ public final class AutoClicker extends MeteorModule {
         }
 
         switch (leftMode.get()) {
-            case Disabled -> { }
+            case Disabled -> {}
             case Hold -> leftClick(self);
             case Press -> {
                 if (++leftTimer > leftDelay.get()) {
@@ -89,7 +90,7 @@ public final class AutoClicker extends MeteorModule {
         }
 
         switch (rightMode.get()) {
-            case Disabled -> { }
+            case Disabled -> {}
             case Hold -> self.useItem();
             case Press -> {
                 if (++rightTimer > rightDelay.get()) {

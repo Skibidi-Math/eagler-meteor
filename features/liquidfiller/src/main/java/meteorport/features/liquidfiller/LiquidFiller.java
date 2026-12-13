@@ -31,7 +31,11 @@ import meteorport.util.Utils;
  */
 public final class LiquidFiller extends MeteorModule {
 
-    private enum PlaceIn { Both, Water, Lava }
+    private enum PlaceIn {
+        Both,
+        Water,
+        Lava
+    }
 
     private enum Material {
         Dirt("minecraft:dirt"),
@@ -49,13 +53,14 @@ public final class LiquidFiller extends MeteorModule {
 
     private static final int MAX_CELLS = 64;
 
-    private final ChoiceSetting<PlaceIn> placeIn = settings().choice(
-            "place-in", "Place in", PlaceIn.values(), PlaceIn.Both, PlaceIn::name);
-    private final ChoiceSetting<Material> material = settings().choice(
-            "material", "Material", Material.values(), Material.Dirt, Material::name);
+    private final ChoiceSetting<PlaceIn> placeIn =
+            settings().choice("place-in", "Place in", PlaceIn.values(), PlaceIn.Both, PlaceIn::name);
+    private final ChoiceSetting<Material> material =
+            settings().choice("material", "Material", Material.values(), Material.Dirt, Material::name);
     private final IntSetting placeRange = settings().integer("place-range", "Place range", 1, 6, 5);
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0);
-    private final IntSetting maxPerTick = settings().integer("max-blocks-per-tick", "Max per tick", 1, 10, 1)
+    private final IntSetting maxPerTick = settings()
+            .integer("max-blocks-per-tick", "Max per tick", 1, 10, 1)
             .describedAs("How many cells one batch fills.");
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
 
@@ -81,8 +86,16 @@ public final class LiquidFiller extends MeteorModule {
 
     private void onWorldRender(WorldCanvas canvas) {
         if (cellCount > 0) {
-            RenderUtils.box(canvas, cellX[0], cellY[0], cellZ[0], cellX[0] + 1, cellY[0] + 1, cellZ[0] + 1,
-                    RenderUtils.withAlpha(0x2266CC, 50), RenderUtils.withAlpha(0x2266CC, 255));
+            RenderUtils.box(
+                    canvas,
+                    cellX[0],
+                    cellY[0],
+                    cellZ[0],
+                    cellX[0] + 1,
+                    cellY[0] + 1,
+                    cellZ[0] + 1,
+                    RenderUtils.withAlpha(0x2266CC, 50),
+                    RenderUtils.withAlpha(0x2266CC, 255));
         }
     }
 
@@ -113,8 +126,8 @@ public final class LiquidFiller extends MeteorModule {
         InvUtils.select(self, slot);
         for (int i = 0; i < work; i++) {
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        cellX[i] + 0.5, cellY[i], cellZ[i] + 0.5);
+                Rotations.Rotation aim =
+                        Rotations.to(self.x(), self.eyeY(), self.z(), cellX[i] + 0.5, cellY[i], cellZ[i] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
             }
             placeAt(self, world, cellX[i], cellY[i], cellZ[i]);
@@ -138,8 +151,7 @@ public final class LiquidFiller extends MeteorModule {
                     int y = py + dy;
                     int z = pz + dz;
                     if (isWantedLiquid(world.block(x, y, z))) {
-                        insert(x, y, z,
-                                Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5));
+                        insert(x, y, z, Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5));
                     }
                 }
             }

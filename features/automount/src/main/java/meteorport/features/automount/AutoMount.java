@@ -28,17 +28,20 @@ public final class AutoMount extends MeteorModule {
 
     private boolean saddleWarned;
 
-    private final BooleanSetting horses = settings().bool("horses", "Horses", true)
+    private final BooleanSetting horses = settings()
+            .bool("horses", "Horses", true)
             .describedAs("Horses, donkeys, mules, camels and their skeleton and zombie kin.");
     private final BooleanSetting pigs = settings().bool("pigs", "Pigs", true);
     private final BooleanSetting striders = settings().bool("striders", "Striders", true);
     private final BooleanSetting llamas = settings().bool("llamas", "Llamas", true);
-    private final IntSetting range = settings().integer("range", "Range", 1, 6, 4)
-            .describedAs("How far away a rideable entity may be.");
-    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true)
-            .describedAs("Turns toward the entity it mounts.");
-    private final BooleanSetting checkSaddle = settings().bool("check-saddle", "Check saddle", false)
-            .describedAs("Only mounts animals the port can't verify carry a saddle; needs entity equipment reads (P-17).");
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 6, 4).describedAs("How far away a rideable entity may be.");
+    private final BooleanSetting rotate =
+            settings().bool("rotate", "Rotate", true).describedAs("Turns toward the entity it mounts.");
+    private final BooleanSetting checkSaddle = settings()
+            .bool("check-saddle", "Check saddle", false)
+            .describedAs(
+                    "Only mounts animals the port can't verify carry a saddle; needs entity equipment reads (P-17).");
 
     public AutoMount() {
         super("automount", "Auto Mount", "Automatically mounts rideable entities.", MeteorCategory.WORLD);
@@ -65,11 +68,16 @@ public final class AutoMount extends MeteorModule {
         }
         if (checkSaddle.get() && !saddleWarned) {
             saddleWarned = true;
-            warning("The saddle check needs entity equipment reads (docs/meteor/PATCHES.md, P-17); mounting unsaddled animals too.");
+            warning(
+                    "The saddle check needs entity equipment reads (docs/meteor/PATCHES.md, P-17); mounting unsaddled animals too.");
         }
 
-        List<EntityView> rideable = EntityUtils.targets(game, range.get(),
-                entity -> entity.isLiving() && !entity.dead() && isRideable(entity)
+        List<EntityView> rideable = EntityUtils.targets(
+                game,
+                range.get(),
+                entity -> entity.isLiving()
+                        && !entity.dead()
+                        && isRideable(entity)
                         // the mount you're riding sits at ~distance 0; Meteor returns when mounted,
                         // and the facade has no vehicle flag, so distance is the stand-in.
                         && entity.distanceTo(self.x(), self.y(), self.z()) > 1.5);
@@ -97,8 +105,12 @@ public final class AutoMount extends MeteorModule {
         }
         if (horses.get()) {
             return switch (type) {
-                case "minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel",
-                     "minecraft:skeleton_horse", "minecraft:zombie_horse" -> true;
+                case "minecraft:horse",
+                        "minecraft:donkey",
+                        "minecraft:mule",
+                        "minecraft:camel",
+                        "minecraft:skeleton_horse",
+                        "minecraft:zombie_horse" -> true;
                 default -> false;
             };
         }

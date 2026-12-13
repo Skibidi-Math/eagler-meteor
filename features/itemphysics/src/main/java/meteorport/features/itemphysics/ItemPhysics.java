@@ -20,11 +20,17 @@ import meteorport.MeteorModule;
  */
 public final class ItemPhysics extends MeteorModule {
 
-    private final BooleanSetting randomRotation = settings().bool("random-rotation", "Random rotation", true)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting randomRotation = settings()
+            .bool("random-rotation", "Random rotation", true)
             .describedAs("Adds a random rotation to every item on the ground.");
 
     public ItemPhysics() {
-        super("item-physics", "Item Physics", "Applies physics to the items lying on the ground.",
+        super(
+                "item-physics",
+                "Item Physics",
+                "Applies physics to the items lying on the ground.",
                 MeteorCategory.RENDER);
     }
 }

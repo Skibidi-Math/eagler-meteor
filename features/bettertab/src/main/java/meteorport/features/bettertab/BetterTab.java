@@ -22,17 +22,40 @@ import meteorport.MeteorModule;
  */
 public final class BetterTab extends MeteorModule {
 
-    private final IntSetting tabSize = settings().integer("tablist-size", "Tablist size", 1, 1000, 100)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting tabSize = settings()
+            .integer("tablist-size", "Tablist size", 1, 1000, 100)
             .describedAs("How many players in total to display in the tablist.");
-    private final IntSetting tabHeight = settings().integer("column-height", "Column height", 1, 1000, 20)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting tabHeight = settings()
+            .integer("column-height", "Column height", 1, 1000, 20)
             .describedAs("How many players to display in each column.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting self = settings().bool("highlight-self", "Highlight self", true);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final ColorSetting selfColor = settings().add(new ColorSetting("self-color", "Self color", 0xFA821E, true));
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting friends = settings().bool("highlight-friends", "Highlight friends", true);
-    private final BooleanSetting accurateLatency = settings().bool("accurate-latency", "Accurate latency", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting accurateLatency = settings()
+            .bool("accurate-latency", "Accurate latency", true)
             .describedAs("Shows latency as a number in the tablist.");
-    private final BooleanSetting gamemode = settings().bool("gamemode", "Gamemode", false)
-            .describedAs("Displays the gamemode next to the nick.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting gamemode =
+            settings().bool("gamemode", "Gamemode", false).describedAs("Displays the gamemode next to the nick.");
 
     public BetterTab() {
         super("better-tab", "Better Tab", "Various improvements to the tab list.", MeteorCategory.RENDER);

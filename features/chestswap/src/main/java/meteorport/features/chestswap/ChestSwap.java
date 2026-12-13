@@ -26,25 +26,32 @@ public final class ChestSwap extends MeteorModule {
     private static final int CHEST_SLOT = 38;
 
     private enum Chestplate {
-        Diamond, Netherite, PreferDiamond, PreferNetherite
+        Diamond,
+        Netherite,
+        PreferDiamond,
+        PreferNetherite
     }
 
-    private final ChoiceSetting<Chestplate> chestplate = settings().choice(
-            "chestplate", "Chestplate", Chestplate.values(), Chestplate.PreferNetherite, mode -> switch (mode) {
+    private final ChoiceSetting<Chestplate> chestplate = settings()
+            .choice("chestplate", "Chestplate", Chestplate.values(), Chestplate.PreferNetherite, mode -> switch (mode) {
                 case Diamond -> "Diamond";
                 case Netherite -> "Netherite";
                 case PreferDiamond -> "Prefer diamond";
                 case PreferNetherite -> "Prefer netherite";
             });
-    private final BooleanSetting stayOn = settings().bool("stay-on", "Stay on", false)
-            .describedAs("Stays on and activates when you turn it off.");
+    private final BooleanSetting stayOn =
+            settings().bool("stay-on", "Stay on", false).describedAs("Stays on and activates when you turn it off.");
     private final BooleanSetting closeInventory = settings().bool("close-inventory", "Close inventory", true);
 
     /** Set when the module acts like a button and turns itself off next tick. */
     private boolean pendingOff;
 
     public ChestSwap() {
-        super("chestswap", "Chest Swap", "Automatically swaps between a chestplate and an elytra.", MeteorCategory.PLAYER);
+        super(
+                "chestswap",
+                "Chest Swap",
+                "Automatically swaps between a chestplate and an elytra.",
+                MeteorCategory.PLAYER);
         tickEveryTick();
     }
 

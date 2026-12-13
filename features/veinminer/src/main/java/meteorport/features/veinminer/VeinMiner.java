@@ -1,6 +1,5 @@
 package meteorport.features.veinminer;
 
-import incari.framework.event.BlockBreak;
 import incari.framework.event.Events;
 import incari.framework.hud.WorldCanvas;
 import incari.framework.setting.BooleanSetting;
@@ -9,7 +8,6 @@ import incari.framework.setting.IntSetting;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
-import meteorport.game.HitView;
 import meteorport.game.SelfView;
 import meteorport.game.WorldView;
 import meteorport.util.RenderUtils;
@@ -52,10 +50,10 @@ public final class VeinMiner extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<Family> family = settings().choice(
-            "blocks", "Blocks", Family.values(), Family.Stone, value -> value.label);
-    private final IntSetting depth = settings().integer("depth", "Depth", 1, 15, 3)
-            .describedAs("How many flood-fill iterations find the vein.");
+    private final ChoiceSetting<Family> family =
+            settings().choice("blocks", "Blocks", Family.values(), Family.Stone, value -> value.label);
+    private final IntSetting depth =
+            settings().integer("depth", "Depth", 1, 15, 3).describedAs("How many flood-fill iterations find the vein.");
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0);
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting render = settings().bool("render", "Render", true);
@@ -99,8 +97,16 @@ public final class VeinMiner extends MeteorModule {
             return;
         }
         for (int i = 0; i < veinSize; i++) {
-            RenderUtils.box(canvas, veinX[i], veinY[i], veinZ[i], veinX[i] + 1, veinY[i] + 1, veinZ[i] + 1,
-                    RenderUtils.withAlpha(0xCC0000, 10), RenderUtils.withAlpha(0xCC0000, 255));
+            RenderUtils.box(
+                    canvas,
+                    veinX[i],
+                    veinY[i],
+                    veinZ[i],
+                    veinX[i] + 1,
+                    veinY[i] + 1,
+                    veinZ[i] + 1,
+                    RenderUtils.withAlpha(0xCC0000, 10),
+                    RenderUtils.withAlpha(0xCC0000, 255));
         }
     }
 
@@ -153,9 +159,7 @@ public final class VeinMiner extends MeteorModule {
         for (int layer = 0; layer < depth && veinSize < MAX_VEIN; layer++) {
             int layerStart = veinSize;
             for (int i = cursor; i < layerStart; i++) {
-                int[][] dirs = {
-                        {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
-                };
+                int[][] dirs = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
                 for (int[] dir : dirs) {
                     int nx = veinX[i] + dir[0];
                     int ny = veinY[i] + dir[1];
@@ -190,7 +194,8 @@ public final class VeinMiner extends MeteorModule {
     }
 
     private void workVein(WorldView world, SelfView self) {
-        while (cursor < veinSize && world.block(veinX[cursor], veinY[cursor], veinZ[cursor]).isAir()) {
+        while (cursor < veinSize
+                && world.block(veinX[cursor], veinY[cursor], veinZ[cursor]).isAir()) {
             cursor++;
         }
         if (cursor >= veinSize) {

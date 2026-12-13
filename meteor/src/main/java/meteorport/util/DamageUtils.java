@@ -25,7 +25,8 @@ public final class DamageUtils {
      * The damage an explosion at {@code srcX, srcY, srcZ} deals to {@code target}, before armor
      * reduction. {@code power} is the blast's strength (see the constants above).
      */
-    public static double explosionDamage(WorldView world, EntityView target, double srcX, double srcY, double srcZ, double power) {
+    public static double explosionDamage(
+            WorldView world, EntityView target, double srcX, double srcY, double srcZ, double power) {
         double centerX = target.x();
         double centerY = target.y() + target.eyeHeight() * 0.5;
         double centerZ = target.z();
@@ -51,7 +52,10 @@ public final class DamageUtils {
      * blastProtectionLevels} is their sum of Blast Protection levels.
      */
     public static double withArmor(double damage, double armorPoints, double toughness, int blastProtectionLevels) {
-        double reduced = damage * (1.0 - Math.min(20.0, Math.max(armorPoints / 5.0, armorPoints - damage / (2.0 + toughness / 4.0))) / 25.0);
+        double reduced = damage
+                * (1.0
+                        - Math.min(20.0, Math.max(armorPoints / 5.0, armorPoints - damage / (2.0 + toughness / 4.0)))
+                                / 25.0);
         double protection = Math.min(20.0, blastProtectionLevels * 2) / 25.0;
         return Math.max(0.0, reduced * (1.0 - protection));
     }
@@ -83,7 +87,8 @@ public final class DamageUtils {
         return rays == 0 ? 1.0 : (double) clear / rays;
     }
 
-    private static boolean pathClear(WorldView world, double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
+    private static boolean pathClear(
+            WorldView world, double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
         double dx = toX - fromX;
         double dy = toY - fromY;
         double dz = toZ - fromZ;

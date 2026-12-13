@@ -1,11 +1,11 @@
 package meteorport.features.autotrap;
 
-import java.util.ArrayList;
-import java.util.List;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ChoiceSetting;
 import incari.framework.setting.FloatSetting;
 import incari.framework.setting.IntSetting;
+import java.util.ArrayList;
+import java.util.List;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -57,14 +57,14 @@ public final class AutoTrap extends MeteorModule {
     private final FloatSetting wallsRange = settings().decimal("walls-range", "Walls range", 0, 6, 0.1f, 4);
     private final IntSetting delay = settings().integer("place-delay", "Place delay (ticks)", 0, 20, 1);
     private final IntSetting blocksPerTick = settings().integer("blocks-per-tick", "Blocks per tick", 1, 5, 1);
-    private final ChoiceSetting<TopMode> top = settings().choice(
-            "top-blocks", "Top blocks", TopMode.values(), TopMode.Full, mode -> switch (mode) {
+    private final ChoiceSetting<TopMode> top = settings()
+            .choice("top-blocks", "Top blocks", TopMode.values(), TopMode.Full, mode -> switch (mode) {
                 case Full -> "Full";
                 case Top -> "Top";
                 case Face -> "Face";
             });
-    private final ChoiceSetting<BottomMode> bottom = settings().choice(
-            "bottom-blocks", "Bottom blocks", BottomMode.values(), BottomMode.Platform, mode -> switch (mode) {
+    private final ChoiceSetting<BottomMode> bottom = settings()
+            .choice("bottom-blocks", "Bottom blocks", BottomMode.values(), BottomMode.Platform, mode -> switch (mode) {
                 case Platform -> "Platform";
                 case Full -> "Full";
                 case Single -> "Single";
@@ -77,8 +77,7 @@ public final class AutoTrap extends MeteorModule {
     private int timer;
 
     public AutoTrap() {
-        super("auto-trap", "Auto Trap", "Traps people in a box to prevent them from moving.",
-                MeteorCategory.COMBAT);
+        super("auto-trap", "Auto Trap", "Traps people in a box to prevent them from moving.", MeteorCategory.COMBAT);
         tickEveryTick();
     }
 
@@ -136,8 +135,8 @@ public final class AutoTrap extends MeteorModule {
     }
 
     private EntityView firstTarget(MeteorGame game) {
-        for (EntityView entity : EntityUtils.targets(game, targetRange.get(),
-                e -> EntityUtils.combatTarget(e, true, false, false, false))) {
+        for (EntityView entity : EntityUtils.targets(
+                game, targetRange.get(), e -> EntityUtils.combatTarget(e, true, false, false, false))) {
             return entity;
         }
         return null;
@@ -150,16 +149,18 @@ public final class AutoTrap extends MeteorModule {
         int fy = (int) Math.floor(target.y());
         int fz = (int) Math.floor(target.z());
 
-        int[][] topCells = switch (top.get()) {
-            case Full -> new int[][] {{0, 2, 0}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
-            case Top -> new int[][] {{0, 2, 0}};
-            case Face -> new int[][] {{1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
-        };
-        int[][] bottomCells = switch (bottom.get()) {
-            case Platform -> new int[][] {{0, -1, 0}, {1, -1, 0}, {-1, -1, 0}, {0, -1, 1}, {0, -1, -1}};
-            case Full -> new int[][] {{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, -1}, {0, 0, 1}};
-            case Single -> new int[][] {{0, -1, 0}};
-        };
+        int[][] topCells =
+                switch (top.get()) {
+                    case Full -> new int[][] {{0, 2, 0}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
+                    case Top -> new int[][] {{0, 2, 0}};
+                    case Face -> new int[][] {{1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
+                };
+        int[][] bottomCells =
+                switch (bottom.get()) {
+                    case Platform -> new int[][] {{0, -1, 0}, {1, -1, 0}, {-1, -1, 0}, {0, -1, 1}, {0, -1, -1}};
+                    case Full -> new int[][] {{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, -1}, {0, 0, 1}};
+                    case Single -> new int[][] {{0, -1, 0}};
+                };
         for (int[] cell : topCells) {
             add(world, self, fx + cell[0], fy + cell[1], fz + cell[2]);
         }
@@ -180,8 +181,8 @@ public final class AutoTrap extends MeteorModule {
         if (distance > placeRange.get()) {
             return;
         }
-        meteorport.game.HitView hit = world.raycast(self.x(), self.eyeY(), self.z(),
-                cx - self.x(), cy - self.eyeY(), cz - self.z(), distance);
+        meteorport.game.HitView hit = world.raycast(
+                self.x(), self.eyeY(), self.z(), cx - self.x(), cy - self.eyeY(), cz - self.z(), distance);
         if (!"block".equals(hit.kind()) && distance > wallsRange.get()) {
             return;
         }
@@ -202,8 +203,8 @@ public final class AutoTrap extends MeteorModule {
             int old = self.selectedSlot();
             InvUtils.select(self, slot);
             if (rotate) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(), self.eyeY(), self.z(), support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
             }
             boolean placed = self.useBlock(support[0], support[1], support[2], faceOf(support[3]), false);
@@ -226,7 +227,8 @@ public final class AutoTrap extends MeteorModule {
     private int[] supportFace(WorldView world, int x, int y, int z) {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         for (int i = 0; i < candidates.length; i++) {
-            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 return candidates[i];
             }
         }

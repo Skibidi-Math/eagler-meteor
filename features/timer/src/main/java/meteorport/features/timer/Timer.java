@@ -19,7 +19,8 @@ import meteorport.MeteorModule;
  */
 public final class Timer extends MeteorModule {
 
-    private final FloatSetting multiplier = settings().decimal("multiplier", "Multiplier", 0.1f, 20, 0.1f, 1.0f)
+    private final FloatSetting multiplier = settings()
+            .decimal("multiplier", "Multiplier", 0.1f, 20, 0.1f, 1.0f)
             .describedAs("How much faster (or slower) the client runs.");
 
     private double override = 1;

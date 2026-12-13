@@ -31,12 +31,13 @@ public final class AutoNametag extends MeteorModule {
     private static final String NAME_TAG = "minecraft:name_tag";
     private static final int REMEMBERED = 64;
 
-    private final IntSetting range = settings().integer("range", "Range", 1, 6, 5)
-            .describedAs("How far away an entity may be.");
-    private final IntSetting cooldown = settings().integer("cooldown", "Cooldown (ticks)", 20, 1200, 100)
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 6, 5).describedAs("How far away an entity may be.");
+    private final IntSetting cooldown = settings()
+            .integer("cooldown", "Cooldown (ticks)", 20, 1200, 100)
             .describedAs("Ticks to leave an entity alone after using a tag on it.");
-    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true)
-            .describedAs("Turns toward the entity being nametagged.");
+    private final BooleanSetting rotate =
+            settings().bool("rotate", "Rotate", true).describedAs("Turns toward the entity being nametagged.");
 
     private final int[] usedIds = new int[REMEMBERED];
     private final int[] usedTicks = new int[REMEMBERED];
@@ -74,8 +75,8 @@ public final class AutoNametag extends MeteorModule {
             return;
         }
 
-        List<EntityView> targets = EntityUtils.targets(game, range.get(),
-                entity -> entity.isLiving() && !entity.isPlayer() && !entity.dead());
+        List<EntityView> targets = EntityUtils.targets(
+                game, range.get(), entity -> entity.isLiving() && !entity.isPlayer() && !entity.dead());
         for (EntityView entity : targets) {
             if (coolingDown(entity.id())) {
                 continue;

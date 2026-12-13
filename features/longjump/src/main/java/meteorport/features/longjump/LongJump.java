@@ -38,26 +38,33 @@ public final class LongJump extends MeteorModule {
 
     /** The engine's vertical velocity on the sprint-jump tick, the boost's trigger. */
     private static final double SPRINT_JUMP_Y = 0.33319999363422365;
+
     private static final double WALK_SPEED = 0.2873;
 
-    private final ChoiceSetting<JumpMode> jumpMode = settings().choice(
-            "mode", "Mode", JumpMode.values(), JumpMode.Vanilla, value -> switch (value) {
+    private final ChoiceSetting<JumpMode> jumpMode = settings()
+            .choice("mode", "Mode", JumpMode.values(), JumpMode.Vanilla, value -> switch (value) {
                 case Vanilla -> "Vanilla";
                 case Burst -> "Burst";
             });
-    private final FloatSetting vanillaBoostFactor = settings().decimal("vanilla-boost-factor", "Vanilla boost factor", 0, 5, 0.01f, 1.261f)
+    private final FloatSetting vanillaBoostFactor = settings()
+            .decimal("vanilla-boost-factor", "Vanilla boost factor", 0, 5, 0.01f, 1.261f)
             .describedAs("How much the jump is boosted.");
-    private final FloatSetting burstInitialSpeed = settings().decimal("burst-initial-speed", "Burst initial speed", 0, 20, 0.1f, 6)
+    private final FloatSetting burstInitialSpeed = settings()
+            .decimal("burst-initial-speed", "Burst initial speed", 0, 20, 0.1f, 6)
             .describedAs("The initial speed of the runup, times the walking pace.");
-    private final FloatSetting burstBoostFactor = settings().decimal("burst-boost-factor", "Burst boost factor", 0, 20, 0.01f, 2.149f)
+    private final FloatSetting burstBoostFactor = settings()
+            .decimal("burst-boost-factor", "Burst boost factor", 0, 20, 0.01f, 2.149f)
             .describedAs("How much the jump step is boosted.");
-    private final BooleanSetting onlyOnGround = settings().bool("only-on-ground", "Only on ground", true)
+    private final BooleanSetting onlyOnGround = settings()
+            .bool("only-on-ground", "Only on ground", true)
             .describedAs("Only starts the runup while you stand on the ground.");
-    private final BooleanSetting onJump = settings().bool("on-jump", "On jump", false)
+    private final BooleanSetting onJump = settings()
+            .bool("on-jump", "On jump", false)
             .describedAs("Waits for your own jump press before the runup starts.");
-    private final BooleanSetting autoDisable = settings().bool("auto-disable", "Auto disable", true)
-            .describedAs("Turns the module off after the jump.");
-    private final BooleanSetting disableOnRubberband = settings().bool("disable-on-rubberband", "Disable on rubberband", true)
+    private final BooleanSetting autoDisable =
+            settings().bool("auto-disable", "Auto disable", true).describedAs("Turns the module off after the jump.");
+    private final BooleanSetting disableOnRubberband = settings()
+            .bool("disable-on-rubberband", "Disable on rubberband", true)
             .describedAs("Turns the module off when the server teleports you back.");
 
     private int stage;

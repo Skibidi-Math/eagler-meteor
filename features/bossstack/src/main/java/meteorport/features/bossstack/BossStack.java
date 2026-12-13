@@ -21,10 +21,19 @@ import meteorport.MeteorModule;
  */
 public final class BossStack extends MeteorModule {
 
-    private final BooleanSetting stack = settings().bool("stack", "Stack", true)
-            .describedAs("Stacks boss bars and adds a counter to the text.");
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting stack =
+            settings().bool("stack", "Stack", true).describedAs("Stacks boss bars and adds a counter to the text.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting hideName = settings().bool("hide-name", "Hide name", false);
-    private final FloatSetting spacing = settings().decimal("bar-spacing", "Bar spacing", 0, 50, 1, 10)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting spacing = settings()
+            .decimal("bar-spacing", "Bar spacing", 0, 50, 1, 10)
             .describedAs("The spacing between each boss bar.");
 
     public BossStack() {

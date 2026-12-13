@@ -22,21 +22,27 @@ import meteorport.util.Utils;
  */
 public final class Spam extends MeteorModule {
 
-    private final StringSetting messages = settings().add(new StringSetting(
-            "messages", "Messages", "Meteor on Crack!"))
-            .describedAs("Messages separated by '|'; the text settings screen gap means the profile config edits these.");
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 200, 20)
-            .describedAs("Ticks between messages.");
-    private final BooleanSetting random = settings().bool("randomise", "Randomise", false)
-            .describedAs("Picks a random message instead of cycling.");
-    private final BooleanSetting bypass = settings().bool("bypass", "Bypass", false)
-            .describedAs("Appends random letters to defeat anti-spam.");
-    private final IntSetting bypassLength = settings().integer("length", "Bypass length", 1, 64, 16)
+    private final StringSetting messages = settings()
+            .add(new StringSetting("messages", "Messages", "Meteor on Crack!"))
+            .describedAs(
+                    "Messages separated by '|'; the text settings screen gap means the profile config edits these.");
+    private final IntSetting delay =
+            settings().integer("delay", "Delay (ticks)", 0, 200, 20).describedAs("Ticks between messages.");
+    private final BooleanSetting random =
+            settings().bool("randomise", "Randomise", false).describedAs("Picks a random message instead of cycling.");
+    private final BooleanSetting bypass =
+            settings().bool("bypass", "Bypass", false).describedAs("Appends random letters to defeat anti-spam.");
+    private final IntSetting bypassLength = settings()
+            .integer("length", "Bypass length", 1, 64, 16)
             .describedAs("How many random letters to append.")
             .visibleWhen(bypass::get);
-    private final BooleanSetting includeUppercase = settings().bool("include-uppercase", "Include uppercase", true)
+    private final BooleanSetting includeUppercase = settings()
+            .bool("include-uppercase", "Include uppercase", true)
             .describedAs("The bypass letters mix upper and lower case.")
             .visibleWhen(bypass::get);
+    private final BooleanSetting disableOnLeave = settings()
+            .bool("disable-on-leave", "Disable on leave", true)
+            .describedAs("Turns the module off on leaving the world, Meteor's disconnect behavior.");
 
     private static final int MAX_LEN = 256;
 

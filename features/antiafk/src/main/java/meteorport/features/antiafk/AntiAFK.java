@@ -40,19 +40,22 @@ public final class AntiAFK extends MeteorModule {
     private final BooleanSetting jump = settings().bool("jump", "Jump", true);
     private final BooleanSetting swing = settings().bool("swing", "Swing", false);
     private final BooleanSetting sneak = settings().bool("sneak", "Sneak", false);
-    private final IntSetting sneakTime = settings().integer("sneak-time", "Sneak time (ticks)", 1, 40, 5)
+    private final IntSetting sneakTime = settings()
+            .integer("sneak-time", "Sneak time (ticks)", 1, 40, 5)
             .describedAs("How many ticks to stay sneaked.");
-    private final BooleanSetting strafe = settings().bool("strafe", "Strafe", false)
+    private final BooleanSetting strafe = settings()
+            .bool("strafe", "Strafe", false)
             .describedAs("Needs input injection (P-17) before it can move the keys.");
     private final BooleanSetting spin = settings().bool("spin", "Spin", true);
-    private final ChoiceSetting<SpinMode> spinMode = settings().choice(
-            "spin-mode", "Spin mode", SpinMode.values(), SpinMode.Server, mode -> switch (mode) {
+    private final ChoiceSetting<SpinMode> spinMode = settings()
+            .choice("spin-mode", "Spin mode", SpinMode.values(), SpinMode.Server, mode -> switch (mode) {
                 case Server -> "Server";
                 case Client -> "Client";
             });
-    private final IntSetting spinSpeed = settings().integer("speed", "Spin speed", 1, 45, 7)
-            .describedAs("Degrees the spin turns per tick.");
-    private final IntSetting pitch = settings().integer("pitch", "Spin pitch", -90, 90, 0)
+    private final IntSetting spinSpeed =
+            settings().integer("speed", "Spin speed", 1, 45, 7).describedAs("Degrees the spin turns per tick.");
+    private final IntSetting pitch = settings()
+            .integer("pitch", "Spin pitch", -90, 90, 0)
             .describedAs("The pitch the server sees while the spin runs.");
     private final BooleanSetting switchHotbar = settings().bool("switch-hotbar", "Switch hotbar", false);
     private final IntSetting switchDelay = settings().integer("switch-delay", "Switch delay (s)", 1, 30, 5);
@@ -60,7 +63,8 @@ public final class AntiAFK extends MeteorModule {
     private final BooleanSetting sendMessages = settings().bool("send-messages", "Send messages", false);
     private final BooleanSetting randomMessage = settings().bool("random", "Random message", false);
     private final IntSetting delay = settings().integer("delay", "Message delay (s)", 0, 30, 15);
-    private final StringSetting messages = settings().add(new StringSetting("messages", "Messages", "Meteor on top!;Meteor on crack!"))
+    private final StringSetting messages = settings()
+            .add(new StringSetting("messages", "Messages", "Meteor on top!;Meteor on crack!"))
             .describedAs("Messages separated by ';' (text lists render in the settings screen later).");
 
     private int messageTimer;

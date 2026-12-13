@@ -30,14 +30,15 @@ public final class AutoTotem extends MeteorModule {
     private static final String TOTEM = "minecraft:totem_of_undying";
     private static final int OFFHAND = 40;
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Smart, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Smart, value -> switch (value) {
                 case Always -> "Always";
                 case Smart -> "Smart";
             });
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0)
-            .describedAs("Ticks to wait between swaps.");
-    private final IntSetting health = settings().integer("health", "Health", 1, 36, 10)
+    private final IntSetting delay =
+            settings().integer("delay", "Delay (ticks)", 0, 20, 0).describedAs("Ticks to wait between swaps.");
+    private final IntSetting health = settings()
+            .integer("health", "Health", 1, 36, 10)
             .describedAs("The health Smart mode waits for, in half-hearts.");
 
     private final Utils.Timer swapTimer = new Utils.Timer();

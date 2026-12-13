@@ -54,12 +54,14 @@ public final class Trajectories extends MeteorModule {
     private static final Profile ARROW = new Profile(3.0, 0.05, 0.99);
     private static final Profile TRIDENT = new Profile(2.5, 0.05, 0.99);
 
-    private final IntSetting steps = settings().integer("simulation-steps", "Simulation steps", 8, 256, 64)
+    private final IntSetting steps = settings()
+            .integer("simulation-steps", "Simulation steps", 8, 256, 64)
             .describedAs("How many ticks of flight to draw.");
     private final BooleanSetting thrown = settings().bool("thrown", "Throwables", true);
     private final BooleanSetting weapons = settings().bool("weapons", "Arrows and tridents", true);
     private final ColorSetting lineColor = settings().add(new ColorSetting("line-color", "Path", 0xFF9600, true));
-    private final ColorSetting landingColor = settings().add(new ColorSetting("landing-color", "Landing", 0xFF9600, true));
+    private final ColorSetting landingColor =
+            settings().add(new ColorSetting("landing-color", "Landing", 0xFF9600, true));
 
     public Trajectories() {
         super("trajectories", "Trajectories", "Predicts the flight of the projectile you hold.", MeteorCategory.RENDER);
@@ -99,11 +101,18 @@ public final class Trajectories extends MeteorModule {
             double nextY = y + vy;
             double nextZ = z + vz;
             RenderUtils.line(canvas, x, y, z, nextX, nextY, nextZ, argb);
-            if (world.block((int) Math.floor(nextX), (int) Math.floor(nextY), (int) Math.floor(nextZ)).isSolid()) {
-                RenderUtils.box(canvas,
-                        (int) Math.floor(nextX), (int) Math.floor(nextY), (int) Math.floor(nextZ),
-                        (int) Math.floor(nextX) + 1, (int) Math.floor(nextY) + 1, (int) Math.floor(nextZ) + 1,
-                        landingColor.get(), landing);
+            if (world.block((int) Math.floor(nextX), (int) Math.floor(nextY), (int) Math.floor(nextZ))
+                    .isSolid()) {
+                RenderUtils.box(
+                        canvas,
+                        (int) Math.floor(nextX),
+                        (int) Math.floor(nextY),
+                        (int) Math.floor(nextZ),
+                        (int) Math.floor(nextX) + 1,
+                        (int) Math.floor(nextY) + 1,
+                        (int) Math.floor(nextZ) + 1,
+                        landingColor.get(),
+                        landing);
                 return;
             }
             x = nextX;
@@ -131,7 +140,9 @@ public final class Trajectories extends MeteorModule {
     /** What the held item simulates as, from its id. */
     private Item heldItem(SelfView self) {
         String held = self.heldItemId();
-        if (held.endsWith("_snowball") || held.endsWith("_egg") || held.endsWith("ender_pearl")
+        if (held.endsWith("_snowball")
+                || held.endsWith("_egg")
+                || held.endsWith("ender_pearl")
                 || held.endsWith("wind_charge")) {
             return thrown.get() ? Item.Thrown : Item.None;
         }

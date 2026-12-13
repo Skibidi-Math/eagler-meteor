@@ -1,6 +1,5 @@
 package meteorport.features.anchoraura;
 
-import incari.framework.event.BlockBreak;
 import incari.framework.event.Events;
 import incari.framework.hud.WorldCanvas;
 import incari.framework.setting.BooleanSetting;
@@ -53,7 +52,8 @@ public final class AnchorAura extends MeteorModule {
     private final IntSetting chargeDelay = settings().integer("charge-delay", "Charge delay (ticks)", 0, 10, 1);
     private final IntSetting breakDelay = settings().integer("break-delay", "Break delay (ticks)", 0, 10, 1);
     private final FloatSetting breakRange = settings().decimal("break-range", "Break range", 0, 6, 0.1f, 4.5f);
-    private final FloatSetting breakWallsRange = settings().decimal("break-walls-range", "Break walls range", 0, 6, 0.1f, 4.5f);
+    private final FloatSetting breakWallsRange =
+            settings().decimal("break-walls-range", "Break walls range", 0, 6, 0.1f, 4.5f);
     private final BooleanSetting pauseOnMine = settings().bool("pause-on-mine", "Pause on mine", false);
     private final BooleanSetting swing = settings().bool("swing", "Swing", true);
     private final BooleanSetting render = settings().bool("render", "Render", true);
@@ -82,7 +82,11 @@ public final class AnchorAura extends MeteorModule {
     private int lastMineTick = -100;
 
     public AnchorAura() {
-        super("anchoraura", "Anchor Aura", "Automatically places and breaks Respawn Anchors to harm entities.", MeteorCategory.COMBAT);
+        super(
+                "anchoraura",
+                "Anchor Aura",
+                "Automatically places and breaks Respawn Anchors to harm entities.",
+                MeteorCategory.COMBAT);
         tickEveryTick();
         on(Events.WORLD, this::onRender);
         on(Events.BLOCK_BREAK, block -> lastMineTick = tickCounter);
@@ -122,8 +126,8 @@ public final class AnchorAura extends MeteorModule {
 
         EntityView target = game.entity(targetId);
         if (target == null || target.dead() || target.distanceTo(self.x(), self.y(), self.z()) > targetRange.get()) {
-            var candidates = EntityUtils.targets(game, targetRange.get(),
-                    entity -> EntityUtils.combatTarget(entity, true, false, false, false));
+            var candidates = EntityUtils.targets(
+                    game, targetRange.get(), entity -> EntityUtils.combatTarget(entity, true, false, false, false));
             target = candidates.isEmpty() ? null : candidates.get(0);
             targetId = target == null ? -1 : target.id();
             if (target == null) {
@@ -143,7 +147,8 @@ public final class AnchorAura extends MeteorModule {
             renderZ = bestBreakZ;
             renderValid = true;
             doBreak(self);
-        } else if (bestPlaceDamage > 0 && place.get()
+        } else if (bestPlaceDamage > 0
+                && place.get()
                 && InvUtils.findHotbar(self, "minecraft:respawn_anchor") >= 0
                 && InvUtils.findHotbar(self, "minecraft:glowstone") >= 0) {
             renderX = bestPlaceX;
@@ -176,8 +181,8 @@ public final class AnchorAura extends MeteorModule {
                     if (distance > baseRange) {
                         continue;
                     }
-                    meteorport.game.HitView hit = world.raycast(self.x(), self.eyeY(), self.z(), ddx, ddy, ddz,
-                            Math.max(0.1, distance - 0.05));
+                    meteorport.game.HitView hit = world.raycast(
+                            self.x(), self.eyeY(), self.z(), ddx, ddy, ddz, Math.max(0.1, distance - 0.05));
                     if (!"miss".equals(hit.kind()) && distance > wallsRange) {
                         continue;
                     }
@@ -188,8 +193,10 @@ public final class AnchorAura extends MeteorModule {
                             continue;
                         }
                     }
-                    double selfDamage = DamageUtils.explosionDamage(world, entityView(self), x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
-                    double targetDamage = DamageUtils.explosionDamage(world, target, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
+                    double selfDamage = DamageUtils.explosionDamage(
+                            world, entityView(self), x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
+                    double targetDamage = DamageUtils.explosionDamage(
+                            world, target, x + 0.5, y + 0.5, z + 0.5, DamageUtils.BED_POWER);
                     if (targetDamage < minDamage.get()
                             || (antiSuicide.get() && selfDamage > maxSelfDamage.get())
                             || (antiSuicide.get() && totalHealth - selfDamage <= 0)) {
@@ -216,8 +223,8 @@ public final class AnchorAura extends MeteorModule {
     private void doBreak(SelfView self) {
         long key = key(bestBreakX, bestBreakY, bestBreakZ);
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    bestBreakX + 0.5, bestBreakY + 0.5, bestBreakZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), bestBreakX + 0.5, bestBreakY + 0.5, bestBreakZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
         }
         if (!charged.contains(key)) {
@@ -279,8 +286,8 @@ public final class AnchorAura extends MeteorModule {
             return;
         }
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    bestPlaceX + 0.5, bestPlaceY + 0.5, bestPlaceZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), bestPlaceX + 0.5, bestPlaceY + 0.5, bestPlaceZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
         }
         int previous = self.selectedSlot();
@@ -288,10 +295,15 @@ public final class AnchorAura extends MeteorModule {
         int[][] neighbor = {{0, -1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}};
         String[] faces = {"up", "south", "north", "east", "west", "down"};
         for (int i = 0; i < neighbor.length; i++) {
-            BlockStateView n = world.block(bestPlaceX + neighbor[i][0], bestPlaceY + neighbor[i][1], bestPlaceZ + neighbor[i][2]);
+            BlockStateView n =
+                    world.block(bestPlaceX + neighbor[i][0], bestPlaceY + neighbor[i][1], bestPlaceZ + neighbor[i][2]);
             if (!n.isReplaceable() && !n.isAir() && n.isFullCube()) {
-                self.useBlock(bestPlaceX + neighbor[i][0], bestPlaceY + neighbor[i][1], bestPlaceZ + neighbor[i][2],
-                        faces[i], !n.blockEntity().isEmpty());
+                self.useBlock(
+                        bestPlaceX + neighbor[i][0],
+                        bestPlaceY + neighbor[i][1],
+                        bestPlaceZ + neighbor[i][2],
+                        faces[i],
+                        !n.blockEntity().isEmpty());
                 break;
             }
         }
@@ -317,8 +329,7 @@ public final class AnchorAura extends MeteorModule {
                 continue;
             }
             double half = Math.max(0.3, entity.boxWidth());
-            if (Math.abs(entity.x() - (x + 0.5)) >= 0.5 + half
-                    || Math.abs(entity.z() - (z + 0.5)) >= 0.5 + half) {
+            if (Math.abs(entity.x() - (x + 0.5)) >= 0.5 + half || Math.abs(entity.z() - (z + 0.5)) >= 0.5 + half) {
                 continue;
             }
             if (entity.y() >= y + 1 || entity.y() + entity.eyeHeight() + 0.2 <= y) {
@@ -335,32 +346,135 @@ public final class AnchorAura extends MeteorModule {
 
     private record PredictedView(double x, double y, double z, float health, float absorption, boolean dead)
             implements EntityView {
-        @Override public int id() { return -1; }
-        @Override public String type() { return "minecraft:player"; }
-        @Override public String name() { return ""; }
-        @Override public double velX() { return 0; }
-        @Override public double velY() { return 0; }
-        @Override public double velZ() { return 0; }
-        @Override public float yaw() { return 0; }
-        @Override public float pitch() { return 0; }
-        @Override public float maxHealth() { return 20; }
-        @Override public boolean onGround() { return true; }
-        @Override public boolean sneaking() { return false; }
-        @Override public boolean sprinting() { return false; }
-        @Override public boolean invisible() { return false; }
-        @Override public boolean onFire() { return false; }
-        @Override public boolean isPlayer() { return true; }
-        @Override public boolean isLiving() { return true; }
-        @Override public boolean isHostile() { return false; }
-        @Override public boolean isPassive() { return false; }
-        @Override public boolean isProjectile() { return false; }
-        @Override public boolean isArmorStand() { return false; }
-        @Override public int ageTicks() { return 0; }
-        @Override public String heldItemId() { return ""; }
-        @Override public double eyeHeight() { return 1.62; }
-        @Override public double boxWidth() { return 0.3; }
-        @Override public double distanceTo(double x, double y, double z) { return 0; }
-        @Override public double distanceTo(EntityView other) { return 0; }
+        @Override
+        public int id() {
+            return -1;
+        }
+
+        @Override
+        public String type() {
+            return "minecraft:player";
+        }
+
+        @Override
+        public String name() {
+            return "";
+        }
+
+        @Override
+        public double velX() {
+            return 0;
+        }
+
+        @Override
+        public double velY() {
+            return 0;
+        }
+
+        @Override
+        public double velZ() {
+            return 0;
+        }
+
+        @Override
+        public float yaw() {
+            return 0;
+        }
+
+        @Override
+        public float pitch() {
+            return 0;
+        }
+
+        @Override
+        public float maxHealth() {
+            return 20;
+        }
+
+        @Override
+        public boolean onGround() {
+            return true;
+        }
+
+        @Override
+        public boolean sneaking() {
+            return false;
+        }
+
+        @Override
+        public boolean sprinting() {
+            return false;
+        }
+
+        @Override
+        public boolean invisible() {
+            return false;
+        }
+
+        @Override
+        public boolean onFire() {
+            return false;
+        }
+
+        @Override
+        public boolean isPlayer() {
+            return true;
+        }
+
+        @Override
+        public boolean isLiving() {
+            return true;
+        }
+
+        @Override
+        public boolean isHostile() {
+            return false;
+        }
+
+        @Override
+        public boolean isPassive() {
+            return false;
+        }
+
+        @Override
+        public boolean isProjectile() {
+            return false;
+        }
+
+        @Override
+        public boolean isArmorStand() {
+            return false;
+        }
+
+        @Override
+        public int ageTicks() {
+            return 0;
+        }
+
+        @Override
+        public String heldItemId() {
+            return "";
+        }
+
+        @Override
+        public double eyeHeight() {
+            return 1.62;
+        }
+
+        @Override
+        public double boxWidth() {
+            return 0.3;
+        }
+
+        @Override
+        public double distanceTo(double x, double y, double z) {
+            return 0;
+        }
+
+        @Override
+        public double distanceTo(EntityView other) {
+            return 0;
+        }
     }
 
     private static long key(int x, int y, int z) {
@@ -371,7 +485,15 @@ public final class AnchorAura extends MeteorModule {
         if (!render.get() || !renderValid) {
             return;
         }
-        RenderUtils.box(canvas, renderX, renderY, renderZ, renderX + 1, renderY + 1, renderZ + 1, lineColor.get(),
+        RenderUtils.box(
+                canvas,
+                renderX,
+                renderY,
+                renderZ,
+                renderX + 1,
+                renderY + 1,
+                renderZ + 1,
+                lineColor.get(),
                 RenderUtils.withAlpha(sideColor.get() & 0xFFFFFF, fillAlpha.get()));
     }
 }

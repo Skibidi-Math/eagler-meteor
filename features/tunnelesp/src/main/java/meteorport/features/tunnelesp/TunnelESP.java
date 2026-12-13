@@ -30,6 +30,7 @@ public final class TunnelESP extends MeteorModule {
 
     /** What a tunnel side is, Meteor's TunnelSide. */
     private static final byte WALK = 0;
+
     private static final byte FULL = 1;
     private static final byte PART = 2;
 
@@ -39,15 +40,19 @@ public final class TunnelESP extends MeteorModule {
     private int found;
     private int cooldown;
 
-    private final IntSetting radius = settings().integer("radius", "Radius", 4, 48, 24)
-            .describedAs("How many blocks around you are searched.");
+    private final IntSetting radius =
+            settings().integer("radius", "Radius", 4, 48, 24).describedAs("How many blocks around you are searched.");
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 100, 20);
 
     private final ColorSetting fillColor = settings().add(new ColorSetting("fill-color", "Fill", 0xFFAF19, true));
     private final ColorSetting lineColor = settings().add(new ColorSetting("line-color", "Lines", 0xFFAF19, true));
 
     public TunnelESP() {
-        super("tunnel-esp", "Tunnel ESP", "Highlights the tunnels you can walk or boat through.", MeteorCategory.RENDER);
+        super(
+                "tunnel-esp",
+                "Tunnel ESP",
+                "Highlights the tunnels you can walk or boat through.",
+                MeteorCategory.RENDER);
         tickEveryTick();
         on(Events.WORLD, this::onWorld);
     }
@@ -109,8 +114,8 @@ public final class TunnelESP extends MeteorModule {
         if (east == PART || west == PART || south == PART || north == PART) {
             return false;
         }
-        return east == WALK && west == WALK && south == FULL && north == FULL
-                || east == FULL && west == FULL && south == WALK && north == WALK;
+        return (east == WALK && west == WALK && south == FULL && north == FULL)
+                || (east == FULL && west == FULL && south == WALK && north == WALK);
     }
 
     /** What one side of the cell is: walkable-in, fully walled, or part-blocked. */

@@ -34,7 +34,8 @@ import meteorport.util.Rotations;
 public final class InstantRebreak extends MeteorModule {
 
     private final IntSetting tickDelay = settings().integer("delay", "Delay (ticks)", 0, 20, 0);
-    private final BooleanSetting onlyPick = settings().bool("only-pick", "Only pick", true)
+    private final BooleanSetting onlyPick = settings()
+            .bool("only-pick", "Only pick", true)
             .describedAs("Only tries to mine the block if you are holding a pickaxe.");
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting render = settings().bool("render", "Render", true);
@@ -50,7 +51,11 @@ public final class InstantRebreak extends MeteorModule {
     private int ticks;
 
     public InstantRebreak() {
-        super("instantrebreak", "Instant Rebreak", "Instantly re-breaks blocks in the same position.", MeteorCategory.PLAYER);
+        super(
+                "instantrebreak",
+                "Instant Rebreak",
+                "Instantly re-breaks blocks in the same position.",
+                MeteorCategory.PLAYER);
         tickEveryTick();
         on(Events.BLOCK_BREAK, this::onBlockBreak);
         on(Events.WORLD, this::onWorld);
@@ -105,8 +110,8 @@ public final class InstantRebreak extends MeteorModule {
             return;
         }
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    blockX + 0.5, blockY + 0.5, blockZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), blockX + 0.5, blockY + 0.5, blockZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
         }
         if (self.useBlock(blockX, blockY, blockZ, face, false)) {
@@ -134,12 +139,21 @@ public final class InstantRebreak extends MeteorModule {
             return true; // chests, furnaces, signs, hoppers...
         }
         String id = block.id();
-        return id.endsWith("_door") || id.endsWith("_trapdoor") || id.endsWith("_gate")
-                || id.endsWith("_button") || id.endsWith("_pressure_plate") || id.endsWith("_bed")
-                || id.equals("minecraft:lever") || id.equals("minecraft:note_block")
-                || id.equals("minecraft:jukebox") || id.equals("minecraft:cake") || id.equals("minecraft:bell")
-                || id.equals("minecraft:composter") || id.equals("minecraft:flower_pot")
-                || id.equals("minecraft:respawn_anchor") || id.equals("minecraft:beacon")
+        return id.endsWith("_door")
+                || id.endsWith("_trapdoor")
+                || id.endsWith("_gate")
+                || id.endsWith("_button")
+                || id.endsWith("_pressure_plate")
+                || id.endsWith("_bed")
+                || id.equals("minecraft:lever")
+                || id.equals("minecraft:note_block")
+                || id.equals("minecraft:jukebox")
+                || id.equals("minecraft:cake")
+                || id.equals("minecraft:bell")
+                || id.equals("minecraft:composter")
+                || id.equals("minecraft:flower_pot")
+                || id.equals("minecraft:respawn_anchor")
+                || id.equals("minecraft:beacon")
                 || id.equals("minecraft:daylight_detector");
     }
 
@@ -148,10 +162,21 @@ public final class InstantRebreak extends MeteorModule {
             return;
         }
         MeteorGame game = meteor();
-        if (game == null || game.worldView() == null || game.self() == null || !shouldMine(game.self(), game.worldView())) {
+        if (game == null
+                || game.worldView() == null
+                || game.self() == null
+                || !shouldMine(game.self(), game.worldView())) {
             return;
         }
-        RenderUtils.box(canvas, blockX, blockY, blockZ, blockX + 1, blockY + 1, blockZ + 1,
-                lineColor.get(), RenderUtils.withAlpha(sideColor.get(), 10));
+        RenderUtils.box(
+                canvas,
+                blockX,
+                blockY,
+                blockZ,
+                blockX + 1,
+                blockY + 1,
+                blockZ + 1,
+                lineColor.get(),
+                RenderUtils.withAlpha(sideColor.get(), 10));
     }
 }

@@ -50,8 +50,8 @@ public final class MiddleClickExtra extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Pearl, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Pearl, value -> switch (value) {
                 case Pearl -> "Pearl";
                 case XP -> "XP";
                 case Rocket -> "Rocket";
@@ -62,14 +62,17 @@ public final class MiddleClickExtra extends MeteorModule {
                 case Chorus -> "Chorus";
                 case AddFriend -> "Add friend";
             });
-    private final BooleanSetting disableInCreative = settings().bool("disable-in-creative", "Disable in creative", true);
+    private final BooleanSetting disableInCreative =
+            settings().bool("disable-in-creative", "Disable in creative", true);
     private final BooleanSetting swapBack = settings().bool("swap-back", "Swap back", false);
-    private final BooleanSetting notify = settings().bool("notify", "Notify", true)
+    private final BooleanSetting notify = settings()
+            .bool("notify", "Notify", true)
             .describedAs("Tells you when the hotbar has no item for the mode.");
-    private final BooleanSetting message = settings().bool("send-message", "Send message", false)
+    private final BooleanSetting message = settings()
+            .bool("send-message", "Send message", false)
             .describedAs("Sends a message when you add a player as a friend.");
-    private final StringSetting friendMessage = settings().add(new StringSetting(
-            "message-to-send", "Message to send", "/msg %player I just friended you on Meteor."))
+    private final StringSetting friendMessage = settings()
+            .add(new StringSetting("message-to-send", "Message to send", "/msg %player I just friended you on Meteor."))
             .describedAs("%player becomes the player's name.");
 
     private boolean isUsing;
@@ -78,7 +81,11 @@ public final class MiddleClickExtra extends MeteorModule {
     private int holdTicksLeft;
 
     public MiddleClickExtra() {
-        super("middleclickextra", "Middle Click Extra", "Perform various actions when you middle click.", MeteorCategory.PLAYER);
+        super(
+                "middleclickextra",
+                "Middle Click Extra",
+                "Perform various actions when you middle click.",
+                MeteorCategory.PLAYER);
         on(Events.CLICK, this::onClick);
         tickEveryTick();
     }

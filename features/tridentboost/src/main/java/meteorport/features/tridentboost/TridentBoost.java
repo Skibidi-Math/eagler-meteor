@@ -29,20 +29,27 @@ public final class TridentBoost extends MeteorModule {
     private static final String TRIDENT = "minecraft:trident";
     /** The launch reads as a riptide when the speed jumps this much past the last step. */
     private static final double SPIKE_FACTOR = 1.8;
+
     private static final double SPIKE_MIN_SPEED = 1.0;
     /** The out-of-water launch velocity per tick of boost, roughly a riptide I. */
     private static final double DRY_LAUNCH_SPEED = 2.0;
 
-    private final FloatSetting multiplier = settings().decimal("boost", "Boost", 0.1f, 10, 0.1f, 2)
+    private final FloatSetting multiplier = settings()
+            .decimal("boost", "Boost", 0.1f, 10, 0.1f, 2)
             .describedAs("How much your velocity is multiplied by when using riptide.");
-    private final BooleanSetting allowOutOfWater = settings().bool("out-of-water", "Out of water", true)
+    private final BooleanSetting allowOutOfWater = settings()
+            .bool("out-of-water", "Out of water", true)
             .describedAs("Launches you on a right click with a trident even out of water.");
 
     private double lastSpeed;
     private int cooldown;
 
     public TridentBoost() {
-        super("trident-boost", "Trident Boost", "Boosts you when using riptide with a trident.", MeteorCategory.MOVEMENT);
+        super(
+                "trident-boost",
+                "Trident Boost",
+                "Boosts you when using riptide with a trident.",
+                MeteorCategory.MOVEMENT);
         on(Events.MOVE, this::onMove);
         on(Events.CLICK, this::onClick);
     }

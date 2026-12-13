@@ -23,17 +23,21 @@ import meteorport.MeteorModule;
  */
 public final class ServerSpoof extends MeteorModule {
 
-    private final BooleanSetting spoofBrand = settings().bool("spoof-brand", "Spoof brand", true)
+    private final BooleanSetting spoofBrand = settings()
+            .bool("spoof-brand", "Spoof brand", true)
             .describedAs("Reports the brand below to the server; needs the connection hook (P-24).");
-    private final StringSetting brand = settings().add(new StringSetting("brand", "Brand", "vanilla"))
+    private final StringSetting brand = settings()
+            .add(new StringSetting("brand", "Brand", "vanilla"))
             .describedAs("The brand the server sees; edit through the profile config until text settings render.")
             .visibleWhen(spoofBrand::get);
-    private final BooleanSetting resourcePack = settings().bool("resource-pack", "Spoof resource pack", false)
+    private final BooleanSetting resourcePack = settings()
+            .bool("resource-pack", "Spoof resource pack", false)
             .describedAs("Answers server resource pack pushes with acceptance; needs P-24.");
-    private final BooleanSetting blockChannels = settings().bool("block-channels", "Block channels", true)
+    private final BooleanSetting blockChannels = settings()
+            .bool("block-channels", "Block channels", true)
             .describedAs("Drops outgoing plugin channels containing a keyword; needs P-24.");
-    private final StringSetting channels = settings().add(new StringSetting(
-            "channels", "Channels", "fabric,minecraft:register"))
+    private final StringSetting channels = settings()
+            .add(new StringSetting("channels", "Channels", "fabric,minecraft:register"))
             .describedAs("Comma-separated channel name keywords to block.")
             .visibleWhen(blockChannels::get);
 

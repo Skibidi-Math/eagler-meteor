@@ -30,11 +30,20 @@ public final class ElytraBoost extends MeteorModule {
     /** The one-tick impulse of a plain vanilla rocket, the port's stand-in for the entity. */
     private static final double ROCKET_IMPULSE = 1.85;
 
-    private final BooleanSetting dontConsumeFirework = settings().bool("anti-consume", "Anti consume", true)
+    private final BooleanSetting dontConsumeFirework = settings()
+            .bool("anti-consume", "Anti consume", true)
             .describedAs("Cancels the use packets of the boosting click, so the rocket stays in your hand.");
-    private final IntSetting fireworkLevel = settings().integer("firework-duration", "Firework duration", 0, 255, 0)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final IntSetting fireworkLevel = settings()
+            .integer("firework-duration", "Firework duration", 0, 255, 0)
             .describedAs("The rocket's flight duration (needs the entity spawn hook, P-18).");
-    private final BooleanSetting playSound = settings().bool("play-sound", "Play sound", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting playSound = settings()
+            .bool("play-sound", "Play sound", true)
             .describedAs("Plays the launch sound (needs the entity spawn hook, P-18).");
 
     private boolean suppressUsePackets;

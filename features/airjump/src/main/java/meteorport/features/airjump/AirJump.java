@@ -21,7 +21,8 @@ import meteorport.game.SelfView;
  */
 public final class AirJump extends MeteorModule {
 
-    private final BooleanSetting maintainLevel = settings().bool("maintain-level", "Maintain level", false)
+    private final BooleanSetting maintainLevel = settings()
+            .bool("maintain-level", "Maintain level", false)
             .describedAs("Maintains your current Y level when holding the jump key.");
 
     private int level;

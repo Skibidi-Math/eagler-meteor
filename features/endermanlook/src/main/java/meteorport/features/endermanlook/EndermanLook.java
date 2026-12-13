@@ -42,13 +42,14 @@ public final class EndermanLook extends MeteorModule {
 
     private static final String ENDERMAN = "minecraft:enderman";
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "look-mode", "Look mode", Mode.values(), Mode.Away, value -> value.label);
-    private final BooleanSetting stun = settings().bool("stun-hostiles", "Stun hostiles", true)
+    private final ChoiceSetting<Mode> mode =
+            settings().choice("look-mode", "Look mode", Mode.values(), Mode.Away, value -> value.label);
+    private final BooleanSetting stun = settings()
+            .bool("stun-hostiles", "Stun hostiles", true)
             .describedAs("Stares back at angered endermen to freeze them.")
             .visibleWhen(() -> mode.get() == Mode.Away);
-    private final IntSetting range = settings().integer("range", "Range", 1, 32, 16)
-            .describedAs("How far away an enderman still counts.");
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 32, 16).describedAs("How far away an enderman still counts.");
 
     public EndermanLook() {
         super("endermanlook", "Enderman Look", "Avoids or holds the endermen's stare.", MeteorCategory.WORLD);
@@ -71,7 +72,8 @@ public final class EndermanLook extends MeteorModule {
 
         List<EntityView> endermen = game.entities();
         for (EntityView entity : endermen) {
-            if (entity.dead() || !entity.type().equals(ENDERMAN)
+            if (entity.dead()
+                    || !entity.type().equals(ENDERMAN)
                     || entity.distanceTo(self.x(), self.y(), self.z()) > range.get()) {
                 continue;
             }

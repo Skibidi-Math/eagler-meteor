@@ -26,18 +26,22 @@ import meteorport.util.Utils;
  */
 public final class Anchor extends MeteorModule {
 
-    private static final String[] HOLE_BLOCKS = {
-            "minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian"};
+    private static final String[] HOLE_BLOCKS = {"minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian"
+    };
 
-    private final IntSetting maxHeight = settings().integer("max-height", "Max height", 0, 255, 10)
+    private final IntSetting maxHeight = settings()
+            .integer("max-height", "Max height", 0, 255, 10)
             .describedAs("How far below you Anchor looks for a hole.");
-    private final IntSetting minPitch = settings().integer("min-pitch", "Min pitch", -90, 90, 0)
+    private final IntSetting minPitch = settings()
+            .integer("min-pitch", "Min pitch", -90, 90, 0)
             .describedAs("The minimum pitch at which Anchor works.");
-    private final BooleanSetting cancelMove = settings().bool("cancel-jump-in-hole", "Cancel jump in hole", false)
+    private final BooleanSetting cancelMove = settings()
+            .bool("cancel-jump-in-hole", "Cancel jump in hole", false)
             .describedAs("Prevents you from jumping when Anchor is active and Min Pitch is met.");
-    private final BooleanSetting pull = settings().bool("pull", "Pull", false)
-            .describedAs("Pulls you down toward the hole.");
-    private final FloatSetting pullSpeed = settings().decimal("pull-speed", "Pull speed", 0, 5, 0.1f, 0.3f)
+    private final BooleanSetting pull =
+            settings().bool("pull", "Pull", false).describedAs("Pulls you down toward the hole.");
+    private final FloatSetting pullSpeed = settings()
+            .decimal("pull-speed", "Pull speed", 0, 5, 0.1f, 0.3f)
             .describedAs("How fast to pull toward the hole, in blocks per second.");
 
     private boolean wasInHole;
@@ -48,7 +52,11 @@ public final class Anchor extends MeteorModule {
     private boolean cancelJumpNow;
 
     public Anchor() {
-        super("anchor", "Anchor", "Helps you get into holes by stopping your movement over a hole.", MeteorCategory.MOVEMENT);
+        super(
+                "anchor",
+                "Anchor",
+                "Helps you get into holes by stopping your movement over a hole.",
+                MeteorCategory.MOVEMENT);
         tickEveryTick();
         on(Events.MOVE, this::onMove);
     }
@@ -131,7 +139,7 @@ public final class Anchor extends MeteorModule {
         move.setZ(deltaZ);
         if (pull.get()) {
             // Meteor applies pullSpeed per tick (blocks per tick).
-        move.setY(move.y() - pullSpeed.get());
+            move.setY(move.y() - pullSpeed.get());
         }
     }
 

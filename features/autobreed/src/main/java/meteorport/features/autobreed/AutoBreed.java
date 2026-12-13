@@ -31,11 +31,13 @@ public final class AutoBreed extends MeteorModule {
 
     private static final int REMEMBERED = 64;
 
-    private final IntSetting range = settings().integer("range", "Range", 1, 6, 5)
-            .describedAs("How far away an animal may be.");
-    private final BooleanSetting continuous = settings().bool("continuous-breeding", "Continuous breeding", false)
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 6, 5).describedAs("How far away an animal may be.");
+    private final BooleanSetting continuous = settings()
+            .bool("continuous-breeding", "Continuous breeding", false)
             .describedAs("Feeds the same animal again after the interval.");
-    private final IntSetting interval = settings().integer("breeding-interval", "Interval (ticks)", 20, 24000, 6600)
+    private final IntSetting interval = settings()
+            .integer("breeding-interval", "Interval (ticks)", 20, 24000, 6600)
             .describedAs("Ticks between re-feeding an animal; 6600 is love mode plus the cooldown.")
             .visibleWhen(continuous::get);
 
@@ -81,8 +83,8 @@ public final class AutoBreed extends MeteorModule {
             return;
         }
 
-        List<EntityView> animals = EntityUtils.targets(game, range.get(),
-                entity -> entity.isPassive() && entity.isLiving() && !entity.dead());
+        List<EntityView> animals = EntityUtils.targets(
+                game, range.get(), entity -> entity.isPassive() && entity.isLiving() && !entity.dead());
         for (EntityView animal : animals) {
             if (recentlyFed(animal.id())) {
                 continue;

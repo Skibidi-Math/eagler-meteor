@@ -16,16 +16,19 @@ import org.jspecify.annotations.Nullable;
 public interface MeteorGame extends Game {
 
     /** The local player, or {@code null} before a world is joined. */
-    @Nullable SelfView self();
+    @Nullable
+    SelfView self();
 
     /** The world the player is in, or {@code null} before a world is joined. (Named worldView: the framework's Game already has world(), the server's address.) */
-    @Nullable WorldView worldView();
+    @Nullable
+    WorldView worldView();
 
     /** Every entity the client knows about, as a fresh snapshot this tick. */
     List<EntityView> entities();
 
     /** The entity with this network id, or {@code null}. */
-    @Nullable EntityView entity(int id);
+    @Nullable
+    EntityView entity(int id);
 
     /** Sends a packet the game already made, bypassing the send event (Blink re-orders). */
     void sendPacket(PacketEvent packet);

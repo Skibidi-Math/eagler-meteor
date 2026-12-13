@@ -1,10 +1,10 @@
 package meteorport.features.selftrap;
 
-import java.util.ArrayList;
-import java.util.List;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ChoiceSetting;
 import incari.framework.setting.IntSetting;
+import java.util.ArrayList;
+import java.util.List;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -48,15 +48,15 @@ public final class SelfTrap extends MeteorModule {
 
     private static final String[] BLOCKS = {"minecraft:obsidian", "minecraft:netherite_block"};
 
-    private final ChoiceSetting<TopMode> topMode = settings().choice(
-            "top-mode", "Top mode", TopMode.values(), TopMode.Top, mode -> switch (mode) {
+    private final ChoiceSetting<TopMode> topMode = settings()
+            .choice("top-mode", "Top mode", TopMode.values(), TopMode.Top, mode -> switch (mode) {
                 case AntiFacePlace -> "AntiFacePlace";
                 case Full -> "Full";
                 case Top -> "Top";
                 case None -> "None";
             });
-    private final ChoiceSetting<BottomMode> bottomMode = settings().choice(
-            "bottom-mode", "Bottom mode", BottomMode.values(), BottomMode.None, mode -> switch (mode) {
+    private final ChoiceSetting<BottomMode> bottomMode = settings()
+            .choice("bottom-mode", "Bottom mode", BottomMode.values(), BottomMode.None, mode -> switch (mode) {
                 case Single -> "Single";
                 case None -> "None";
             });
@@ -137,7 +137,7 @@ public final class SelfTrap extends MeteorModule {
                 add(world, fx, fy + 1, fz + 1);
                 add(world, fx, fy + 1, fz - 1);
             }
-            case None -> { }
+            case None -> {}
         }
         if (bottomMode.get() == BottomMode.Single) {
             add(world, fx, fy - 1, fz);
@@ -170,8 +170,8 @@ public final class SelfTrap extends MeteorModule {
                 continue;
             }
             if (rotate.get()) {
-                Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                        support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
+                Rotations.Rotation aim = Rotations.to(
+                        self.x(), self.eyeY(), self.z(), support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
                 Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 1, false);
             }
             boolean ok = self.useBlock(support[0], support[1], support[2], faceOf(support[3]), false);
@@ -194,7 +194,8 @@ public final class SelfTrap extends MeteorModule {
     private int[] supportFace(WorldView world, int x, int y, int z) {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         for (int i = 0; i < candidates.length; i++) {
-            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 return candidates[i];
             }
         }

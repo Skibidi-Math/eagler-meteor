@@ -8,8 +8,8 @@ import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.EntityView;
 import meteorport.game.SelfView;
-import meteorport.game.WorldView;
 import meteorport.game.SlotView;
+import meteorport.game.WorldView;
 import meteorport.util.EntityUtils;
 import meteorport.util.InvUtils;
 import meteorport.util.Rotations;
@@ -33,13 +33,16 @@ public final class Flamethrower extends MeteorModule {
 
     private boolean babyWarned;
 
-    private final IntSetting distance = settings().integer("distance", "Distance", 1, 6, 5)
-            .describedAs("How far away an animal may be.");
-    private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", false)
+    private final IntSetting distance =
+            settings().integer("distance", "Distance", 1, 6, 5).describedAs("How far away an animal may be.");
+    private final BooleanSetting antiBreak = settings()
+            .bool("anti-break", "Anti break", false)
             .describedAs("Skips flint and steel one use from breaking.");
-    private final BooleanSetting putOutFire = settings().bool("put-out-fire", "Put out fire", true)
+    private final BooleanSetting putOutFire = settings()
+            .bool("put-out-fire", "Put out fire", true)
             .describedAs("Extinguishes the animal when it's nearly cooked.");
-    private final BooleanSetting targetBabies = settings().bool("target-babies", "Target babies", false)
+    private final BooleanSetting targetBabies = settings()
+            .bool("target-babies", "Target babies", false)
             .describedAs("Port can't tell babies from adults (entity age reads, P-26); warning when on.");
     private final IntSetting tickInterval = settings().integer("tick-interval", "Tick interval", 1, 40, 5);
     private final BooleanSetting cookCows = settings().bool("cook-cows", "Cows and mooshrooms", true);
@@ -72,7 +75,8 @@ public final class Flamethrower extends MeteorModule {
         }
         if (targetBabies.get() && !babyWarned) {
             babyWarned = true;
-            warning("Baby animals can't be told from adults (entity age reads, docs/meteor/PATCHES.md, P-17); cooking everything.");
+            warning(
+                    "Baby animals can't be told from adults (entity age reads, docs/meteor/PATCHES.md, P-17); cooking everything.");
         }
         if (ticks++ % tickInterval.get() != 0) {
             return;
@@ -83,8 +87,8 @@ public final class Flamethrower extends MeteorModule {
             return;
         }
 
-        List<EntityView> animals = EntityUtils.targets(game, distance.get(),
-                entity -> entity.isLiving() && !entity.dead() && isCookable(entity));
+        List<EntityView> animals = EntityUtils.targets(
+                game, distance.get(), entity -> entity.isLiving() && !entity.dead() && isCookable(entity));
         for (EntityView animal : animals) {
             if (putOutFire.get() && animal.onFire() && animal.health() <= animal.maxHealth() * 0.25f) {
                 // Nearly cooked: end the burn the way Meteor does, with one hit.

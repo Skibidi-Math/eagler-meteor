@@ -34,16 +34,19 @@ public final class BetterTooltips extends MeteorModule {
         Never
     }
 
-    private final ChoiceSetting<When> when = settings().choice(
-            "display-when", "Display when", When.values(), When.Always, mode -> switch (mode) {
+    private final ChoiceSetting<When> when = settings()
+            .choice("display-when", "Display when", When.values(), When.Always, mode -> switch (mode) {
                 case Always -> "Always";
                 case Never -> "Never";
             });
-    private final BooleanSetting tinted = settings().bool("tinted", "Tinted", true)
-            .describedAs("Takes the box's dye color for the grid.");
+    private final BooleanSetting tinted =
+            settings().bool("tinted", "Tinted", true).describedAs("Takes the box's dye color for the grid.");
 
     public BetterTooltips() {
-        super("better-tooltips", "Better Tooltips", "Shows container contents as a grid in their tooltips.",
+        super(
+                "better-tooltips",
+                "Better Tooltips",
+                "Shows container contents as a grid in their tooltips.",
                 MeteorCategory.RENDER);
         on(Events.CONTAINER_TOOLTIP, this::onContainerTooltip);
     }

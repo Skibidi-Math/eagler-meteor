@@ -27,13 +27,14 @@ import meteorport.util.RenderUtils;
  */
 public final class CityESP extends MeteorModule {
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 16, 0.5f, 6)
-            .describedAs("How far the target player may be.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 16, 0.5f, 6).describedAs("How far the target player may be.");
     private final ColorSetting fillColor = settings().add(new ColorSetting("fill-color", "Fill", 0xE10000, true));
     private final ColorSetting lineColor = settings().add(new ColorSetting("line-color", "Lines", 0xE10000, true));
 
     /** The city block of this tick, or -1 when there is none. */
     private int targetX = Integer.MIN_VALUE;
+
     private int targetY;
     private int targetZ;
 
@@ -96,8 +97,11 @@ public final class CityESP extends MeteorModule {
 
     /** Whether the block id is one Meteor's city blocks hold against blasts. */
     private static boolean unbreakable(String id) {
-        return id.endsWith("obsidian") || id.endsWith("crying_obsidian") || id.endsWith("netherite_block")
-                || id.endsWith("respawn_anchor") || id.endsWith("ancient_debris");
+        return id.endsWith("obsidian")
+                || id.endsWith("crying_obsidian")
+                || id.endsWith("netherite_block")
+                || id.endsWith("respawn_anchor")
+                || id.endsWith("ancient_debris");
     }
 
     private static double square(double x, double y, double z) {
@@ -109,7 +113,15 @@ public final class CityESP extends MeteorModule {
         if (game == null || game.self() == null || targetX == Integer.MIN_VALUE) {
             return;
         }
-        RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                lineColor.get(), fillColor.get());
+        RenderUtils.box(
+                canvas,
+                targetX,
+                targetY,
+                targetZ,
+                targetX + 1,
+                targetY + 1,
+                targetZ + 1,
+                lineColor.get(),
+                fillColor.get());
     }
 }

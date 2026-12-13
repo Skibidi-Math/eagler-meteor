@@ -1,13 +1,13 @@
 package meteorport.features.nametags;
 
 import incari.framework.event.Events;
+import incari.framework.event.OverlayListener;
+import incari.framework.game.ItemView;
+import incari.framework.hud.Tone;
 import incari.framework.hud.WorldOverlay;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ColorSetting;
 import incari.framework.setting.FloatSetting;
-import incari.framework.hud.Tone;
-import incari.framework.game.ItemView;
-import incari.framework.event.OverlayListener;
 import java.util.HashMap;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
@@ -44,8 +44,8 @@ public final class Nametags extends MeteorModule implements OverlayListener {
 
     private final HashMap<Integer, Tag> tags = new HashMap<>();
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 256, 1, 64)
-            .describedAs("How far away a tagged entity may be.");
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 256, 1, 64).describedAs("How far away a tagged entity may be.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", true);
@@ -53,10 +53,11 @@ public final class Nametags extends MeteorModule implements OverlayListener {
     private final BooleanSetting ignoreSelf = settings().bool("ignore-self", "Ignore self", true);
     private final BooleanSetting health = settings().bool("health", "Health", true);
     private final BooleanSetting distance = settings().bool("distance", "Distance", true);
-    private final BooleanSetting items = settings().bool("items", "Held item", true)
-            .describedAs("Draws the entity's held item beside the tag.");
+    private final BooleanSetting items =
+            settings().bool("items", "Held item", true).describedAs("Draws the entity's held item beside the tag.");
     private final FloatSetting scale = settings().decimal("scale", "Scale", 0.1f, 3, 0.1f, 1.1f);
-    private final ColorSetting background = settings().add(new ColorSetting("background", "Background", 0x4B000000, true));
+    private final ColorSetting background =
+            settings().add(new ColorSetting("background", "Background", 0x4B000000, true));
     private final ColorSetting nameColor = settings().add(new ColorSetting("name-color", "Name", 0xFFFFFFFF, true));
 
     public Nametags() {
@@ -79,7 +80,7 @@ public final class Nametags extends MeteorModule implements OverlayListener {
         tags.clear();
         double maxRange = range.get();
         for (EntityView entity : game.entities()) {
-            if (entity.dead() || !drawn(entity) || ignoreSelf.get() && isSelf(entity, self)) {
+            if (entity.dead() || !drawn(entity) || (ignoreSelf.get() && isSelf(entity, self))) {
                 continue;
             }
             double dist = entity.distanceTo(self.x(), self.y(), self.z());
@@ -136,7 +137,7 @@ public final class Nametags extends MeteorModule implements OverlayListener {
             // Meteor's tags stay constant-apparent-size (scale grows with distance), not
             // vanilla's shrink-away; the projection already scales, so only the user's
             // scale setting applies.
-            float factor = Math.min(2.5f, 8f / Math.max(4f, (float) dist)) * scale.get();
+            float factor = Math.min(2.5f, 8f / Math.max(4f, dist)) * scale.get();
             overlay.push(PROJECTED[0], PROJECTED[1], factor);
             try {
                 drawTag(overlay, game, tag);
@@ -151,8 +152,8 @@ public final class Nametags extends MeteorModule implements OverlayListener {
         int nameWidth = overlay.textWidth(tag.name);
         int healthWidth = tag.health.isEmpty() ? 0 : overlay.textWidth(tag.health);
         int distanceWidth = tag.distance.isEmpty() ? 0 : overlay.textWidth(tag.distance);
-        int width = 4 + nameWidth + (healthWidth == 0 ? 0 : 6 + healthWidth)
-                + (distanceWidth == 0 ? 0 : 6 + distanceWidth);
+        int width =
+                4 + nameWidth + (healthWidth == 0 ? 0 : 6 + healthWidth) + (distanceWidth == 0 ? 0 : 6 + distanceWidth);
         int height = lineHeight + 4;
         ItemView held = tag.itemId.isEmpty() ? null : game.item(tag.itemId);
         if (held != null && !held.isEmpty()) {

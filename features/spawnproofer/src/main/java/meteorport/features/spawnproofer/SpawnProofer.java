@@ -33,7 +33,8 @@ public final class SpawnProofer extends MeteorModule {
 
     private final IntSetting placeDelay = settings().integer("place-delay", "Place delay (ticks)", 0, 10, 1);
     private final IntSetting placeRange = settings().integer("place-range", "Place range", 1, 6, 4);
-    private final BooleanSetting preferTorches = settings().bool("prefer-torches", "Prefer torches", true)
+    private final BooleanSetting preferTorches = settings()
+            .bool("prefer-torches", "Prefer torches", true)
             .describedAs("Uses a torch when the hotbar has one, else any slab id it finds.");
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting render = settings().bool("render", "Render target", true);
@@ -58,8 +59,16 @@ public final class SpawnProofer extends MeteorModule {
 
     private void onWorldRender(WorldCanvas canvas) {
         if (render.get() && hasTarget) {
-            RenderUtils.box(canvas, proofX, proofY, proofZ, proofX + 1, proofY + 1, proofZ + 1,
-                    RenderUtils.withAlpha(0xFFDD00, 50), RenderUtils.withAlpha(0xFFDD00, 255));
+            RenderUtils.box(
+                    canvas,
+                    proofX,
+                    proofY,
+                    proofZ,
+                    proofX + 1,
+                    proofY + 1,
+                    proofZ + 1,
+                    RenderUtils.withAlpha(0xFFDD00, 50),
+                    RenderUtils.withAlpha(0xFFDD00, 255));
         }
     }
 
@@ -111,8 +120,8 @@ public final class SpawnProofer extends MeteorModule {
 
         InvUtils.select(self, slot);
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    proofX + 0.5, proofY - 1, proofZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), proofX + 0.5, proofY - 1, proofZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
         }
         self.useBlock(proofX, proofY - 1, proofZ, "up", false);
@@ -122,9 +131,7 @@ public final class SpawnProofer extends MeteorModule {
     /** A cell counts when it and the cell above are air and the floor is a full solid block. */
     private boolean isSpawnable(WorldView world, int x, int y, int z) {
         BlockStateView floor = world.block(x, y - 1, z);
-        return world.block(x, y, z).isAir()
-                && world.block(x, y + 1, z).isAir()
-                && floor.isFullCube();
+        return world.block(x, y, z).isAir() && world.block(x, y + 1, z).isAir() && floor.isFullCube();
     }
 
     private int findProofBlock(SelfView self) {

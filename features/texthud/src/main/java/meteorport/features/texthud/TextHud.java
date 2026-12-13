@@ -25,10 +25,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TextHud extends MeteorModule {
 
-    private final StringSetting template = settings().add(new StringSetting(
-            "text", "Text", "FPS: %fps | Health: %health"))
-            .describedAs("Variables: %fps %health %food %pos; edit through the profile config until text settings render.");
-    private final IntSetting updateDelay = settings().integer("update-delay", "Update delay (ticks)", 0, 20, 0)
+    private final StringSetting template = settings()
+            .add(new StringSetting("text", "Text", "FPS: %fps | Health: %health"))
+            .describedAs(
+                    "Variables: %fps %health %food %pos; edit through the profile config until text settings render.");
+    private final IntSetting updateDelay = settings()
+            .integer("update-delay", "Update delay (ticks)", 0, 20, 0)
             .describedAs("Ticks between value refreshes; 0 refreshes every tick.");
 
     private String cachedTemplate = "";
@@ -66,8 +68,13 @@ public final class TextHud extends MeteorModule {
         int posZ = self == null ? 0 : (int) Math.floor(self.z());
 
         String nextTemplate = template.get();
-        if (nextTemplate.equals(cachedTemplate) && fps == lastFps && health == lastHealth
-                && food == lastFood && posX == lastPosX && posY == lastPosY && posZ == lastPosZ) {
+        if (nextTemplate.equals(cachedTemplate)
+                && fps == lastFps
+                && health == lastHealth
+                && food == lastFood
+                && posX == lastPosX
+                && posY == lastPosY
+                && posZ == lastPosZ) {
             return;
         }
         cachedTemplate = nextTemplate;

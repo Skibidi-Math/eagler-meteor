@@ -1,6 +1,5 @@
 package meteorport.features.killaura;
 
-import incari.framework.event.Events;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ChoiceSetting;
 import incari.framework.setting.FloatSetting;
@@ -54,38 +53,42 @@ public final class KillAura extends MeteorModule {
         Any
     }
 
-    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f)
-            .describedAs("How far away a target may be.");
-    private final FloatSetting wallsRange = settings().decimal("walls-range", "Walls range", 0, 6, 0.1f, 3)
+    private final FloatSetting range =
+            settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f).describedAs("How far away a target may be.");
+    private final FloatSetting wallsRange = settings()
+            .decimal("walls-range", "Walls range", 0, 6, 0.1f, 3)
             .describedAs("How far a target behind walls may be.");
-    private final IntSetting maxDelay = settings().integer("max-delay", "Hit delay (ticks)", 0, 20, 0)
+    private final IntSetting maxDelay = settings()
+            .integer("max-delay", "Hit delay (ticks)", 0, 20, 0)
             .describedAs("Ticks to wait between hits on top of the cooldown.");
     private final BooleanSetting players = settings().bool("players", "Players", true);
     private final BooleanSetting animals = settings().bool("animals", "Animals", false);
     private final BooleanSetting monsters = settings().bool("monsters", "Monsters", false);
     private final BooleanSetting others = settings().bool("others", "Other living things", false);
-    private final BooleanSetting ignoreNamed = settings().bool("ignore-named", "Ignore named mobs", true)
+    private final BooleanSetting ignoreNamed = settings()
+            .bool("ignore-named", "Ignore named mobs", true)
             .describedAs("Skips mobs a player gave a name tag (pets).");
-    private final ChoiceSetting<RotationMode> rotation = settings().choice(
-            "rotation", "Rotation", RotationMode.values(), RotationMode.Always, mode -> switch (mode) {
+    private final ChoiceSetting<RotationMode> rotation = settings()
+            .choice("rotation", "Rotation", RotationMode.values(), RotationMode.Always, mode -> switch (mode) {
                 case None -> "None";
                 case Always -> "Always";
             });
-    private final ChoiceSetting<SortPriority> priority = settings().choice(
-            "priority", "Priority", SortPriority.values(), SortPriority.Closest, mode -> switch (mode) {
+    private final ChoiceSetting<SortPriority> priority = settings()
+            .choice("priority", "Priority", SortPriority.values(), SortPriority.Closest, mode -> switch (mode) {
                 case Closest -> "Closest";
                 case LowestHealth -> "Lowest health";
             });
-    private final ChoiceSetting<WeaponFamily> weapon = settings().choice(
-            "weapon", "Weapon", WeaponFamily.values(), WeaponFamily.Any, mode -> switch (mode) {
+    private final ChoiceSetting<WeaponFamily> weapon = settings()
+            .choice("weapon", "Weapon", WeaponFamily.values(), WeaponFamily.Any, mode -> switch (mode) {
                 case Sword -> "Sword";
                 case Axe -> "Axe";
                 case Any -> "Any";
             });
-    private final BooleanSetting autoSwitch = settings().bool("auto-switch", "Auto switch", false)
+    private final BooleanSetting autoSwitch = settings()
+            .bool("auto-switch", "Auto switch", false)
             .describedAs("Picks a matching weapon from the hotbar before a hit.");
-    private final BooleanSetting swapBack = settings().bool("swap-back", "Swap back", true)
-            .describedAs("Puts the old item back after a hit.");
+    private final BooleanSetting swapBack =
+            settings().bool("swap-back", "Swap back", true).describedAs("Puts the old item back after a hit.");
 
     private final Utils.Timer swapTimer = new Utils.Timer();
     private int weaponSlot = -1;
@@ -119,9 +122,13 @@ public final class KillAura extends MeteorModule {
             return;
         }
 
-        List<EntityView> targets = EntityUtils.targets(game, range.get(),
+        List<EntityView> targets = EntityUtils.targets(
+                game,
+                range.get(),
                 entity -> EntityUtils.combatTarget(entity, players.get(), animals.get(), monsters.get(), others.get())
-                        && !(ignoreNamed.get() && !entity.isPlayer() && !entity.name().isEmpty()));
+                        && !(ignoreNamed.get()
+                                && !entity.isPlayer()
+                                && !entity.name().isEmpty()));
         if (targets.isEmpty()) {
             restoreSlot();
             rotationSent = false;
@@ -134,7 +141,7 @@ public final class KillAura extends MeteorModule {
         }
 
         if (autoSwitch.get() && weapon.get() != WeaponFamily.Any) {
-            pickWeapon(self, target);
+            pickWeapon(self);
         }
 
         if (rotation.get() == RotationMode.Always) {
@@ -149,7 +156,7 @@ public final class KillAura extends MeteorModule {
             rotationSent = false;
         }
 
-        if (!ready(game, self)) {
+        if (!ready(game)) {
             return;
         }
         if (self.attack(target.id())) {
@@ -175,7 +182,8 @@ public final class KillAura extends MeteorModule {
                         weakest = other;
                     }
                 }
-                if (EntityUtils.isVisible(game.worldView(), self, weakest) || weakest.distanceTo(self.x(), self.y(), self.z()) <= wallsRange.get()) {
+                if (EntityUtils.isVisible(game.worldView(), self, weakest)
+                        || weakest.distanceTo(self.x(), self.y(), self.z()) <= wallsRange.get()) {
                     return weakest;
                 }
                 continue;
@@ -185,22 +193,23 @@ public final class KillAura extends MeteorModule {
         return null;
     }
 
-    private boolean ready(MeteorGame game, SelfView self) {
+    private boolean ready(MeteorGame game) {
         if (game.attackStrength() < 1.0f) {
             return false;
         }
         return maxDelay.get() <= 0 || swapTimer.elapsed() >= maxDelay.get() * 50L;
     }
 
-    private void pickWeapon(SelfView self, EntityView target) {
+    private void pickWeapon(SelfView self) {
         if (weaponSlot >= 0 && self.selectedSlot() == weaponSlot) {
             return;
         }
-        String suffix = switch (weapon.get()) {
-            case Sword -> "_sword";
-            case Axe -> "_axe";
-            case Any -> "_sword";
-        };
+        String suffix =
+                switch (weapon.get()) {
+                    case Sword -> "_sword";
+                    case Axe -> "_axe";
+                    case Any -> "_sword";
+                };
         int found = -1;
         for (int i = 0; i < 9; i++) {
             String itemId = self.slot(i).itemId();

@@ -32,18 +32,29 @@ public final class Sprint extends MeteorModule {
         Rage
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "sprint-mode", "Sprint mode", Mode.values(), Mode.Strict, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("sprint-mode", "Sprint mode", Mode.values(), Mode.Strict, value -> switch (value) {
                 case Strict -> "Strict";
                 case Rage -> "Rage";
             });
-    private final BooleanSetting keepSprint = settings().bool("keep-sprint", "Keep sprint", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting keepSprint = settings()
+            .bool("keep-sprint", "Keep sprint", false)
             .describedAs("Keeps sprinting after attacking (needs the pre-attack hook, P-08).");
-    private final BooleanSetting unsprintOnHit = settings().bool("unsprint-on-hit", "Unsprint on hit", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting unsprintOnHit = settings()
+            .bool("unsprint-on-hit", "Unsprint on hit", false)
             .describedAs("Stops sprinting before attacks, for crits and sweeps (needs P-08).");
-    private final BooleanSetting unsprintInWater = settings().bool("unsprint-in-water", "Unsprint in water", true)
+
+    private final BooleanSetting unsprintInWater = settings()
+            .bool("unsprint-in-water", "Unsprint in water", true)
             .describedAs("Stops sprinting when in water.");
-    private final BooleanSetting permaSprint = settings().bool("sprint-while-stationary", "Sprint while stationary", false)
+    private final BooleanSetting permaSprint = settings()
+            .bool("sprint-while-stationary", "Sprint while stationary", false)
             .describedAs("Sprints even when not moving.");
 
     private boolean forward;

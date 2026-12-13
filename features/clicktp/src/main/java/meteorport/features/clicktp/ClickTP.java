@@ -67,7 +67,8 @@ public final class ClickTP extends MeteorModule {
         double landingX = x + 0.5 + faceStepX(hit.face());
         double landingZ = z + 0.5 + faceStepZ(hit.face());
         double landingY = y + 1;
-        double distance = Math.sqrt(square(landingX - self.x()) + square(landingY - self.y()) + square(landingZ - self.z()));
+        double distance =
+                Math.sqrt(square(landingX - self.x()) + square(landingY - self.y()) + square(landingZ - self.z()));
 
         // The send side needs hook P-09 (packet construction). The math above is the exact
         // packet plan: ceil(distance / 10) - 1 StatusOnly on-ground packets, then one Pos packet

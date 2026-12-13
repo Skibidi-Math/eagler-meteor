@@ -30,7 +30,8 @@ public final class GhostHand extends MeteorModule {
 
     private static final float RANGE = 4.5f;
 
-    private final BooleanSetting notWhileSneaking = settings().bool("not-while-sneaking", "Not while sneaking", true)
+    private final BooleanSetting notWhileSneaking = settings()
+            .bool("not-while-sneaking", "Not while sneaking", true)
             .describedAs("Pauses the module while the sneak key is held, like Meteor.");
 
     public GhostHand() {

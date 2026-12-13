@@ -1,11 +1,11 @@
 package meteorport.features.arrowdodge;
 
-import java.util.ArrayList;
-import java.util.List;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.ChoiceSetting;
 import incari.framework.setting.FloatSetting;
 import incari.framework.setting.IntSetting;
+import java.util.ArrayList;
+import java.util.List;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -42,19 +42,22 @@ public final class ArrowDodge extends MeteorModule {
 
     /** Vanilla-style arrow step: drag on all axes, then gravity. */
     private static final double DRAG = 0.99;
+
     private static final double GRAVITY = 0.05;
     private static final int STEP_LIMIT = 500;
 
-    private final ChoiceSetting<MoveType> moveType = settings().choice(
-            "move-type", "Move type", MoveType.values(), MoveType.Velocity, type -> switch (type) {
+    private final ChoiceSetting<MoveType> moveType = settings()
+            .choice("move-type", "Move type", MoveType.values(), MoveType.Velocity, type -> switch (type) {
                 case Velocity -> "Velocity";
                 case Packet -> "Packet";
             });
     private final FloatSetting moveSpeed = settings().decimal("move-speed", "Move speed", 0.01f, 5, 0.01f, 1);
-    private final FloatSetting distanceCheck = settings().decimal("distance-check", "Distance check", 0.01f, 5, 0.01f, 1);
+    private final FloatSetting distanceCheck =
+            settings().decimal("distance-check", "Distance check", 0.01f, 5, 0.01f, 1);
     private final BooleanSetting groundCheck = settings().bool("ground-check", "Ground check", true);
     private final BooleanSetting allProjectiles = settings().bool("all-projectiles", "All projectiles", false);
-    private final BooleanSetting ignoreOwn = settings().bool("ignore-own", "Ignore own", true)
+    private final BooleanSetting ignoreOwn = settings()
+            .bool("ignore-own", "Ignore own", true)
             .describedAs("Needs the projectile-owner read (P-30); see shouldSkipOwner.");
     private final IntSetting simulationSteps = settings().integer("simulation-steps", "Simulation steps", 0, 5000, 500);
 
@@ -83,7 +86,9 @@ public final class ArrowDodge extends MeteorModule {
             if (entity.dead() || !entity.isProjectile()) {
                 continue;
             }
-            if (!allProjectiles.get() && !entity.type().endsWith("_arrow") && !entity.type().endsWith("_trident")) {
+            if (!allProjectiles.get()
+                    && !entity.type().endsWith("_arrow")
+                    && !entity.type().endsWith("_trident")) {
                 continue;
             }
             if (ignoreOwn.get() && shouldSkipOwner(entity, self)) {
@@ -142,7 +147,13 @@ public final class ArrowDodge extends MeteorModule {
             double nx = px + vx;
             double ny = py + vy;
             double nz = pz + vz;
-            meteorport.game.HitView hit = world.raycast(px, py, pz, nx - px, ny - py, nz - pz,
+            meteorport.game.HitView hit = world.raycast(
+                    px,
+                    py,
+                    pz,
+                    nx - px,
+                    ny - py,
+                    nz - pz,
                     Math.sqrt(square(nx - px) + square(ny - py) + square(nz - pz)));
             if ("block".equals(hit.kind())) {
                 return;
@@ -186,7 +197,8 @@ public final class ArrowDodge extends MeteorModule {
         double headY = ny + 1;
         for (double[] point : points) {
             if (Utils.distanceSquared(point[0], point[1], point[2], nx, ny, nz) < square(distanceCheck.get())
-                    || Utils.distanceSquared(point[0], point[1], point[2], nx, headY, nz) < square(distanceCheck.get())) {
+                    || Utils.distanceSquared(point[0], point[1], point[2], nx, headY, nz)
+                            < square(distanceCheck.get())) {
                 return false;
             }
         }

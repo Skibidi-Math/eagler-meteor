@@ -37,33 +37,68 @@ public final class NoSlow extends MeteorModule {
     /** The block speed factor the game applies on soul sand and honey blocks. */
     private static final double SLOW_FACTOR = 0.4;
 
-    private final BooleanSetting soulSand = settings().bool("soul-sand", "Soul sand", true)
-            .describedAs("Restores your speed on soul sand.");
-    private final BooleanSetting honeyBlock = settings().bool("honey-block", "Honey block", true)
-            .describedAs("Restores your speed inside honey blocks.");
-    private final BooleanSetting items = settings().bool("items", "Items", true)
+    private final BooleanSetting soulSand =
+            settings().bool("soul-sand", "Soul sand", true).describedAs("Restores your speed on soul sand.");
+    private final BooleanSetting honeyBlock =
+            settings().bool("honey-block", "Honey block", true).describedAs("Restores your speed inside honey blocks.");
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting items = settings()
+            .bool("items", "Items", true)
             .describedAs("Removes the using-item slowdown (needs the using flag, P-17).");
-    private final ChoiceSetting<WebMode> web = settings().choice(
-            "web", "Web", WebMode.values(), WebMode.Vanilla, value -> switch (value) {
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ChoiceSetting<WebMode> web = settings()
+            .choice("web", "Web", WebMode.values(), WebMode.Vanilla, value -> switch (value) {
                 case Vanilla -> "Vanilla";
                 case Timer -> "Timer";
                 case None -> "None";
             });
-    private final BooleanSetting slimeBlock = settings().bool("slime-block", "Slime block", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting slimeBlock = settings()
+            .bool("slime-block", "Slime block", true)
             .describedAs("Keeps slime blocks bouncy (needs the landing hook, P-16).");
-    private final BooleanSetting berryBush = settings().bool("berry-bush", "Berry bush", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting berryBush = settings()
+            .bool("berry-bush", "Berry bush", true)
             .describedAs("Restores your speed in berry bushes (needs the movement-shape hook, P-16).");
-    private final BooleanSetting sneaking = settings().bool("sneaking", "Sneaking", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting sneaking = settings()
+            .bool("sneaking", "Sneaking", false)
             .describedAs("Removes the sneaking slowdown (needs the movement-shape hook, P-16).");
-    private final BooleanSetting hunger = settings().bool("hunger", "Hunger", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting hunger = settings()
+            .bool("hunger", "Hunger", false)
             .describedAs("Removes the hungry slowdown (needs the movement-shape hook, P-16).");
-    private final BooleanSetting slowness = settings().bool("slowness", "Slowness", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting slowness = settings()
+            .bool("slowness", "Slowness", false)
             .describedAs("Removes the slowness effect slowdown (needs effect access, P-17).");
-    private final BooleanSetting fluidDrag = settings().bool("fluid-drag", "Fluid drag", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting fluidDrag = settings()
+            .bool("fluid-drag", "Fluid drag", false)
             .describedAs("Removes the fluid drag (needs the movement-shape hook, P-16).");
 
     public NoSlow() {
-        super("no-slow", "No Slow", "Allows you to move normally when using objects that will slow you.", MeteorCategory.MOVEMENT);
+        super(
+                "no-slow",
+                "No Slow",
+                "Allows you to move normally when using objects that will slow you.",
+                MeteorCategory.MOVEMENT);
         on(Events.MOVE, this::onMove);
     }
 
@@ -84,7 +119,8 @@ public final class NoSlow extends MeteorModule {
         String below = world.block(self.x(), self.y() - 0.1, self.z()).id();
         String inside = world.block(self.x(), self.y(), self.z()).id();
         boolean slowed = (soulSand.get() && below.equals("minecraft:soul_sand"))
-                || (honeyBlock.get() && (inside.equals("minecraft:honey_block") || below.equals("minecraft:honey_block")));
+                || (honeyBlock.get()
+                        && (inside.equals("minecraft:honey_block") || below.equals("minecraft:honey_block")));
         if (!slowed) {
             return;
         }

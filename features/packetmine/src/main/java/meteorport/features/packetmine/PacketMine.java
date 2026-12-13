@@ -33,15 +33,25 @@ import meteorport.util.Utils;
  */
 public final class PacketMine extends MeteorModule {
 
-    private static final String[] SHOVEL_IDS = {"minecraft:dirt", "minecraft:grass_block", "minecraft:sand",
-        "minecraft:gravel", "minecraft:snow", "minecraft:soul_sand", "minecraft:coarse_dirt"};
+    private static final String[] SHOVEL_IDS = {
+        "minecraft:dirt",
+        "minecraft:grass_block",
+        "minecraft:sand",
+        "minecraft:gravel",
+        "minecraft:snow",
+        "minecraft:soul_sand",
+        "minecraft:coarse_dirt"
+    };
 
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 1)
+    private final IntSetting delay = settings()
+            .integer("delay", "Delay (ticks)", 0, 20, 1)
             .describedAs("Ticks between re-targets once the current one is gone.");
-    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true)
-            .describedAs("Sends the rotation toward the mined block.");
-    private final BooleanSetting autoSwitch = settings().bool("auto-switch", "Auto switch", false)
-            .describedAs("Selects a matching tool family from the hotbar for the target; break progress itself needs P-41.");
+    private final BooleanSetting rotate =
+            settings().bool("rotate", "Rotate", true).describedAs("Sends the rotation toward the mined block.");
+    private final BooleanSetting autoSwitch = settings()
+            .bool("auto-switch", "Auto switch", false)
+            .describedAs(
+                    "Selects a matching tool family from the hotbar for the target; break progress itself needs P-41.");
 
     private int targetX;
     private int targetY;
@@ -69,8 +79,16 @@ public final class PacketMine extends MeteorModule {
 
     private void onWorldRender(WorldCanvas canvas) {
         if (hasTarget) {
-            RenderUtils.box(canvas, targetX, targetY, targetZ, targetX + 1, targetY + 1, targetZ + 1,
-                    RenderUtils.withAlpha(0xCC0000, 30), RenderUtils.withAlpha(0xCC0000, 255));
+            RenderUtils.box(
+                    canvas,
+                    targetX,
+                    targetY,
+                    targetZ,
+                    targetX + 1,
+                    targetY + 1,
+                    targetZ + 1,
+                    RenderUtils.withAlpha(0xCC0000, 30),
+                    RenderUtils.withAlpha(0xCC0000, 255));
         }
     }
 
@@ -90,8 +108,8 @@ public final class PacketMine extends MeteorModule {
             if (world.block(targetX, targetY, targetZ).isAir()) {
                 hasTarget = false;
                 timer = delay.get();
-            } else if (Utils.distanceSquared(self.x(), self.y(), self.z(),
-                    targetX + 0.5, targetY + 0.5, targetZ + 0.5) > 36.0) {
+            } else if (Utils.distanceSquared(self.x(), self.y(), self.z(), targetX + 0.5, targetY + 0.5, targetZ + 0.5)
+                    > 36.0) {
                 hasTarget = false;
             }
         }
@@ -106,7 +124,8 @@ public final class PacketMine extends MeteorModule {
             }
             acquire = false;
             HitView hit = self.raycast(5.5);
-            if ("block".equals(hit.kind()) && !world.block(hit.blockX(), hit.blockY(), hit.blockZ()).isAir()) {
+            if ("block".equals(hit.kind())
+                    && !world.block(hit.blockX(), hit.blockY(), hit.blockZ()).isAir()) {
                 targetX = hit.blockX();
                 targetY = hit.blockY();
                 targetZ = hit.blockZ();
@@ -120,8 +139,8 @@ public final class PacketMine extends MeteorModule {
         }
 
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    targetX + 0.5, targetY + 0.5, targetZ + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), targetX + 0.5, targetY + 0.5, targetZ + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
         }
     }

@@ -19,9 +19,11 @@ import meteorport.MeteorModule;
  */
 public final class Reach extends MeteorModule {
 
-    private final FloatSetting blockReach = settings().decimal("extra-block-reach", "Extra block reach", 0, 1, 0.1f, 0)
+    private final FloatSetting blockReach = settings()
+            .decimal("extra-block-reach", "Extra block reach", 0, 1, 0.1f, 0)
             .describedAs("The distance to add to your block reach.");
-    private final FloatSetting entityReach = settings().decimal("extra-entity-reach", "Extra entity reach", 0, 1, 0.1f, 0)
+    private final FloatSetting entityReach = settings()
+            .decimal("extra-entity-reach", "Extra entity reach", 0, 1, 0.1f, 0)
             .describedAs("The distance to add to your entity reach.");
 
     public Reach() {

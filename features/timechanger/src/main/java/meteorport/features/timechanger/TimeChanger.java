@@ -22,11 +22,14 @@ import meteorport.MeteorModule;
  */
 public final class TimeChanger extends MeteorModule {
 
-    private final IntSetting hour = settings().integer("hour", "Time", 0, 23, 12)
-            .describedAs("The hour the sky shows, 0 midnight to 12 noon.");
+    private final IntSetting hour =
+            settings().integer("hour", "Time", 0, 23, 12).describedAs("The hour the sky shows, 0 midnight to 12 noon.");
 
     public TimeChanger() {
-        super("time-changer", "Time Changer", "Pins the time of day you see, on your screen only.",
+        super(
+                "time-changer",
+                "Time Changer",
+                "Pins the time of day you see, on your screen only.",
                 MeteorCategory.RENDER);
         on(Events.TICK, this::tick);
     }

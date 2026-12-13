@@ -39,8 +39,8 @@ public final class AutoSmelter extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<FuelChoice> fuel = settings().choice(
-            "fuel-item", "Fuel", FuelChoice.values(), FuelChoice.Coal, choice -> choice.label);
+    private final ChoiceSetting<FuelChoice> fuel =
+            settings().choice("fuel-item", "Fuel", FuelChoice.values(), FuelChoice.Coal, choice -> choice.label);
     private final BooleanSetting disableWhenOutOfItems =
             settings().bool("disable-when-out-of-items", "Disable when out of items", true);
     private final BooleanSetting autoClose = settings().bool("auto-close", "Auto close", false);

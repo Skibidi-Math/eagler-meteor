@@ -25,26 +25,58 @@ import meteorport.MeteorModule;
  */
 public final class EntityControl extends MeteorModule {
 
-    private final BooleanSetting spoofSaddle = settings().bool("spoof-saddle", "Spoof saddle", false)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting spoofSaddle = settings()
+            .bool("spoof-saddle", "Spoof saddle", false)
             .describedAs("Lets you control unsaddled entities (needs the vehicle hook, P-15).");
-    private final BooleanSetting maxJump = settings().bool("max-jump", "Max jump", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting maxJump = settings()
+            .bool("max-jump", "Max jump", true)
             .describedAs("Sets the vehicle's jump power to maximum (needs the vehicle hook, P-15).");
-    private final BooleanSetting lockYaw = settings().bool("lock-yaw", "Lock yaw", true)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting lockYaw = settings()
+            .bool("lock-yaw", "Lock yaw", true)
             .describedAs("Locks the entity's yaw to yours (needs the vehicle hook, P-15).");
-    private final BooleanSetting cancelServerPackets = settings().bool(
-            "cancel-server-packets", "Cancel server packets", false)
+
+    private final BooleanSetting cancelServerPackets = settings()
+            .bool("cancel-server-packets", "Cancel server packets", false)
             .describedAs("Cancels incoming vehicle move packets. Desyncs you if you make an invalid movement.");
-    private final BooleanSetting speed = settings().bool("speed", "Speed", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting speed = settings()
+            .bool("speed", "Speed", false)
             .describedAs("Makes vehicles go faster horizontally (needs the vehicle hook, P-15).");
-    private final FloatSetting horizontalSpeed = settings().decimal("horizontal-speed", "Horizontal speed", 0, 50, 0.5f, 10)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting horizontalSpeed = settings()
+            .decimal("horizontal-speed", "Horizontal speed", 0, 50, 0.5f, 10)
             .describedAs("Horizontal speed in blocks per second (needs the vehicle hook, P-15).");
-    private final BooleanSetting flight = settings().bool("fly", "Fly", false)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting flight = settings()
+            .bool("fly", "Fly", false)
             .describedAs("Lets you fly with entities (needs the vehicle hook, P-15).");
-    private final FloatSetting verticalSpeed = settings().decimal("vertical-speed", "Vertical speed", 0, 20, 0.5f, 6)
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting verticalSpeed = settings()
+            .decimal("vertical-speed", "Vertical speed", 0, 20, 0.5f, 6)
             .describedAs("Vertical speed in blocks per second (needs the vehicle hook, P-15).");
 
     public EntityControl() {
-        super("entity-control", "Entity Control", "Lets you control rideable entities without a saddle.", MeteorCategory.MOVEMENT);
+        super(
+                "entity-control",
+                "Entity Control",
+                "Lets you control rideable entities without a saddle.",
+                MeteorCategory.MOVEMENT);
         on(Events.PACKET_RECEIVE, this::onPacketReceive);
     }
 

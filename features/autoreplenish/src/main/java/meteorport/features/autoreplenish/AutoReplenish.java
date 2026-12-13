@@ -32,22 +32,30 @@ public final class AutoReplenish extends MeteorModule {
     private final IntSetting minCount = settings().integer("min-count", "Min count", 1, 63, 8);
     private final IntSetting tickDelay = settings().integer("delay", "Delay (ticks)", 0, 20, 1);
     private final BooleanSetting offhand = settings().bool("offhand", "Offhand", true);
-    private final BooleanSetting unstackable = settings().bool("unstackable", "Unstackable", true)
-            .describedAs("Replenish unstackable items.");
-    private final BooleanSetting sameEnchants = settings().bool("same-enchants", "Same enchants", true)
+    private final BooleanSetting unstackable =
+            settings().bool("unstackable", "Unstackable", true).describedAs("Replenish unstackable items.");
+    private final BooleanSetting sameEnchants = settings()
+            .bool("same-enchants", "Same enchants", true)
             .describedAs("Only replace unstackables with items that have the same enchants.");
-    private final BooleanSetting searchHotbar = settings().bool("search-hotbar", "Search hotbar", false)
+    private final BooleanSetting searchHotbar = settings()
+            .bool("search-hotbar", "Search hotbar", false)
             .describedAs("Combine stacks in your hotbar as a last resort.");
-    private final StringSetting excludedItems = settings().add(new StringSetting("excluded-items", "Excluded items", ""))
+    private final StringSetting excludedItems = settings()
+            .add(new StringSetting("excluded-items", "Excluded items", ""))
             .describedAs("Item ids never replenished, separated by commas.");
 
     /** What last tick's hotbar (0-8) and offhand (9) held. */
     private final String[] prevIds = new String[10];
+
     private final int[] prevCounts = new int[10];
     private int delayLeft;
 
     public AutoReplenish() {
-        super("autoreplenish", "Auto Replenish", "Automatically refills items in your hotbar or offhand.", MeteorCategory.PLAYER);
+        super(
+                "autoreplenish",
+                "Auto Replenish",
+                "Automatically refills items in your hotbar or offhand.",
+                MeteorCategory.PLAYER);
         tickEveryTick();
     }
 

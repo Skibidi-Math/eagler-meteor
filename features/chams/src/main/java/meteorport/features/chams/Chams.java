@@ -24,19 +24,47 @@ import meteorport.MeteorModule;
  */
 public final class Chams extends MeteorModule {
 
-    private final BooleanSetting throughWalls = settings().bool("through-walls", "Through walls", true)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final BooleanSetting throughWalls = settings()
+            .bool("through-walls", "Through walls", true)
             .describedAs("Draws the chosen entities through walls in the shader color.");
-    private final ColorSetting shaderColor = settings().add(new ColorSetting("shader-color", "Color", 0x96FFFFFF, true));
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ColorSetting shaderColor =
+            settings().add(new ColorSetting("shader-color", "Color", 0x96FFFFFF, true));
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting ignoreSelf = settings().bool("ignore-self", "Ignore self", true);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting players = settings().bool("players", "Player model tweaks", false);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final FloatSetting playersScale = settings().decimal("players-scale", "Player scale", 0, 5, 0.1f, 1);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting crystals = settings().bool("crystals", "Crystal tweaks", false);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final FloatSetting crystalsScale = settings().decimal("crystals-scale", "Crystal scale", 0, 5, 0.1f, 0.6f);
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
     private final BooleanSetting hand = settings().bool("hand", "Hand tweaks", false);
-    private final ColorSetting handColor = settings().add(new ColorSetting("hand-color", "Hand color", 0x96C687FE, true));
+
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final ColorSetting handColor =
+            settings().add(new ColorSetting("hand-color", "Hand color", 0x96C687FE, true));
 
     public Chams() {
-        super("chams", "Chams", "Tweaks how entities are drawn, through walls and recolored.",
-                MeteorCategory.RENDER);
+        super("chams", "Chams", "Tweaks how entities are drawn, through walls and recolored.", MeteorCategory.RENDER);
     }
 }

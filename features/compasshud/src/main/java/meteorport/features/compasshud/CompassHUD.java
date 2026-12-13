@@ -1,10 +1,10 @@
 package meteorport.features.compasshud;
 
+import incari.framework.game.PlayerView;
 import incari.framework.hud.Anchor;
 import incari.framework.hud.HudCanvas;
 import incari.framework.hud.HudElement;
 import incari.framework.hud.Tone;
-import incari.framework.game.PlayerView;
 import meteorport.MeteorCategory;
 import meteorport.MeteorModule;
 import meteorport.util.Rotations;

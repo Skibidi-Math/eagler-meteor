@@ -1,7 +1,7 @@
 package meteorport.features.freecam;
 
-import incari.framework.event.Events;
 import incari.framework.event.CameraAngles;
+import incari.framework.event.Events;
 import incari.framework.event.PlayerMove;
 import incari.framework.event.Turn;
 import incari.framework.setting.BooleanSetting;
@@ -28,17 +28,26 @@ import meteorport.MeteorModule;
  */
 public final class Freecam extends MeteorModule {
 
-    private final FloatSetting speed = settings().decimal("speed", "Speed", 0, 20, 0.1f, 1)
+    @SuppressWarnings("UnusedVariable")
+    // Documented gap (javadoc): the setting stays for Meteor-compatible profiles.
+    private final FloatSetting speed = settings()
+            .decimal("speed", "Speed", 0, 20, 0.1f, 1)
             .describedAs("How fast the camera would fly, once the position hook lands.");
-    private final BooleanSetting freeze = settings().bool("freeze-player", "Freeze the player", true)
+
+    private final BooleanSetting freeze = settings()
+            .bool("freeze-player", "Freeze the player", true)
             .describedAs("Stands your player still while you look around.");
 
     /** The camera's own angles, taken from the mouse and handed to the camera each frame. */
     private float camYaw;
+
     private float camPitch;
 
     public Freecam() {
-        super("freecam", "Freecam", "Detaches your view from your body so you can look about freely.",
+        super(
+                "freecam",
+                "Freecam",
+                "Detaches your view from your body so you can look about freely.",
                 MeteorCategory.RENDER);
         on(Events.TURN, this::onTurn);
         on(Events.CAMERA, this::onCamera);

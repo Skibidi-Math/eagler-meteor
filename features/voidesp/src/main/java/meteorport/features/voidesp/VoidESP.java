@@ -30,17 +30,21 @@ public final class VoidESP extends MeteorModule {
 
     /** Holes found in the last scan. */
     private final int[] xs = new int[4096];
+
     private final int[] ys = new int[4096];
     private final int[] zs = new int[4096];
     private int found;
     private int cooldown;
 
-    private final IntSetting horizontalRadius = settings().integer("horizontal-radius", "Horizontal radius", 0, 128, 64)
+    private final IntSetting horizontalRadius = settings()
+            .integer("horizontal-radius", "Horizontal radius", 0, 128, 64)
             .describedAs("How many blocks around you are searched.");
-    private final IntSetting holeHeight = settings().integer("hole-height", "Hole height", 1, 5, 1)
+    private final IntSetting holeHeight = settings()
+            .integer("hole-height", "Hole height", 1, 5, 1)
             .describedAs("How many of the lowest blocks must be missing for a hole.");
     private final IntSetting scanInterval = settings().integer("scan-interval", "Scan interval (ticks)", 1, 100, 20);
-    private final BooleanSetting netherRoof = settings().bool("nether-roof", "Nether roof", true)
+    private final BooleanSetting netherRoof = settings()
+            .bool("nether-roof", "Nether roof", true)
             .describedAs("Also looks for holes in the Nether's ceiling.");
 
     private final ColorSetting fillColor = settings().add(new ColorSetting("fill-color", "Fill", 0xE11919, true));
@@ -133,8 +137,8 @@ public final class VoidESP extends MeteorModule {
             return;
         }
         for (int i = 0; i < found; i++) {
-            RenderUtils.box(canvas, xs[i], ys[i], zs[i], xs[i] + 1, ys[i] + 1, zs[i] + 1,
-                    lineColor.get(), fillColor.get());
+            RenderUtils.box(
+                    canvas, xs[i], ys[i], zs[i], xs[i] + 1, ys[i] + 1, zs[i] + 1, lineColor.get(), fillColor.get());
         }
     }
 }

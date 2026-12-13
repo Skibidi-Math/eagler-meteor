@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 public final class HoleHUD extends MeteorModule {
 
     private static final String[] SAFE_BLOCKS = {
-            "minecraft:obsidian", "minecraft:bedrock", "minecraft:crying_obsidian", "minecraft:netherite_block"
+        "minecraft:obsidian", "minecraft:bedrock", "minecraft:crying_obsidian", "minecraft:netherite_block"
     };
 
     private int sizeOpenings = -1;

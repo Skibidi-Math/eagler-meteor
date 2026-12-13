@@ -46,19 +46,25 @@ public final class Ambience extends MeteorModule {
         }
     }
 
-    private final ChoiceSetting<SkyWeather> weather = settings().choice(
-            "weather", "Weather", SkyWeather.values(), SkyWeather.World, value -> value.label)
+    private final ChoiceSetting<SkyWeather> weather = settings()
+            .choice("weather", "Weather", SkyWeather.values(), SkyWeather.World, value -> value.label)
             .describedAs("The weather your client shows, whatever the server sends.");
-    private final BooleanSetting customTime = settings().bool("custom-time", "Custom time", false)
+    private final BooleanSetting customTime = settings()
+            .bool("custom-time", "Custom time", false)
             .describedAs("Holds the time of day below on your client.");
-    private final IntSetting timeOfDay = settings().integer("time-of-day", "Time of day", 0, 23999, 6000)
+    private final IntSetting timeOfDay = settings()
+            .integer("time-of-day", "Time of day", 0, 23999, 6000)
             .describedAs("6000 is noon, 18000 midnight.")
             .visibleWhen(customTime::get);
-    private final IntSetting packSkies = settings().integer("pack-sky-brightness", "Pack sky brightness", 0, 100, 100)
+    private final IntSetting packSkies = settings()
+            .integer("pack-sky-brightness", "Pack sky brightness", 0, 100, 100)
             .describedAs("How strongly resource packs' custom skies draw in the overworld.");
 
     public Ambience() {
-        super("ambience", "Ambience", "Holds the sky to the weather and time you choose, on your client.",
+        super(
+                "ambience",
+                "Ambience",
+                "Holds the sky to the weather and time you choose, on your client.",
                 MeteorCategory.WORLD);
         tickEveryTick();
     }
@@ -78,13 +84,14 @@ public final class Ambience extends MeteorModule {
         if (game == null) {
             return;
         }
-        Weather weatherNow = switch (weather.get()) {
-            case World -> null;
-            case Clear -> Weather.CLEAR;
-            case Rain -> Weather.RAIN;
-            case Thunder -> Weather.THUNDER;
-            case Snow -> Weather.SNOW;
-        };
+        Weather weatherNow =
+                switch (weather.get()) {
+                    case World -> null;
+                    case Clear -> Weather.CLEAR;
+                    case Rain -> Weather.RAIN;
+                    case Thunder -> Weather.THUNDER;
+                    case Snow -> Weather.SNOW;
+                };
         int time = customTime.get() ? timeOfDay.get() : -1;
         // Holding both at the world's values clears the override (the facade's contract).
         game.overrideSky(weatherNow, time);

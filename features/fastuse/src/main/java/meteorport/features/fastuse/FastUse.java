@@ -25,18 +25,20 @@ public final class FastUse extends MeteorModule {
     private static final java.util.regex.Pattern LIST_SPLIT = java.util.regex.Pattern.compile(",");
 
     private enum Mode {
-        All, Some
+        All,
+        Some
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.All, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.All, value -> switch (value) {
                 case All -> "All";
                 case Some -> "Some";
             });
-    private final StringSetting items = settings().add(new StringSetting("items", "Items", ""))
+    private final StringSetting items = settings()
+            .add(new StringSetting("items", "Items", ""))
             .describedAs("Item ids to fast use in Some mode, separated by commas (text lists render later).");
-    private final BooleanSetting blocks = settings().bool("blocks", "Blocks", false)
-            .describedAs("Fast-places blocks in Some mode.");
+    private final BooleanSetting blocks =
+            settings().bool("blocks", "Blocks", false).describedAs("Fast-places blocks in Some mode.");
     private final IntSetting cooldown = settings().integer("cooldown", "Cooldown (ticks)", 0, 4, 0);
 
     public FastUse() {

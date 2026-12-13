@@ -2,7 +2,6 @@ package meteorport.util;
 
 import meteorport.game.SelfView;
 import meteorport.game.SlotView;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Inventory actions and searches, Meteor's InvUtils. Slot indexes are the player inventory's: 0-8

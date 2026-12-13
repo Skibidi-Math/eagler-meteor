@@ -39,21 +39,24 @@ public final class Burrow extends MeteorModule {
         Held
     }
 
-    private final ChoiceSetting<BlockChoice> block = settings().choice(
-            "block-to-use", "Block", BlockChoice.values(), BlockChoice.EChest, value -> switch (value) {
+    private final ChoiceSetting<BlockChoice> block = settings()
+            .choice("block-to-use", "Block", BlockChoice.values(), BlockChoice.EChest, value -> switch (value) {
                 case EChest -> "EChest";
                 case Obsidian -> "Obsidian";
                 case Anvil -> "Anvil";
                 case Held -> "Held";
             });
-    private final BooleanSetting automatic = settings().bool("automatic", "Automatic", true)
+    private final BooleanSetting automatic = settings()
+            .bool("automatic", "Automatic", true)
             .describedAs("Jumps by itself instead of waiting for the player's jump.");
-    private final BooleanSetting instant = settings().bool("instant", "Instant", false)
+    private final BooleanSetting instant = settings()
+            .bool("instant", "Instant", false)
             .describedAs("Lifts you with packets instead of a jump (needs P-26; jumps meanwhile).");
     private final BooleanSetting center = settings().bool("center", "Center", true);
     private final BooleanSetting onlyInHole = settings().bool("only-in-holes", "Only in hole", false);
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
-    private final FloatSetting triggerHeight = settings().decimal("trigger-height", "Trigger height", 0.1f, 2, 0.1f, 1.12f);
+    private final FloatSetting triggerHeight =
+            settings().decimal("trigger-height", "Trigger height", 0.1f, 2, 0.1f, 1.12f);
 
     private int feetY;
     private boolean jumped;
@@ -137,8 +140,8 @@ public final class Burrow extends MeteorModule {
             return;
         }
         if (rotate.get()) {
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(),
-                    support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
+            Rotations.Rotation aim =
+                    Rotations.to(self.x(), self.eyeY(), self.z(), support[0] + 0.5, support[1] + 0.5, support[2] + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 1, false);
         }
         self.useBlock(support[0], support[1], support[2], "up", false);
@@ -149,9 +152,10 @@ public final class Burrow extends MeteorModule {
     private int findBlock(SelfView self) {
         return switch (block.get()) {
             case EChest -> InvUtils.findHotbar(self, "minecraft:ender_chest");
-            case Obsidian -> InvUtils.findHotbar(self, "minecraft:obsidian") >= 0
-                    ? InvUtils.findHotbar(self, "minecraft:obsidian")
-                    : InvUtils.findHotbar(self, "minecraft:crying_obsidian");
+            case Obsidian ->
+                InvUtils.findHotbar(self, "minecraft:obsidian") >= 0
+                        ? InvUtils.findHotbar(self, "minecraft:obsidian")
+                        : InvUtils.findHotbar(self, "minecraft:crying_obsidian");
             case Anvil -> findSuffix(self, "_anvil");
             case Held -> self.selectedSlot();
         };
@@ -186,7 +190,8 @@ public final class Burrow extends MeteorModule {
         double x = self.x();
         double y = self.y() + 2.3;
         double z = self.z();
-        for (double[] corner : new double[][] {{x + .3, z + .3}, {x + .3, z - .3}, {x - .3, z - .3}, {x - .3, z + .3}}) {
+        for (double[] corner :
+                new double[][] {{x + .3, z + .3}, {x + .3, z - .3}, {x - .3, z - .3}, {x - .3, z + .3}}) {
             if (!world.block(corner[0], y, corner[1]).isReplaceable()) {
                 return false;
             }

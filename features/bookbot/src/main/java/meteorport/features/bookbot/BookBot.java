@@ -23,12 +23,13 @@ import meteorport.game.SelfView;
  */
 public final class BookBot extends MeteorModule {
 
-    private final StringSetting text = settings().add(new StringSetting("text", "Text", ""))
+    private final StringSetting text = settings()
+            .add(new StringSetting("text", "Text", ""))
             .describedAs("Pages separated by '|'; edited through the profile config until text settings render.");
-    private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 1, 100, 10)
-            .describedAs("Ticks between page turns.");
-    private final BooleanSetting sign = settings().bool("sign", "Sign", false)
-            .describedAs("Signs the book once the pages are written.");
+    private final IntSetting delay =
+            settings().integer("delay", "Delay (ticks)", 1, 100, 10).describedAs("Ticks between page turns.");
+    private final BooleanSetting sign =
+            settings().bool("sign", "Sign", false).describedAs("Signs the book once the pages are written.");
 
     private boolean bookScreenSeen;
 

@@ -130,58 +130,67 @@ public final class Commands {
             }
             context.info("Modules: " + names);
         }));
-        register(new Command("bind", "bind <module> <key>", "Binds a module's toggle key. <key> is a key name or 'none'.", context -> {
-            if (context.args().size() < 2) {
-                context.error("Usage: .bind <module> <key>");
-                return;
-            }
-            var module = context.system().module(context.args().get(0).toLowerCase(java.util.Locale.ROOT));
-            if (module == null) {
-                context.error("No module called '" + context.args().get(0) + "'.");
-                return;
-            }
-            var setting = module.settings().get("toggle");
-            if (setting instanceof incari.framework.setting.KeySetting keySetting) {
-                var key = incari.framework.setting.Key.decode(context.args().get(1));
-                if (key == null) {
-                    context.error("Unknown key '" + context.args().get(1) + "'.");
-                    return;
-                }
-                keySetting.set(key);
-                context.info(module.name() + " bound to " + context.args().get(1) + ".");
-            } else {
-                context.error("The module has no toggle key.");
-            }
-        }));
-        register(new Command("friends", "friends <add|remove|list|clear> [name]", "Manages the friends list.", context -> {
-            if (context.args().isEmpty()) {
-                context.error("Usage: .friends <add|remove|list|clear> [name]");
-                return;
-            }
-            String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
-            switch (action) {
-                case "add" -> {
+        register(new Command(
+                "bind",
+                "bind <module> <key>",
+                "Binds a module's toggle key. <key> is a key name or 'none'.",
+                context -> {
                     if (context.args().size() < 2) {
-                        context.error("Usage: .friends add <name>");
+                        context.error("Usage: .bind <module> <key>");
                         return;
                     }
-                    context.info(FriendSystem.add(context.args().get(1)) ? "Friend added." : "Already a friend.");
-                }
-                case "remove" -> {
-                    if (context.args().size() < 2) {
-                        context.error("Usage: .friends remove <name>");
+                    var module = context.system().module(context.args().get(0).toLowerCase(java.util.Locale.ROOT));
+                    if (module == null) {
+                        context.error("No module called '" + context.args().get(0) + "'.");
                         return;
                     }
-                    context.info(FriendSystem.remove(context.args().get(1)) ? "Friend removed." : "Not a friend.");
-                }
-                case "list" -> context.info("Friends: " + String.join(", ", FriendSystem.all()));
-                case "clear" -> {
-                    FriendSystem.clear();
-                    context.info("Friends cleared.");
-                }
-                default -> context.error("Unknown action '" + action + "'.");
-            }
-        }));
+                    var setting = module.settings().get("toggle");
+                    if (setting instanceof incari.framework.setting.KeySetting keySetting) {
+                        var key = incari.framework.setting.Key.decode(
+                                context.args().get(1));
+                        if (key == null) {
+                            context.error("Unknown key '" + context.args().get(1) + "'.");
+                            return;
+                        }
+                        keySetting.set(key);
+                        context.info(
+                                module.name() + " bound to " + context.args().get(1) + ".");
+                    } else {
+                        context.error("The module has no toggle key.");
+                    }
+                }));
+        register(new Command(
+                "friends", "friends <add|remove|list|clear> [name]", "Manages the friends list.", context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .friends <add|remove|list|clear> [name]");
+                        return;
+                    }
+                    String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    switch (action) {
+                        case "add" -> {
+                            if (context.args().size() < 2) {
+                                context.error("Usage: .friends add <name>");
+                                return;
+                            }
+                            context.info(
+                                    FriendSystem.add(context.args().get(1)) ? "Friend added." : "Already a friend.");
+                        }
+                        case "remove" -> {
+                            if (context.args().size() < 2) {
+                                context.error("Usage: .friends remove <name>");
+                                return;
+                            }
+                            context.info(
+                                    FriendSystem.remove(context.args().get(1)) ? "Friend removed." : "Not a friend.");
+                        }
+                        case "list" -> context.info("Friends: " + String.join(", ", FriendSystem.all()));
+                        case "clear" -> {
+                            FriendSystem.clear();
+                            context.info("Friends cleared.");
+                        }
+                        default -> context.error("Unknown action '" + action + "'.");
+                    }
+                }));
     }
 
     /** One parsed call. */

@@ -42,13 +42,16 @@ public final class PopChams extends MeteorModule {
     /** Each player's health last tick, keyed by id, for the pop heuristic. */
     private final java.util.HashMap<Integer, Float> lastHealth = new java.util.HashMap<>();
 
-    private final BooleanSetting onlyOne = settings().bool("only-one", "Only one", false)
-            .describedAs("Keeps one ghost per player, the newest.");
-    private final FloatSetting renderTime = settings().decimal("render-time", "Render time", 0.1f, 6, 0.1f, 1)
+    private final BooleanSetting onlyOne =
+            settings().bool("only-one", "Only one", false).describedAs("Keeps one ghost per player, the newest.");
+    private final FloatSetting renderTime = settings()
+            .decimal("render-time", "Render time", 0.1f, 6, 0.1f, 1)
             .describedAs("How long a ghost lasts, in seconds.");
-    private final FloatSetting yModifier = settings().decimal("y-modifier", "Y modifier", -4, 4, 0.1f, 0.75f)
+    private final FloatSetting yModifier = settings()
+            .decimal("y-modifier", "Y modifier", -4, 4, 0.1f, 0.75f)
             .describedAs("How far the ghost rises a second.");
-    private final FloatSetting scaleModifier = settings().decimal("scale-modifier", "Scale modifier", -4, 4, 0.1f, -0.25f)
+    private final FloatSetting scaleModifier = settings()
+            .decimal("scale-modifier", "Scale modifier", -4, 4, 0.1f, -0.25f)
             .describedAs("How fast the ghost shrinks a second.");
     private final BooleanSetting fadeOut = settings().bool("fade-out", "Fade out", true);
     private final ColorSetting fillColor = settings().add(new ColorSetting("fill-color", "Fill", 0xFFFFFF, true));
@@ -139,8 +142,16 @@ public final class PopChams extends MeteorModule {
             double y = gy[i] + yModifier.get() * age;
             int alpha = fadeOut.get() ? (int) (255 * (1 - share)) : 255;
             int fill = RenderUtils.withAlpha(fillColor.get() & 0xFFFFFF, alpha / 4);
-            RenderUtils.box(canvas, gx[i] - half, y, gz[i] - half, gx[i] + half, y + half * 2, gz[i] + half,
-                    RenderUtils.withAlpha(lineColor.get() & 0xFFFFFF, alpha), fill);
+            RenderUtils.box(
+                    canvas,
+                    gx[i] - half,
+                    y,
+                    gz[i] - half,
+                    gx[i] + half,
+                    y + half * 2,
+                    gz[i] + half,
+                    RenderUtils.withAlpha(lineColor.get() & 0xFFFFFF, alpha),
+                    fill);
         }
     }
 

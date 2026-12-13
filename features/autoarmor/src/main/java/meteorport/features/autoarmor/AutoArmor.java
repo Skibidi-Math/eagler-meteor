@@ -27,7 +27,10 @@ import meteorport.game.SlotView;
 public final class AutoArmor extends MeteorModule {
 
     private enum Protection {
-        Plain, Blast, Fire, Projectile
+        Plain,
+        Blast,
+        Fire,
+        Projectile
     }
 
     private static final int FEET = 36;
@@ -35,19 +38,24 @@ public final class AutoArmor extends MeteorModule {
     private static final int CHEST = 38;
     private static final int HEAD = 39;
 
-    private final ChoiceSetting<Protection> preferredProtection = settings().choice(
-            "preferred-protection", "Preferred protection", Protection.values(), Protection.Plain,
-            value -> switch (value) {
-                case Plain -> "Protection";
-                case Blast -> "Blast protection";
-                case Fire -> "Fire protection";
-                case Projectile -> "Projectile protection";
-            });
+    private final ChoiceSetting<Protection> preferredProtection = settings()
+            .choice(
+                    "preferred-protection",
+                    "Preferred protection",
+                    Protection.values(),
+                    Protection.Plain,
+                    value -> switch (value) {
+                        case Plain -> "Protection";
+                        case Blast -> "Blast protection";
+                        case Fire -> "Fire protection";
+                        case Projectile -> "Projectile protection";
+                    });
     private final IntSetting delay = settings().integer("swap-delay", "Swap delay (ticks)", 0, 5, 1);
     private final BooleanSetting blastLeggings = settings().bool("blast-prot-leggings", "Blast prot leggings", true);
     private final BooleanSetting antiBreak = settings().bool("anti-break", "Anti break", false);
     private final BooleanSetting ignoreElytra = settings().bool("ignore-elytra", "Ignore elytra", true);
-    private final BooleanSetting avoidBindingCurse = settings().bool("avoid-binding-curse", "Avoid binding curse", true);
+    private final BooleanSetting avoidBindingCurse =
+            settings().bool("avoid-binding-curse", "Avoid binding curse", true);
     private final BooleanSetting avoidFrostWalker = settings().bool("avoid-frost-walker", "Avoid frost walker", true);
 
     private int timer;
@@ -122,9 +130,15 @@ public final class AutoArmor extends MeteorModule {
                 sortScore[piece] = bestScore[piece];
                 continue;
             }
-            int score = worn.empty() ? -1 : score(worn)
-                    - (avoidBindingCurse.get() ? 2 * enchLevel(worn.enchantments(), "minecraft:binding_curse") : 0)
-                    - (avoidFrostWalker.get() ? 2 * enchLevel(worn.enchantments(), "minecraft:frost_walker") : 0);
+            int score = worn.empty()
+                    ? -1
+                    : score(worn)
+                            - (avoidBindingCurse.get()
+                                    ? 2 * enchLevel(worn.enchantments(), "minecraft:binding_curse")
+                                    : 0)
+                            - (avoidFrostWalker.get()
+                                    ? 2 * enchLevel(worn.enchantments(), "minecraft:frost_walker")
+                                    : 0);
             currentScore[piece] = score;
             if (!worn.empty() && worn.maxDurability() > 0) {
                 currentDurability[piece] = worn.durabilityLeft();
@@ -171,12 +185,13 @@ public final class AutoArmor extends MeteorModule {
     private int score(SlotView item) {
         String ench = item.enchantments();
         int score = 0;
-        String preferred = switch (preferredProtection.get()) {
-            case Plain -> "minecraft:protection";
-            case Blast -> "minecraft:blast_protection";
-            case Fire -> "minecraft:fire_protection";
-            case Projectile -> "minecraft:projectile_protection";
-        };
+        String preferred =
+                switch (preferredProtection.get()) {
+                    case Plain -> "minecraft:protection";
+                    case Blast -> "minecraft:blast_protection";
+                    case Fire -> "minecraft:fire_protection";
+                    case Projectile -> "minecraft:projectile_protection";
+                };
         if (blastLeggings.get() && item.itemId().endsWith("_leggings")) {
             preferred = "minecraft:blast_protection";
         }

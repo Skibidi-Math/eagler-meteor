@@ -9,7 +9,6 @@ import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.EntityView;
-import meteorport.game.HitView;
 import meteorport.game.SelfView;
 import org.jspecify.annotations.Nullable;
 
@@ -24,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CombatHUD extends MeteorModule {
 
-    private final IntSetting range = settings().integer("range", "Range", 1, 32, 16)
-            .describedAs("How far away a target still counts.");
+    private final IntSetting range =
+            settings().integer("range", "Range", 1, 32, 16).describedAs("How far away a target still counts.");
 
     private String targetName = "";
     private int targetHealth;

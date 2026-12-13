@@ -25,16 +25,20 @@ import meteorport.util.Utils;
  */
 public final class Velocity extends MeteorModule {
 
-    private final FloatSetting horizontal = settings().decimal("horizontal", "Horizontal", 0, 100, 1, 0)
+    private final FloatSetting horizontal = settings()
+            .decimal("horizontal", "Horizontal", 0, 100, 1, 0)
             .describedAs("How much sideways knockback stays, in percent.");
-    private final FloatSetting vertical = settings().decimal("vertical", "Vertical", 0, 100, 1, 0)
+    private final FloatSetting vertical = settings()
+            .decimal("vertical", "Vertical", 0, 100, 1, 0)
             .describedAs("How much upward knockback stays, in percent.");
-    private final IntSetting chance = settings().integer("chance", "Chance", 0, 100, 100)
+    private final IntSetting chance = settings()
+            .integer("chance", "Chance", 0, 100, 100)
             .describedAs("How often the change applies, in percent.");
-    private final BooleanSetting explosions = settings().bool("explosions", "Explosions", true)
+    private final BooleanSetting explosions = settings()
+            .bool("explosions", "Explosions", true)
             .describedAs("Also cancels the knockback explosions give.");
-    private final BooleanSetting fisherman = settings().bool("fisherman", "Fisherman", false)
-            .describedAs("Also cancels the pull a fishing rod gives.");
+    private final BooleanSetting fisherman =
+            settings().bool("fisherman", "Fisherman", false).describedAs("Also cancels the pull a fishing rod gives.");
 
     public Velocity() {
         super("velocity", "Velocity", "Controls how much knockback pushes you.", MeteorCategory.COMBAT);
@@ -53,9 +57,7 @@ public final class Velocity extends MeteorModule {
             return;
         }
         knockback.set(
-                knockback.x() * horizontalFactor,
-                knockback.y() * verticalFactor,
-                knockback.z() * horizontalFactor);
+                knockback.x() * horizontalFactor, knockback.y() * verticalFactor, knockback.z() * horizontalFactor);
     }
 
     private void onPacketReceive(PacketEvent packet) {

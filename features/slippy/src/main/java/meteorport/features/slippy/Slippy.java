@@ -24,7 +24,8 @@ import meteorport.game.SelfView;
  */
 public final class Slippy extends MeteorModule {
 
-    private final FloatSetting friction = settings().decimal("friction", "Friction", 0.01f, 1.1f, 0.01f, 1)
+    private final FloatSetting friction = settings()
+            .decimal("friction", "Friction", 0.01f, 1.1f, 0.01f, 1)
             .describedAs("The base friction level: below 1 sticks, above 1 slides.");
 
     public Slippy() {

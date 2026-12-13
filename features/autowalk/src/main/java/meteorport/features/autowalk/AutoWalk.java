@@ -41,23 +41,31 @@ public final class AutoWalk extends MeteorModule {
         Right
     }
 
-    private final ChoiceSetting<Mode> mode = settings().choice(
-            "mode", "Mode", Mode.values(), Mode.Simple, value -> switch (value) {
+    private final ChoiceSetting<Mode> mode = settings()
+            .choice("mode", "Mode", Mode.values(), Mode.Simple, value -> switch (value) {
                 case Simple -> "Simple";
                 case Smart -> "Smart";
             });
-    private final ChoiceSetting<Direction> direction = settings().choice(
-            "simple-direction", "Simple direction", Direction.values(), Direction.Forwards, value -> switch (value) {
-                case Forwards -> "Forwards";
-                case Backwards -> "Backwards";
-                case Left -> "Left";
-                case Right -> "Right";
-            });
-    private final BooleanSetting disableOnInput = settings().bool("disable-on-input", "Disable on input", false)
+    private final ChoiceSetting<Direction> direction = settings()
+            .choice(
+                    "simple-direction",
+                    "Simple direction",
+                    Direction.values(),
+                    Direction.Forwards,
+                    value -> switch (value) {
+                        case Forwards -> "Forwards";
+                        case Backwards -> "Backwards";
+                        case Left -> "Left";
+                        case Right -> "Right";
+                    });
+    private final BooleanSetting disableOnInput = settings()
+            .bool("disable-on-input", "Disable on input", false)
             .describedAs("Turns the module off when you press a movement key yourself.");
-    private final BooleanSetting disableOnY = settings().bool("disable-on-y-change", "Disable on Y change", false)
+    private final BooleanSetting disableOnY = settings()
+            .bool("disable-on-y-change", "Disable on Y change", false)
             .describedAs("Turns the module off when you move vertically.");
-    private final BooleanSetting waitForChunks = settings().bool("no-unloaded-chunks", "No unloaded chunks", true)
+    private final BooleanSetting waitForChunks = settings()
+            .bool("no-unloaded-chunks", "No unloaded chunks", true)
             .describedAs("Stops you from walking into unloaded chunks.");
 
     private double lastY = Double.NaN;
@@ -124,18 +132,20 @@ public final class AutoWalk extends MeteorModule {
         }
 
         float yaw = self.yaw();
-        double dirX = switch (direction.get()) {
-            case Forwards -> -Math.sin(Math.toRadians(yaw));
-            case Backwards -> Math.sin(Math.toRadians(yaw));
-            case Left -> -Math.sin(Math.toRadians(yaw - 90));
-            case Right -> -Math.sin(Math.toRadians(yaw + 90));
-        };
-        double dirZ = switch (direction.get()) {
-            case Forwards -> Math.cos(Math.toRadians(yaw));
-            case Backwards -> -Math.cos(Math.toRadians(yaw));
-            case Left -> Math.cos(Math.toRadians(yaw - 90));
-            case Right -> Math.cos(Math.toRadians(yaw + 90));
-        };
+        double dirX =
+                switch (direction.get()) {
+                    case Forwards -> -Math.sin(Math.toRadians(yaw));
+                    case Backwards -> Math.sin(Math.toRadians(yaw));
+                    case Left -> -Math.sin(Math.toRadians(yaw - 90));
+                    case Right -> -Math.sin(Math.toRadians(yaw + 90));
+                };
+        double dirZ =
+                switch (direction.get()) {
+                    case Forwards -> Math.cos(Math.toRadians(yaw));
+                    case Backwards -> -Math.cos(Math.toRadians(yaw));
+                    case Left -> Math.cos(Math.toRadians(yaw - 90));
+                    case Right -> Math.cos(Math.toRadians(yaw + 90));
+                };
 
         if (waitForChunks.get()) {
             int chunkX = (int) Math.floor((self.x() + dirX * 0.6) / 16);

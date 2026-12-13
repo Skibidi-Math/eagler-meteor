@@ -32,14 +32,16 @@ public final class StashFinder extends MeteorModule {
 
     private static final int MAX_STASHES = 256;
     private static final String[] STORAGE_BLOCK_ENTITIES = {
-            "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:shulker_box",
-            "minecraft:ender_chest", "minecraft:hopper", "minecraft:furnace", "minecraft:dispenser",
-            "minecraft:dropper"
+        "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:shulker_box",
+        "minecraft:ender_chest", "minecraft:hopper", "minecraft:furnace", "minecraft:dispenser",
+        "minecraft:dropper"
     };
 
-    private final IntSetting minimumCount = settings().integer("minimum-storage-count", "Minimum storage count", 1, 64, 4)
+    private final IntSetting minimumCount = settings()
+            .integer("minimum-storage-count", "Minimum storage count", 1, 64, 4)
             .describedAs("How many storage blocks in a chunk make a stash.");
-    private final IntSetting scanRadius = settings().integer("scan-radius", "Scan radius", 1, 16, 8)
+    private final IntSetting scanRadius = settings()
+            .integer("scan-radius", "Scan radius", 1, 16, 8)
             .describedAs("Blocks scanned around the player each tick, per axis half-width.");
     private final BooleanSetting notifications = settings().bool("notifications", "Notifications", true);
     private final BooleanSetting renderBoxes = settings().bool("render-boxes", "Render boxes", true);
@@ -68,8 +70,16 @@ public final class StashFinder extends MeteorModule {
             return;
         }
         for (int i = 0; i < size; i++) {
-            RenderUtils.box(canvas, xs[i] - 2, ys[i] - 2, zs[i] - 2, xs[i] + 3, ys[i] + 3, zs[i] + 3,
-                    RenderUtils.withAlpha(0xFFD700, 40), RenderUtils.withAlpha(0xFFD700, 200));
+            RenderUtils.box(
+                    canvas,
+                    xs[i] - 2,
+                    ys[i] - 2,
+                    zs[i] - 2,
+                    xs[i] + 3,
+                    ys[i] + 3,
+                    zs[i] + 3,
+                    RenderUtils.withAlpha(0xFFD700, 40),
+                    RenderUtils.withAlpha(0xFFD700, 200));
         }
     }
 
