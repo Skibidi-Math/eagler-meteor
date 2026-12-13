@@ -3,9 +3,9 @@
 // since the last frame, found from its depth and the last frame's camera. Only this frame is drawn,
 // so there are no ghost copies or trail. Before the hand, so the hand, the HUD and the menus stay
 // sharp. Its settings are the module's in `incari_core::modules`. A support module of the
-// renderer (`gfx::native_render`), since the frame's picture and depth are the renderer's: the
-// game's `frame` hook hands it the strength here, through atomics (the game and the renderer
-// needn't share a thread). No game types: rust/lib.rs tests it.
+// renderer (`horizon_client_render`), since the frame's picture and depth are the renderer's: the
+// game's `render_frame_pre` hook hands it the strength here, through atomics (the game and the
+// renderer needn't share a thread). No game types: rust/lib.rs tests it.
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};

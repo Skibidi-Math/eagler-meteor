@@ -1,6 +1,6 @@
 # Incari's Fast Crystal (features/fastcrystal) for the Rust build (ADR 0068, 0069, 0073). Hooks by
-# name where Horizon has stamped the hook point (native-hooks.json), by function where it's still
-# pending. Its settings are the client's (rust/mods/incari), shown in the module menu.
+# name where Horizon's catalog has the hook point, by function for the fork's own. Its settings are
+# the client's (rust/mods/incari), shown in the module menu.
 [mod]
 id = "incari_fastcrystal"
 version = "0.1.0"
@@ -14,10 +14,8 @@ source = "runtime.rs"
 
 [[injection]]
 id = "attacked"
-# Horizon's object_attacked hook point is still a pending fragment
-# (tools/native-hook-fragments/incari_fast_crystal.json), so this targets its function. Make it
-# `hook = "object_attacked"` and `hook_version = 1` once Horizon stamps it.
-target = "horizon_client::game::native_hooks::Game<'_>::native_object_attacked"
+# object_attacked is the fork's own hook point, not in Horizon's catalog: targeted by function.
+target = "horizon_client::game::native_hooks::object_attacked::Game<'_>::native_object_attacked"
 kind = "HEAD"
 helper = "attacked.rs"
 bindings = [
@@ -27,10 +25,8 @@ bindings = [
 
 [[injection]]
 id = "used"
-# Horizon's block_used hook point is still a pending fragment
-# (tools/native-hook-fragments/incari_fast_crystal.json), so this targets its function. Make it
-# `hook = "block_used"` and `hook_version = 1` once Horizon stamps it.
-target = "horizon_client::game::native_hooks::Game<'_>::native_block_used"
+# block_used is the fork's own hook point, not in Horizon's catalog: targeted by function.
+target = "horizon_client::game::native_hooks::block_used::Game<'_>::native_block_used"
 kind = "HEAD"
 helper = "used.rs"
 bindings = [
@@ -42,7 +38,7 @@ bindings = [
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"

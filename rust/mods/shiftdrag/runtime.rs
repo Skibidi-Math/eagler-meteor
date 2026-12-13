@@ -86,6 +86,44 @@ pub fn drag(
     })
 }
 
+/// Quick-moves a sweep decided but hasn't clicked yet: Horizon's drag hook lends the game only to
+/// read, so the clicks wait for the frame's start (`render_frame_pre`), in the order entered.
+/// Room for a fast sweep's few slots between two frames; more are dropped (fixed, no allocation).
+#[derive(Clone, Copy)]
+struct Pending {
+    slots: [usize; 8],
+    len: usize,
+}
+
+thread_local! {
+    static PENDING: Cell<Pending> = const { Cell::new(Pending { slots: [0; 8], len: 0 }) };
+}
+
+/// Queues `slot`'s quick-move for [`take_pending`].
+pub fn defer(slot: usize) {
+    PENDING.with(|p| {
+        let mut pending = p.get();
+        if pending.len < pending.slots.len() {
+            pending.slots[pending.len] = slot;
+            pending.len += 1;
+        }
+        p.set(pending);
+    });
+}
+
+/// The queued quick-moves, in order, emptying the queue.
+pub fn take_pending(mut each: impl FnMut(usize)) {
+    let pending = PENDING.with(|p| {
+        p.replace(Pending {
+            slots: [0; 8],
+            len: 0,
+        })
+    });
+    for &slot in &pending.slots[..pending.len] {
+        each(slot);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -125,7 +163,10 @@ mod tests {
     fn asks_about_the_item_only_for_a_newly_entered_slot() {
         let mut s = Sweep::default();
         press_on(&mut s, true, false, Some(0));
-        assert_eq!(s.drag(true, false, Some(0), |_| panic!("not entered")), None);
+        assert_eq!(
+            s.drag(true, false, Some(0), |_| panic!("not entered")),
+            None
+        );
         assert_eq!(s.drag(true, false, Some(1), |slot| slot == 1), Some(1));
     }
 
@@ -175,5 +216,15 @@ mod tests {
         assert_eq!(drag(true, false, Some(1), |_| true), (None, true));
         press(true, false, false, Some(0));
         assert_eq!(drag(true, false, Some(2), |_| true), (None, false));
+    }
+
+    #[test]
+    fn deferred_moves_come_back_in_order_once() {
+        defer(3);
+        defer(7);
+        let mut seen = Vec::new();
+        take_pending(|slot| seen.push(slot));
+        assert_eq!(seen, [3, 7]);
+        take_pending(|_| panic!("taken twice"));
     }
 }

@@ -1,7 +1,7 @@
 // The map where the player placed it (MapElement.draw): the frame, Horizon's terrain, the arrow,
 // the compass letters and the coordinates' tag.
 fn incari_minimap_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

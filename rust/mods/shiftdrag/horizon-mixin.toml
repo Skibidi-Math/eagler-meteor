@@ -1,5 +1,5 @@
 # Incari's Shift Drag (features/shiftdrag) for the Rust build (ADR 0068, 0069). Hooks by name
-# (native-hooks.json). Its toggle is the client's (rust/mods/incari), shown in the module menu.
+# (Horizon's hook catalog). Its toggle is the client's (rust/mods/incari), shown in the module menu.
 [mod]
 id = "incari_shiftdrag"
 version = "0.1.0"
@@ -19,21 +19,31 @@ kind = "HEAD"
 helper = "press.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "screen", ty = "&mod_api::ScreenView<'_>", value = "screen" },
   { name = "button", ty = "i32", value = "button" },
   { name = "modifiers", ty = "u32", value = "modifiers" },
 ]
 
 [[injection]]
 id = "drag"
-# v2 lends the game mutably, so the slot entered can be clicked where the drag happens.
-hook = "screen_mouse_dragged_pre_v2"
+# The hook lends the game only to read: the slot entered is clicked at the frame's start (`frame`).
+hook = "screen_mouse_dragged_pre"
 hook_version = 1
 kind = "HEAD"
 helper = "drag.rs"
 bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "screen", ty = "&str", value = "screen" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "screen", ty = "&mod_api::ScreenView<'_>", value = "screen" },
   { name = "button", ty = "i32", value = "button" },
   { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "frame"
+hook = "render_frame_pre"
+hook_version = 2
+kind = "HEAD"
+helper = "frame.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
 ]

@@ -1,6 +1,15 @@
 // Incari Client's game side (ADR 0069): the client (`incari_core`) kept for the window's thread,
 // what it asks of the game through Horizon's `native_*` helpers, and its draw lists replayed into
 // the HUD batch. Not tested alone: `./incari build --only rust` compiles it.
+/// The bytes of file `$file` of this bundle's `data/` folder, compiled in: horizon-mixins stages
+/// the folder as `native-data/incari_client/` at the workspace's root, two folders above the game's
+/// crate (Horizon's own `native_data!` was removed).
+macro_rules! data {
+    ($file:literal) => {
+        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../native-data/incari_client/", $file))
+    };
+}
+
 use horizon_client::hud::{HudAtlas, HudBatch, MOD_CANVAS_SPRITE, rgba};
 use horizon_client::text::Text;
 use incari_core::client::Client;
@@ -33,7 +42,7 @@ mod online_link {
         if !cfg!(all(target_arch = "wasm32", target_feature = "atomics")) {
             return String::new();
         }
-        let text = std::str::from_utf8(horizon_client::native_data!("incari_client", "incari.properties"));
+        let text = std::str::from_utf8(data!("incari.properties"));
         incari_core::release::property(text.unwrap_or(""), "incari.online.url")
             .unwrap_or_default()
             .to_owned()
@@ -211,7 +220,7 @@ thread_local! {
 fn build() -> incari_core::release::BuildInfo {
     BUILD.with(|b| {
         b.get_or_init(|| {
-            let text = std::str::from_utf8(horizon_client::native_data!("incari_client", "incari.properties"));
+            let text = std::str::from_utf8(data!("incari.properties"));
             incari_core::release::BuildInfo::from_properties(text.unwrap_or(""), !cfg!(debug_assertions))
         })
         .clone()
@@ -531,9 +540,9 @@ fn with<R>(game: &super::Game<'_>, f: impl FnOnce(&mut Client, &mut Shell<'_, '_
         let mut slot = cell.try_borrow_mut().ok()?;
         if slot.is_none() {
             let assets = incari_core::paint::Assets::load(
-                horizon_client::native_data!("incari_client", "icon_256.png"),
-                horizon_client::native_data!("incari_client", "title_backdrop.png"),
-                horizon_client::native_data!("incari_client", "michroma.ttf"),
+                data!("icon_256.png"),
+                data!("title_backdrop.png"),
+                data!("michroma.ttf"),
             );
             install_lang();
             let mut client = Client::new(assets);
@@ -562,9 +571,9 @@ fn run(game: &mut super::Game<'_>, requests: Vec<Request>) {
                 game.native_connect(&address);
             }
             Request::Hold(true) => {
-                game.native_mod_screen_open("incari_client");
+                game.mod_screen_open("incari_client");
             }
-            Request::Hold(false) => game.native_mod_screen_close("incari_client"),
+            Request::Hold(false) => game.mod_screen_close("incari_client"),
             Request::Copy(text) => game.native_set_clipboard(&text),
         }
     }
@@ -972,4 +981,21 @@ fn replay(list: &DrawList, atlas: &HudAtlas, batch: &mut HudBatch, game: Option<
             }
         }
     }
+}
+
+/// Vanilla's name for the GLFW mouse button `button` (`key.mouse.left`, `key.mouse.4`), as a
+/// module's key setting names it: the mods' `mouse_button_post` hooks hand it to the same key
+/// handling as the keyboard's `input_key` (Horizon tells them apart).
+pub(super) fn mouse_name(button: i32) -> Option<&'static str> {
+    const NAMES: [&str; 8] = [
+        "key.mouse.left",
+        "key.mouse.right",
+        "key.mouse.middle",
+        "key.mouse.4",
+        "key.mouse.5",
+        "key.mouse.6",
+        "key.mouse.7",
+        "key.mouse.8",
+    ];
+    usize::try_from(button).ok().and_then(|b| NAMES.get(b).copied())
 }

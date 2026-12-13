@@ -1,7 +1,7 @@
 // The shield and the totems on the glass, each where the player placed it (the Java module's
 // Shield and Totems).
 fn incari_shieldtotem_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
@@ -9,7 +9,6 @@ fn incari_shieldtotem_hud(
     use incari_core::hud::LINE;
     use incari_core::theme::Tone;
     let _ = corners;
-    let game = &*game;
     let tone = |t: m::Tone| match t {
         m::Tone::Text => Tone::Text,
         m::Tone::Positive => Tone::Positive,

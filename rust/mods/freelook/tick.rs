@@ -8,7 +8,7 @@ fn incari_freelook_tick(game: &mut crate::game::Game<'_>) {
         (s.choice("mode"), m::camera_type(s.choice("view")))
     });
     let (playing, player, now) = (
-        game.native_playing(),
+        game.playing(),
         game.native_player().is_some(),
         game.native_camera_type(),
     );

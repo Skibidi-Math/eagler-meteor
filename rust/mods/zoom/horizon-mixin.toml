@@ -1,5 +1,5 @@
 # Incari's Zoom (features/zoom) for the Rust build (ADR 0068, 0069). Hooks by name only
-# (native-hooks.json), so it builds on any Horizon with these hook points. Its settings are the
+# (Horizon's hook catalog), so it builds on any Horizon with these hook points. Its settings are the
 # client's (rust/mods/incari): the module menu shows them.
 [mod]
 id = "incari_zoom"
@@ -12,15 +12,33 @@ file = "crates/horizon-client/src/game.rs"
 name = "incari_zoom"
 source = "runtime.rs"
 
+[[module]]
+id = "keys"
+file = "crates/horizon-client/src/game.rs"
+name = "incari_zoom_keys"
+source = "keys.rs"
+
 [[injection]]
 id = "key"
-hook = "key"
-hook_version = 1
+hook = "input_key"
+hook_version = 2
 kind = "HEAD"
 helper = "key.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
   { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[injection]]
+id = "mouse"
+hook = "mouse_button_post"
+hook_version = 1
+kind = "HEAD"
+helper = "mouse.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
   { name = "pressed", ty = "bool", value = "pressed" },
 ]
 
@@ -32,5 +50,5 @@ kind = "HEAD"
 helper = "zoom.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "zoom", ty = "&mut Option<crate::game::native_hooks::NativeZoom>", value = "&mut *zoom" },
+  { name = "zoom", ty = "&mut Option<mod_api::Zoom>", value = "&mut *zoom" },
 ]

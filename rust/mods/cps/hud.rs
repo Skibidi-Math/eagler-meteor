@@ -1,12 +1,13 @@
 // The count on the glass, where the player placed it.
 fn incari_cps_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
     use crate::game::{incari_client as c, incari_cps as m};
     let _ = corners;
-    let (left, right) = game.native_clicks();
+    // As `frame.rs` read them this frame (reading them needs the game mutably).
+    let (left, right) = m::clicks();
     c::element(game, batch, m::ID, "cps", |canvas| {
         let buttons = canvas.module.choice("buttons");
         m::with_text(buttons, left, right, |text| {

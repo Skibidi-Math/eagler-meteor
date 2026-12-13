@@ -1,6 +1,6 @@
 // The position rows on the glass, where the player placed them (the Java module's Position).
 fn incari_coordinates_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
