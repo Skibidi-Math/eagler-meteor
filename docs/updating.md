@@ -13,7 +13,7 @@ Read the new version's JSON from Mojang's manifest, without changing anything:
 | `libraries` | New libraries need a `tools/survey/rules.txt` rule; LWJGL, Guava and Gson pins must move (step 4) |
 | Netty's version | The browser build links its own Netty (`gradle/libs.versions.toml`). Run the `EventLoopProbe` after any bump |
 | ViaVersion and ViaBackwards | A release that knows the new protocol has to exist before servers on it can be joined |
-| Horizon (`incari.properties`) | The Rust build uses the same `minecraft.version`. Its pinned commit must support the new release |
+| Horizon (`incari.properties`) | The Rust build uses `minecraft.version`, or `horizon.minecraft.*` while Horizon is behind. Drop those once its pinned commit supports the new release |
 
 ## 2. Pin the new version
 
