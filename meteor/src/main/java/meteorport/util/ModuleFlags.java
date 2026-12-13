@@ -11,6 +11,5 @@ public final class ModuleFlags {
     /** AutoGap is mid-eat; AutoEat yields to it, as Meteor's {@code AutoGap.isEating()} does. */
     public static final AtomicBoolean AUTO_GAP_EATING = new AtomicBoolean(false);
 
-    private ModuleFlags() {
-    }
+    private ModuleFlags() {}
 }
