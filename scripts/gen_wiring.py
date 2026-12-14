@@ -8,7 +8,7 @@ scripts/meteor_modules.py, then for each module:
   - writes features/<id>/README.md (if missing)
 and appends registrations to:
   - settings.gradle.kts            (include(":features:<id>"))
-  - gradle/module-boundaries.txt   (":features:<id> :meteor")
+  - gradle/module-boundaries.txt   (":features:<id> :meteor :framework")
   - client/build.gradle.kts        (implementation(project(":features:<id>")))
   - client/src/main/java/incari/client/modules/Features.java  (regenerated wholesale)
 
@@ -372,11 +372,11 @@ def main():
         boundaries_path = os.path.join(ROOT, "gradle", "module-boundaries.txt")
         with open(boundaries_path) as f:
             boundaries = f.read()
-        boundary_line = f":features:{mod_id} :meteor"
+        boundary_line = f":features:{mod_id} :meteor :framework"
         if boundary_line not in boundaries:
             if not boundaries.endswith("\n"):
                 boundaries += "\n"
-            boundaries += f"\n// Meteor port modules (docs/meteor/).\n:features:{mod_id} :meteor\n"
+            boundaries += f"\n// Meteor port modules (docs/meteor/).\n:features:{mod_id} :meteor :framework\n"
             with open(boundaries_path, "w") as f:
                 f.write(boundaries)
 
