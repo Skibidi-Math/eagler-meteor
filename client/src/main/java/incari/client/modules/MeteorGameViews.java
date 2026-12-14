@@ -662,7 +662,7 @@ public final class MeteorGameViews {
 
         @Override
         public boolean isLoaded(int x, int z) {
-            return level().hasChunkAt(new BlockPos(x, 0, z));
+            return level().hasChunk(x >> 4, z >> 4);
         }
 
         @Override
@@ -762,6 +762,9 @@ public final class MeteorGameViews {
         }
 
         @Override
+        @SuppressWarnings("deprecation") // The game deprecated isSolid without a replacement for
+        // the view's contract - it fully blocks movement - and the collision-shape check needs a
+        // position the view doesn't carry.
         public boolean isSolid() {
             return state != null && state.isSolid();
         }
