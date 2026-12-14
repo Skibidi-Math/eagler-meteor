@@ -1088,10 +1088,10 @@ public final class MeteorGameViews {
     /** A block the ray met. */
     private static final class BlockHit implements HitView {
 
-        private final BlockHitResult hit = new BlockHitResult(Vec3.ZERO, Direction.UP, BlockPos.ZERO, false);
+        private BlockHitResult hit = new BlockHitResult(Vec3.ZERO, Direction.UP, BlockPos.ZERO, false);
 
         void fill(BlockHitResult result) {
-            hit.replaceWith(result);
+            hit = result;
         }
 
         @Override
