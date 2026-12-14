@@ -614,7 +614,7 @@ public final class MeteorGameViews {
 
         @Override
         public void closeScreen() {
-            Minecraft.getInstance().player.closeContainer();
+            player().closeContainer();
         }
 
         @Override
@@ -688,7 +688,7 @@ public final class MeteorGameViews {
             Vec3 from = new Vec3(x, y, z);
             Vec3 to = from.add(new Vec3(dirX, dirY, dirZ).normalize().scale(maxDistance));
             ClipContext context = new ClipContext(
-                    from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, Minecraft.getInstance().player);
+                    from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player());
             BlockHitResult blockHit = level.clip(context);
             double blockDist = blockHit.getType() == HitResult.Type.MISS
                     ? Double.MAX_VALUE
@@ -726,6 +726,14 @@ public final class MeteorGameViews {
             }
             BLOCK_HIT.fill(blockHit);
             return BLOCK_HIT;
+        }
+
+        private LocalPlayer player() {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null) {
+                throw new IllegalStateException("no player");
+            }
+            return player;
         }
 
         private ClientLevel level() {
@@ -773,12 +781,16 @@ public final class MeteorGameViews {
 
         @Override
         public boolean isFullCube() {
-            return state != null && state.isCollisionShapeFullBlock(Minecraft.getInstance().level, BlockPos.ZERO);
+            ClientLevel level = Minecraft.getInstance().level;
+            // No world loaded: the view has nothing to read through, so not a full cube.
+            return state != null && level != null && state.isCollisionShapeFullBlock(level, BlockPos.ZERO);
         }
 
         @Override
         public float hardness() {
-            return state == null ? 0.0f : state.getDestroySpeed(null, BlockPos.ZERO);
+            ClientLevel level = Minecraft.getInstance().level;
+            // No world loaded: the view has nothing to read through, so no hardness.
+            return state == null || level == null ? 0.0f : state.getDestroySpeed(level, BlockPos.ZERO);
         }
 
         @Override
