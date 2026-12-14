@@ -762,8 +762,3 @@ tasks.test {
     maxHeapSize = "3g"
     doFirst { runDir.mkdirs() }
 }
-
-// DIAGNOSTIC, temporary: skip strictCompile and this module's tests to bisect the remaining
-// "Build and check" failure. Reverted once the failure is named and fixed.
-tasks.named("strictCompile") { onlyIf { false } }
-tasks.named("test") { onlyIf { false } }

@@ -1,5 +1,6 @@
 package incari.client.modules;
 
+import incari.framework.ModuleSystem;
 import incari.framework.event.Events;
 import incari.framework.event.PacketEvent;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -140,7 +142,7 @@ public final class MeteorGameViews {
      */
     public static void sendPacket(PacketEvent packet) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !(packet.raw() instanceof net.minecraft.network.Packet<?> made)) {
+        if (player == null || !(packet.raw() instanceof Packet<?> made)) {
             return;
         }
         player.connection.send(made);
@@ -600,7 +602,7 @@ public final class MeteorGameViews {
 
         @Override
         public String openScreen() {
-            var screen = Minecraft.getInstance().screen;
+            var screen = Minecraft.getInstance().gui.screen();
             if (screen == null) {
                 return "";
             }
