@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -128,7 +130,7 @@ public final class MeteorGameViews {
     public static void disconnect(String reason) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection != null) {
-            connection.disconnect(Component.literal(reason));
+            connection.getConnection().disconnect(Component.literal(reason));
         }
     }
 
@@ -216,13 +218,13 @@ public final class MeteorGameViews {
         ModuleSystem system = IncariModules.current();
         if (!(packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket motion)
                 || player == null
-                || motion.getId() != player.getId()
+                || motion.id() != player.getId()
                 || system == null
                 || system.events().count(Events.KNOCKBACK) == 0) {
             return false;
         }
-        KnockbackCarrier carrier = KnockbackCarrier.INSTANCE.reset(
-                player, motion.getXa() / 8000.0, motion.getYa() / 8000.0, motion.getZa() / 8000.0);
+        KnockbackCarrier carrier =
+                KnockbackCarrier.INSTANCE.reset(player, motion.movement().x, motion.movement().y, motion.movement().z);
         if (system.events().fireKnockback(carrier.knockback)) {
             return true;
         }
@@ -395,12 +397,12 @@ public final class MeteorGameViews {
 
         @Override
         public int food() {
-            return player().getFoodLevel();
+            return player().getFoodData().getFoodLevel();
         }
 
         @Override
         public float saturation() {
-            return player().getSaturationLevel();
+            return player().getFoodData().getSaturationLevel();
         }
 
         @Override
@@ -445,7 +447,7 @@ public final class MeteorGameViews {
 
         @Override
         public float fallDistance() {
-            return player().fallDistance;
+            return (float) player().fallDistance;
         }
 
         @Override
@@ -476,12 +478,12 @@ public final class MeteorGameViews {
 
         @Override
         public int selectedSlot() {
-            return player().getInventory().selected;
+            return player().getInventory().getSelectedSlot();
         }
 
         @Override
         public void setSelectedSlot(int index) {
-            player().getInventory().selected = index;
+            player().getInventory().setSelectedSlot(index);
         }
 
         @Override
@@ -507,7 +509,7 @@ public final class MeteorGameViews {
                 return;
             }
             int count = all ? stack.getCount() : 1;
-            player().drop(stack.split(count), false);
+            player().drop(stack.split(count), false, Prediction.PREDICTED);
             if (stack.isEmpty()) {
                 inventory.setItem(index, ItemStack.EMPTY);
             }
@@ -520,7 +522,10 @@ public final class MeteorGameViews {
 
         @Override
         public void swingHand(boolean offhand) {
-            player().swing(offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+            player().swing(
+                            offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
+                            SwingAnimation.DEFAULT,
+                            false);
         }
 
         @Override
@@ -534,7 +539,7 @@ public final class MeteorGameViews {
                 return false;
             }
             mode.attack(player, target);
-            player.swing(InteractionHand.MAIN_HAND);
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             return true;
         }
 
@@ -574,7 +579,7 @@ public final class MeteorGameViews {
             InteractionResult result =
                     mode.useItemOn(player(), InteractionHand.MAIN_HAND, new BlockHitResult(hit, direction, pos, false));
             if (result.consumesAction()) {
-                player().swing(InteractionHand.MAIN_HAND);
+                player().swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
                 return true;
             }
             return mode.useItem(player(), InteractionHand.MAIN_HAND).consumesAction();
@@ -641,7 +646,7 @@ public final class MeteorGameViews {
 
         @Override
         public long timeOfDay() {
-            return level().getDayTime();
+            return level().getDefaultClockTime();
         }
 
         @Override
@@ -652,7 +657,7 @@ public final class MeteorGameViews {
 
         @Override
         public int buildHeight() {
-            return level().getMaxBuildHeight();
+            return level().getMaxY();
         }
 
         @Override
@@ -663,7 +668,7 @@ public final class MeteorGameViews {
         @Override
         public BlockStateView block(int x, int y, int z) {
             ClientLevel level = level();
-            if (y < level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
+            if (y < level.getMinY() || y >= level.getMaxY()) {
                 return AIR;
             }
             return new BlockState(level.getBlockState(new BlockPos(x, y, z)));
@@ -733,9 +738,9 @@ public final class MeteorGameViews {
     /** One block's state, read through at call time. */
     private static final class BlockState implements BlockStateView {
 
-        private final @Nullable net.minecraft.world.level.block.state.BlockState state;
+        private final net.minecraft.world.level.block.state.@Nullable BlockState state;
 
-        BlockState(@Nullable net.minecraft.world.level.block.state.BlockState state) {
+        BlockState(net.minecraft.world.level.block.state.@Nullable BlockState state) {
             this.state = state;
         }
 
