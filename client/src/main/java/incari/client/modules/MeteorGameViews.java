@@ -687,8 +687,8 @@ public final class MeteorGameViews {
             ClientLevel level = level();
             Vec3 from = new Vec3(x, y, z);
             Vec3 to = from.add(new Vec3(dirX, dirY, dirZ).normalize().scale(maxDistance));
-            ClipContext context = new ClipContext(
-                    from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player());
+            ClipContext context =
+                    new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player());
             BlockHitResult blockHit = level.clip(context);
             double blockDist = blockHit.getType() == HitResult.Type.MISS
                     ? Double.MAX_VALUE
