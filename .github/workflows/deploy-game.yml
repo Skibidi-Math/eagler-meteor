@@ -59,6 +59,10 @@ jobs:
           free -h
           swapon --show
           df -h / /mnt 2>/dev/null | head -5
+      # glslangValidator: the shader assembly refuses to run without it (--require-glslang),
+      # the same package CI installs for its :app-web:shaders gate.
+      - name: Install glslang
+        run: sudo apt-get install -y --no-install-recommends glslang-tools
       # Decompiles the pinned Mojang jar into work/ on the runner; never cached or uploaded.
       - name: Fresh clone to patched tree
         run: ./incari setup
