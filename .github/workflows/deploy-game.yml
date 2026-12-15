@@ -66,8 +66,14 @@ jobs:
         with:
           path: dist/web
       # Best effort: without the secret this step is skipped and Pages is the game's home.
+      # (secrets isn't available in a step's if, so a gate step checks it first.)
+      - name: Is CLOUDFLARE_API_TOKEN set?
+        id: cf
+        env:
+          HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: echo "cf=$HAS_CF_TOKEN" >> "$GITHUB_OUTPUT"
       - name: Publish to Cloudflare's production Worker
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        if: steps.cf.outputs.cf == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
