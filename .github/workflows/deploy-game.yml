@@ -44,11 +44,15 @@ jobs:
       # The compile's peak doesn't fit the runner's 16 GB of RAM; the swapfile backs the rest.
       - name: Add swap for the 20 GB TeaVM heap
         run: |
-          sudo fallocate -l 16G /swapfile
+          # The 2026 runner image ships an active /swapfile; replace it with a 16 GB one.
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          sudo fallocate -l 16G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=16384 status=none
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
           sudo swapon /swapfile
           free -h
+          swapon --show
       # Decompiles the pinned Mojang jar into work/ on the runner; never cached or uploaded.
       - name: Fresh clone to patched tree
         run: ./incari setup
