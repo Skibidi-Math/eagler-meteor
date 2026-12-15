@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>eagler-meteor preview host</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        font: 16px/1.6 system-ui, sans-serif;
+        background: #0f1115;
+        color: #e6e6e6;
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0 0 0.5rem;
+      }
+      code {
+        background: #1c202a;
+        padding: 0.1rem 0.4rem;
+        border-radius: 0.3rem;
+      }
+      a {
+        color: #7ab8ff;
+      }
+      .card {
+        background: #161a22;
+        border: 1px solid #2a3040;
+        border-radius: 0.6rem;
+        padding: 1.25rem 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>eagler-meteor preview host</h1>
+    <div class="card">
+      <p>
+        This Cloudflare Worker hosts per-branch preview URLs for the
+        <a href="https://github.com/Skibidi-Math/eagler-meteor">eagler-meteor</a> repository
+        (Meteor pen-testing client with the added security of the browser sandbox).
+      </p>
+      <p>
+        The game's browser build is compiled by TeaVM from Java (~20 GB of memory, ~30 minutes),
+        which no hosted CI machine offers, so it is built and deployed by hand from a capable
+        machine:
+      </p>
+      <p>
+        <code>./gradlew :app-web:webFolder -Pteavm.release -Pweb.builds=compatible -Pweb.noSounds</code>
+        <br />
+        <code>npx wrangler deploy -c wrangler.game.jsonc</code>
+      </p>
+      <p>
+        A built folder holds Minecraft's code and files: it is kept behind a login
+        (docs/self-hosting.md) and never linked publicly. This page itself carries nothing from
+        the game.
+      </p>
+    </div>
+  </body>
+</html>
