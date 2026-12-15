@@ -41,25 +41,34 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      # The compile's peak doesn't fit the runner's 16 GB of RAM; the swapfile backs the rest.
-      - name: Add swap for the 20 GB TeaVM heap
+      # The compile's peak doesn't fit the runner's 16 GB of RAM; a swapfile on the scratch
+      # disk (/mnt, tens of GB free) backs the rest. The image's own swapfile stays put.
+      # TeaVM's intermediates are big, so reclaim the preinstalled toolchains first: a prior
+      # run died mid-compile with no logs at all, which is what a runner that filled its
+      # disk looks like from the outside.
+      - name: Reclaim disk and add swap for the 20 GB TeaVM heap
         run: |
-          # The 2026 runner image ships an active /swapfile; replace it with a 16 GB one.
-          sudo swapoff -a || true
-          sudo rm -f /swapfile
-          sudo fallocate -l 16G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=16384 status=none
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/share/swift /usr/local/share/boost
+          SWAPDEV=/mnt/swapfile
+          if ! [ -d /mnt ] || ! touch /mnt/.swap-probe 2>/dev/null; then SWAPDEV=/swapfile; fi
+          rm -f /mnt/.swap-probe
+          sudo fallocate -l 16G "$SWAPDEV" || sudo dd if=/dev/zero of="$SWAPDEV" bs=1M count=16384 status=none
+          sudo chmod 600 "$SWAPDEV"
+          sudo mkswap "$SWAPDEV"
+          sudo swapon "$SWAPDEV"
           free -h
           swapon --show
+          df -h / /mnt 2>/dev/null | head -5
       # Decompiles the pinned Mojang jar into work/ on the runner; never cached or uploaded.
       - name: Fresh clone to patched tree
         run: ./incari setup
       # One folder any static web server can serve (docs/self-hosting.md): the Compatible
       # build with sounds, into dist/web.
       - name: Build the game folder
-        run: ./incari build --only compatible
+        run: |
+          df -h /
+          ./incari build --only compatible
+          df -h /
       - name: The folder is complete
         run: |
           du -sh dist/web
