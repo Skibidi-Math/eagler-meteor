@@ -92,14 +92,14 @@ public final class PlayerRadar extends MeteorModule {
 
         private List<String> shownNames(HudCanvas canvas) {
             if (canvas.editing() && names.isEmpty()) {
-                return List.of("Steve", "Alex");
+                return new ArrayList<>(List.of("Steve", "Alex"));
             }
             return names;
         }
 
         private List<String> shownExtras(HudCanvas canvas) {
             if (canvas.editing() && extras.isEmpty()) {
-                return List.of(" 32m", " 8m");
+                return new ArrayList<>(List.of(" 32m", " 8m"));
             }
             return extras;
         }

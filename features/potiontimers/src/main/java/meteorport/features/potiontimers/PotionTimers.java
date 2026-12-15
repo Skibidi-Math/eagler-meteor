@@ -86,14 +86,14 @@ public final class PotionTimers extends MeteorModule {
 
         private List<String> shownNames(HudCanvas canvas) {
             if (canvas.editing() && names.isEmpty()) {
-                return List.of("Speed II", "Fire Resistance");
+                return new ArrayList<>(List.of("Speed II", "Fire Resistance"));
             }
             return names;
         }
 
         private List<String> shownTimers(HudCanvas canvas) {
             if (canvas.editing() && timers.isEmpty()) {
-                return List.of("1:30", "8:00");
+                return new ArrayList<>(List.of("1:30", "8:00"));
             }
             return timers;
         }

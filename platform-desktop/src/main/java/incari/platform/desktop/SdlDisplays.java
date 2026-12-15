@@ -32,7 +32,7 @@ final class SdlDisplays implements PlatformDisplays {
         IntBuffer ids = SDLVideo.SDL_GetDisplays();
         if (ids == null) {
             log.warn("Couldn't list displays: " + SdlWindow.sdlError());
-            return List.of();
+            return new ArrayList<>();
         }
         List<DisplayInfo> displays = new ArrayList<>();
         try {
@@ -83,7 +83,7 @@ final class SdlDisplays implements PlatformDisplays {
         PointerBuffer modes = SDLVideo.SDL_GetFullscreenDisplayModes(id);
         if (modes == null) {
             log.warn("Couldn't list the video modes of display " + name + ": " + SdlWindow.sdlError());
-            return List.of();
+            return new ArrayList<>();
         }
         try {
             List<DisplayMode> result = new ArrayList<>(modes.limit());
