@@ -95,7 +95,7 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: deploy -c wrangler.game.jsonc
+          command: deploy -c wrangler.game.deploy.jsonc
 
   pages:
     name: Publish to GitHub Pages
