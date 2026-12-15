@@ -156,7 +156,7 @@ final class WorldPlayers {
      */
     List<String> takeLookup(long now) {
         if (place == null || unasked.isEmpty() || now < nextLookup) {
-            return List.of();
+            return new ArrayList<>();
         }
         nextLookup = now + LOOKUP_INTERVAL_MILLIS;
         List<String> batch = new ArrayList<>(Math.min(MAX_LOOKUP, unasked.size()));
