@@ -3,7 +3,7 @@
 # may compile and test, but must never upload artifacts, cut releases or deploy pages.
 #
 # Exception (the repository owner's explicit call, 2026-12): the deploy-* workflows publish
-# the built game to the live links (PR #2). Those files are exempt from this check;
+# the built game to the live links (PR #6). Those files are exempt from this check;
 # everything else stays banned.
 set -euo pipefail
 

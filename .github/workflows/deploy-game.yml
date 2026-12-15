@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: 26
       # The compile's peak doesn't fit the runner's 16 GB of RAM; a swapfile on the scratch
-      # disk (/mnt, tens of GB free) backs the rest. The image's own swapfile stays put.
+      # disk (/mnt, tens of GB free) backs the rest. The image's own swapfiles stay put.
       # TeaVM's intermediates are big, so reclaim the preinstalled toolchains first: a prior
       # run died mid-compile with no logs at all, which is what a runner that filled its
       # disk looks like from the outside.
@@ -82,6 +82,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/web
+          retention-days: 3
       # Best effort: without the secret this step is skipped and Pages is the game's home.
       # (secrets isn't available in a step's if, so a gate step checks it first.)
       - name: Is CLOUDFLARE_API_TOKEN set?
@@ -109,9 +110,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       # Turns Pages on for the repository the first time this runs, then deploys the artifact.
+      # Enabling needs admin rights GITHUB_TOKEN never has, so if Pages isn't on yet this step
+      # is allowed to fail and deploy-pages reports the one thing to do: Settings -> Pages ->
+      # Build and deployment -> Source: GitHub Actions. After that first enable, deploys run.
       - name: Enable Pages if this is the first deploy
         uses: actions/configure-pages@v5
         with:
           enablement: true
+        continue-on-error: true
       - id: deployment
         uses: actions/deploy-pages@v4
