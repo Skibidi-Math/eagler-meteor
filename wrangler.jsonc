@@ -5,17 +5,16 @@
 // No build command, on purpose: the game's browser build is compiled by TeaVM from Java and
 // wants ~20 GB of memory and ~30 minutes (AGENTS.md). Cloudflare's build machines have 8 GB
 // and no JDK at all (their log: "JAVA_HOME is not set and no 'java' command could be found in
-// your PATH"), and GitHub's hosted runners have 16 GB. No hosted CI can compile the game, so
-// the built folder deploys by hand from a capable machine, with wrangler.game.jsonc:
-//
-//   ./gradlew :app-web:webFolder -Pteavm.release -Pweb.builds=compatible -Pweb.noSounds
-//   npx wrangler deploy -c wrangler.game.jsonc
+// your PATH"), and GitHub's hosted runners have 16 GB — so no hosted build machine compiles
+// the game here. The Deploy game workflow (.github/workflows/deploy-game.yml) builds it with a
+// 16 GB swapfile and publishes it to GitHub Pages, and with CLOUDFLARE_API_TOKEN set, to this
+// Worker with wrangler.game.deploy.jsonc. Hand deploys use the same two commands.
 //
 // -Pweb.noSounds drops the ~460 MB asset index (silent game, English only); drop the flag if
 // the plan's file limit allows the sounds. A built folder holds Minecraft's code and files
 // (docs/self-hosting.md): keep that deployment behind Cloudflare Access or another login, and
-// never link it publicly. CONTRIBUTING.md still forbids publishing builds; this landing page
-// is Incari's own code.
+// never link it publicly. CONTRIBUTING.md's publishing rule now exempts deploy-* workflows
+// only; this landing page is Incari's own code.
 {
   "name": "eagler-meteor",
   "compatibility_date": "2026-12-01",

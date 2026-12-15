@@ -1,0 +1,21 @@
+// The real game deploy, used by the Deploy game workflow (.github/workflows/deploy-game.yml):
+// it builds the browser build with `./incari build --only compatible` (with sounds; the runner
+// backs TeaVM's 20 GB heap with a swapfile) into dist/web, uploads that folder to GitHub Pages
+// and, when CLOUDFLARE_API_TOKEN is set, deploys it here with:
+//
+//   npx wrangler deploy -c wrangler.game.deploy.jsonc
+//
+// This is the repository owner's exception to the "never publish" rule — see
+// tools/ci/check-no-publishing.sh. Same Worker as wrangler.jsonc: this replaces the landing
+// page's assets with the game until the next push redeploys the landing page. The built folder
+// holds Minecraft's code and files (docs/self-hosting.md); the built folder is never committed.
+// (wrangler.game.jsonc is the dashboard-facing config that points at the committed ./site.)
+{
+  "name": "eagler-meteor",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": true,
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/web"
+  }
+}

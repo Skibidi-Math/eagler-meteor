@@ -1,13 +1,14 @@
-// Deploying the game's built web folder: the Deploy game workflow (.github/workflows/
-// deploy-game.yml) builds it with `./incari build --only compatible` (with sounds; the
-// runner backs TeaVM's 20 GB heap with a swapfile) and publishes it to GitHub Pages and,
-// when CLOUDFLARE_API_TOKEN is set, here. This is the repository owner's exception to the
-// "never publish" rule — see tools/ci/check-no-publishing.sh. To deploy by hand instead:
+// The dashboard-facing game deploy config: points at the COMMITTED ./site folder so that any
+// Cloudflare Workers Builds deploy — build command cleared, deploy command whatever it is —
+// always finds real assets to upload, and branch previews and production builds both succeed.
+//
+// The actual game deploy is wrangler.game.deploy.jsonc, used by the Deploy game workflow
+// (.github/workflows/deploy-game.yml) and for hand deploys after a build:
 //
 //   ./incari build --only compatible
-//   npx wrangler deploy -c wrangler.game.jsonc
+//   npx wrangler deploy -c wrangler.game.deploy.jsonc
 //
-// Same Worker as wrangler.jsonc: this replaces the landing page's assets with the game until
+// Same Worker as wrangler.jsonc: deploying the game replaces the landing page's assets until
 // the next push redeploys the landing page. The built folder holds Minecraft's code and files
 // (docs/self-hosting.md); the built folder is never committed.
 {
@@ -16,6 +17,6 @@
   "preview_urls": true,
   "workers_dev": true,
   "assets": {
-    "directory": "./dist/web"
+    "directory": "./site"
   }
 }
