@@ -1,26 +1,26 @@
-// Cloudflare Workers Builds: on every push it deploys this Worker with the committed ./site
-// folder, so each branch gets a preview URL (production follows main; PR and dev branches get
-// previews). The page carries nothing from the game.
+// Cloudflare Workers Builds deploys this Worker on every push with no build command at all:
+// everything it needs (the proxy script and the landing page) is committed to the repo, so the
+// build works independently on every branch and pull request and agents always get a preview.
 //
-// No build command, on purpose: the game's browser build is compiled by TeaVM from Java and
-// wants ~20 GB of memory and ~30 minutes (AGENTS.md). Cloudflare's build machines have 8 GB
-// and no JDK at all (their log: "JAVA_HOME is not set and no 'java' command could be found in
-// your PATH"), and GitHub's hosted runners have 16 GB — so no hosted build machine compiles
-// the game here. The Deploy game workflow (.github/workflows/deploy-game.yml) builds it with a
-// 16 GB swapfile and publishes it to GitHub Pages, and with CLOUDFLARE_API_TOKEN set, to this
-// Worker with wrangler.game.deploy.jsonc. Hand deploys use the same two commands.
+// What a visitor gets:
+// - / serves the full game once GitHub Pages has it, proxied from the deployment that
+//   .github/workflows/pages.yml builds on every push to main (TeaVM's release compile wants a
+//   20 GB heap — AGENTS.md — so it runs on GitHub Actions, never on Cloudflare's 8 GB machines).
+// - /about serves the committed landing page from ./site.
 //
-// -Pweb.noSounds drops the ~460 MB asset index (silent game, English only); drop the flag if
-// the plan's file limit allows the sounds. A built folder holds Minecraft's code and files
-// (docs/self-hosting.md): keep that deployment behind Cloudflare Access or another login, and
-// never link it publicly. CONTRIBUTING.md's publishing rule now exempts deploy-* workflows
-// only; this landing page is Incari's own code.
+// The game's release module (~66 MB) is past Workers' 25 MiB per-file asset limit, which is why
+// the Worker proxies instead of hosting the files; the deploy itself stays a zero-build,
+// seconds-long job. The repository's owner has explicitly asked for the game to be playable at
+// this URL, so the built folder is served from Pages rather than kept off the public internet.
 {
   "name": "eagler-meteor",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "preview_urls": true,
   "workers_dev": true,
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": true
   }
 }

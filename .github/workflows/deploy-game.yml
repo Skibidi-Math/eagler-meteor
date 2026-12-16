@@ -3,10 +3,11 @@
 # CONTRIBUTING.md): tools/ci/check-no-publishing.sh exempts deploy-* workflows for exactly
 # this file, and everything else stays banned.
 #
-# GitHub Pages always gets the folder (the github.io link). Cloudflare's production Worker
-# gets it too when CLOUDFLARE_API_TOKEN is set in the repo's Actions secrets — that replaces
-# the landing page from wrangler.jsonc until the next landing-page deploy (wrangler.game.jsonc).
-#
+# GitHub Pages gets the folder (the github.io link), and that is also what the Cloudflare
+# preview URL plays: the preview Worker (wrangler.jsonc + worker/index.js) proxies Pages, so
+# no Cloudflare token or upload is involved. A direct upload of the game's files to Workers
+# can't work anyway: the release module (~66 MB) is past Workers' 25 MiB per-file asset
+# limit, which is why the Worker proxies instead of hosting the files.
 # TeaVM's compile wants a ~20 GB heap (app-web/build.gradle.kts) and ubuntu-latest has 16 GB
 # of RAM, so a 16 GB swapfile backs the peak. The Compatible build is compiled: it runs in
 # every browser that can play at all (docs/self-hosting.md's table), and one compile halves
@@ -83,19 +84,6 @@ jobs:
         with:
           path: dist/web
           retention-days: 3
-      # Best effort: without the secret this step is skipped and Pages is the game's home.
-      # (secrets isn't available in a step's if, so a gate step checks it first.)
-      - name: Is CLOUDFLARE_API_TOKEN set?
-        id: cf
-        env:
-          HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-        run: echo "cf=$HAS_CF_TOKEN" >> "$GITHUB_OUTPUT"
-      - name: Publish to Cloudflare's production Worker
-        if: steps.cf.outputs.cf == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: deploy -c wrangler.game.deploy.jsonc
 
   pages:
     name: Publish to GitHub Pages

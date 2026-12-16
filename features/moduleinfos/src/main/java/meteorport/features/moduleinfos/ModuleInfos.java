@@ -76,14 +76,14 @@ public final class ModuleInfos extends MeteorModule {
 
         private List<String> shownNames(HudCanvas canvas) {
             if (canvas.editing() && names.isEmpty()) {
-                return new ArrayList<>(List.of("Kill Aura", "Timer"));
+                return List.of("Kill Aura", "Timer");
             }
             return names;
         }
 
         private List<String> shownInfos(HudCanvas canvas) {
             if (canvas.editing() && infos.isEmpty()) {
-                return new ArrayList<>(List.of("(on)", "(on)"));
+                return List.of("(on)", "(on)");
             }
             return infos;
         }

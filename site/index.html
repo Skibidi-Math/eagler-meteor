@@ -3,8 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>eagler-meteor preview host</title>
+    <title>eagler-meteor — browser preview</title>
     <style>
       :root {
         color-scheme: dark;
@@ -18,8 +17,11 @@
         padding: 3rem 1.5rem;
       }
       h1 {
-        font-size: 1.4rem;
+        font-size: 1.6rem;
         margin: 0 0 0.5rem;
+      }
+      h1 .accent {
+        color: #7ab8ff;
       }
       code {
         background: #1c202a;
@@ -34,32 +36,60 @@
         border: 1px solid #2a3040;
         border-radius: 0.6rem;
         padding: 1.25rem 1.5rem;
+        margin: 1rem 0;
+      }
+      .play {
+        display: inline-block;
+        font-size: 1.05rem;
+        font-weight: 600;
+        background: #2563eb;
+        border: 0;
+        border-radius: 0.5rem;
+        color: #fff;
+        padding: 0.7rem 1.6rem;
+        text-decoration: none;
+      }
+      .play:hover {
+        background: #1d4ed8;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+      .muted {
+        color: #9aa3b2;
       }
     </style>
   </head>
   <body>
-    <h1>eagler-meteor preview host</h1>
+    <h1>eagler<span class="accent">-meteor</span></h1>
+    <p>
+      The Meteor client, ported to the browser: the full game compiles from Java to WebAssembly
+      by TeaVM and plays in this tab, no install, no download.
+    </p>
     <div class="card">
       <p>
-        This Cloudflare Worker hosts per-branch preview URLs for the
-        <a href="https://github.com/Skibidi-Math/eagler-meteor">eagler-meteor</a> repository
-        (Meteor pen-testing client with the added security of the browser sandbox).
+        <a class="play" href="/">Play the game</a>
       </p>
-      <p>
-        The game's browser build is compiled by TeaVM from Java (~20 GB of memory, ~30 minutes),
-        which no hosted CI machine offers, so it is built and deployed by hand from a capable
-        machine:
+      <p class="muted">
+        The game deploys to GitHub Pages by CI on every push to
+        <code>main</code>, and this Worker serves it straight here. If the button shows this page
+        again, the first build is still running — check its status below.
       </p>
-      <p>
-        <code>./gradlew :app-web:webFolder -Pteavm.release -Pweb.builds=compatible -Pweb.noSounds</code>
-        <br />
-        <code>npx wrangler deploy -c wrangler.game.jsonc</code>
-      </p>
-      <p>
-        A built folder holds Minecraft's code and files: it is kept behind a login
-        (docs/self-hosting.md) and never linked publicly. This page itself carries nothing from
-        the game.
-      </p>
+    </div>
+    <div class="card">
+      <ul>
+        <li>
+          <a href="https://github.com/Skibidi-Math/eagler-meteor">Repository</a> — the whole
+          source, CI logs included.
+        </li>
+        <li>
+          <a href="https://github.com/Skibidi-Math/eagler-meteor/actions/workflows/pages.yml"
+            >Game build workflow</a
+          >
+          — the build and deploy this page fronts.
+        </li>
+        <li><a href="/about">About this preview host</a></li>
+      </ul>
     </div>
   </body>
 </html>

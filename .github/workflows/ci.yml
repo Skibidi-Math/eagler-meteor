@@ -55,6 +55,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Cache Cargo's registry and the mods' target dir: repeat runs of a PR skip the cold
+      # build, which is the difference between minutes and seconds here.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
       # The mods' own logic, without Horizon: the Rust build itself needs the game's files.
       - name: Format, lints and tests
         working-directory: rust
