@@ -12,6 +12,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "build": "echo no build step: the deployed assets in site/ are committed as-is",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint --max-warnings 0 .",
