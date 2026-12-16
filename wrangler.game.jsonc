@@ -1,19 +1,22 @@
-// Manual deployment of the game's built web folder — see wrangler.jsonc for why this isn't
-// automated: TeaVM's compile (~20 GB, ~30 minutes) doesn't fit any hosted build machine.
-// Run on a capable machine after building (the folder holds Minecraft's code and files, so
-// keep the URL behind Cloudflare Access and never link it publicly; docs/self-hosting.md):
+// The dashboard-facing game deploy config: points at the COMMITTED ./site folder so that any
+// Cloudflare Workers Builds deploy — build command cleared, deploy command whatever it is —
+// always finds real assets to upload, and branch previews and production builds both succeed.
 //
-//   ./gradlew :app-web:webFolder -Pteavm.release -Pweb.builds=compatible -Pweb.noSounds
-//   npx wrangler deploy -c wrangler.game.jsonc
+// The actual game deploy is wrangler.game.deploy.jsonc, used by the Deploy game workflow
+// (.github/workflows/deploy-game.yml) and for hand deploys after a build:
 //
-// Same Worker as wrangler.jsonc: this replaces the landing page's assets with the game until
-// the next push redeploys the landing page. The built folder is never committed.
+//   ./incari build --only compatible
+//   npx wrangler deploy -c wrangler.game.deploy.jsonc
+//
+// Same Worker as wrangler.jsonc: deploying the game replaces the landing page's assets until
+// the next push redeploys the landing page. The built folder holds Minecraft's code and files
+// (docs/self-hosting.md); the built folder is never committed.
 {
   "name": "eagler-meteor",
   "compatibility_date": "2026-12-01",
   "preview_urls": true,
   "workers_dev": true,
   "assets": {
-    "directory": "./app-web/build/web"
+    "directory": "./site"
   }
 }

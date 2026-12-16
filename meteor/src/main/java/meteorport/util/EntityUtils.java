@@ -24,7 +24,7 @@ public final class EntityUtils {
     public static List<EntityView> targets(MeteorGame game, double range, Predicate<EntityView> filter) {
         SelfView self = game.self();
         if (self == null) {
-            return List.of();
+            return new ArrayList<>();
         }
         List<EntityView> found = new ArrayList<>();
         for (EntityView entity : game.entities()) {

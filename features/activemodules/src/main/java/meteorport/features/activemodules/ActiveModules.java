@@ -86,7 +86,7 @@ public final class ActiveModules extends MeteorModule {
 
         private List<String> lines(HudCanvas canvas) {
             if (canvas.editing() && names.isEmpty()) {
-                return List.of("Kill Aura", "Flight");
+                return new ArrayList<>(List.of("Kill Aura", "Flight"));
             }
             return names;
         }

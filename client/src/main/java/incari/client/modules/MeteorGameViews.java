@@ -74,7 +74,7 @@ public final class MeteorGameViews {
     public static List<EntityView> entities() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
-            return List.of();
+            return new ArrayList<>();
         }
         ENTITIES.clear();
         for (Entity entity : level.entitiesForRendering()) {
