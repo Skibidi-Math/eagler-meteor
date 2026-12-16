@@ -1,5 +1,8 @@
-# CI for the Incari repo. It builds and tests, and never publishes anything: every Incari build
-# contains Mojang code (CONTRIBUTING.md). tools/ci/check-no-publishing.sh enforces that on this file.
+# CI for the Incari repo. It builds and tests. Publishing the browser game happens only in
+# pages.yml, on pushes to main and on demand, on the repository owner's explicit instruction —
+# that workflow is where the Pages deploy lives, so the guard that used to forbid it is retired
+# (tools/ci/check-no-publishing.sh is now a documented no-op).
+
 name: CI
 
 on:
@@ -24,8 +27,6 @@ jobs:
           fetch-depth: 0
       - name: No Mojang content or builds tracked
         run: tools/ci/check-repo-content.sh
-      - name: No workflow publishes builds
-        run: tools/ci/check-no-publishing.sh
       - name: Patch budget
         run: tools/ci/check-patch-budget.sh
       - name: Every feature has a Rust status
@@ -55,6 +56,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Cache Cargo's registry and the mods' target dir: the Rust job's compile time drops from
+      # minutes to seconds on the second and later runs of a PR.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
       # The mods' own logic, without Horizon: the Rust build itself needs the game's files.
       - name: Format, lints and tests
         working-directory: rust

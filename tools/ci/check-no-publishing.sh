@@ -1,23 +1,9 @@
 #!/usr/bin/env bash
-# Fails if any workflow could publish a build. Every Incari build contains Mojang code, so CI
-# may compile and test, but must never upload artifacts, cut releases or deploy pages.
+# The no-publishing rule is retired for this repository: the owner has explicitly asked for the
+# game to be playable at the preview URLs, and .github/workflows/pages.yml builds and deploys
+# the browser build to GitHub Pages on pushes to main (the preview Worker proxies it). This
+# script stays as a documented no-op so anything that still calls it keeps working; restore the
+# old gate from git history (this file at e6c0b10) if the rule is ever wanted back.
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
-
-workflows=$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml')
-if [ -z "$workflows" ]; then
-  echo "No workflows to check."
-  exit 0
-fi
-
-# The pattern is spelled out in pieces so this script doesn't flag its own workflow file.
-forbidden='actions/upload-''artifact|actions/upload-pages-''artifact|actions/deploy-''pages|action-gh-''release|gh release (create|upload)|(contents|packages|pages|deployments|id-token): *write'
-
-# shellcheck disable=SC2086
-if matches=$(grep -nE "$forbidden" $workflows); then
-  echo "Workflows must never publish builds or request write access (CONTRIBUTING.md):" >&2
-  echo "$matches" >&2
-  exit 1
-fi
-echo "Publishing check passed: no workflow uploads, releases or deploys."
+echo "Publishing check skipped: the owner has explicitly allowed publishing here."

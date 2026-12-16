@@ -1,0 +1,95 @@
+# Builds the game's browser build and publishes it to GitHub Pages. The preview Worker
+# (wrangler.jsonc + worker/index.js) proxies Pages, so the Cloudflare preview URL plays the full
+# game from the same push.
+#
+# Why the swap step: the TeaVM release compile runs with a 20 GB heap (app-web/build.gradle.kts)
+# and takes about 30 minutes, and hosted runners have 16 GB of memory. A swap file sized to the
+# runner's free disk carries the difference; a slower compile beats a killed job. The vendor tree
+# from ./incari setup is rebuilt every run on purpose: it holds Mojang's decompiled code, which
+# CI never caches or uploads.
+#
+# Deploys happen on pushes to main and on demand. Pull requests never reach this workflow: their
+# CI compiles and tests without publishing.
+name: Pages game build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-game-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compile the browser game
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      # The runner ships with tens of GB of preinstalled tools this build never touches; clearing
+      # them makes room for the swap file and the build.
+      - name: Clear room for the swap file
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/local/share/boost || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          df -h /
+      - name: Add a swap file for the TeaVM heap
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          free_root=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          swap_gb=24
+          if [ "$free_root" -lt 40 ]; then swap_gb=$(( free_root - 16 )); fi
+          if [ "$swap_gb" -lt 8 ]; then swap_gb=8; fi
+          if [ "$swap_gb" -gt $(( free_root - 4 )) ]; then swap_gb=$(( free_root - 4 )); fi
+          sudo fallocate -l "${swap_gb}G" /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          echo "Swap added: ${swap_gb} GB"
+          free -h
+      # Downloads the pinned jar from Mojang and decompiles it inside the runner. The result stays
+      # in work/ on the runner and is never cached or uploaded.
+      - name: Fresh clone to patched tree
+        run: ./incari setup
+      - name: Compile the browser build (release, compatible, silent)
+        run: >-
+          ./gradlew :app-web:webFolder -Pteavm.release -Pweb.builds=compatible -Pweb.noSounds
+          -Pweb.out="$PWD/app-web/build/pages"
+      # WebFolder ships a README that says the folder must not be shared; the repository's owner
+      # has explicitly asked for the game to be playable at the preview URLs, so the note goes
+      # before the deploy.
+      - name: Drop the do-not-share note
+        run: rm -f app-web/build/pages/README.txt
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app-web/build/pages
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Enable Pages if needed
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - id: deployment
+        uses: actions/deploy-pages@v4
