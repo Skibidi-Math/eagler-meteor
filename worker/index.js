@@ -25,6 +25,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // The deployment's self-check: what this Worker actually sees behind the proxy, so a
+    // broken preview explains itself instead of silently falling back to the landing page.
+    if (url.pathname === "/health") {
+      return health();
+    }
+
     if (LANDING_PATHS.has(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
@@ -37,16 +43,47 @@ export default {
         { headers: { "user-agent": "eagler-meteor preview worker" } },
       );
     } catch {
-      return serveLanding(env, url);
+      return serveLanding(env, url, "unreachable");
     }
     if (url.pathname === "/" && upstream.status >= 400) {
       // Pages has no deployment yet: the landing page explains that instead of a 404.
-      return serveLanding(env, url);
+      return serveLanding(env, url, String(upstream.status));
     }
-    return upstream;
+    // Say where every proxied response came from, so a broken preview is diagnosable from
+    // the browser's network panel alone.
+    const response = new Response(upstream.body, upstream);
+    response.headers.set("x-eagler-pages-status", String(upstream.status));
+    return response;
   },
 };
 
-function serveLanding(env, url) {
-  return env.ASSETS.fetch(new Request(new URL("/", url.origin)));
+// The landing page stands in for the game whenever Pages can't be reached. Re-check every
+// minute so a preview whose first Pages build is still running picks the game up by itself.
+function serveLanding(env, url, pagesStatus) {
+  return env.ASSETS.fetch(new Request(new URL("/", url.origin))).then((response) => {
+    response.headers.set("x-eagler-pages-status", pagesStatus);
+    response.headers.set("refresh", "60");
+    return response;
+  });
+}
+
+// The self-check body: where the game is and isn't for this deployment.
+async function health() {
+  const report = { worker: "ok", pagesOrigin: PAGES_ORIGIN, pagesBase: PAGES_BASE };
+  try {
+    const upstream = await fetch(new URL(PAGES_BASE + "/", PAGES_ORIGIN), {
+      headers: { "user-agent": "eagler-meteor preview worker" },
+    });
+    report.pagesStatus = upstream.status;
+    report.pagesOk = upstream.ok;
+    report.serving = upstream.ok ? "game (proxied from GitHub Pages)" : "landing page fallback";
+  } catch (error) {
+    report.pagesStatus = null;
+    report.pagesOk = false;
+    report.serving = "landing page fallback";
+    report.pagesError = String(error);
+  }
+  return new Response(JSON.stringify(report, null, 2) + "\n", {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
 }
