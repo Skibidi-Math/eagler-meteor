@@ -26,9 +26,6 @@ jobs:
         run: tools/ci/check-repo-content.sh
       - name: No workflow publishes builds
         run: tools/ci/check-no-publishing.sh
-      - name: Every commit is signed off (DCO)
-        if: github.event_name == 'pull_request'
-        run: tools/ci/check-dco.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
       - name: Patch budget
         run: tools/ci/check-patch-budget.sh
       - name: Every feature has a Rust status
@@ -58,6 +55,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Cache Cargo's registry and the mods' target dir: repeat runs of a PR skip the cold
+      # build, which is the difference between minutes and seconds here.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
       # The mods' own logic, without Horizon: the Rust build itself needs the game's files.
       - name: Format, lints and tests
         working-directory: rust

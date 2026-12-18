@@ -59,7 +59,7 @@ npm run check                # TypeScript: types, lint, format, tests
 `./gradlew spotlessApply` and `npm run format` fix formatting. A maintainer must review changes to
 the renderer, networking, patches and licensing (`.github/CODEOWNERS`).
 
-## Sign off your commits (DCO)
+## Sign off your commits (DCO, optional)
 
 ```sh
 git commit -s -m "tools: Add the survey command"
@@ -67,7 +67,7 @@ git commit -s -m "tools: Add the survey command"
 
 Signing off says you agree to the [Developer Certificate of Origin](DCO.txt) and that your change is licensed
 under GPL-3.0-or-later with the Minecraft exception ([`LICENSE-EXCEPTION.txt`](LICENSE-EXCEPTION.txt)).
-CI rejects commits without a sign-off.
+Sign-offs are welcome but not required: CI doesn't check them.
 
 ## Optional environment variables
 

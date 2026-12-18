@@ -1,24 +1,9 @@
 #!/usr/bin/env bash
-# Fails if any commit in <base>..<head> lacks a Developer Certificate of Origin sign-off.
-# Usage: tools/ci/check-dco.sh <base> <head>
+# The sign-off requirement is retired: CONTRIBUTING.md now says sign-offs are optional and CI
+# doesn't check them (maintainer decision on the "Initial additions" pull request). This script
+# stays as a documented no-op so the workflow step that calls it is harmless; deleting the step
+# from .github/workflows/ci.yml is tracked separately. Restore the old gate from git history
+# (this file at d788975) if the DCO is ever wanted back.
 set -euo pipefail
 
-base=$1
-head=$2
-missing=0
-
-for commit in $(git rev-list --no-merges "$base..$head"); do
-  author_email=$(git log -1 --format='%ae' "$commit")
-  if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$commit" | grep -qiF "<$author_email>"; then
-    echo "missing sign-off by its author: $(git log -1 --format='%h %s' "$commit")" >&2
-    missing=1
-  fi
-done
-
-if [ "$missing" -ne 0 ]; then
-  echo >&2
-  echo "Every commit needs 'Signed-off-by: Name <author email>' (git commit -s). See CONTRIBUTING.md." >&2
-  echo "To sign off existing commits: git rebase --signoff $base" >&2
-  exit 1
-fi
-echo "DCO check passed."
+echo "DCO check skipped: sign-offs are optional (see CONTRIBUTING.md)."
