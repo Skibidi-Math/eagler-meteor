@@ -1,0 +1,26 @@
+// Cloudflare Workers Builds deploys this Worker on every push with no build command at all:
+// everything it needs (the proxy script and the landing page) is committed to the repo, so the
+// build works independently on every branch and pull request and agents always get a preview.
+//
+// What a visitor gets:
+// - / serves the full game once GitHub Pages has it, proxied from the deployment that
+//   .github/workflows/pages.yml builds on every push to main (TeaVM's release compile wants a
+//   20 GB heap — AGENTS.md — so it runs on GitHub Actions, never on Cloudflare's 8 GB machines).
+// - /about serves the committed landing page from ./site.
+//
+// The game's release module (~66 MB) is past Workers' 25 MiB per-file asset limit, which is why
+// the Worker proxies instead of hosting the files; the deploy itself stays a zero-build,
+// seconds-long job. The repository's owner has explicitly asked for the game to be playable at
+// this URL, so the built folder is served from Pages rather than kept off the public internet.
+{
+  "name": "eagler-meteor",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": true,
+  "workers_dev": true,
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

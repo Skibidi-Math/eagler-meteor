@@ -275,4 +275,123 @@ public final class EventBus {
             }
         }
     }
+
+    /**
+     * Fires {@link Events#PACKET_SEND}.
+     *
+     * @return whether a listener cancelled the packet
+     */
+    public boolean firePacketSend(PacketEvent event) {
+        Object[] list = lists[Events.PACKET_SEND.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((PacketListener) list[i + 1]).onPacket(event);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.PACKET_SEND, e);
+            }
+        }
+        return event.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#PACKET_RECEIVE}.
+     *
+     * @return whether a listener cancelled the packet
+     */
+    public boolean firePacketReceive(PacketEvent event) {
+        Object[] list = lists[Events.PACKET_RECEIVE.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((PacketListener) list[i + 1]).onPacket(event);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.PACKET_RECEIVE, e);
+            }
+        }
+        return event.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#MOVE}.
+     *
+     * @return whether a listener cancelled the movement
+     */
+    public boolean fireMove(PlayerMove move) {
+        Object[] list = lists[Events.MOVE.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((MoveListener) list[i + 1]).onMove(move);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.MOVE, e);
+            }
+        }
+        return move.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#KNOCKBACK}.
+     *
+     * @return whether a listener cancelled the knockback
+     */
+    public boolean fireKnockback(Knockback knockback) {
+        Object[] list = lists[Events.KNOCKBACK.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((KnockbackListener) list[i + 1]).onKnockback(knockback);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.KNOCKBACK, e);
+            }
+        }
+        return knockback.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#CHAT_RECEIVE}.
+     *
+     * @return whether a listener cancelled the message
+     */
+    public boolean fireChatReceive(ChatEvent chat) {
+        Object[] list = lists[Events.CHAT_RECEIVE.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((ChatListener) list[i + 1]).onChat(chat);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.CHAT_RECEIVE, e);
+            }
+        }
+        return chat.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#CHAT_SEND}.
+     *
+     * @return whether a listener cancelled the message
+     */
+    public boolean fireChatSend(ChatEvent chat) {
+        Object[] list = lists[Events.CHAT_SEND.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((ChatListener) list[i + 1]).onChat(chat);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.CHAT_SEND, e);
+            }
+        }
+        return chat.isCancelled();
+    }
+
+    /**
+     * Fires {@link Events#BLOCK_BREAK}.
+     *
+     * @return whether a listener cancelled the break
+     */
+    public boolean fireBlockBreak(BlockBreak blockBreak) {
+        Object[] list = lists[Events.BLOCK_BREAK.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((BlockBreakListener) list[i + 1]).onBlockBreak(blockBreak);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.BLOCK_BREAK, e);
+            }
+        }
+        return blockBreak.isCancelled();
+    }
 }

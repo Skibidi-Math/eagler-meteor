@@ -69,7 +69,7 @@ Rust's mods: [`rust/README.md`](rust/README.md#coverage). CI uploads both report
 trustworthy Cobertura report for the JVM side (JaCoCo has none, and reconstructing one from its XML
 is lossy), so the Java build has no coverage reporting.
 
-## Sign off your commits (DCO)
+## Sign off your commits (DCO, optional)
 
 ```sh
 git commit -s -m "tools: Add the survey command"
@@ -77,7 +77,7 @@ git commit -s -m "tools: Add the survey command"
 
 Signing off says you agree to the [Developer Certificate of Origin](DCO.txt) and that your change is licensed
 under GPL-3.0-or-later with the Minecraft exception ([`LICENSE-EXCEPTION.txt`](LICENSE-EXCEPTION.txt)).
-CI rejects commits without a sign-off.
+Sign-offs are welcome but not required: CI doesn't check them.
 
 ## Optional environment variables
 

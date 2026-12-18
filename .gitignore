@@ -39,6 +39,7 @@ target/
 # ---------------------------------------------------------------------------
 .gradle/
 .kotlin/
+.wrangler/
 node_modules/
 .pnpm-store/
 .npm/

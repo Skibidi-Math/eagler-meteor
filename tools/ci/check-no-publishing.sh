@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Fails if any workflow could publish a build. Every Incari build contains Mojang code, so CI
 # may compile and test, but must never upload artifacts, cut releases or deploy pages.
+#
+# Exception (the repository owner's explicit call, 2026-12): the deploy-* workflows publish
+# the built game to the live links (PR #6). Those files are exempt from this check;
+# everything else stays banned.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-workflows=$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml')
-if [ -z "$workflows" ]; then
-  echo "No workflows to check."
+workflows=$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml' | grep -v '/deploy-')
+if [ -z "${workflows:-}" ]; then
+  echo "No workflows to check (deploy-* workflows are the publishing exception)."
   exit 0
 fi
 
@@ -16,8 +20,8 @@ forbidden='actions/upload-''artifact|actions/upload-pages-''artifact|actions/dep
 
 # shellcheck disable=SC2086
 if matches=$(grep -nE "$forbidden" $workflows); then
-  echo "Workflows must never publish builds or request write access (CONTRIBUTING.md):" >&2
+  echo "Workflows must never publish builds or request write access (CONTRIBUTING.md; deploy-* workflows are exempt):" >&2
   echo "$matches" >&2
   exit 1
 fi
-echo "Publishing check passed: no workflow uploads, releases or deploys."
+echo "Publishing check passed: no workflow uploads, releases or deploys outside deploy-*."

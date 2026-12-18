@@ -18,6 +18,20 @@ export INCARI_BUILD_OPTS="${INCARI_BUILD_OPTS:-} -Dincari.cwd=$(pwd)"
 export INCARI_SURVEY_OPTS="${INCARI_SURVEY_OPTS:-} -Dincari.cwd=$(pwd)"
 export INCARI_COPYCHECK_OPTS="${INCARI_COPYCHECK_OPTS:-} -Dincari.cwd=$(pwd)"
 
+# Vineflower's heap, when nothing sets INCARI_DECOMPILE_XMX: three quarters of this machine's
+# memory, between 2g and 8g, so a small CI runner can start the decompiler JVM at all (a fixed
+# -Xmx8g refuses to start on a runner with less memory than that). Without /proc/meminfo (macOS,
+# Windows) the build tool keeps its own 8g default; INCARI_DECOMPILE_XMX always overrides.
+if [ -z "${INCARI_DECOMPILE_XMX:-}" ] && [ -r /proc/meminfo ]; then
+  mem_mb=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
+  if [ -n "$mem_mb" ]; then
+    heap_gb=$(( mem_mb * 3 / 4 / 1024 ))
+    if [ "$heap_gb" -gt 8 ]; then heap_gb=8; fi
+    if [ "$heap_gb" -lt 2 ]; then heap_gb=2; fi
+    export INCARI_DECOMPILE_XMX="-Xmx${heap_gb}g"
+  fi
+fi
+
 # The survey and copycheck are their own programs; the command name isn't an argument to them.
 if [ "$module" != build ]; then
   shift
