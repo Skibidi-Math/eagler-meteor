@@ -40,6 +40,12 @@ jobs:
   typescript:
     name: TypeScript
     runs-on: ubuntu-latest
+    # code-quality: write is for the coverage upload below. No workflow may upload CI artifacts
+    # (CONTRIBUTING.md; tools/ci/check-no-publishing.sh), so the report is generated and uploaded
+    # to the coverage API in this same job instead of being passed to a separate job as an artifact.
+    permissions:
+      contents: read
+      code-quality: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,10 +55,23 @@ jobs:
       - run: npm ci
       - name: Types, lint, format and tests
         run: npm run check
+      - name: Coverage report
+        run: npm run coverage
+      - name: Upload coverage
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-code-coverage@v1
+        with:
+          file: coverage/cobertura-coverage.xml
+          language: TypeScript
+          label: code-coverage-agent
 
   rust:
     name: Rust build's mods
     runs-on: ubuntu-latest
+    # code-quality: write is for the coverage upload below (see the TypeScript job's comment).
+    permissions:
+      contents: read
+      code-quality: write
     steps:
       - uses: actions/checkout@v7
       # Cache Cargo's registry and the mods' target dir: repeat runs of a PR skip the cold
@@ -67,6 +86,19 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo test
+      - name: Coverage report
+        working-directory: rust
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --locked
+          cargo llvm-cov --cobertura --output-path coverage.xml
+      - name: Upload coverage
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-code-coverage@v1
+        with:
+          file: rust/coverage.xml
+          language: Rust
+          label: code-coverage-agent
 
   java:
     name: Java, patches and vendor build

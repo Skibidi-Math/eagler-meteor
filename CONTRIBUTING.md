@@ -59,6 +59,16 @@ npm run check                # TypeScript: types, lint, format, tests
 `./gradlew spotlessApply` and `npm run format` fix formatting. A maintainer must review changes to
 the renderer, networking, patches and licensing (`.github/CODEOWNERS`).
 
+## Code coverage
+
+```sh
+npm run coverage      # TypeScript: coverage/cobertura-coverage.xml
+```
+
+Rust's mods: [`rust/README.md`](rust/README.md#coverage). CI uploads both reports; there's no
+trustworthy Cobertura report for the JVM side (JaCoCo has none, and reconstructing one from its XML
+is lossy), so the Java build has no coverage reporting.
+
 ## Sign off your commits (DCO, optional)
 
 ```sh

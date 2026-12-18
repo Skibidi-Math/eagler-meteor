@@ -128,3 +128,13 @@ cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
 ```
 
 The game itself needs WebGPU: a real GPU, or Chrome with `--enable-unsafe-webgpu`.
+
+### Coverage
+
+```sh
+cargo install cargo-llvm-cov --locked          # once
+rustup component add llvm-tools-preview        # once
+cargo llvm-cov --manifest-path rust/Cargo.toml --cobertura --output-path rust/coverage.xml
+```
+
+`rust/coverage.xml` (git-ignored) is the report most editors' coverage gutters read.

@@ -1,0 +1,4 @@
+{
+  "reporter": ["cobertura"],
+  "reports-dir": "coverage"
+}

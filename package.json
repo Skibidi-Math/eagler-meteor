@@ -18,12 +18,14 @@
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test \"app-web/src/test/ts/**/*.test.ts\" \"platform-web/src/test/ts/**/*.test.ts\""
+    "test": "node --test \"app-web/src/test/ts/**/*.test.ts\" \"platform-web/src/test/ts/**/*.test.ts\"",
+    "coverage": "c8 node --test \"app-web/src/test/ts/**/*.test.ts\" \"platform-web/src/test/ts/**/*.test.ts\""
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
+    "c8": "12.0.0",
     "eslint": "10.17.0",
     "fake-indexeddb": "6.2.9",
     "prettier": "3.10.3",
