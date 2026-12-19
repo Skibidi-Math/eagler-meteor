@@ -1,5 +1,6 @@
 package incari.client.modules;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -13,7 +14,6 @@ import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import incari.features.customsky.SkyLayer;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -29,7 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SkyRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -175,10 +175,10 @@ public final class ModuleSkyLayers {
             color(layer.blend(), alpha);
             GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(POSE, COLOR);
             pass.pushDebugGroup(() -> "Custom sky layer");
-            pass.setPipeline(RenderSystem.getCompiledPipeline(loaded.pipeline));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(loaded.pipeline, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
-            pass.setUniform("Sampler0", loaded.texture.getTextureView(), loaded.texture.getSampler());
+            pass.setUniform("Sampler0", loaded.texture.textureView(), loaded.texture.sampler());
             pass.setVertexBuffer(0, vertices.slice());
             pass.setIndexBuffer(indexBuffer, indices.type());
             pass.drawIndexed(36, 1, 0, 0, 0);
@@ -325,5 +325,5 @@ public final class ModuleSkyLayers {
         builder.addVertex(pose, 100.0F, -100.0F, -100.0F).setUv(u1, v).setColor(-1);
     }
 
-    private record Loaded(SkyLayer layer, Identifier source, AbstractTexture texture, RenderPipeline pipeline) {}
+    private record Loaded(SkyLayer layer, Identifier source, TextureHandle texture, RenderPipeline pipeline) {}
 }

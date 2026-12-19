@@ -28,6 +28,10 @@ final class CanvasWindow implements PlatformWindow, DomEventQueue.Surface {
     private boolean inWorld;
     /** Whether the page's leave guard is on now, so it's set only when it changes. */
     private boolean guarded;
+    /** The cursor the game asked for, shown again when it stops hiding it. */
+    private SystemCursor cursor = SystemCursor.DEFAULT;
+    /** The game hides the cursor while the player steers menus with the keyboard. */
+    private boolean cursorVisible = true;
 
     CanvasWindow(JSObject canvas) {
         this.canvas = canvas;
@@ -220,6 +224,10 @@ final class CanvasWindow implements PlatformWindow, DomEventQueue.Surface {
 
     @Override
     public void setCursor(SystemCursor cursor) {
+        this.cursor = cursor;
+        if (!cursorVisible) {
+            return;
+        }
         Dom.setCursor(
                 canvas,
                 switch (cursor) {
@@ -232,6 +240,19 @@ final class CanvasWindow implements PlatformWindow, DomEventQueue.Surface {
                     case RESIZE_ALL -> "move";
                     case NOT_ALLOWED -> "not-allowed";
                 });
+    }
+
+    @Override
+    public void setCursorVisible(boolean visible) {
+        if (visible == cursorVisible) {
+            return;
+        }
+        cursorVisible = visible;
+        if (visible) {
+            setCursor(cursor);
+        } else {
+            Dom.setCursor(canvas, "none");
+        }
     }
 
     /**

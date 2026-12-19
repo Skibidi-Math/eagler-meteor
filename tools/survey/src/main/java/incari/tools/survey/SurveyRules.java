@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * The survey's policy file ({@code tools/survey/rules.txt}): which libraries are compiled
  * with the game, and how each finding is triaged.
  *
- * <p>Three kinds of lines. Library lines decide the classpath:
+ * <p>Four kinds of lines. Library lines decide the classpath:
  * <pre>
  * library org.lwjgl:  replace  Platform layer: graphics, windowing, input, audio
  * </pre>
@@ -25,6 +25,14 @@ import org.jspecify.annotations.Nullable;
  * generators, the dedicated server) out of the analysis roots (see {@link Roots}):
  * <pre>
  * no-root net.minecraft.data.**  Data generators run at Mojang's build time
+ * </pre>
+ *
+ * <p>Absent lines leave classes of the client jar off the browser build's class path, as
+ * {@code delete} libraries are: each reference to one becomes a missing symbol, filed under
+ * <em>delete</em> with the line's reason before any triage rule is tried, so the web build strips
+ * it. For code the browser never reaches, or whose stripped calls do nothing harmful:
+ * <pre>
+ * absent com.mojang.realmsclient.client.worldupload.**  Realms world upload
  * </pre>
  *
  * <p>Triage lines sort findings. The first rule whose selectors all match wins:
@@ -39,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  * TeaVM problem such as {@code missing-method}). Globs: {@code *} matches within one name
  * segment, {@code **} matches anything.
  */
-public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots, List<TriageRule> triage) {
+public record SurveyRules(
+        List<LibraryRule> libraries, List<NoRootRule> noRoots, List<AbsentRule> absent, List<TriageRule> triage) {
 
     public enum Category {
         STUB("Stub", "A no-op or trivial implementation is enough."),
@@ -71,6 +80,9 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
     }
 
     public record NoRootRule(Pattern classes, String reason) {}
+
+    /** Client classes left off the class path; {@code triage} files every reference to them. */
+    public record AbsentRule(Pattern classes, String reason, TriageRule triage) {}
 
     /** Matches Maven coordinates by prefix, e.g. {@code "org.lwjgl:"} or {@code "io.netty:netty-buffer:"}. */
     public record LibraryRule(String coordinatePrefix, LibraryAction action, String reason) {}
@@ -106,6 +118,7 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
     static SurveyRules parse(List<String> lines, String origin) {
         List<LibraryRule> libraries = new ArrayList<>();
         List<NoRootRule> noRoots = new ArrayList<>();
+        List<AbsentRule> absent = new ArrayList<>();
         List<TriageRule> triage = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             String raw = lines.get(i);
@@ -132,6 +145,16 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
                 noRoots.add(new NoRootRule(glob(words[1]), rest(words, 2)));
                 continue;
             }
+            if (words[0].equals("absent")) {
+                if (words.length < 3) {
+                    throw new CliException(where + ": expected: absent <class glob> <reason>");
+                }
+                Pattern classes = glob(words[1]);
+                String reason = rest(words, 2);
+                absent.add(new AbsentRule(
+                        classes, reason, new TriageRule(Category.DELETE, classes, null, null, null, reason, i + 1)));
+                continue;
+            }
             Category category = parseEnum(Category.class, words[0], where);
             @Nullable Pattern symbol = null;
             @Nullable Pattern caller = null;
@@ -156,7 +179,7 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
             }
             triage.add(new TriageRule(category, symbol, caller, originPattern, kind, rest(words, w), i + 1));
         }
-        return new SurveyRules(List.copyOf(libraries), List.copyOf(noRoots), List.copyOf(triage));
+        return new SurveyRules(List.copyOf(libraries), List.copyOf(noRoots), List.copyOf(absent), List.copyOf(triage));
     }
 
     /** The action for a library; libraries with no rule are an error, so none slips in unreviewed. */
@@ -172,6 +195,9 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
 
     /** Whether a client class becomes an analysis root (see {@link Roots}). */
     public boolean isRooted(String className) {
+        if (isAbsent(className)) {
+            return false;
+        }
         for (NoRootRule rule : noRoots) {
             if (rule.classes().matcher(className).matches()) {
                 return false;
@@ -180,8 +206,26 @@ public record SurveyRules(List<LibraryRule> libraries, List<NoRootRule> noRoots,
         return true;
     }
 
-    /** The first matching rule, or {@code null} when nothing matches (reported as unclassified). */
+    /** Whether an {@code absent} line leaves the class off the class path. */
+    public boolean isAbsent(String className) {
+        for (AbsentRule rule : absent) {
+            if (rule.classes().matcher(className).matches()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The first matching rule, or {@code null} when nothing matches (reported as unclassified).
+     * References to absent classes match their {@code absent} line first, wherever it is.
+     */
     public @Nullable TriageRule classify(Finding finding, String kindName, @Nullable String origin) {
+        for (AbsentRule rule : absent) {
+            if (rule.triage().matches(finding, kindName, origin)) {
+                return rule.triage();
+            }
+        }
         for (TriageRule rule : triage) {
             if (rule.matches(finding, kindName, origin)) {
                 return rule;

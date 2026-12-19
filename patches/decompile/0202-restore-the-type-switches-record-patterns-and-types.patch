@@ -1,0 +1,787 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 20 Nov 2026 23:46:21 -0500
+Subject: [PATCH] decompile: Restore the type switches, record patterns and
+ types Vineflower lost in 26.4
+
+
+diff --git a/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java b/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
+index a1f93017d7b1389b2c7c0a0294158c289943a7bb..dc6b999d45342f36d62590a7a215fdde1ca9fbde 100644
+--- a/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
++++ b/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java
+@@ -21,3 +21,2 @@
+ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+-import java.lang.runtime.SwitchBootstraps;
+ import java.nio.ByteBuffer;
+@@ -601,3 +600,2 @@
+ 
+-            label149:
+             for (int i = 0; i < renderPass.dirtyUniforms.size(); i++) {
+@@ -607,144 +605,47 @@
+                     if (dirtyUniform != null) {
+-                        Uniform var5 = dirtyUniform;
+-                        byte var6 = 0;
+-
+-                        while (true) {
+-                            switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+-                                case 0:
+-                                    Uniform.Ubo var7 = (Uniform.Ubo)var5;
+-                                    Uniform.Ubo var49 = var7;
+-
+-                                    try {
+-                                        var50 = var49.blockBinding();
+-                                    } catch (Throwable var19) {
+-                                        throw new MatchException(var19.toString(), var19);
+-                                    }
+-
+-                                    int var27 = var50;
+-                                    if (true) {
+-                                        int blockBinding = var27;
+-                                        GpuBufferSlice var28 = (GpuBufferSlice)renderPass.uniforms.get(i);
+-                                        GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)var28.buffer()).handle(), var28.offset(), var28.length());
+-                                        continue label149;
+-                                    }
+-
+-                                    var6 = 1;
+-                                    break;
+-                                case 1:
+-                                    Uniform.Utb bufferView = (Uniform.Utb)var5;
+-                                    Uniform.Utb var42 = bufferView;
+-
+-                                    try {
+-                                        var42.stateManager();
+-                                    } catch (Throwable var25) {
+-                                        throw new MatchException(var25.toString(), var25);
+-                                    }
+-
+-                                    var42 = bufferView;
+-
+-                                    try {
+-                                        var44 = var42.samplerIndex();
+-                                    } catch (Throwable var24) {
+-                                        throw new MatchException(var24.toString(), var24);
+-                                    }
+-
+-                                    int var29 = var44;
+-                                    if (true) {
+-                                        int samplerIndex = var29;
+-                                        var42 = bufferView;
+-
+-                                        try {
+-                                            var46 = var42.format();
+-                                        } catch (Throwable var23) {
+-                                            throw new MatchException(var23.toString(), var23);
+-                                        }
+-
+-                                        GpuFormat var30 = var46;
+-                                        GpuFormat format = var30;
+-                                        var42 = bufferView;
+-
+-                                        try {
+-                                            var48 = var42.texture();
+-                                        } catch (Throwable var22) {
+-                                            throw new MatchException(var22.toString(), var22);
+-                                        }
+-
+-                                        var29 = var48;
+-                                        if (true) {
+-                                            int texture = var29;
+-                                            this.stateManager._activeTexture(33984 + samplerIndex);
+-                                            GL33C.glBindTexture(35882, texture);
+-                                            GpuBufferSlice var32 = (GpuBufferSlice)renderPass.uniforms.get(i);
+-                                            GL33C.glTexBuffer(35882, GlConst.toGlInternalId(format), ((GlBuffer)var32.buffer()).handle());
+-                                            continue label149;
+-                                        }
+-                                    }
+-
+-                                    var6 = 2;
+-                                    break;
+-                                case 2:
+-                                    Uniform.Sampler bufferView = (Uniform.Sampler)var5;
+-                                    Uniform.Sampler var40 = bufferView;
+-
+-                                    try {
+-                                        var41 = var40.samplerIndex();
+-                                    } catch (Throwable var21) {
+-                                        throw new MatchException(var21.toString(), var21);
+-                                    }
+-
+-                                    int var33 = var41;
+-                                    if (true) {
+-                                        int samplerIndex = var33;
+-                                        TextureViewAndSampler viewAndSampler = (TextureViewAndSampler)renderPass.uniforms.get(i);
+-                                        if (viewAndSampler != null) {
+-                                            GlTextureView textureView = (GlTextureView)viewAndSampler.view();
+-                                            this.stateManager._activeTexture(33984 + samplerIndex);
+-                                            GlTexture texture = textureView.texture();
+-                                            int target;
+-                                            if ((texture.usage() & 16) != 0) {
+-                                                target = 34067;
+-                                                GL33C.glBindTexture(34067, texture.id);
+-                                            } else {
+-                                                target = 3553;
+-                                                this.stateManager._bindTexture(texture.id);
+-                                            }
+-
+-                                            GL33C.glBindSampler(samplerIndex, ((GlSampler)viewAndSampler.sampler()).getId());
+-                                            GL33C.glTexParameteri(target, 33084, textureView.baseMipLevel());
+-                                            GL33C.glTexParameteri(target, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
+-                                        }
+-                                        continue label149;
+-                                    }
+-
+-                                    var6 = 3;
+-                                    break;
+-                                case 3:
+-                                    Uniform.InputAttachment viewAndSampler = (Uniform.InputAttachment)var5;
+-                                    Uniform.InputAttachment var10000 = viewAndSampler;
+-
+-                                    try {
+-                                        var39 = var10000.samplerIndex();
+-                                    } catch (Throwable var20) {
+-                                        throw new MatchException(var20.toString(), var20);
+-                                    }
+-
+-                                    int textureView = var39;
+-                                    if (true) {
+-                                        int samplerIndex = textureView;
+-                                        GlTextureView textureViewx = (GlTextureView)renderPass.uniforms.get(i);
+-                                        if (textureViewx != null) {
+-                                            this.stateManager._activeTexture(33984 + samplerIndex);
+-                                            GlTexture texture = textureViewx.texture();
+-                                            this.stateManager._bindTexture(texture.id);
+-                                            GL33C.glBindSampler(samplerIndex, 0);
+-                                            GL33C.glTexParameteri(3553, 33084, textureViewx.baseMipLevel());
+-                                            GL33C.glTexParameteri(3553, 33085, textureViewx.baseMipLevel() + textureViewx.mipLevels() - 1);
+-                                        }
+-                                        continue label149;
++                        switch (dirtyUniform) {
++                            case Uniform.Ubo(int blockBinding): {
++                                GpuBufferSlice slice = (GpuBufferSlice)renderPass.uniforms.get(i);
++                                GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)slice.buffer()).handle(), slice.offset(), slice.length());
++                                break;
++                            }
++                            case Uniform.Utb(GlStateManager stateManager, int samplerIndex, GpuFormat format, int texture): {
++                                this.stateManager._activeTexture(33984 + samplerIndex);
++                                GL33C.glBindTexture(35882, texture);
++                                GpuBufferSlice slice = (GpuBufferSlice)renderPass.uniforms.get(i);
++                                GL33C.glTexBuffer(35882, GlConst.toGlInternalId(format), ((GlBuffer)slice.buffer()).handle());
++                                break;
++                            }
++                            case Uniform.Sampler(int samplerIndex): {
++                                TextureViewAndSampler viewAndSampler = (TextureViewAndSampler)renderPass.uniforms.get(i);
++                                if (viewAndSampler != null) {
++                                    GlTextureView textureView = (GlTextureView)viewAndSampler.view();
++                                    this.stateManager._activeTexture(33984 + samplerIndex);
++                                    GlTexture texture = textureView.texture();
++                                    int target;
++                                    if ((texture.usage() & 16) != 0) {
++                                        target = 34067;
++                                        GL33C.glBindTexture(34067, texture.id);
++                                    } else {
++                                        target = 3553;
++                                        this.stateManager._bindTexture(texture.id);
+                                     }
+ 
+-                                    var6 = 4;
+-                                    break;
+-                                default:
+-                                    throw new IllegalArgumentException();
++                                    GL33C.glBindSampler(samplerIndex, ((GlSampler)viewAndSampler.sampler()).getId());
++                                    GL33C.glTexParameteri(target, 33084, textureView.baseMipLevel());
++                                    GL33C.glTexParameteri(target, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
++                                }
++                                break;
++                            }
++                            case Uniform.InputAttachment(int samplerIndex): {
++                                GlTextureView textureView = (GlTextureView)renderPass.uniforms.get(i);
++                                if (textureView != null) {
++                                    this.stateManager._activeTexture(33984 + samplerIndex);
++                                    GlTexture texture = textureView.texture();
++                                    this.stateManager._bindTexture(texture.id);
++                                    GL33C.glBindSampler(samplerIndex, 0);
++                                    GL33C.glTexParameteri(3553, 33084, textureView.baseMipLevel());
++                                    GL33C.glTexParameteri(3553, 33085, textureView.baseMipLevel() + textureView.mipLevels() - 1);
++                                }
++                                break;
+                             }
+diff --git a/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java b/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
+index efe31747501d6c2047458846d424f91cb055e985..da299dd48778b6fa06f8f3b784f6bb6b895aba65 100644
+--- a/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
++++ b/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
+@@ -171,3 +171,3 @@
+                     case 9:
+-                        String blockName = "_push_constants_instance";
++                        blockName = "_push_constants_instance";
+                         if (this.debugMode) {
+diff --git a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+index edc2a5f09e376a42d48c181b477f98698690b49a..02f9efe6a154bc23c6d10ca64535f2ce9d5de4e6 100644
+--- a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
++++ b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
+@@ -609,4 +609,4 @@
+                             throw new IllegalArgumentException("UTB value must be GpuBufferSlice");
+-                        case COMBINED_IMAGE_SAMPLER:
+-                            if (!(value instanceof TextureViewAndSampler var9)) {
++                        case COMBINED_IMAGE_SAMPLER: {
++                            if (!(value instanceof TextureViewAndSampler(GpuTextureView textureView, GpuSampler sampler))) {
+                                 throw new IllegalArgumentException("Sampler value must be TextureViewAndSampler");
+@@ -614,24 +614,2 @@
+ 
+-                            TextureViewAndSampler var10000 = var9;
+-                            GpuTextureView var30;
+-
+-                            try {
+-                                var34 = var10000.view();
+-                            } catch (Throwable var18) {
+-                                throw new MatchException(var18.toString(), var18);
+-                            }
+-
+-                            GpuTextureView length = var34;
+-                            GpuTextureView textureView = length;
+-                            var10000 = var9;
+-                            GpuSampler var32;
+-
+-                            try {
+-                                var36 = var10000.sampler();
+-                            } catch (Throwable var17) {
+-                                throw new MatchException(var17.toString(), var17);
+-                            }
+-
+-                            GpuSampler var30 = var36;
+-                            GpuSampler sampler = var30;
+                             if (textureView.isClosed()) {
+@@ -654,2 +632,3 @@
+                             break;
++                        }
+                         case INPUT_ATTACHMENT:
+diff --git a/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java b/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
+index c5d42ffd64a272468b7fe344a6b85442255384c1..2a13aff507ec146749846df2877c071c3fc73653 100644
+--- a/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
++++ b/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
+@@ -79,3 +79,3 @@
+         public static <T extends Comparable<T>> MinMaxBounds.Bounds<T> any() {
+-            return new MinMaxBounds.Bounds<>(Optional.empty(), Optional.empty());
++            return new MinMaxBounds.Bounds<T>(Optional.empty(), Optional.empty());
+         }
+diff --git a/src/main/java/net/minecraft/client/OptionInstance.java b/src/main/java/net/minecraft/client/OptionInstance.java
+index 976fb4e1892ddaa55949bb88d89ec7bae8de5dc4..8f866cc857195fd25bde108dc7486c622b5c593c 100644
+--- a/src/main/java/net/minecraft/client/OptionInstance.java
++++ b/src/main/java/net/minecraft/client/OptionInstance.java
+@@ -217,3 +217,3 @@
+         static <T> OptionInstance.ButtonFactory<T> textCycleButton(final OptionInstance.CycleableValueSet<T> valueSet) {
+-            return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, instance::get)
++            return (instance, tooltip, options, x, y, width, onValueChanged) -> CycleButton.builder(instance.toString, (Supplier<T>)instance::get)
+                 .withValues(valueSet.valueListSupplier())
+@@ -231,3 +231,3 @@
+             return (instance, tooltip, options, x, y, width, onValueChanged) -> SpriteIconCycleButton.builder(
+-                    instance.caption, instance.toString, instance::get
++                    instance.caption, instance.toString, (Supplier<T>)instance::get
+                 )
+diff --git a/src/main/java/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java b/src/main/java/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
+index 97faf5a9a66cf2740c3de3855006340fb5c80323..90887853cf8777b6330a67947c43928832f3ece2 100644
+--- a/src/main/java/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/debug/EnvironmentAttributeDebugRenderer.java
+@@ -12,2 +12,3 @@
+ import net.minecraft.util.ARGB;
++import net.minecraft.util.Mth;
+ import net.minecraft.util.debug.DebugValueAccess;
+@@ -112,81 +113,13 @@
+     private static int colorFromValue(final Object value) {
+-        // $VF: Couldn't be decompiled
+-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-        // java.lang.RuntimeException: invalid constant type: Ljava/lang/Object; with value 4
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ConstExprent.toJava(ConstExprent.java:364)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.exps.SwitchExprent.toJava(SwitchExprent.java:105)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.getCastedExprent(ExprProcessor.java:1054)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ExitExprent.toJava(ExitExprent.java:85)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.listToJava(ExprProcessor.java:925)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.stats.BasicBlockStatement.toJava(BasicBlockStatement.java:87)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.ExprProcessor.jmpWrapper(ExprProcessor.java:860)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.stats.SequenceStatement.toJava(SequenceStatement.java:107)
+-        //   at org.jetbrains.java.decompiler.modules.decompiler.stats.RootStatement.toJava(RootStatement.java:36)
+-        //   at org.jetbrains.java.decompiler.main.ClassWriter.writeMethod(ClassWriter.java:1351)
+-        //
+-        // Bytecode:
+-        // 00: aload 0
+-        // 01: dup
+-        // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-        // 05: pop
+-        // 06: astore 1
+-        // 07: bipush 0
+-        // 08: istore 2
+-        // 09: aload 1
+-        // 0a: iload 2
+-        // 0b: invokedynamic typeSwitch (Ljava/lang/Object;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ org/joml/Vector3fc, org/joml/Vector4fc, java/lang/Boolean, java/lang/Number, java/util/List ]
+-        // 10: tableswitch 119 0 4 36 48 62 88 88
+-        // 34: aload 1
+-        // 35: checkcast org/joml/Vector3fc
+-        // 38: astore 3
+-        // 39: aload 3
+-        // 3a: invokestatic net/minecraft/util/ARGB.colorFromVector3f (Lorg/joml/Vector3fc;)I
+-        // 3d: goto ac
+-        // 40: aload 1
+-        // 41: checkcast org/joml/Vector4fc
+-        // 44: astore 4
+-        // 46: aload 4
+-        // 48: invokestatic net/minecraft/util/ARGB.colorFromVector4f (Lorg/joml/Vector4fc;)I
+-        // 4b: goto ac
+-        // 4e: aload 1
+-        // 4f: checkcast java/lang/Boolean
+-        // 52: astore 5
+-        // 54: aload 5
+-        // 56: invokevirtual java/lang/Boolean.booleanValue ()Z
+-        // 59: ifeq 62
+-        // 5c: ldc_w -16711936
+-        // 5f: goto ac
+-        // 62: ldc_w -65536
+-        // 65: goto ac
+-        // 68: aload 1
+-        // 69: instanceof java/lang/Number
+-        // 6c: ifeq 72
+-        // 6f: goto 81
+-        // 72: aload 1
+-        // 73: instanceof java/util/List
+-        // 76: ifeq 7c
+-        // 79: goto 81
+-        // 7c: bipush 5
+-        // 7d: istore 2
+-        // 7e: goto 09
+-        // 81: ldc_w -8355712
+-        // 84: goto ac
+-        // 87: aload 0
+-        // 88: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
+-        // 8b: invokevirtual java/lang/String.hashCode ()I
+-        // 8e: istore 6
+-        // 90: iload 6
+-        // 92: ldc_w 65535
+-        // 95: iand
+-        // 96: i2f
+-        // 97: ldc_w 65535.0
+-        // 9a: fdiv
+-        // 9b: fstore 7
+-        // 9d: fload 7
+-        // 9f: ldc_w 0.65
+-        // a2: fconst_1
+-        // a3: sipush 255
+-        // a6: invokestatic net/minecraft/util/Mth.hsvToArgb (FFFI)I
+-        // a9: goto ac
+-        // ac: ireturn
++        return switch (value) {
++            case Vector3fc vector -> ARGB.colorFromVector3f(vector);
++            case Vector4fc vector -> ARGB.colorFromVector4f(vector);
++            case Boolean bool -> bool ? -16711936 : -65536;
++            case Number _, List<?> _ -> -8355712;
++            default -> {
++                int hash = String.valueOf(value).hashCode();
++                float hue = (hash & 65535) / 65535.0F;
++                yield Mth.hsvToArgb(hue, 0.65F, 1.0F, 255);
++            }
++        };
+     }
+diff --git a/src/main/java/net/minecraft/commands/ParseBox.java b/src/main/java/net/minecraft/commands/ParseBox.java
+index f467b3fe57a39b33e8f6c967e6faf9b1efa0eee1..fde4b5f52234041b6886aaefb9d33e4cff48c10d 100644
+--- a/src/main/java/net/minecraft/commands/ParseBox.java
++++ b/src/main/java/net/minecraft/commands/ParseBox.java
+@@ -93,3 +93,3 @@
+             CommandContext<ParseContext> parsedContext = this.parseResults.getContext().build(this.commandString);
+-            CommandContext<CommandSourceStack> originalTypeContext = parsedContext;
++            CommandContext<CommandSourceStack> originalTypeContext = (CommandContext<CommandSourceStack>)(CommandContext<?>)parsedContext;
+             return ContextChain.tryFlatten(originalTypeContext)
+diff --git a/src/main/java/net/minecraft/commands/arguments/SerializableArgument.java b/src/main/java/net/minecraft/commands/arguments/SerializableArgument.java
+index 1e3a08b5f0e196b7dbf23b96df002c4437d98f1d..3d5a6737bad4021d7d4d76822e0a1f19b8fdafa0 100644
+--- a/src/main/java/net/minecraft/commands/arguments/SerializableArgument.java
++++ b/src/main/java/net/minecraft/commands/arguments/SerializableArgument.java
+@@ -63,3 +63,3 @@
+                 try {
+-                    return this.argument().listSuggestions(context, builder);
++                    return this.argument().listSuggestions((CommandContext<? extends SuggestionContext>)(CommandContext<?>)context, builder);
+                 } catch (CommandSyntaxException e) {
+diff --git a/src/main/java/net/minecraft/commands/suggestions/CustomSuggestion.java b/src/main/java/net/minecraft/commands/suggestions/CustomSuggestion.java
+index cfcbf83cc758944e8f7049b86c18b4cb40407dfa..f295915b1ccdbc28d58639f015f84206ab81a5b5 100644
+--- a/src/main/java/net/minecraft/commands/suggestions/CustomSuggestion.java
++++ b/src/main/java/net/minecraft/commands/suggestions/CustomSuggestion.java
+@@ -34,3 +34,3 @@
+             if (context.getSource() instanceof SuggestionContext) {
+-                return this.suggestion.generate(context, builder);
++                return this.suggestion.generate((CommandContext<? extends SuggestionContext>)(CommandContext<?>)context, builder);
+             } else {
+@@ -41,3 +41,3 @@
+         public <S extends SuggestionContext> CustomSuggestion.BrigadierWrapper<S> cast() {
+-            return this;
++            return (CustomSuggestion.BrigadierWrapper<S>)(CustomSuggestion.BrigadierWrapper<?>)this;
+         }
+diff --git a/src/main/java/net/minecraft/core/HolderGetter.java b/src/main/java/net/minecraft/core/HolderGetter.java
+index 6fcc04292656f581aa107de1b81198f052f3d7c0..cd63508877ddb2a0cafd448a59bff5261bbc44b0 100644
+--- a/src/main/java/net/minecraft/core/HolderGetter.java
++++ b/src/main/java/net/minecraft/core/HolderGetter.java
+@@ -29,3 +29,3 @@
+     default Iterable<Holder<T>> getTagOrEmpty(final TagKey<T> id) {
+-        return DataFixUtils.orElse(this.get(id), List.<T>of());
++        return DataFixUtils.orElse(this.get(id), List.of());
+     }
+diff --git a/src/main/java/net/minecraft/core/registries/BuiltinRegistryBuilder.java b/src/main/java/net/minecraft/core/registries/BuiltinRegistryBuilder.java
+index cb7e6cba1c9c60eaed75525f941c7b342e95ac21..2fdb31d642efbc8c1e5b5b179070410cd89ab0ed 100644
+--- a/src/main/java/net/minecraft/core/registries/BuiltinRegistryBuilder.java
++++ b/src/main/java/net/minecraft/core/registries/BuiltinRegistryBuilder.java
+@@ -52,3 +52,3 @@
+         this.loaders.add(() -> loader.run(registry));
+-        this.registry.register((ResourceKey<WritableRegistry<?>>)name, registry, RegistrationInfo.BUILT_IN);
++        this.registry.register((ResourceKey<WritableRegistry<?>>)(ResourceKey<?>)name, registry, RegistrationInfo.BUILT_IN);
+         return registry;
+diff --git a/src/main/java/net/minecraft/locale/Language.java b/src/main/java/net/minecraft/locale/Language.java
+index a9cabd116f549a8eff1e77b46e07470d73290873..9b1f559ae9ff7b7b19c54fb515abfdcb5e7f3718 100644
+--- a/src/main/java/net/minecraft/locale/Language.java
++++ b/src/main/java/net/minecraft/locale/Language.java
+@@ -60,3 +60,3 @@
+             public FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText) {
+-                return outputx -> logicalOrderText.visit(
++                return output -> logicalOrderText.visit(
+                         (style, contents) -> StringDecomposer.iterateFormatted(contents, style, output) ? Optional.empty() : FormattedText.STOP_ITERATION,
+diff --git a/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java b/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
+index 622859c50edcce2712099636f39ff668b9fdc745..6deb9474333a73eedd21f3d970dd2875d4f2f183 100644
+--- a/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
++++ b/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
+@@ -3,3 +3,2 @@
+ import com.google.common.annotations.VisibleForTesting;
+-import java.lang.runtime.SwitchBootstraps;
+ import java.util.List;
+@@ -44,65 +43,6 @@
+     public @Nullable VecDelta tryEncode(final PositionPath position) {
+-        PositionPath var2 = position;
+-        byte var3 = 0;
+-
+-        while (true) {
+-            VecDelta var21;
+-            switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+-                case 0:
+-                    PositionPath.Linear var4 = (PositionPath.Linear)var2;
+-                    PositionPath.Linear var22 = var4;
+-
+-                    try {
+-                        var23 = var22.endPosition();
+-                    } catch (Throwable var11) {
+-                        throw new MatchException(var11.toString(), var11);
+-                    }
+-
+-                    Vec3 var15 = var23;
+-                    Vec3 pos = var15;
+-                    var21 = this.tryEncode(pos);
+-                    break;
+-                case 1:
+-                    PositionPath.Stepped var6 = (PositionPath.Stepped)var2;
+-                    PositionPath.Stepped var10000 = var6;
+-
+-                    try {
+-                        var10000.endPosition();
+-                    } catch (Throwable var14) {
+-                        throw new MatchException(var14.toString(), var14);
+-                    }
+-
+-                    PositionPath.Stepped var17 = var6;
+-
+-                    try {
+-                        var18 = var17.steps();
+-                    } catch (Throwable var13) {
+-                        throw new MatchException(var13.toString(), var13);
+-                    }
+-
+-                    List var9 = var18;
+-                    List<PositionStep> steps = var9;
+-                    PositionPath.Stepped var19 = var6;
+-
+-                    try {
+-                        var20 = var19.startImmediately();
+-                    } catch (Throwable var12) {
+-                        throw new MatchException(var12.toString(), var12);
+-                    }
+-
+-                    boolean var16 = var20;
+-                    if (false) {
+-                        var3 = 2;
+-                        continue;
+-                    }
+-
+-                    boolean startImmediately = var16;
+-                    var21 = VecDelta.Stepped.tryEncode(this, steps, startImmediately);
+-                    break;
+-                default:
+-                    throw new MatchException(null, null);
+-            }
+-
+-            return var21;
+-        }
++        return switch (position) {
++            case PositionPath.Linear(Vec3 pos) -> this.tryEncode(pos);
++            case PositionPath.Stepped(Vec3 endPosition, List<PositionStep> steps, boolean startImmediately) -> VecDelta.Stepped.tryEncode(this, steps, startImmediately);
++        };
+     }
+diff --git a/src/main/java/net/minecraft/server/permissions/PermissionProviderCheck.java b/src/main/java/net/minecraft/server/permissions/PermissionProviderCheck.java
+index 1c90f041ad570413ec3244bbd3661e15d233877f..527883aae08f0c8da3f551ba835e5c4a3bfb6c26 100644
+--- a/src/main/java/net/minecraft/server/permissions/PermissionProviderCheck.java
++++ b/src/main/java/net/minecraft/server/permissions/PermissionProviderCheck.java
+@@ -12,3 +12,3 @@
+     public <S extends PermissionSetSupplier> PermissionProviderCheck<S> cast() {
+-        return this;
++        return (PermissionProviderCheck<S>)(PermissionProviderCheck<?>)this;
+     }
+diff --git a/src/main/java/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java b/src/main/java/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
+index 802652daa49cc00522ccf75bdb7c66a660753b4f..07c24363ecbe83758206c19c57f909bf8438549c 100644
+--- a/src/main/java/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
++++ b/src/main/java/net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate.java
+@@ -10,2 +10,3 @@
+ import java.lang.classfile.ClassTransform;
++import java.lang.classfile.FieldModel;
+ import java.lang.classfile.CodeBuilder;
+@@ -16,3 +17,5 @@
+ import java.lang.classfile.Opcode;
++import java.lang.classfile.Superclass;
+ import java.lang.classfile.TypeKind;
++import java.lang.classfile.attribute.RecordAttribute;
+ import java.lang.classfile.ClassFile.ClassHierarchyResolverOption;
+@@ -151,48 +154,9 @@
+         public void accept(final ClassBuilder builder, final ClassElement element) {
+-            // $VF: Couldn't be decompiled
+-            // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-            // java.lang.IllegalStateException: Invalid switch case set: [[var2_1 instanceof var6_1, const(2)], [var2_1 instanceof var7_1], [var2_1 instanceof method], [null]] for selector of type Ljava/lang/classfile/ClassElement;
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.exps.SwitchHeadExprent.checkExprTypeBounds(SwitchHeadExprent.java:63)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.checkTypeExpr(VarTypeProcessor.java:156)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.checkTypeExprent(VarTypeProcessor.java:137)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.lambda$processVarTypes$2(VarTypeProcessor.java:125)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.flow.DirectGraph.iterateExprents(DirectGraph.java:114)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.processVarTypes(VarTypeProcessor.java:125)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.calculateVarTypes(VarTypeProcessor.java:44)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarVersionsProcessor.setVarVersions(VarVersionsProcessor.java:68)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.vars.VarProcessor.setVarVersions(VarProcessor.java:47)
+-            //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:320)
+-            //
+-            // Bytecode:
+-            // 00: aload 2
+-            // 01: dup
+-            // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-            // 05: pop
+-            // 06: astore 3
+-            // 07: bipush 0
+-            // 08: istore 4
+-            // 0a: aload 3
+-            // 0b: iload 4
+-            // 0d: invokedynamic typeSwitch (Ljava/lang/classfile/ClassElement;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ java/lang/classfile/attribute/RecordAttribute, java/lang/classfile/Superclass, java/lang/classfile/FieldModel, java/lang/classfile/MethodModel ]
+-            // 12: tableswitch 65 0 3 30 33 46 49
+-            // 30: goto 5b
+-            // 33: aload 1
+-            // 34: getstatic net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.CD_GENERATED_DELEGATE Ljava/lang/constant/ClassDesc;
+-            // 37: invokeinterface java/lang/classfile/ClassBuilder.withSuperclass (Ljava/lang/constant/ClassDesc;)Ljava/lang/classfile/ClassBuilder; 2
+-            // 3c: pop
+-            // 3d: goto 5b
+-            // 40: goto 5b
+-            // 43: aload 3
+-            // 44: checkcast java/lang/classfile/MethodModel
+-            // 47: astore 5
+-            // 49: aload 0
+-            // 4a: aload 1
+-            // 4b: aload 5
+-            // 4d: invokevirtual net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.acceptMethod (Ljava/lang/classfile/ClassBuilder;Ljava/lang/classfile/MethodModel;)V
+-            // 50: goto 5b
+-            // 53: aload 1
+-            // 54: aload 2
+-            // 55: invokeinterface java/lang/classfile/ClassBuilder.with (Ljava/lang/classfile/ClassFileElement;)Ljava/lang/classfile/ClassFileBuilder; 2
+-            // 5a: pop
+-            // 5b: return
++            switch (element) {
++                case RecordAttribute _ -> {}
++                case Superclass _ -> builder.withSuperclass(CD_GENERATED_DELEGATE);
++                case FieldModel _ -> {}
++                case MethodModel method -> this.acceptMethod(builder, method);
++                default -> builder.with(element);
++            }
+         }
+@@ -216,91 +180,10 @@
+         private void transformCodeElement(final CodeBuilder code, final CodeElement element) {
+-            // $VF: Couldn't be decompiled
+-            // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+-            // java.lang.RuntimeException: invalid constant type: Ljava/lang/classfile/CodeElement; with value 4
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.exps.ConstExprent.toJava(ConstExprent.java:364)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.stats.SwitchStatement.toJava(SwitchStatement.java:169)
+-            //   at org.jetbrains.java.decompiler.modules.decompiler.stats.RootStatement.toJava(RootStatement.java:36)
+-            //   at org.jetbrains.java.decompiler.main.ClassWriter.writeMethod(ClassWriter.java:1351)
+-            //
+-            // Bytecode:
+-            // 00: aload 2
+-            // 01: dup
+-            // 02: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+-            // 05: pop
+-            // 06: astore 3
+-            // 07: bipush 0
+-            // 08: istore 4
+-            // 0a: aload 3
+-            // 0b: iload 4
+-            // 0d: invokedynamic typeSwitch (Ljava/lang/classfile/CodeElement;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ java/lang/classfile/instruction/LoadInstruction, java/lang/classfile/instruction/StoreInstruction, java/lang/classfile/instruction/InvokeInstruction, java/lang/classfile/instruction/LocalVariable, java/lang/classfile/instruction/LocalVariableType ]
+-            // 12: tableswitch 189 0 4 34 76 122 163 163
+-            // 34: aload 3
+-            // 35: checkcast java/lang/classfile/instruction/LoadInstruction
+-            // 38: astore 5
+-            // 3a: aload 5
+-            // 3c: invokeinterface java/lang/classfile/instruction/LoadInstruction.slot ()I 1
+-            // 41: aload 1
+-            // 42: invokeinterface java/lang/classfile/CodeBuilder.receiverSlot ()I 1
+-            // 47: if_icmpeq 50
+-            // 4a: bipush 1
+-            // 4b: istore 4
+-            // 4d: goto 0a
+-            // 50: aload 1
+-            // 51: aload 0
+-            // 52: getfield net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.targetInstanceCondy Ljava/lang/classfile/constantpool/ConstantDynamicEntry;
+-            // 55: invokeinterface java/lang/classfile/CodeBuilder.ldc (Ljava/lang/classfile/constantpool/LoadableConstantEntry;)Ljava/lang/classfile/CodeBuilder; 2
+-            // 5a: pop
+-            // 5b: goto da
+-            // 5e: aload 3
+-            // 5f: checkcast java/lang/classfile/instruction/StoreInstruction
+-            // 62: astore 6
+-            // 64: aload 6
+-            // 66: invokeinterface java/lang/classfile/instruction/StoreInstruction.slot ()I 1
+-            // 6b: aload 1
+-            // 6c: invokeinterface java/lang/classfile/CodeBuilder.receiverSlot ()I 1
+-            // 71: if_icmpeq 7a
+-            // 74: bipush 2
+-            // 75: istore 4
+-            // 77: goto 0a
+-            // 7a: new java/lang/IllegalStateException
+-            // 7d: dup
+-            // 7e: aload 6
+-            // 80: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
+-            // 83: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Encountered store to receiver slot (how?): \u0001" ]
+-            // 88: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+-            // 8b: athrow
+-            // 8c: aload 3
+-            // 8d: checkcast java/lang/classfile/instruction/InvokeInstruction
+-            // 90: astore 7
+-            // 92: aload 7
+-            // 94: invokeinterface java/lang/classfile/instruction/InvokeInstruction.owner ()Ljava/lang/classfile/constantpool/ClassEntry; 1
+-            // 99: aload 0
+-            // 9a: getfield net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.targetClassDesc Ljava/lang/constant/ClassDesc;
+-            // 9d: invokeinterface java/lang/classfile/constantpool/ClassEntry.matches (Ljava/lang/constant/ClassDesc;)Z 2
+-            // a2: ifne ab
+-            // a5: bipush 3
+-            // a6: istore 4
+-            // a8: goto 0a
+-            // ab: aload 0
+-            // ac: aload 1
+-            // ad: aload 7
+-            // af: invokevirtual net/minecraft/util/monomorphizer/MonomorphicDelegateTemplate$DelegateClassTransform.transformInvokeOnThisType (Ljava/lang/classfile/CodeBuilder;Ljava/lang/classfile/instruction/InvokeInstruction;)V
+-            // b2: goto da
+-            // b5: aload 3
+-            // b6: instanceof java/lang/classfile/instruction/LocalVariable
+-            // b9: ifeq bf
+-            // bc: goto da
+-            // bf: aload 3
+-            // c0: instanceof java/lang/classfile/instruction/LocalVariableType
+-            // c3: ifeq c9
+-            // c6: goto da
+-            // c9: bipush 5
+-            // ca: istore 4
+-            // cc: goto 0a
+-            // cf: aload 1
+-            // d0: aload 2
+-            // d1: invokeinterface java/lang/classfile/CodeBuilder.with (Ljava/lang/classfile/ClassFileElement;)Ljava/lang/classfile/ClassFileBuilder; 2
+-            // d6: pop
+-            // d7: goto da
+-            // da: return
++            switch (element) {
++                case LoadInstruction load when load.slot() == code.receiverSlot() -> code.ldc(this.targetInstanceCondy);
++                case StoreInstruction store when store.slot() == code.receiverSlot() ->
++                    throw new IllegalStateException("Encountered store to receiver slot (how?): " + store);
++                case InvokeInstruction invoke when invoke.owner().matches(this.targetClassDesc) -> this.transformInvokeOnThisType(code, invoke);
++                case LocalVariable _, LocalVariableType _ -> {}
++                default -> code.with(element);
++            }
+         }
+diff --git a/src/main/java/net/minecraft/world/attribute/AttributeRange.java b/src/main/java/net/minecraft/world/attribute/AttributeRange.java
+index d572e1e988ea07eedc500bd5789421925061eb3d..9db6f60a65e8ed29a1e160cca31026adc89ba1d0 100644
+--- a/src/main/java/net/minecraft/world/attribute/AttributeRange.java
++++ b/src/main/java/net/minecraft/world/attribute/AttributeRange.java
+@@ -32,3 +32,3 @@
+             public Float sanitize(final Float value) {
+-                return value >= minValue && value <= maxValue ? value : Math.clamp(value, minValue, maxValue);
++                return value >= minValue && value <= maxValue ? value : Float.valueOf(Math.clamp(value, minValue, maxValue));
+             }
+diff --git a/src/main/java/net/minecraft/world/entity/SteppedInterpolationHandler.java b/src/main/java/net/minecraft/world/entity/SteppedInterpolationHandler.java
+index 15477b02c6ea49e67b6312f3baab2c990ff4a03f..31a169318e5995265c78ad6c320124c030ea6f85 100644
+--- a/src/main/java/net/minecraft/world/entity/SteppedInterpolationHandler.java
++++ b/src/main/java/net/minecraft/world/entity/SteppedInterpolationHandler.java
+@@ -159,30 +159,3 @@
+                     break;
+-                case PositionPath.Stepped var9:
+-                    PositionPath.Stepped var10000 = var9;
+-
+-                    try {
+-                        var10000.endPosition();
+-                    } catch (Throwable var18) {
+-                        throw new MatchException(var18.toString(), var18);
+-                    }
+-
+-                    var10000 = var9;
+-                    List var24;
+-
+-                    try {
+-                        var25 = var10000.steps();
+-                    } catch (Throwable var17) {
+-                        throw new MatchException(var17.toString(), var17);
+-                    }
+-
+-                    List totalInterpolationTicks = var25;
+-                    List<PositionStep> steps = totalInterpolationTicks;
+-                    var10000 = var9;
+-
+-                    try {
+-                        var10000.startImmediately();
+-                    } catch (Throwable var16) {
+-                        throw new MatchException(var16.toString(), var16);
+-                    }
+-
++                case PositionPath.Stepped(Vec3 endPosition, List<PositionStep> steps, boolean startImmediately):
+                     if (yRot == this.yRot() && xRot == this.xRot()) {
+@@ -195,3 +168,3 @@
+ 
+-                    int totalInterpolationTicksx = getInterpolationTicks(steps);
++                    int totalInterpolationTicks = getInterpolationTicks(steps);
+                     int offset = 0;
+@@ -200,3 +173,3 @@
+                         offset += step.tickOffset();
+-                        float a = (float)offset / totalInterpolationTicksx;
++                        float a = (float)offset / totalInterpolationTicks;
+                         this.addStep(step.position(), Mth.rotLerp(a, this.yRot(), yRot), Mth.lerp(a, this.xRot(), xRot), step.tickOffset());
+@@ -204,4 +177,2 @@
+                     break;
+-                default:
+-                    throw new MatchException(null, null);
+             }
+diff --git a/src/main/java/net/minecraft/world/item/crafting/RecipeHolder.java b/src/main/java/net/minecraft/world/item/crafting/RecipeHolder.java
+index fc6c7a420f4910f289e4d4ce9d0abc0884dc8c7f..b7278957dd7368bf7f5d2540d070d03daff3d0aa 100644
+--- a/src/main/java/net/minecraft/world/item/crafting/RecipeHolder.java
++++ b/src/main/java/net/minecraft/world/item/crafting/RecipeHolder.java
+@@ -14,3 +14,3 @@
+     public static <T extends Recipe<?>> RecipeHolder<T> wrap(final Holder.Reference<T> holder) {
+-        ResourceKey<Recipe<?>> key = holder.key();
++        ResourceKey<Recipe<?>> key = (ResourceKey<Recipe<?>>)(ResourceKey<?>)holder.key();
+         return new RecipeHolder<>(key, holder.value());
+diff --git a/src/main/java/net/minecraft/world/level/BlockGetter.java b/src/main/java/net/minecraft/world/level/BlockGetter.java
+index ca3a9771ca308333645d0a7482fbcc4c8bddc60e..82c98467f4a5cc38d5af02f7573dbefe57d4ad2b 100644
+--- a/src/main/java/net/minecraft/world/level/BlockGetter.java
++++ b/src/main/java/net/minecraft/world/level/BlockGetter.java
+@@ -268,5 +268,5 @@
+                 Vec3 hitPoint = hitPointOpt.get();
+-                double cornerHitX = Math.clamp(hitPoint.x, cornerVisitedBlockX + 1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
+-                double cornerHitY = Math.clamp(hitPoint.y, cornerVisitedBlockY + 1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
+-                double cornerHitZ = Math.clamp(hitPoint.z, cornerVisitedBlockZ + 1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
++                double cornerHitX = Math.clamp(hitPoint.x, cornerVisitedBlockX + (double)1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
++                double cornerHitY = Math.clamp(hitPoint.y, cornerVisitedBlockY + (double)1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
++                double cornerHitZ = Math.clamp(hitPoint.z, cornerVisitedBlockZ + (double)1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
+                 int oppositeCornerX = Mth.floor(cornerHitX - boxSizeX * cornerDir.getX());
+diff --git a/src/main/java/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java b/src/main/java/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
+index b2939d933cb31573772099a1b9700fb0639fc16c..8433a264fa99a557adb4f9aaaf3cffbbd406adf3 100644
+--- a/src/main/java/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
++++ b/src/main/java/net/minecraft/world/level/levelgen/densityfunction/op/IntervalSelectFunction.java
+@@ -141,3 +141,3 @@
+                         if (var16 >= var15) {
+-                            ;
++                            break;
+                         } else {

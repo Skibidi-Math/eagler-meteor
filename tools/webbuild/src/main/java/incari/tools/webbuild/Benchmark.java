@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  *     --version-json &lt;file&gt; --cache &lt;dir&gt; [--machine &lt;name&gt;] [--update-baseline]
  *     [--only &lt;scenario&gt;,...] [--query &lt;extra page options&gt;] [--download-report &lt;json&gt;]
  *     [--history &lt;jsonl&gt;] [--port 18310] [--gpu gl|vulkan|swiftshader] [--headed] [--chrome &lt;path&gt;]
- *     [--cpu-throttle &lt;rate&gt;] [--gc-trace]
+ *     [--cpu-throttle &lt;rate&gt;] [--gc-trace | --no-trace] [--heap-profile | --heap-allocations]
  *     [--connect &lt;host:port&gt; --page-host &lt;address&gt;]
  * </pre>
  *
@@ -135,12 +135,17 @@ public final class Benchmark {
             @Nullable Path desktopLaunch,
             double cpuThrottle,
             boolean gcTrace,
-            boolean singleplayer) {}
+            boolean singleplayer,
+            boolean heapAllocations,
+            boolean noTrace) {}
 
     /** Where the scenario being played saves its CPU profiles (--profile), or null. */
     private static @Nullable Path profiles;
 
     private static int profileCount;
+
+    /** --no-trace: the measured stretches record no trace. */
+    private static boolean noTraceOption;
 
     /** Where the scenario being played saves its GC traces (--gc-trace), or null. */
     private static @Nullable Path gcTraces;
@@ -340,10 +345,21 @@ public final class Benchmark {
 
     /**
      * Waits for the page's "world" mark; with --profile, also records the server worker's CPU profile
-     * ({@code <name>.server.cpuprofile}) from when it shows up to then: what generating or loading
-     * the world costs it.
+     * ({@code <name>.server.cpuprofile}) from when it shows up to then, and the page's ({@code
+     * <name>.page.cpuprofile}): what generating or loading the world costs each.
      */
     private static double awaitWorld(Page browser, Options options, String name)
+            throws IOException, InterruptedException {
+        try {
+            return awaitWorldMark(browser, options, name);
+        } catch (IOException e) {
+            // A crash report's cause is far above the tail the exception shows: keep all of it.
+            Files.write(options.out().resolve("console.txt"), browser.consoleHistory());
+            throw e;
+        }
+    }
+
+    private static double awaitWorldMark(Page browser, Options options, String name)
             throws IOException, InterruptedException {
         if (!options.profile()) {
             return browser.awaitMark("world", 900);
@@ -358,10 +374,14 @@ public final class Benchmark {
             throw new IOException("No server worker started for '" + name + "'");
         }
         browser.devTools.startProfile(worker);
+        browser.devTools.startProfile();
         double mark = browser.awaitMark("world", 900);
         Path file = options.out().resolve(name + ".server.cpuprofile");
         Files.writeString(file, browser.devTools.stopProfile(worker));
         System.out.println("    the server worker's CPU profile in " + file);
+        Path page = options.out().resolve(name + ".page.cpuprofile");
+        Files.writeString(page, browser.devTools.stopProfile());
+        System.out.println("    the page's CPU profile in " + page);
         return mark;
     }
 
@@ -411,7 +431,12 @@ public final class Benchmark {
             profiles = options.profile() ? options.out().resolve(scenario.name()) : null;
             profileCount = 0;
             gcTraces = options.gcTrace() ? options.out().resolve(scenario.name()) : null;
+            noTraceOption = options.noTrace();
             gcTraceCount = 0;
+            if (options.heapAllocations()) {
+                // Every allocation the scenario makes, collected or not: what makes its garbage.
+                browser.devTools.startHeapSampling(true);
+            }
             frameRows = options.out().resolve(scenario.name() + ".frames.csv");
             Files.deleteIfExists(frameRows);
             FrameStats stats = new FrameStats();
@@ -510,7 +535,13 @@ public final class Benchmark {
             browser.devTools.startHeapSampling();
         }
         browser.go(page + join);
-        figures.put("load.joinMillis", browser.awaitMark("world", 600));
+        try {
+            figures.put("load.joinMillis", browser.awaitMark("world", 600));
+        } catch (IOException e) {
+            // Why the join failed is in the page's console: keep all of it.
+            Files.write(options.out().resolve("console.txt"), browser.consoleHistory());
+            throw e;
+        }
         // And again from a reload, as a player's every join after the first (ADR 0032): what the
         // first join kept (the mesher's tables) is read back. The wait lets the storage worker
         // finish writing it.
@@ -518,6 +549,17 @@ public final class Benchmark {
         browser.idle(REJOIN_SETTLE_MILLIS);
         browser.go(page + join);
         figures.put("load.rejoinMillis", browser.awaitMark("world", 600));
+        if (options.profile()) {
+            // The join's CPU profile, from one more reload after the timed ones (the profiler slows
+            // the page, and the first join stores what later ones read back).
+            browser.idle(REJOIN_SETTLE_MILLIS);
+            browser.devTools.startProfile();
+            browser.go(page + join);
+            browser.awaitMark("world", 600);
+            Path file = options.out().resolve("rejoin.cpuprofile");
+            Files.writeString(file, browser.devTools.stopProfile());
+            System.out.println("    CPU profile in " + file);
+        }
         figures.forEach((name, value) -> System.out.println("    " + name + " = " + PerfBaseline.format(value)));
     }
 
@@ -702,17 +744,29 @@ public final class Benchmark {
                     }
                 }
                 Path gcTrace = gcTraces;
-                page.devTools.startTracing(
-                        gcTrace == null
-                                ? List.of(GcStats.CATEGORY)
-                                : List.of(GcStats.CATEGORY, GcStats.DETAIL_CATEGORY));
+                List<String> categories = new ArrayList<>(List.of(GcStats.CATEGORY));
+                if (gcTrace != null) {
+                    categories.add(GcStats.DETAIL_CATEGORY);
+                    categories.addAll(GcStats.EMBEDDER_CATEGORIES);
+                }
+                // --no-trace: nothing recorded, so the tracer's own work in each collection (its
+                // statistics, its epilogue callbacks) is out of the frames too; no GC figures then.
+                boolean tracing = !noTraceOption;
+                if (tracing) {
+                    page.devTools.startTracing(categories);
+                }
                 page.idle(TimeUnit.SECONDS.toMillis(seconds));
-                List<JsonObject> traced = page.devTools.stopTracing();
-                stats.add(GcStats.of(traced));
+                List<JsonObject> traced = tracing ? page.devTools.stopTracing() : List.of();
+                stats.add(tracing ? GcStats.of(traced) : GcStats.NONE);
                 if (gcTrace != null) {
                     Path file = Path.of(gcTrace + "-" + ++gcTraceCount + ".gc.txt");
                     Files.writeString(file, GcStats.timeline(traced));
-                    System.out.println("    GC timeline in " + file);
+                    // The whole trace too, embedder events included (DevTools' Performance panel opens it).
+                    Path raw = Path.of(gcTrace + "-" + gcTraceCount + ".trace.json");
+                    JsonArray all = new JsonArray();
+                    traced.forEach(all::add);
+                    Files.writeString(raw, all.toString());
+                    System.out.println("    GC timeline in " + file + ", the trace in " + raw);
                 }
                 if (profile != null) {
                     Path file = Path.of(profile + "-" + ++profileCount + ".cpuprofile");
@@ -1016,7 +1070,13 @@ public final class Benchmark {
                 }
                 idle(500);
             }
-            throw new IOException("The page never reached '" + name + "' in " + seconds + " s");
+            // The console's tail says why (a crash, a refused connection); the run ends here.
+            List<String> console = consoleHistory().stream()
+                    .filter(line -> !line.contains("Main loop running"))
+                    .toList();
+            throw new IOException("The page never reached '" + name + "' in " + seconds
+                    + " s. Its console's last lines:\n  "
+                    + String.join("\n  ", console.subList(Math.max(0, console.size() - 20), console.size())));
         }
 
         /** Lets the page run, moving the mouse now and then so the game doesn't throttle as if idle. */
@@ -1158,6 +1218,8 @@ public final class Benchmark {
         boolean headed = false;
         boolean profile = false;
         boolean heapProfile = false;
+        boolean heapAllocations = false;
+        boolean noTrace = false;
         boolean heapSnapshot = false;
         boolean gcTrace = false;
         boolean singleplayer = false;
@@ -1170,8 +1232,13 @@ public final class Benchmark {
                 case "--headed" -> headed = true;
                 case "--profile" -> profile = true;
                 case "--heap-profile" -> heapProfile = true;
+                case "--heap-allocations" -> {
+                    heapProfile = true;
+                    heapAllocations = true;
+                }
                 case "--heap-snapshot" -> heapSnapshot = true;
                 case "--gc-trace" -> gcTrace = true;
+                case "--no-trace" -> noTrace = true;
                 case "--singleplayer" -> singleplayer = true;
                 case "--script",
                         "--options",
@@ -1251,7 +1318,9 @@ public final class Benchmark {
                 single.containsKey("--desktop-launch") ? Path.of(single.get("--desktop-launch")) : null,
                 Double.parseDouble(single.getOrDefault("--cpu-throttle", "1")),
                 gcTrace,
-                singleplayer);
+                singleplayer,
+                heapAllocations,
+                noTrace);
     }
 
     private static String value(String[] args, int index, String option) {

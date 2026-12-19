@@ -12,9 +12,12 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.GpuQueryPool;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import com.mojang.renderpearl.util.TextureViewAndSampler;
@@ -41,6 +44,9 @@ final class WebGl2RenderPass implements RenderPassBackend {
 
     private static final int MAX_UNIFORMS = 32;
 
+    /** The game's own limit ({@code CompiledRenderPipeline.CreateInfo.MAX_VERTEX_BUFFERS}). */
+    private static final int MAX_VERTEX_BUFFERS = 8;
+
     /** An indirect command: index count, instance count, first index, base vertex, first instance. */
     private static final int COMMAND_BYTES = 20;
 
@@ -48,9 +54,20 @@ final class WebGl2RenderPass implements RenderPassBackend {
     private static final ByteBuffer ZERO_ROW = ByteBuffer.allocate(DrawIdRewrite.ROW_BYTES);
 
     private final WebGl2Device device;
+    private final WebGl2CommandEncoder encoder;
+    private final RenderPassLayout layout;
+    private final SubpassClears clears;
+    private final List<RenderPassDescriptor.Attachment> attachments;
     private final RenderPass.RenderArea area;
+    /** The scissor the game set, or the render area; a later subpass's clears put it back. */
+    private int scissorX;
+
+    private int scissorY;
+    private int scissorWidth;
+    private int scissorHeight;
+    private int subpass;
     private @Nullable WebGl2Pipeline pipeline;
-    private final @Nullable GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[RenderPass.MAX_VERTEX_BUFFERS];
+    private final @Nullable GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[MAX_VERTEX_BUFFERS];
     private @Nullable WebGl2Buffer indexBuffer;
     private int indexType;
     private int indexSize;
@@ -61,9 +78,63 @@ final class WebGl2RenderPass implements RenderPassBackend {
     private int attributesBaseInstance;
     private boolean warned;
 
-    WebGl2RenderPass(WebGl2Device device, RenderPass.RenderArea area) {
+    WebGl2RenderPass(
+            WebGl2Device device,
+            WebGl2CommandEncoder encoder,
+            RenderPassLayout layout,
+            SubpassClears clears,
+            List<RenderPassDescriptor.Attachment> attachments,
+            RenderPass.RenderArea area) {
         this.device = device;
+        this.encoder = encoder;
+        this.layout = layout;
+        this.clears = clears;
+        this.attachments = attachments;
         this.area = area;
+        scissor(area.x(), area.y(), area.width(), area.height());
+    }
+
+    RenderPassLayout layout() {
+        return layout;
+    }
+
+    SubpassClears clears() {
+        return clears;
+    }
+
+    RenderPass.RenderArea area() {
+        return area;
+    }
+
+    /** Sets WebGL's scissor back to what the game last set ({@link #enableScissor}), or the area. */
+    void restoreScissor() {
+        device.gl().scissor(scissorX, scissorY, scissorWidth, scissorHeight);
+    }
+
+    private void scissor(int x, int y, int width, int height) {
+        scissorX = x;
+        scissorY = y;
+        scissorWidth = width;
+        scissorHeight = height;
+    }
+
+    List<RenderPassDescriptor.Attachment> attachments() {
+        return attachments;
+    }
+
+    @Override
+    public void nextSubpass() {
+        subpass++;
+        encoder.beginSubpass(this, subpass);
+        // The frontend binds a pipeline again for the new subpass; its uniforms follow it.
+        pipeline = null;
+        uniformsDirty = true;
+        attributesDirty = true;
+    }
+
+    @Override
+    public void setViewport(int x, int y, int width, int height) {
+        device.gl().viewport(x, y, width, height);
     }
 
     @Override
@@ -98,11 +169,13 @@ final class WebGl2RenderPass implements RenderPassBackend {
 
     @Override
     public void enableScissor(int x, int y, int width, int height) {
+        scissor(x, y, width, height);
         device.gl().scissor(x, y, width, height);
     }
 
     @Override
     public void disableScissor() {
+        scissor(area.x(), area.y(), area.width(), area.height());
         device.gl().scissor(area.x(), area.y(), area.width(), area.height());
     }
 
@@ -493,22 +566,29 @@ final class WebGl2RenderPass implements RenderPassBackend {
                     gl.bindSampler(i, null);
                 }
             } else if (type == UniformType.COMBINED_IMAGE_SAMPLER && value instanceof TextureViewAndSampler pair) {
-                WebGl2TextureView view = (WebGl2TextureView) pair.view();
-                WebGl2Texture texture = view.glTexture();
-                WebGl2Sampler sampler = (WebGl2Sampler) pair.sampler();
-                boolean rebind = device.bindings().texture(i, texture, sampler);
-                boolean levels = texture.needsLevels(view.baseMipLevel(), view.mipLevels());
-                if (rebind || levels) {
-                    gl.activeTexture(TEXTURE0 + i);
-                }
-                if (rebind) {
-                    gl.bindTexture(texture.target(), texture.handle());
-                    gl.bindSampler(i, sampler.handle());
-                }
-                if (levels) {
-                    texture.restrictLevels(view.baseMipLevel(), view.mipLevels());
-                }
+                bindTexture(i, (WebGl2TextureView) pair.view(), (WebGl2Sampler) pair.sampler());
+            } else if (type == UniformType.INPUT_ATTACHMENT && value instanceof GpuTextureView view) {
+                // An earlier subpass's output, read with texelFetch: no filtering, but a texture
+                // of one level still needs a sampler that doesn't ask for mipmaps to be complete.
+                bindTexture(i, (WebGl2TextureView) view, device.inputAttachmentSampler());
             }
+        }
+    }
+
+    private void bindTexture(int i, WebGl2TextureView view, WebGl2Sampler sampler) {
+        WebGL2RenderingContext gl = device.gl();
+        WebGl2Texture texture = view.glTexture();
+        boolean rebind = device.bindings().texture(i, texture, sampler);
+        boolean levels = texture.needsLevels(view.baseMipLevel(), view.mipLevels());
+        if (rebind || levels) {
+            gl.activeTexture(TEXTURE0 + i);
+        }
+        if (rebind) {
+            gl.bindTexture(texture.target(), texture.handle());
+            gl.bindSampler(i, sampler.handle());
+        }
+        if (levels) {
+            texture.restrictLevels(view.baseMipLevel(), view.mipLevels());
         }
     }
 

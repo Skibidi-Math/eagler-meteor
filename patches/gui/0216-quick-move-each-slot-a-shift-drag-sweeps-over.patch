@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 21:37:28 -0500
+Subject: [PATCH] gui: Quick-move each slot a Shift-drag sweeps over
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java b/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
+index eb38665cd324611518c4df7b175fffea23d44d68..250d03a41b585c9ef617f385ebdec4db9cd9b689 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
+@@ -344,2 +344,5 @@
+         SlotWidget slotWidget = this.getHoveredSlot();
++        // Incari start: Shift Drag notes the press
++        incari.client.modules.ModuleSlots.press(event, slotWidget, this.menu.getCarried());
++        // Incari end
+         this.doubleclick = this.lastClickSlotWidget == slotWidget && doubleClick;
+@@ -443,2 +446,6 @@
+         ItemStack carried = this.menu.getCarried();
++        // Incari start: Shift Drag quick-moves each slot the pointer sweeps
++        SlotWidget incariSwept = incari.client.modules.ModuleSlots.sweep(event, slotWidget, carried);
++        if (incariSwept != null) { this.slotClicked(incariSwept, incariSwept.slot().index, 0, ContainerInput.QUICK_MOVE); return true; }
++        // Incari end
+         if (slotWidget != null && this.shouldAddSlotToQuickCraft(slotWidget, carried, this.doubleclick) && this.quickCraftSlots.add(slotWidget)) {

@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
@@ -22,28 +23,43 @@ public final class Origins {
     public static final String MINECRAFT = "minecraft";
     public static final String TEAVM = "teavm-classlib";
     public static final String HOST_JDK = "host-jdk";
-    /** Nowhere: a library the rules leave off the classpath, or a class nobody ships. */
+    /**
+     * Nowhere: a library the rules leave off the classpath, a client class an {@code absent} rule
+     * leaves off, or a class nobody ships.
+     */
     public static final String ABSENT = "absent";
 
     private final Map<String, String> appClasses = new HashMap<>();
     private final Map<String, Boolean> classlibCache = new HashMap<>();
     private final Map<String, Boolean> jdkCache = new HashMap<>();
     private final ClassLoader teavmLoader;
+    private final Predicate<String> leftOut;
 
     /**
      * @param jars      each app jar (client and kept libraries) mapped to its origin name
      * @param teavmLoader a loader that can see TeaVM's class library
      */
     public Origins(Map<Path, String> jars, ClassLoader teavmLoader) throws IOException {
+        this(jars, teavmLoader, name -> false);
+    }
+
+    /**
+     * @param leftOut classes in those jars that aren't compiled ({@link SurveyRules#isAbsent}): they
+     *     count as {@link #ABSENT}, and {@link LeftOutHidingLoader} hides their class files
+     */
+    public Origins(Map<Path, String> jars, ClassLoader teavmLoader, Predicate<String> leftOut) throws IOException {
         this.teavmLoader = teavmLoader;
+        this.leftOut = leftOut;
         for (Map.Entry<Path, String> jar : jars.entrySet()) {
             try (JarFile file = new JarFile(jar.getKey().toFile())) {
                 Enumeration<JarEntry> entries = file.entries();
                 while (entries.hasMoreElements()) {
                     String name = entries.nextElement().getName();
                     if (name.endsWith(".class") && !name.startsWith("META-INF/")) {
-                        appClasses.putIfAbsent(
-                                name.substring(0, name.length() - 6).replace('/', '.'), jar.getValue());
+                        String className = name.substring(0, name.length() - 6).replace('/', '.');
+                        if (!leftOut.test(className)) {
+                            appClasses.putIfAbsent(className, jar.getValue());
+                        }
                     }
                 }
             }
@@ -60,6 +76,11 @@ public final class Origins {
             return TEAVM;
         }
         return isInJdk(className) ? HOST_JDK : ABSENT;
+    }
+
+    /** Whether a rule leaves this class off the class path, though a jar has it. */
+    public boolean isLeftOut(String className) {
+        return leftOut.test(className);
     }
 
     /** True for code Incari compiles as part of the game: the client and its kept libraries. */

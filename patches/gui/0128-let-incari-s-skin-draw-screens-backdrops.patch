@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 10:27:23 -0400
+Subject: [PATCH] gui: Let Incari's skin draw screens' backdrops
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/Screen.java b/src/main/java/net/minecraft/client/gui/screens/Screen.java
+index 33012429765414c5404fbb04731aa586f92cd6d6..36ac6784479cf18f28aacedeeef53d4d63b7ad59 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/Screen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/Screen.java
+@@ -419,2 +419,5 @@
+     public void extractBackground(final GuiGraphicsExtractor graphics) {
++        // Incari start: Incari's skin may draw the backdrop its own way (Skins)
++        if (!incari.client.ui.Skins.background(graphics, this))
++        // Incari end
+         if (this.isInGameUi()) {

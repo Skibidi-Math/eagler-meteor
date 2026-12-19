@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 07:27:25 -0500
+Subject: [PATCH] memory: One threading detector for every container on one
+ thread
+
+
+diff --git a/src/main/java/net/minecraft/world/level/chunk/PalettedContainer.java b/src/main/java/net/minecraft/world/level/chunk/PalettedContainer.java
+index 5d5cdacc7fc1cee2a33ff77ff75049fa894cd0c8..4e528a8ceae7032e407a47b0b0d370e9ff8f5918 100644
+--- a/src/main/java/net/minecraft/world/level/chunk/PalettedContainer.java
++++ b/src/main/java/net/minecraft/world/level/chunk/PalettedContainer.java
+@@ -28,3 +28,3 @@
+     private final Strategy<T> strategy;
+-    private final ThreadingDetector threadingDetector = new ThreadingDetector("PalettedContainer");
++    private final ThreadingDetector threadingDetector = incari.client.memory.PaletteDetectors.forContainer(); // Incari: one for all on one thread (ADR 0086)
+ 

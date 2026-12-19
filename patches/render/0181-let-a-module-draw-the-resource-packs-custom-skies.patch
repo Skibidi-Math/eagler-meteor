@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 30 Oct 2026 23:21:14 -0400
+Subject: [PATCH] render: Let a module draw the resource packs' custom skies
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/renderer/SkyRenderer.java b/src/main/java/net/minecraft/client/renderer/SkyRenderer.java
+index ce5e0b4daad365f86a25fff257720e78abf8d8f5..5aab32603924953bf1251782fe1405e41014c93b 100644
+--- a/src/main/java/net/minecraft/client/renderer/SkyRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/SkyRenderer.java
+@@ -141,2 +141,6 @@
+                 }
++
++                // Incari start: a module may draw the resource packs' custom skies
++                incari.client.modules.ModuleSkyLayers.extract(this, level, partialTicks);
++                // Incari end
+             }
+@@ -174,2 +178,5 @@
+             this.renderSunriseAndSunset(renderPass, poseStack, state.sunAngle, state.sunriseAndSunsetColor);
++            // Incari start: a module may draw the resource packs' custom skies
++            incari.client.modules.ModuleSkyLayers.render(renderPass, state.sunAngle);
++            // Incari end
+             this.renderSunMoonAndStars(

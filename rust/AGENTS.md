@@ -1,10 +1,12 @@
 # rust
 
-- **Hook by name** where Horizon has stamped the hook: each injection names `hook` and
-  `hook_version` from Horizon's `native-hooks.json`, so a mod keeps building when Horizon moves
-  (ADR 0068). A pending hook (a fork fragment) is targeted by function until it's stamped. A hook Horizon lacks
-  goes into the fork (`native_hooks.rs` and `native-hooks.json`), offered upstream; then bump
-  `horizon.revision`.
+- **Hook by name** where Horizon's catalog has the hook (`crates/horizon-mod-vocab/src/hooks/` in
+  the fork; the build lists it as `native-hooks.json`): each injection names `hook` and
+  `hook_version`, so a mod keeps building when Horizon moves (ADR 0068). A hook of the fork's own
+  is targeted by function (`native_hooks::<file>::Game<'_>::native_<name>`). A hook Horizon lacks
+  goes into the fork, offered upstream; then bump `horizon.revision`. Some hooks run only while a
+  mod Horizon dispatches to listens (`render_player_post`, `living_death`...): Incari's mixins
+  aren't among them, so check the call site (cosmetics turns its hook on in `begin_entity_frame`).
 - **Never edit `work/horizon`** or carry patches to it: a change no mod can make is a commit to the
   fork and a pin bump.
 - **It's the same client as the Java one** (ADR 0069): a screen of Incari's is a port of the Java
@@ -17,9 +19,9 @@
   the Java ids, so profiles read the same in both builds.
 - **`runtime.rs` uses no game types**, so `rust/lib.rs` tests it alone. Helpers are a line or two
   over `incari_client`, Horizon's `native_*` helpers and the mod's runtime.
-- **Hot paths don't allocate**: the `hud`, `frame` and `tick` hooks run every frame or tick. Cache
-  in thread-locals, never in locks: in the browser the window's thread is the page's, where a lock
-  that waits traps.
+- **Hot paths don't allocate**: the `render_gui_post`, `render_frame_pre` and `client_tick_post`
+  hooks run every frame or tick. Cache in thread-locals, never in locks: in the browser the
+  window's thread is the page's, where a lock that waits traps.
 - **Write it, don't copy it.** Horizon's own mods (horizon-rust/horizon-mods) are MIT; read them
   for the API, write Incari's own.
 - Add a mod to `rust/lib.rs`, the table in `README.md`, and its module's row in

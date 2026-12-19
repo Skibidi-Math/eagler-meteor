@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 07:53:12 -0500
+Subject: [PATCH] sounds: Keep each block state's sound set per registry access
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+index 2173cef0ffc0a0494006cae9055c4dfe6865942c..728738ac8fca59f6d66167de3ded7a2649a1dcbc 100644
+--- a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -470,2 +470,5 @@
+         private int lightDampening;
++        // Incari start: this state's sound set per side, kept by incari.client.world.BlockSoundCache
++        public @Nullable Object incariClientSounds, incariServerSounds;
++        // Incari end
+ 
+@@ -930,3 +933,5 @@
+         public BlockSoundSet getSounds(final LevelReader level) {
+-            return this.getSoundsAsHolder(level).map(Holder::value).orElse(BlockSoundSet.EMPTY);
++            // Incari start: two hash lookups per step sound; cached on the state per registry access
++            return incari.client.world.BlockSoundCache.get(this, level);
++            // Incari end
+         }

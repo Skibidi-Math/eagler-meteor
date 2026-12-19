@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:53:34 -0400
+Subject: [PATCH] combat: Swing before attacking on 1.8 servers
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 2430d5dde0b4d1049a28e9324e4e3fdcc32d78fa..18762cf71e664a01429b55a484dae71b75c6a372 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1707,2 +1707,5 @@
+ 
++                // Incari start: 1.8 clients swing before they attack or dig
++                boolean swung = incari.client.legacy.LegacyCombat.swingFirst(this.player, attackAnimation);
++                // Incari end
+                 switch (this.hitResult.getType()) {
+@@ -1732,2 +1735,5 @@
+ 
++                // Incari start: not again if it swung first (1.8 servers)
++                if (!swung)
++                // Incari end
+                 this.player.swing(InteractionHand.MAIN_HAND, attackAnimation, false);

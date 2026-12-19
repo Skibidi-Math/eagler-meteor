@@ -1,5 +1,6 @@
 package incari.client.gui;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -8,15 +9,14 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import incari.client.tier.DeviceTier;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -49,11 +49,11 @@ public final class HudCache {
             .withLocation(Identifier.fromNamespaceAndPath("incari", "pipeline/hud_composite"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            // The game's screen quad and plain blit: the stages the page already has translated.
-            .withVertexShader("core/screenquad")
+            // The game's screen triangle and plain blit: the stages the page already has translated.
+            .withVertexShader("core/screentriangle")
             .withFragmentShader("core/blit_screen")
             .withColorTargetState(new ColorTargetState(
-                    Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), GpuFormat.RGBA8_UNORM, 15))
+                    Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), ColorTargetState.WRITE_ALL))
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
 
@@ -191,8 +191,8 @@ public final class HudCache {
         }
         try (RenderPass pass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Incari HUD", screen, Optional.empty(), null, OptionalDouble.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(COMPOSITE));
+                .createRenderPass(() -> "Incari HUD", RenderPassLayouts.COLOR_ONLY, screen)) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(COMPOSITE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("InSampler", hud, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);

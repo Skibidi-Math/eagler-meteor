@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 07:59:55 -0400
+Subject: [PATCH] net: Ping Eagler servers with their MOTD query
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ServerStatusPinger.java b/src/main/java/net/minecraft/client/multiplayer/ServerStatusPinger.java
+index b40961cbf221c96a75c4876a2a95211b1148b996..7f3fb1cd50be82210a119e9259d80b456fbc0997 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ServerStatusPinger.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ServerStatusPinger.java
+@@ -55,2 +55,7 @@
+         final ServerAddress rawAddress = ServerAddress.parseString(data.ip);
++        // Incari start: Eagler (WebSocket) servers answer a MOTD query instead
++        if (incari.client.net.EaglerPings.ping(data, rawAddress, onPersistentDataChange, onPongResponse)) {
++            return;
++        }
++        // Incari end
+         Optional<InetSocketAddress> resolvedAddress = ServerNameResolver.DEFAULT.resolveAddress(rawAddress).map(ResolvedServerAddress::asInetSocketAddress);

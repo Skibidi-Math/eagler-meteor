@@ -180,7 +180,10 @@ public final class WorldWorker {
         // Offline: the online discovery service fetches from Mojang the moment it's made, and the
         // browser build never calls Mojang's services (OnlineServices).
         Services services = Services.create(
-                MinecraftServicesDiscoveryService.createOffline(Proxy.NO_PROXY), gameDirectory.toFile());
+                MinecraftServicesDiscoveryService.createOffline(
+                        Proxy.NO_PROXY,
+                        net.minecraft.SharedConstants.getCurrentVersion().id()),
+                gameDirectory.toFile());
         return MinecraftServer.spin(thread -> new WorkerServer(
                 thread,
                 access,

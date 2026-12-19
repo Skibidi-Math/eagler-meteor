@@ -1,10 +1,12 @@
 package incari.app.desktop.smoke;
 
 import incari.client.startup.CriterionCodecs;
-import incari.client.world.BiomeCells;
+import incari.client.world.BiomeScratch;
+import incari.client.world.CarverBiomes;
 import incari.client.world.DensityBranches;
 import incari.client.world.Heights;
-import incari.client.world.SurfaceWrites;
+import incari.client.world.SurfaceBuffers;
+import incari.client.world.Upscales;
 import incari.platform.api.Platforms;
 import incari.platform.desktop.DesktopPlatform;
 import incari.platform.desktop.DesktopStorage;
@@ -36,12 +38,13 @@ public final class WorldgenServer {
         Logger logger = LoggerFactory.getLogger("Platform");
         DesktopStorage storage = new DesktopStorage(".", "assets", null);
         Platforms.install(new DesktopPlatform(storage, (level, message, error) -> logger.info(message, error), false));
-        SurfaceWrites.setEnabled(on);
-        BiomeCells.setEnabled(on);
-        BiomeCells.setVerify(on && Boolean.getBoolean("incari.worldgen.verify"));
         Heights.setEnabled(on);
         CriterionCodecs.setEnabled(on);
         DensityBranches.setEnabled(on);
+        SurfaceBuffers.setEnabled(on);
+        BiomeScratch.setEnabled(on);
+        CarverBiomes.setEnabled(on);
+        Upscales.setEnabled(on);
         logger.info("[Incari] World generation changes (ADRs 0041, 0042): {}", on ? "on" : "off");
         String script = System.getProperty("incari.worldgen.script");
         if (script != null) {

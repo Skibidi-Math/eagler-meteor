@@ -20,6 +20,10 @@ final class EsslRewrites {
     private static final Pattern OUTPUT_ARRAY =
             Pattern.compile("layout\\(location = (\\d+)\\) out ((?:highp |mediump |lowp )?\\w+) (\\w+)\\[(\\d+)\\];");
 
+    // SPIRV-Cross: "VertexData decodeVertex(highp usamplerBuffer vertexBuffer, ivec2 offset)"
+    private static final Pattern PARAMETER =
+            Pattern.compile("((?:highp |mediump |lowp )?)([iu]?)samplerBuffer (\\w+)(?=\\s*[,)])");
+
     private EsslRewrites() {}
 
     /**
@@ -43,12 +47,24 @@ final class EsslRewrites {
             result = matcher.replaceFirst(Matcher.quoteReplacement("uniform highp " + matcher.group(2) + "sampler2D "
                     + name + ";\nivec2 incari_texel_" + name + "(int i)\n{\n    return ivec2(i & "
                     + (TexelBuffers.WIDTH - 1) + ", i >> " + TexelBuffers.WIDTH_SHIFT + ");\n}"));
-            result = rewriteFetches(result, name);
+            result = rewriteFetches(result, name, name);
+        }
+        // A texel buffer passed to a function (26.4's terrain decodes faces in one) is a
+        // parameter of the same type, read the same way; every helper above is the same, so the
+        // first one serves.
+        Matcher parameter = PARAMETER.matcher(result);
+        List<String> parameters = new ArrayList<>();
+        while (parameter.find()) {
+            parameters.add(parameter.group(3));
+        }
+        result = PARAMETER.matcher(result).replaceAll("highp $2sampler2D $3");
+        for (String name : parameters) {
+            result = rewriteFetches(result, name, names.getFirst());
         }
         return result;
     }
 
-    private static String rewriteFetches(String glsl, String name) {
+    private static String rewriteFetches(String glsl, String name, String helper) {
         String call = "texelFetch(" + name + ", ";
         StringBuilder out = new StringBuilder();
         int from = 0;
@@ -63,7 +79,7 @@ final class EsslRewrites {
                     .append("texelFetch(")
                     .append(name)
                     .append(", incari_texel_")
-                    .append(name)
+                    .append(helper)
                     .append('(')
                     .append(glsl, argument, end)
                     .append("), 0)");

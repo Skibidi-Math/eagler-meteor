@@ -120,8 +120,8 @@ public final class VoiceScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
         int x = this.width / 2 - 155;
         graphics.text(this.font, status(), x, 90, 0xFFFFFFFF);

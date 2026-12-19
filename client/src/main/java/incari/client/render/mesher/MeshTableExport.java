@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -53,9 +52,10 @@ import org.slf4j.LoggerFactory;
  * the game's own objects and methods, never assumed: a state whose behavior doesn't reduce to what
  * the tables can say is marked unsupported, and a section holding one is meshed by the game.
  *
- * <p>Runs on the thread that first meshes with new models or settings, once. It also checks the
- * mesher's copies of the game's arithmetic ({@link GameMath}) against the game before anything
- * relies on them.
+ * <p>Runs once for new models or settings: a slice at a time while the title screen is idle
+ * ({@link Build}, {@code Meshing.prebuild}), or whole on the thread that first meshes with them. It
+ * also checks the mesher's copies of the game's arithmetic ({@link GameMath}) against the game before
+ * anything relies on them.
  */
 final class MeshTableExport {
 
@@ -77,10 +77,39 @@ final class MeshTableExport {
     private final IdentityHashMap<FluidModel, Integer> fluidModelIndex = new IdentityHashMap<>();
     private final Map<List<AABB>, Integer> shapeIds = new HashMap<>();
     private final List<VoxelShape> shapes = new ArrayList<>();
+    /**
+     * Each face shape's fluid cover toward each direction ({@code shape * 6 + direction}), and
+     * whether it hides its own fluid's face that way: both read only the face's shape, which 37,840
+     * states share 135 of, and each is several voxel joins.
+     */
+    private final Map<Integer, FluidCover> fluidCovers = new HashMap<>();
+
+    private final Map<Integer, Boolean> hidesOwnFluid = new HashMap<>();
+    private final int[] faceIds = new int[6];
     private final Map<String, Integer> offsetTables = new HashMap<>();
     private final IdentityHashMap<Fluid, Integer> fluidGroups = new IdentityHashMap<>();
     private MeshTables.@Nullable Builder builder;
     private int unsupported;
+
+    // Where a build done in slices has got to ({@link #step}).
+    private final List<BlockState> states = new ArrayList<>();
+    private int nextState;
+    private @Nullable ModelExplorer explorer;
+    private int[] offsetProbes = new int[0];
+    private final List<Integer> skipStates = new ArrayList<>();
+    /** Each state's face shape ids (state * 6 + direction), for its flags once a world is here. */
+    private int[] stateFaces = new int[0];
+    /** Each state's flags its model and offsets gave (unsupported, tinted), for the same. */
+    private int[] modelFlags = new int[0];
+    /** The states whose flags are done: the last of the build, once the world's tags are bound. */
+    private int nextFlagState;
+    /** Stopped where the rest needs the world's tags ({@link Build#worldReady}). */
+    private boolean waitingForWorld;
+    /** Whether face shape x is entirely behind y, a row per step once every shape is known. */
+    private boolean @Nullable [][] covered;
+
+    private int nextCoveredRow;
+    private @Nullable SkipRules skipRules;
 
     private MeshTableExport(
             boolean ambientOcclusion, boolean cutoutLeaves, BlockStateModelSet models, FluidStateModelSet fluidModels) {
@@ -97,96 +126,230 @@ final class MeshTableExport {
      */
     static MeshTables build(
             boolean ambientOcclusion, boolean cutoutLeaves, BlockStateModelSet models, FluidStateModelSet fluidModels) {
-        checkArithmetic();
-        long start = System.nanoTime();
-        MeshTableExport export = new MeshTableExport(ambientOcclusion, cutoutLeaves, models, fluidModels);
-        MeshTables tables = export.run();
-        LOGGER.info(
-                "Mesher tables: {} states ({} meshed by the game), {} parts, {} quads, {} face shapes, in {} ms",
-                tables.stateCount(),
-                export.unsupported,
-                export.parts.size(),
-                tables.quadCount(),
-                export.shapes.size(),
-                (System.nanoTime() - start) / 1_000_000);
-        return tables;
+        Build build = new Build(ambientOcclusion, cutoutLeaves, models, fluidModels);
+        build.worldReady();
+        build.step(Long.MAX_VALUE);
+        return build.tables();
     }
 
-    private MeshTables run() {
+    /**
+     * The tables built a slice at a time ({@link #step}), so the page can build them in the time
+     * left after its frames without one frame waiting seconds. The block tags are bound only once
+     * a world's data is here, and the states' flags ({@code blocks_fluid_flow}) and skip rules read
+     * them: the build stops before those ({@link #waitingForWorld}) until {@link #worldReady}. One
+     * thread at a time: the caller orders the steps.
+     */
+    static final class Build {
+
+        private final MeshTableExport export;
+        private final long started = System.nanoTime();
+        private long working;
+        private boolean worldReady;
+        private @Nullable MeshTables tables;
+
+        /** @throws IllegalStateException if the mesher's arithmetic disagrees with the game's */
+        Build(
+                boolean ambientOcclusion,
+                boolean cutoutLeaves,
+                BlockStateModelSet models,
+                FluidStateModelSet fluidModels) {
+            checkArithmetic();
+            export = new MeshTableExport(ambientOcclusion, cutoutLeaves, models, fluidModels);
+            export.begin();
+        }
+
+        /** Works on the tables until {@code deadline} ({@link System#nanoTime}); whether they're done. */
+        boolean step(long deadline) {
+            if (tables != null) {
+                return true;
+            }
+            long start = System.nanoTime();
+            if (export.step(deadline, worldReady)) {
+                tables = export.finish();
+            }
+            working += System.nanoTime() - start;
+            MeshTables done = tables;
+            if (done != null) {
+                LOGGER.info(
+                        "Mesher tables: {} states ({} meshed by the game), {} parts, {} quads, {} face shapes, in {} ms"
+                                + " ({} ms since started)",
+                        done.stateCount(),
+                        export.unsupported,
+                        export.parts.size(),
+                        done.quadCount(),
+                        export.shapes.size(),
+                        working / 1_000_000,
+                        (System.nanoTime() - started) / 1_000_000);
+            }
+            return done != null;
+        }
+
+        MeshTables tables() {
+            return Objects.requireNonNull(tables, "The mesher tables aren't built yet");
+        }
+
+        /** A world's data is here, its tags bound: the build may go on to what reads them. */
+        void worldReady() {
+            worldReady = true;
+        }
+
+        /** Whether everything that doesn't read the world's tags is built, and the rest waits for one. */
+        boolean waitingForWorld() {
+            return !worldReady && export.waitingForWorld;
+        }
+
+        /** The time spent building so far, in milliseconds. */
+        long workMillis() {
+            return working / 1_000_000;
+        }
+    }
+
+    private void begin() {
         int stateCount = 0;
         for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
+            states.add(state);
             stateCount = Math.max(stateCount, Block.BLOCK_STATE_REGISTRY.getId(state) + 1);
         }
-        MeshTables.Builder b = new MeshTables.Builder(stateCount, ambientOcclusion);
-        builder = b;
+        builder = new MeshTables.Builder(stateCount, ambientOcclusion);
+        stateFaces = new int[stateCount * 6];
+        modelFlags = new int[stateCount];
         shapes.add(Shapes.empty());
         shapes.add(Shapes.block());
-        ModelExplorer explorer = new ModelExplorer(this::partIndex);
-        int[] offsetProbes = offsetProbePositions();
-        List<Integer> skipStates = new ArrayList<>();
+        explorer = new ModelExplorer(this::partIndex);
+        offsetProbes = offsetProbePositions();
+    }
 
-        for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
-            int id = Block.BLOCK_STATE_REGISTRY.getId(state);
-            int flags = flags(state);
+    /**
+     * Works until {@code deadline}, and past what reads the world's tags only when {@code
+     * worldReady}; whether everything {@link #finish} needs is done.
+     */
+    private boolean step(long deadline, boolean worldReady) {
+        MeshTables.Builder b = Objects.requireNonNull(builder);
+        ModelExplorer models = Objects.requireNonNull(explorer);
+        while (nextState < states.size()) {
+            addState(b, models, states.get(nextState++));
+            if ((nextState & 15) == 0 && System.nanoTime() >= deadline) {
+                return false;
+            }
+        }
+        // Every state is in: the face shapes are all known.
+        boolean[][] rows = covered;
+        if (rows == null) {
+            rows = new boolean[shapes.size()][];
+            covered = rows;
+        }
+        while (nextCoveredRow < rows.length) {
+            int x = nextCoveredRow++;
+            boolean[] row = new boolean[rows.length];
+            for (int y = 0; y < rows.length; y++) {
+                row[y] = !Shapes.joinIsNotEmpty(shapes.get(x), shapes.get(y), BooleanOp.ONLY_FIRST);
+            }
+            rows[x] = row;
+            if (System.nanoTime() >= deadline) {
+                return false;
+            }
+        }
+        if (!worldReady) {
+            waitingForWorld = true;
+            return false;
+        }
+        waitingForWorld = false;
+        while (nextFlagState < states.size()) {
+            addFlags(b, states.get(nextFlagState++));
+            if ((nextFlagState & 15) == 0 && System.nanoTime() >= deadline) {
+                return false;
+            }
+        }
+        SkipRules skips = skipRules;
+        if (skips == null) {
+            skips = new SkipRules(skipStates);
+            skipRules = skips;
+        }
+        return skips.step(deadline);
+    }
 
-            for (Direction direction : DIRECTIONS) {
-                b.faceShape(id, direction.get3DDataValue(), shapeId(state.getFaceOcclusionShape(direction)));
-                fluidCover(b, id, state, direction);
-            }
+    private MeshTables finish() {
+        MeshTables.Builder b = Objects.requireNonNull(builder);
+        boolean[][] rows = Objects.requireNonNull(covered);
+        b.faceShapes(rows.length, (x, y) -> rows[x][y]);
+        Objects.requireNonNull(skipRules).finish(b);
+        return b.build();
+    }
 
-            FluidState fluid = state.getFluidState();
-            if (!fluid.isEmpty()) {
-                b.fluid(id, fluidGroup(fluid.getType()), fluid.getOwnHeight(), fluidModel(fluidModels.get(fluid)));
-            }
-
-            if (state.getRenderShape() == RenderShape.MODEL) {
-                BlockStateModel model = models.get(state);
-                Integer node = nodes.get(model);
-                if (node == null) {
-                    ModelExplorer.Node explored = explorer.explore(model);
-                    node = explored == null ? -1 : addNode(b, explored);
-                    nodes.put(model, node);
-                    nodeTinted.put(model, explored != null && tinted(explored));
-                }
-                if (node < 0) {
-                    flags |= StateFlags.UNSUPPORTED;
-                } else {
-                    b.model(id, node);
-                    if (Boolean.TRUE.equals(nodeTinted.get(model))) {
-                        flags |= StateFlags.TINTED;
-                    }
-                }
-            }
-
-            if (state.hasOffsetFunction()) {
-                int table = offsetTable(state, offsetProbes);
-                if (table < 0) {
-                    flags |= StateFlags.UNSUPPORTED;
-                } else {
-                    b.offsetTable(id, table);
-                }
-            }
-            int[] seedOffset = seedOffset(state);
-            if (seedOffset == null) {
-                flags |= StateFlags.UNSUPPORTED;
-            } else {
-                b.seedOffset(id, seedOffset[0], seedOffset[1], seedOffset[2]);
-            }
-
-            if ((flags & StateFlags.SKIP_RULE) != 0) {
-                skipStates.add(id);
-            }
-            if ((flags & StateFlags.UNSUPPORTED) != 0) {
-                unsupported++;
-            }
-            float shade = state.getShadeBrightness(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-            b.state(id, flags, state.getLightEmission(), shade);
+    private void addState(MeshTables.Builder b, ModelExplorer explorer, BlockState state) {
+        int id = Block.BLOCK_STATE_REGISTRY.getId(state);
+        for (Direction direction : DIRECTIONS) {
+            int d = direction.get3DDataValue();
+            faceIds[d] = shapeId(state.getFaceOcclusionShape(direction));
+            b.faceShape(id, d, faceIds[d]);
+            stateFaces[id * 6 + d] = faceIds[d];
+        }
+        // What its model and offsets say; the rest of its flags once the world's tags are bound.
+        int flags = 0;
+        for (Direction direction : DIRECTIONS) {
+            // The fluid's neighbor here shows it the face toward the fluid: the opposite one.
+            int d = direction.get3DDataValue();
+            FluidCover cover = fluidCovers.computeIfAbsent(
+                    faceIds[direction.getOpposite().get3DDataValue()] * 6 + d,
+                    key -> fluidCover(shapes.get(key / 6), direction));
+            b.fluidCover(id, d, cover.kind(), cover.height());
         }
 
-        b.faceShapes(
-                shapes.size(), (x, y) -> !Shapes.joinIsNotEmpty(shapes.get(x), shapes.get(y), BooleanOp.ONLY_FIRST));
-        skipClasses(b, skipStates);
-        return b.build();
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty()) {
+            b.fluid(id, fluidGroup(fluid.getType()), fluid.getOwnHeight(), fluidModel(fluidModels.get(fluid)));
+        }
+
+        if (state.getRenderShape() == RenderShape.MODEL) {
+            BlockStateModel model = models.get(state);
+            Integer node = nodes.get(model);
+            if (node == null) {
+                ModelExplorer.Node explored = explorer.explore(model);
+                node = explored == null ? -1 : addNode(b, explored);
+                nodes.put(model, node);
+                nodeTinted.put(model, explored != null && tinted(explored));
+            }
+            if (node < 0) {
+                flags |= StateFlags.UNSUPPORTED;
+            } else {
+                b.model(id, node);
+                if (Boolean.TRUE.equals(nodeTinted.get(model))) {
+                    flags |= StateFlags.TINTED;
+                }
+            }
+        }
+
+        if (state.hasOffsetFunction()) {
+            int table = offsetTable(state, offsetProbes);
+            if (table < 0) {
+                flags |= StateFlags.UNSUPPORTED;
+            } else {
+                b.offsetTable(id, table);
+            }
+        }
+        int[] seedOffset = seedOffset(state);
+        if (seedOffset == null) {
+            flags |= StateFlags.UNSUPPORTED;
+        } else {
+            b.seedOffset(id, seedOffset[0], seedOffset[1], seedOffset[2]);
+        }
+
+        modelFlags[id] = flags;
+    }
+
+    /** A state's flags, which read the block tags (bound once a world's data is here). */
+    private void addFlags(MeshTables.Builder b, BlockState state) {
+        int id = Block.BLOCK_STATE_REGISTRY.getId(state);
+        System.arraycopy(stateFaces, id * 6, faceIds, 0, 6);
+        int flags = flags(state) | modelFlags[id];
+        if ((flags & StateFlags.SKIP_RULE) != 0) {
+            skipStates.add(id);
+        }
+        if ((flags & StateFlags.UNSUPPORTED) != 0) {
+            unsupported++;
+        }
+        float shade = state.getShadeBrightness(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        b.state(id, flags, state.getLightEmission(), shade);
     }
 
     @SuppressWarnings("deprecation") // the legacy "solid" flag is what fluids read, as in the game
@@ -229,7 +392,7 @@ final class MeshTableExport {
         if (state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
             flags |= StateFlags.COLLISION_FULL;
         }
-        if (state.getFluidState().getValueOrElse(FlowingFluid.FALLING, false)) {
+        if (state.getFluidState().isFalling()) {
             flags |= StateFlags.FLUID_FALLING;
         }
         FluidState water = Fluids.WATER.defaultFluidState();
@@ -239,7 +402,11 @@ final class MeshTableExport {
                 flags |= 1 << (StateFlags.STURDY_SHIFT + direction.get3DDataValue());
             }
             // A fluid face toward a neighbor with no fluid shows unless the block's own shape hides it.
-            if (!FluidRenderer.shouldRenderFace(water, state, direction, empty)) {
+            // Read only the state's face that way (no neighbor fluid): kept by its shape.
+            boolean hides = hidesOwnFluid.computeIfAbsent(
+                    faceIds[direction.get3DDataValue()] * 6 + direction.get3DDataValue(),
+                    key -> !FluidRenderer.shouldRenderFace(water, state, direction, empty));
+            if (hides) {
                 flags |= 1 << (StateFlags.HIDES_OWN_FLUID_SHIFT + direction.get3DDataValue());
             }
             if (state.skipRendering(state, direction)) {
@@ -267,24 +434,22 @@ final class MeshTableExport {
     }
 
     /**
-     * How the state's face toward {@code direction}'s opposite hides a fluid's face toward
-     * {@code direction} (the state being the fluid's neighbor there), as the fluid renderer decides it.
+     * How {@code occluder}, a neighbor's face toward {@code direction}'s opposite, hides a fluid's
+     * face toward {@code direction} (the neighbor being there), as the fluid renderer decides it.
      */
     @SuppressWarnings("ReferenceEquality") // identity, as the fluid renderer tests the shapes
-    private static void fluidCover(MeshTables.Builder b, int id, BlockState state, Direction direction) {
-        VoxelShape occluder = state.getFaceOcclusionShape(direction.getOpposite());
-        int d = direction.get3DDataValue();
+    private static FluidCover fluidCover(VoxelShape occluder, Direction direction) {
         if (occluder == Shapes.empty()) {
-            b.fluidCover(id, d, MeshTables.FLUID_COVER_NONE, 0.0F);
+            return new FluidCover(MeshTables.FLUID_COVER_NONE, 0.0F);
         } else if (occluder == Shapes.block()) {
-            b.fluidCover(id, d, MeshTables.FLUID_COVER_FULL_BLOCK, 1.0F);
+            return new FluidCover(MeshTables.FLUID_COVER_FULL_BLOCK, 1.0F);
         } else if (direction == Direction.UP) {
             boolean covers = Shapes.blockOccludes(Shapes.box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0), occluder, direction);
-            b.fluidCover(id, d, MeshTables.FLUID_COVER_PARTIAL, covers ? 1.0F : 0.0F);
+            return new FluidCover(MeshTables.FLUID_COVER_PARTIAL, covers ? 1.0F : 0.0F);
         } else if (direction == Direction.DOWN) {
             boolean covers =
                     Shapes.blockOccludes(Shapes.box(0.0, 0.0, 0.0, 1.0, FLUID_SOURCE_HEIGHT, 1.0), occluder, direction);
-            b.fluidCover(id, d, MeshTables.FLUID_COVER_PARTIAL, covers ? 1.0F : 0.0F);
+            return new FluidCover(MeshTables.FLUID_COVER_PARTIAL, covers ? 1.0F : 0.0F);
         } else {
             // Whether a side of height h is covered changes only at the occluder's own heights: the
             // cover height is the greatest of them (or the full block) at which it's covered.
@@ -298,9 +463,12 @@ final class MeshTableExport {
                     cover = (float) height;
                 }
             }
-            b.fluidCover(id, d, MeshTables.FLUID_COVER_PARTIAL, cover);
+            return new FluidCover(MeshTables.FLUID_COVER_PARTIAL, cover);
         }
     }
+
+    /** How a face shape covers a fluid's face: one of {@code MeshTables.FLUID_COVER_*}, and up to what height. */
+    private record FluidCover(int kind, float height) {}
 
     // ---- Skip rules ----------------------------------------------------------------------------
 
@@ -309,49 +477,74 @@ final class MeshTableExport {
      * hide only from each other (glass from the same glass, leaves from leaves, bars from bars):
      * their rules are tabulated among them, with states that behave alike sharing a class.
      */
-    private static void skipClasses(MeshTables.Builder b, List<Integer> skipStates) {
-        int count = skipStates.size();
-        BlockState[] states = new BlockState[count];
-        for (int i = 0; i < count; i++) {
-            states[i] = Objects.requireNonNull(Block.BLOCK_STATE_REGISTRY.byId(skipStates.get(i)));
+    private static final class SkipRules {
+
+        private final List<Integer> skipStates;
+        private final BlockState[] states;
+        /** Row a: the (state c, direction) a's faces skip against; column c: the (a, direction) skipping it. */
+        private final long[][] rows;
+
+        private final long[][] columns;
+        private int nextRow;
+
+        SkipRules(List<Integer> skipStates) {
+            this.skipStates = skipStates;
+            int count = skipStates.size();
+            states = new BlockState[count];
+            for (int i = 0; i < count; i++) {
+                states[i] = Objects.requireNonNull(Block.BLOCK_STATE_REGISTRY.byId(skipStates.get(i)));
+            }
+            rows = new long[count][];
+            columns = new long[count][];
+            int words = (count * 6 + 63) >> 6;
+            for (int i = 0; i < count; i++) {
+                rows[i] = new long[words];
+                columns[i] = new long[words];
+            }
         }
-        long[][] rows = new long[count][];
-        long[][] columns = new long[count][];
-        int words = (count * 6 + 63) >> 6;
-        for (int i = 0; i < count; i++) {
-            rows[i] = new long[words];
-            columns[i] = new long[words];
-        }
-        for (int a = 0; a < count; a++) {
-            for (int c = 0; c < count; c++) {
-                for (Direction direction : DIRECTIONS) {
-                    if (states[a].skipRendering(states[c], direction)) {
-                        int rowBit = c * 6 + direction.get3DDataValue();
-                        rows[a][rowBit >> 6] |= 1L << rowBit;
-                        int columnBit = a * 6 + direction.get3DDataValue();
-                        columns[c][columnBit >> 6] |= 1L << columnBit;
+
+        /** Asks the game's rules a row of states at a time until {@code deadline}; whether all are asked. */
+        boolean step(long deadline) {
+            int count = states.length;
+            while (nextRow < count) {
+                int a = nextRow++;
+                for (int c = 0; c < count; c++) {
+                    for (Direction direction : DIRECTIONS) {
+                        if (states[a].skipRendering(states[c], direction)) {
+                            int rowBit = c * 6 + direction.get3DDataValue();
+                            rows[a][rowBit >> 6] |= 1L << rowBit;
+                            int columnBit = a * 6 + direction.get3DDataValue();
+                            columns[c][columnBit >> 6] |= 1L << columnBit;
+                        }
                     }
                 }
+                if (System.nanoTime() >= deadline) {
+                    return nextRow == count;
+                }
             }
+            return true;
         }
-        Map<String, Integer> classes = new HashMap<>();
-        int[] classOf = new int[count];
-        List<Integer> representatives = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            String key = Arrays.toString(rows[i]) + Arrays.toString(columns[i]);
-            Integer known = classes.get(key);
-            if (known == null) {
-                known = representatives.size();
-                classes.put(key, known);
-                representatives.add(i);
+
+        /** States whose rows and columns match share a class; the builder gets the classes' table. */
+        void finish(MeshTables.Builder b) {
+            int count = states.length;
+            Map<String, Integer> classes = new HashMap<>();
+            List<Integer> representatives = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                String key = Arrays.toString(rows[i]) + Arrays.toString(columns[i]);
+                Integer known = classes.get(key);
+                if (known == null) {
+                    known = representatives.size();
+                    classes.put(key, known);
+                    representatives.add(i);
+                }
+                b.skipClass(skipStates.get(i), known);
             }
-            classOf[i] = known;
-            b.skipClass(skipStates.get(i), known);
+            b.skipClasses(representatives.size(), (x, y, d) -> {
+                int bit = representatives.get(y) * 6 + d;
+                return (rows[representatives.get(x)][bit >> 6] & 1L << bit) != 0;
+            });
         }
-        b.skipClasses(representatives.size(), (x, y, d) -> {
-            int bit = representatives.get(y) * 6 + d;
-            return (rows[representatives.get(x)][bit >> 6] & 1L << bit) != 0;
-        });
     }
 
     // ---- Models --------------------------------------------------------------------------------
@@ -458,14 +651,14 @@ final class MeshTableExport {
 
     // ---- Fluids --------------------------------------------------------------------------------
 
-    /** Fluids that count as the same fluid share a group (water and flowing water). */
+    /** Fluids that count as the same fluid share a group (one fluid since 26.4, whose water is source and flowing both). */
     private int fluidGroup(Fluid fluid) {
         Integer known = fluidGroups.get(fluid);
         if (known != null) {
             return known;
         }
         for (Map.Entry<Fluid, Integer> entry : fluidGroups.entrySet()) {
-            if (fluid.isSame(entry.getKey())) {
+            if (fluid == entry.getKey()) {
                 fluidGroups.put(fluid, entry.getValue());
                 return entry.getValue();
             }

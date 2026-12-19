@@ -1,9 +1,9 @@
 # Incari's cosmetics in the world for the Rust build (ADR 0061, 0069): worn capes, hats, wings and
-# back items on players, name tag styles and Incari's badge (name tags, the tab list, chat),
-# trails, and emotes with the emote wheel (G). What's worn and how it looks is the client's
+# back items on players, name tag styles and Incari's badge (name tags, the tab list, chat), trails,
+# and emotes with the emote wheel (G). What's worn and how it looks is the client's
 # (`incari_core::cosmetics`, rust/mods/incari); the Wardrobe is its screen. Hooks by name where
-# Horizon has stamped the hook point (native-hooks.json), by function where it's still pending:
-# the fork's `incari_shell_hooks.json` (player_look, name_tag, tab_list_name, chat_message).
+# Horizon's catalog has the hook point, by function for the fork's own: the fork's
+# `incari_shell_hooks.json` (player_look, name_tag, tab_list_name, chat_message).
 [mod]
 id = "incari_cosmetics"
 version = "0.1.0"
@@ -15,46 +15,51 @@ file = "crates/horizon-client/src/game.rs"
 name = "incari_cosmetics"
 source = "runtime.rs"
 
+[[module]]
+id = "keys"
+file = "crates/horizon-client/src/game.rs"
+name = "incari_cosmetics_keys"
+source = "keys.rs"
+
 [[injection]]
+# Players are posed and `render_player_post` asked only when a hook listens this frame, which
+# Horizon decides at the frame's start from the mods it dispatches to; ours aren't among them.
 id = "listened"
-hook = "player_render_listened"
-hook_version = 1
-kind = "HEAD"
+target = "horizon_client::game::native_mob_draw::begin_entity_frame"
+kind = "RETURN"
 helper = "listened.rs"
 bindings = [
-  { name = "listened", ty = "&mut bool", value = "&mut *listened" },
+  { name = "value", ty = "()", value = "$value" },
 ]
 
 [[injection]]
 id = "look"
-# Pending in the fork's incari_shell_hooks.json: make it `hook = "player_look"` and
-# `hook_version = 1` once Horizon stamps it.
-target = "horizon_client::game::native_hooks::Game<'_>::native_player_look"
+# player_look is the fork's own hook point: targeted by function.
+target = "horizon_client::game::native_hooks::player_look::Game<'_>::native_player_look"
 kind = "HEAD"
 helper = "look.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "player", ty = "&crate::game::native_mob_draw::NativeMobRender<'_>", value = "player" },
+  { name = "player", ty = "&crate::game::native_mob_draw::MobRender<'_>", value = "player" },
   { name = "look", ty = "&mut crate::game::native_mob_draw::NativePlayerLook<'_>", value = "&mut *look" },
 ]
 
 [[injection]]
 id = "layer"
-hook = "mob_layer"
+hook = "render_player_post"
 hook_version = 1
 kind = "HEAD"
 helper = "layer.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "mob", ty = "&crate::game::native_mob_draw::NativeMobRender<'_>", value = "mob" },
-  { name = "who", ty = "Option<&crate::game::native_mob_draw::NativePlayerRender<'_>>", value = "who" },
+  { name = "player", ty = "&crate::game::native_mob_draw::MobRender<'_>", value = "player" },
   { name = "draw", ty = "&mut crate::game::native_block_entity_draw::BlockEntityDraw", value = "&mut *draw" },
 ]
 
 [[injection]]
 id = "name_tag"
-# Pending (incari_shell_hooks.json): `hook = "name_tag"`, `hook_version = 1` once stamped.
-target = "horizon_client::game::native_hooks::Game<'_>::native_name_tag"
+# name_tag is the fork's own hook point: targeted by function.
+target = "horizon_client::game::native_hooks::name_tag::Game<'_>::native_name_tag"
 kind = "HEAD"
 helper = "name_tag.rs"
 bindings = [
@@ -65,8 +70,8 @@ bindings = [
 
 [[injection]]
 id = "tab_list_name"
-# Pending (incari_shell_hooks.json): `hook = "tab_list_name"`, `hook_version = 1` once stamped.
-target = "horizon_client::game::native_hooks::Game<'_>::native_tab_list_name"
+# tab_list_name is the fork's own hook point: targeted by function.
+target = "horizon_client::game::native_hooks::tab_list_name::Game<'_>::native_tab_list_name"
 kind = "HEAD"
 helper = "tab_list_name.rs"
 bindings = [
@@ -78,8 +83,8 @@ bindings = [
 
 [[injection]]
 id = "chat_message"
-# Pending (incari_shell_hooks.json): `hook = "chat_message"`, `hook_version = 1` once stamped.
-target = "horizon_client::game::native_hooks::Game<'_>::native_chat_message"
+# chat_message is the fork's own hook point: targeted by function.
+target = "horizon_client::game::native_hooks::chat_message::Game<'_>::native_chat_message"
 kind = "HEAD"
 helper = "chat_message.rs"
 bindings = [
@@ -89,8 +94,8 @@ bindings = [
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [
@@ -99,7 +104,7 @@ bindings = [
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"
@@ -109,13 +114,25 @@ bindings = [
 
 [[injection]]
 id = "key"
-hook = "key"
-hook_version = 1
+hook = "input_key"
+hook_version = 2
 kind = "HEAD"
 helper = "key.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
   { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[injection]]
+id = "mouse"
+hook = "mouse_button_post"
+hook_version = 1
+kind = "HEAD"
+helper = "mouse.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
   { name = "pressed", ty = "bool", value = "pressed" },
 ]
 

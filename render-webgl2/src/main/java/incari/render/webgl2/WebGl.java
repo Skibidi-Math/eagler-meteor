@@ -295,6 +295,30 @@ final class WebGl {
             int address);
 
     /**
+     * {@code texSubImage2D} of level 0 from the bound pixel unpack buffer, its bytes from
+     * {@code offset} on (TeaVM's binding lacks that overload).
+     */
+    @JSBody(
+            params = {"gl", "target", "x", "y", "width", "height", "format", "type", "offset"},
+            script = "gl.texSubImage2D(target, 0, x, y, width, height, format, type, offset);")
+    static native void texSubImage2DFromBuffer(
+            WebGL2RenderingContext gl,
+            int target,
+            int x,
+            int y,
+            int width,
+            int height,
+            int format,
+            int type,
+            int offset);
+
+    /** KHR_parallel_shader_compile's {@code COMPLETION_STATUS_KHR}: whether a program is done, without waiting. */
+    @JSBody(
+            params = {"gl", "program"},
+            script = "return !!gl.getProgramParameter(program, 0x91B1);")
+    static native boolean programCompleted(WebGL2RenderingContext gl, WebGLProgram program);
+
+    /**
      * Uploads {@code bytes} of {@code view} (a kept view of a buffer in linear memory) from byte
      * {@code from} to {@code target} at {@code offset}. False, uploading nothing, if the view was detached.
      */

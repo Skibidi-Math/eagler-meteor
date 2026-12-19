@@ -11,7 +11,7 @@ use crate::paint::Measure;
 /// What the build was made from (`incari.properties`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BuildInfo {
-    /// `incari.version`: this tree's Incari Client version (`0.1.9`).
+    /// `incari.version`: this tree's Incari Client version (`0.2.0`).
     pub version: String,
     /// `incari.repository`: the public repository, where the notice and the credits lead.
     pub repository: String,
@@ -249,13 +249,13 @@ mod tests {
         }
     }
 
-    const PROPERTIES: &str = "# comment\nincari.version=0.1.9\nincari.repository=https://github.com/incari-client/incari-client\n\
+    const PROPERTIES: &str = "# comment\nincari.version=0.2.0\nincari.repository=https://github.com/incari-client/incari-client\n\
         incari.featured=Carrotcraft|wss://eagler.carrot-craft.org\nhorizon.repository=https://github.com/x/horizon-web.git\nhorizon.revision=abc\n";
 
     #[test]
     fn reads_incari_properties() {
         let b = BuildInfo::from_properties(PROPERTIES, true);
-        assert_eq!(b.version, "0.1.9");
+        assert_eq!(b.version, "0.2.0");
         assert_eq!(b.featured, "Carrotcraft|wss://eagler.carrot-craft.org");
         assert_eq!(
             b.horizon_page("LICENSE"),
@@ -284,21 +284,21 @@ mod tests {
         let release = BuildInfo::from_properties(PROPERTIES, true);
         let dev = BuildInfo::from_properties(PROPERTIES, false);
         let service = Service(
-            Some("0.2.0"),
+            Some("0.2.1"),
             false,
             vec!["Faster".into(), "bad\u{202E}".into()],
         );
         assert_eq!(newer_release(&dev, false, &service), None);
         assert_eq!(
             newer_release(&dev, true, &service).as_deref(),
-            Some("0.2.0")
+            Some("0.2.1")
         );
         let notice = Notice::now(&release, false, &service).unwrap();
-        assert_eq!(notice.label, "Incari Client 0.2.0 is out");
+        assert_eq!(notice.label, "Incari Client 0.2.1 is out");
         assert_eq!(notice.hint, NOTES_HINT);
         assert_eq!(notice.notes, ["Faster"]);
         assert_eq!(
-            Notice::now(&release, false, &Service(Some("0.1.9"), false, vec![])),
+            Notice::now(&release, false, &Service(Some("0.2.0"), false, vec![])),
             None
         );
         let needed = Notice::now(&release, false, &Service(None, true, vec![])).unwrap();

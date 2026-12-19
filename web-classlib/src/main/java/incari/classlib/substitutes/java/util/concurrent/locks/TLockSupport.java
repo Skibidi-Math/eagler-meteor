@@ -3,9 +3,9 @@ package incari.classlib.substitutes.java.util.concurrent.locks;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.TimeUnit;
 import org.jspecify.annotations.Nullable;
 
@@ -13,11 +13,16 @@ import org.jspecify.annotations.Nullable;
  * {@code java.util.concurrent.locks.LockSupport}: a one-shot permit per thread. {@link #unpark}
  * makes the permit available, {@link #park} consumes it or waits for it.
  *
- * <p>There's no native parking in the browser, so the permits live in a {@link WeakHashMap} keyed
- * by thread (a finished thread's entry goes with it), guarded by one package-wide monitor. A parked
- * thread {@code wait()}s on that monitor and {@code unpark} wakes all of them to recheck their
- * permit: in the browser those are coroutines resuming, cheap for the handful that ever park, and
- * nothing spins.
+ * <p>There's no native parking in the browser, so each thread's permit and blocker live in a
+ * {@link State} of its own, guarded by one package-wide monitor. A parked thread {@code wait()}s on
+ * that monitor and {@code unpark} wakes all of them to recheck their permit: in the browser those
+ * are coroutines resuming, cheap for the handful that ever park, and nothing spins.
+ *
+ * <p>A thread's state is made once and kept, so parking allocates nothing: the sound thread, the
+ * network's event loop and every task handed to them park and unpark many times a frame. (Kept in a
+ * {@code WeakHashMap}, each park and unpark made a weak reference, which in the browser is a
+ * JavaScript {@code WeakRef} and two finalization registrations, cells every major collection
+ * processes; ADR 0085.) Finished threads' states are dropped when a new thread first parks.
  *
  * <p>Also holds the monitor-wait helpers the locks in this package share (nested classes, since a
  * top-level {@code T} class here is taken for a substitute).
@@ -26,10 +31,40 @@ public final class TLockSupport {
 
     private static final Object MONITOR = new Object();
 
-    /** Threads holding a permit. The value is unused; presence is the permit. */
-    private static final Map<Thread, Boolean> PERMITS = new WeakHashMap<>();
+    /** Each thread that has parked or been unparked: its permit and blocker. */
+    private static final IdentityHashMap<Thread, State> STATES = new IdentityHashMap<>();
 
-    private static final Map<Thread, Object> BLOCKERS = new WeakHashMap<>();
+    /** A thread's permit, and what it's parked on. Guarded by {@link #MONITOR}. */
+    private static final class State {
+        boolean permit;
+
+        @Nullable
+        Object blocker;
+    }
+
+    /** How many threads' states are kept, for tests. */
+    static int threadsKept() {
+        synchronized (MONITOR) {
+            return STATES.size();
+        }
+    }
+
+    /** {@code thread}'s state, made the first time. Called with {@link #MONITOR} held. */
+    private static State state(Thread thread) {
+        State state = STATES.get(thread);
+        if (state == null) {
+            // A new thread: let finished ones go (the JDK doesn't promise an unpark before a thread
+            // starts anything, so a thread not started yet may lose its permit here).
+            for (Iterator<Thread> threads = STATES.keySet().iterator(); threads.hasNext(); ) {
+                if (!threads.next().isAlive()) {
+                    threads.remove();
+                }
+            }
+            state = new State();
+            STATES.put(thread, state);
+        }
+        return state;
+    }
 
     private TLockSupport() {}
 
@@ -38,7 +73,7 @@ public final class TLockSupport {
             return;
         }
         synchronized (MONITOR) {
-            PERMITS.put(thread, Boolean.TRUE);
+            state(thread).permit = true;
             MONITOR.notifyAll();
         }
     }
@@ -77,7 +112,8 @@ public final class TLockSupport {
             throw new NullPointerException();
         }
         synchronized (MONITOR) {
-            return BLOCKERS.get(thread);
+            State state = STATES.get(thread);
+            return state == null ? null : state.blocker;
         }
     }
 
@@ -87,10 +123,8 @@ public final class TLockSupport {
 
     private static void setBlocker(Thread thread, @Nullable Object blocker) {
         synchronized (MONITOR) {
-            if (blocker == null) {
-                BLOCKERS.remove(thread);
-            } else {
-                BLOCKERS.put(thread, blocker);
+            if (blocker != null || STATES.containsKey(thread)) {
+                state(thread).blocker = blocker;
             }
         }
     }
@@ -107,14 +141,15 @@ public final class TLockSupport {
         Thread thread = Thread.currentThread();
         long deadline = timed ? System.nanoTime() + nanos : 0L;
         synchronized (MONITOR) {
-            if (PERMITS.remove(thread) != null || thread.isInterrupted()) {
+            State state = state(thread);
+            if (takePermit(state) || thread.isInterrupted()) {
                 return;
             }
             if (withBlocker) {
-                setBlocker(thread, blocker);
+                state.blocker = blocker;
             }
             try {
-                while (PERMITS.remove(thread) == null) {
+                while (!takePermit(state)) {
                     long remaining = timed ? deadline - System.nanoTime() : 0L;
                     if (timed && remaining <= 0) {
                         return;
@@ -128,10 +163,17 @@ public final class TLockSupport {
                 }
             } finally {
                 if (withBlocker) {
-                    setBlocker(thread, null);
+                    state.blocker = null;
                 }
             }
         }
+    }
+
+    /** Consumes {@code state}'s permit if it has one. Called with {@link #MONITOR} held. */
+    private static boolean takePermit(State state) {
+        boolean had = state.permit;
+        state.permit = false;
+        return had;
     }
 
     /** Timed waits on a monitor, for the locks in this package. */

@@ -3,7 +3,7 @@
 // hat and back cosmetic for `layer` right after. Per player per frame: nothing is made.
 fn incari_cosmetics_look(
     game: &crate::game::Game<'_>,
-    player: &crate::game::native_mob_draw::NativeMobRender<'_>,
+    player: &crate::game::native_mob_draw::MobRender<'_>,
     look: &mut crate::game::native_mob_draw::NativePlayerLook<'_>,
 ) {
     use crate::game::incari_cosmetics as m;

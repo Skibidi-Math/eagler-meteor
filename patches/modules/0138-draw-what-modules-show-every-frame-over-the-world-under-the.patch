@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 20:19:50 -0400
+Subject: [PATCH] modules: Draw what modules show every frame over the world,
+ under the HUD
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index 06adafcddcf3dc915968936cd02472be7fcd48d1..9449adb69d9bb22648c32e9d316a11d4ada57a95 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -234,2 +234,5 @@
+                 this.extractCameraOverlays(graphics);
++                // Incari start: what modules draw every frame over the world, under the HUD (ADR 0051)
++                incari.client.modules.ModuleHud.extractLive(graphics);
++                // Incari end
+                 this.extractCrosshair(graphics);

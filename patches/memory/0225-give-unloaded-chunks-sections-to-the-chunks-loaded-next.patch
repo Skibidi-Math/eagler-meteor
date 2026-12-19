@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 07:27:25 -0500
+Subject: [PATCH] memory: Give unloaded chunks' sections to the chunks loaded
+ next
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientChunkCache.java b/src/main/java/net/minecraft/client/multiplayer/ClientChunkCache.java
+index 1ea8350aa40680a644b73c29c94885d4ae10c4bd..4ef5d8f61a0839f294dec9d5844bb6125c16751f 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientChunkCache.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientChunkCache.java
+@@ -33,2 +33,3 @@
+     private final ClientLevel level;
++    final incari.client.memory.ChunkReuse incariReuse = new incari.client.memory.ChunkReuse(); // Incari: unloaded chunks' sections reused (ADR 0086)
+ 
+@@ -105,3 +106,3 @@
+         if (!isValidChunk(chunk, chunkX, chunkZ)) {
+-            chunk = new LevelChunk(this.level, pos);
++            chunk = this.incariReuse.newChunk(this.level, pos); // Incari: with an unloaded chunk's sections (ADR 0086)
+             chunk.replaceWithPacketData(chunkX, chunkZ, chunkData);
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+index d8b78f0748310a19c44351da7c6ed76097e6a6a2..1b44d66e4cb5135c626d037568ef1e9ced67f2b6 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+@@ -498,2 +498,3 @@
+         ProfilerFiller profiler = Profiler.get();
++        this.chunkSource.incariReuse.frame(this); // Incari: unloaded chunks' sections and light arrays back to use (ADR 0086)
+         profiler.push("populateLightUpdates");
+@@ -510,2 +511,3 @@
+         this.entityStorage.stopTicking(levelChunk.getPos());
++        this.chunkSource.incariReuse.unloaded(levelChunk); // Incari: its sections reused (ADR 0086)
+     }

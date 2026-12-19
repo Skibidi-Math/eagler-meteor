@@ -1,6 +1,6 @@
-# Incari's Old Textures (features/oldtextures) for the Rust build (ADR 0068, 0069). Hooks by name where Horizon
-# has stamped the hook point (native-hooks.json), by function where it's still pending. Its
-# settings are the client's (rust/mods/incari): the module menu shows them.
+# Incari's Old Textures (features/oldtextures) for the Rust build (ADR 0068, 0069). Hooks by name
+# where Horizon's catalog has the hook point, by function for the fork's own. Its settings are the
+# client's (rust/mods/incari): the module menu shows them.
 [mod]
 id = "incari_oldtextures"
 version = "0.1.0"
@@ -14,8 +14,8 @@ source = "runtime.rs"
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [

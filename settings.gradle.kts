@@ -584,6 +584,7 @@ include(":features:triggerbot")
 
 // Meteor port modules (docs/meteor/).
 include(":features:killaura")
+include(":features:shiftdrag")
 include(":features:theme")
 include(":features:blockoutline")
 include(":features:hitcolor")

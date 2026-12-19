@@ -70,7 +70,7 @@ public final class SpawnCosts {
             return attributes.getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, pos);
         }
         // The biome layer's own lookup: a block's centre, floored, at full resolution.
-        Holder<Biome> biome = level.getBiomeManager().getBiome(pos);
+        Holder<Biome> biome = level.getBiome(pos);
         MobSpawnSettings settings = byBiome.settings.get(biome);
         if (settings == null) {
             settings = attributes.getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, pos);

@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:36:09 -0400
+Subject: [PATCH] client: Run Incari's work once a tick
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 46d6c0a4baffa2cd3d3e4806907d8cd4e3ae597d..2430d5dde0b4d1049a28e9324e4e3fdcc32d78fa 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1831,2 +1831,5 @@
+         this.gui.tick();
++        // Incari start: Incari's per-tick work (voice chat)
++        incari.client.IncariTicks.tick(this);
++        // Incari end
+         if (this.gui.screen() != null) {

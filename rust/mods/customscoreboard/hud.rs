@@ -1,7 +1,7 @@
 // The sidebar's element: placed by the sidebar's size, which Horizon then draws there
 // (`place.rs`). In the HUD editor with no sidebar, a sample (GameParts.sample).
 fn incari_customscoreboard_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

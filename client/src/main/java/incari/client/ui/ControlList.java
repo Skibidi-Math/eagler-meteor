@@ -111,7 +111,7 @@ public final class ControlList extends ContainerObjectSelectionList<ControlList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int count = widgets.size();
             if (count == 0) {
                 return;
@@ -123,7 +123,7 @@ public final class ControlList extends ContainerObjectSelectionList<ControlList.
                 int width = i == count - 1 ? getContentRight() - (getContentX() + i * (each + Theme.GAP)) : each;
                 widget.setWidth(width);
                 widget.setPosition(getContentX() + i * (each + Theme.GAP), getContentY());
-                widget.extractRenderState(graphics, mouseX, mouseY, a);
+                widget.extractRenderState(graphics);
             }
         }
 
@@ -147,7 +147,7 @@ public final class ControlList extends ContainerObjectSelectionList<ControlList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int y = getContentBottom() - minecraft.font.lineHeight - 2;
             graphics.centeredText(
                     minecraft.font,
@@ -188,14 +188,16 @@ public final class ControlList extends ContainerObjectSelectionList<ControlList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int x = getContentRight();
             int y = getContentY() + (getContentHeight() - Theme.CONTROL_HEIGHT) / 2;
             for (int i = controls.size() - 1; i >= 0; i--) {
                 AbstractWidget control = controls.get(i);
                 x -= control.getWidth();
                 control.setPosition(x, y);
-                control.extractRenderState(graphics, mouseX, mouseY, a);
+                control.extractRenderState(graphics);
                 x -= Theme.GAP;
             }
             int labelY = getContentYMiddle() - minecraft.font.lineHeight / 2;

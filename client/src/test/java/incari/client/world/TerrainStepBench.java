@@ -1,26 +1,19 @@
 package incari.client.world;
 
 import incari.client.testing.VanillaRegistries;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.UpgradeData;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -46,12 +39,9 @@ class TerrainStepBench {
         Assumptions.assumeTrue(System.getenv("INCARI_BENCH") != null, "INCARI_BENCH not set");
         RegistryAccess.Frozen registries = VanillaRegistries.load();
         PalettedContainerFactory containers = PalettedContainerFactory.create(registries);
-        SurfaceWrites.setEnabled(true);
-        BiomeCells.setEnabled(true);
         Heights.setEnabled(true);
         DensityBranches.setEnabled(on("densitychoices"));
         PositionalRandoms.setEnabled(on("randoms"));
-        SurfaceBuffers.setEnabled(on("surfacebuffers"));
         Holder<NoiseGeneratorSettings> settings =
                 registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(
@@ -61,31 +51,14 @@ class TerrainStepBench {
                 settings);
         long seed = 20260928L;
         RandomState randomState =
-                RandomState.create(registries.lookupOrThrow(Registries.NOISE), seed, settings.value());
+                RandomState.createForTesting(registries.lookupOrThrow(Registries.NOISE), seed, settings.value());
         StructureManager structures = noStructures();
         long total = 0;
         for (int round = 0; round < ROUNDS; round++) {
             // A new area each round, as a flight over fresh terrain.
             int chunkX = round * 8;
-            Map<ChunkPos, ProtoChunk> chunks = new HashMap<>();
-            for (int x = chunkX - 1; x <= chunkX + 8; x++) {
-                for (int z = -1; z <= 6; z++) {
-                    ProtoChunk chunk = new ProtoChunk(
-                            new ChunkPos(x, z),
-                            UpgradeData.EMPTY,
-                            LevelHeightAccessor.create(-64, 384),
-                            containers,
-                            null);
-                    generator
-                            .createBiomes(randomState, Blender.empty(), structures, chunk)
-                            .join();
-                    chunk.setPersistedStatus(ChunkStatus.BIOMES);
-                    chunks.put(chunk.getPos(), chunk);
-                }
-            }
-            BiomeManager biomes = new BiomeManager(
-                    (x, y, z) -> chunks.get(new ChunkPos(x >> 2, z >> 2)).getNoiseBiome(x, y, z),
-                    BiomeManager.obfuscateSeed(seed));
+            Map<ChunkPos, ProtoChunk> chunks =
+                    TestWorldgen.biomes(generator, randomState, containers, chunkX - 1, -1, chunkX + 8, 6);
             long start = System.nanoTime();
             for (int x = chunkX; x < chunkX + 8; x++) {
                 for (int z = 0; z < 6; z++) {
@@ -96,9 +69,8 @@ class TerrainStepBench {
                                     Blender.empty(),
                                     randomState,
                                     structures,
-                                    biomes,
                                     null,
-                                    possibleBiomes(chunks, x, z))
+                                    chunk.collectBiomesInPalette(new HashSet<>()))
                             .join();
                 }
             }
@@ -117,23 +89,6 @@ class TerrainStepBench {
     private static boolean on(String name) {
         String off = System.getenv("INCARI_BENCH_OFF");
         return off == null || !List.of(off.split(",")).contains(name);
-    }
-
-    private static Set<Holder<Biome>> possibleBiomes(Map<ChunkPos, ProtoChunk> chunks, int chunkX, int chunkZ) {
-        Set<Holder<Biome>> biomes = new HashSet<>();
-        for (int x = chunkX - 1; x <= chunkX + 1; x++) {
-            for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
-                ProtoChunk chunk = chunks.get(new ChunkPos(x, z));
-                for (int qy = -16; qy < 80; qy++) {
-                    for (int qx = 0; qx < 4; qx++) {
-                        for (int qz = 0; qz < 4; qz++) {
-                            biomes.add(chunk.getNoiseBiome(x * 4 + qx, qy, z * 4 + qz));
-                        }
-                    }
-                }
-            }
-        }
-        return biomes;
     }
 
     @SuppressWarnings("NullAway") // Never reads its level: every lookup is answered here.

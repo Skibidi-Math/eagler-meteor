@@ -1,6 +1,6 @@
-# Incari's Shulker Tooltips (features/shulkertooltips) for the Rust build (ADR 0068, 0069). Hooks by name where Horizon
-# has stamped the hook point (native-hooks.json), by function where it's still pending. Its
-# settings are the client's (rust/mods/incari): the module menu shows them.
+# Incari's Shulker Tooltips (features/shulkertooltips) for the Rust build (ADR 0068, 0069). Hooks by
+# name where Horizon's catalog has the hook point, by function for the fork's own. Its settings are
+# the client's (rust/mods/incari): the module menu shows them.
 [mod]
 id = "incari_shulkertooltips"
 version = "0.1.0"
@@ -33,20 +33,20 @@ helper = "draw.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
   { name = "stack", ty = "&horizon_client::items::ItemStack", value = "stack" },
-  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *draw" },
   { name = "origin", ty = "[f32; 2]", value = "origin" },
   { name = "size", ty = "[f32; 2]", value = "size" },
 ]
 
 [[injection]]
 id = "key"
-hook = "key"
-hook_version = 1
+hook = "input_key"
+hook_version = 2
 kind = "HEAD"
 helper = "key.rs"
 bindings = [
   { name = "key", ty = "&str", value = "key" },
-  { name = "pressed", ty = "bool", value = "pressed" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
 ]
 
 [[injection]]

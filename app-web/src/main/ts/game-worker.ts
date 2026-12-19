@@ -11,7 +11,7 @@
  * are; a start that fails is reported to the page, which prints it.
  */
 import { createJspiImports } from "./jspi.ts";
-import { createAsyncImports } from "./wakeups.ts";
+import { createAsyncImports, installClock } from "./wakeups.ts";
 
 /** A numbered message of bytes; kind -1 ends the channel. */
 export interface Envelope {
@@ -21,7 +21,15 @@ export interface Envelope {
 
 /** What the page sends first, with a port of its storage worker's if it has one (ADR 0041). */
 export interface StartMessage {
-  start: { runtime: string; module: string; jspi: boolean; role: string; query?: string };
+  start: {
+    runtime: string;
+    module: string;
+    jspi: boolean;
+    role: string;
+    query?: string;
+    /** The stack deobfuscator and its debug information, where the build has them. */
+    debug?: { path: string; externalInfoPath: string };
+  };
   storage?: MessagePort | null;
 }
 
@@ -37,7 +45,10 @@ interface TeaVmRuntime {
   wasmGC: {
     load(
       url: string,
-      options: { installImports?: (imports: Record<string, unknown>) => void },
+      options: {
+        stackDeobfuscator?: { enabled: boolean; path?: string; externalInfoPath?: string };
+        installImports?: (imports: Record<string, unknown>) => void;
+      },
     ): Promise<{ exports: { main(args: string[]): void }; instance: WebAssembly.Instance }>;
   };
 }
@@ -213,7 +224,10 @@ export function serve(scope: WorkerScope): void {
         })
       : null;
     const teavm = await runtime.wasmGC.load(message.module, {
+      // Readable stack traces in the worker too (singleplayer's server, terrain helpers).
+      stackDeobfuscator: message.debug === undefined ? { enabled: false } : { enabled: true, ...message.debug },
       installImports: (imports) => {
+        installClock(imports);
         if (jspi !== null) {
           imports.teavmJspi = jspi.module;
         }

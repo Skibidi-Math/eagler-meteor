@@ -12,7 +12,9 @@ holds the dev server, browser checks, screenshot diffs, benchmark and packaging.
 
 ## What changes what TeaVM sees
 
-`Main` first checks that `tools/teavm-patches`' classes, not TeaVM's, are loaded. Then:
+`Main` first checks that `tools/teavm-patches`' classes, not TeaVM's, are loaded. The class path
+leaves out the client classes `rules.txt` marks `absent` (`LeftOutHidingLoader`), so references to
+them are missing symbols the removal strips. Then:
 
 | Class | Does |
 | --- | --- |

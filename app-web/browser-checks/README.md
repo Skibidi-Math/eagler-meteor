@@ -52,7 +52,7 @@ them outside fullscreen.
 
 **Assets:** `./incari assets` once. The dev server serves them from `work/cache/assets`.
 
-**Server** (`server-join`, `screenshot`, `soak`, `audio-positional`): a vanilla 26.3 server behind
+**Server** (`server-join`, `screenshot`, `soak`, `audio-positional`): a vanilla 26.4 server behind
 `tools/wsbridge`, with RCON, played as `IncariWeb`. The jar is Mojang's: keep it in `run/` (ignored),
 never commit it or its world.
 
@@ -68,7 +68,7 @@ enable-rcon=true
 rcon.port=25592
 rcon.password=<a password>
 EOF
-java -jar server.jar nogui        # jar from work/cache/versions/26.3/26.3.json, downloads.server
+java -jar server.jar nogui        # jar from work/cache/versions/26.4/26.4.json, downloads.server
 
 ./gradlew :tools:wsbridge:run --args="--listen 8817 --target 127.0.0.1:25582"   # another terminal
 

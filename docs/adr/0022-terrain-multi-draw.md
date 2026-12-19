@@ -25,7 +25,7 @@ per-instance section data. WebGL2 lacks indirect draws, base vertex and base ins
   offset with no base vertex. A heap is one `multiDrawElementsWEBGL`; sections at a vertex not a
   multiple of four take one extra call per remainder. At most four calls per heap's layer.
 - **Base instance becomes `gl_DrawID`:** terrain vertex shaders are rewritten to read per-section
-  data (16 bytes) from row `gl_DrawID` of a uniform block (`DrawIdRewrite`), filled per batch from a
+  data (up to 32 bytes: 26.4's section entry takes 24) from row `gl_DrawID` of a uniform block (`DrawIdRewrite`), filled per batch from a
   ring (`DrawRows`).
 - **Translucent indices are rebased and kept** (`RebasedIndices`): each sorted section's indices are
   copied with the base vertex added, and kept until the game re-sorts it (tracked per 4 KiB page).

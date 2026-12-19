@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 10:08:46 -0400
+Subject: [PATCH] gui: Let Incari move, add and remove a screen's widgets after
+ each layout
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/Screen.java b/src/main/java/net/minecraft/client/gui/screens/Screen.java
+index b78302475538f255c1c51ff64c9baaeb5ef09777..33012429765414c5404fbb04731aa586f92cd6d6 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/Screen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/Screen.java
+@@ -73,2 +73,14 @@
+     private final List<Updatable> updatables = new ArrayList<>();
++    // Incari start: Incari's edits to this screen, made again after each layout (ScreenEdits)
++    private final List<GuiEventListener> incariAdded = new ArrayList<>();
++
++    private void incariEdit() {
++        incari.client.ui.ScreenEdits.laidOut(this, this.incariAdded, this::addRenderableWidget, this::removeWidget);
++    }
++
++    /** Something Incari draws over the screen that takes no input (the game's addRenderableOnly before 26.4). */
++    public void incariAddRenderable(final Renderable renderable) {
++        this.renderables.add(renderable);
++    }
++    // Incari end
+     protected final Font font;
+@@ -353,2 +365,5 @@
+         this.initialized = true;
++        // Incari start: Incari's edits to this screen, made again after each layout (ScreenEdits)
++        this.incariEdit();
++        // Incari end
+         this.triggerImmediateNarration(false);
+@@ -366,2 +381,5 @@
+         this.setInitialFocus();
++        // Incari start: Incari's edits to this screen, made again after each layout (ScreenEdits)
++        this.incariEdit();
++        // Incari end
+     }
+@@ -495,2 +513,5 @@
+         this.repositionElements();
++        // Incari start: Incari's edits to this screen, made again after each layout (ScreenEdits)
++        this.incariEdit();
++        // Incari end
+     }

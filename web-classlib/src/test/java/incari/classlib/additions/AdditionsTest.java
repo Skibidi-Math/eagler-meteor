@@ -3,6 +3,7 @@ package incari.classlib.additions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import incari.classlib.additions.java.io.ByteArrayOutputStreamAdditions;
 import incari.classlib.additions.java.io.ReaderAdditions;
 import incari.classlib.additions.java.lang.CharacterAdditions;
 import incari.classlib.additions.java.lang.IntegerAdditions;
@@ -15,6 +16,7 @@ import incari.classlib.additions.java.util.LocaleAdditions;
 import incari.classlib.additions.java.util.concurrent.TimeUnitAdditions;
 import incari.classlib.additions.java.util.regex.PatternAdditions;
 import incari.classlib.additions.java.util.stream.StreamSupportAdditions;
+import java.io.ByteArrayOutputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.ByteBuffer;
@@ -28,6 +30,17 @@ import org.junit.jupiter.api.Test;
 
 /** The additions against the JDK methods they stand in for, where the JDK has them. */
 class AdditionsTest {
+
+    @Test
+    void writesWholeByteArraysLikeTheJdk() {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(1);
+        ByteArrayOutputStreamAdditions.writeBytes(out, new byte[] {2, 3, 4});
+        ByteArrayOutputStreamAdditions.writeBytes(out, new byte[0]);
+        assertThat(out.toByteArray()).containsExactly(1, 2, 3, 4);
+        assertThatThrownBy(() -> ByteArrayOutputStreamAdditions.writeBytes(out, null))
+                .isInstanceOf(NullPointerException.class);
+    }
 
     @Test
     void parsesUnsignedNumbersLikeTheJdk() {

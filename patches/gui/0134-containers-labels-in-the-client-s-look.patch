@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 12:09:31 -0400
+Subject: [PATCH] gui: Containers' labels in the client's look
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java b/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
+index 1933f8529661726e2481a3b6f692881f2b9786aa..eb38665cd324611518c4df7b175fffea23d44d68 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.java
+@@ -259,4 +259,6 @@
+     protected void extractLabels(final GuiGraphicsExtractor graphics) {
+-        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
+-        graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
++        // Incari start: light labels on the containers the look redraws as glass
++        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, incari.client.ui.ContainerSkin.label(this, -12566464), false);
++        graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, incari.client.ui.ContainerSkin.label(this, -12566464), false);
++        // Incari end
+     }
+diff --git a/src/main/java/net/minecraft/client/gui/screens/inventory/InventoryScreen.java b/src/main/java/net/minecraft/client/gui/screens/inventory/InventoryScreen.java
+index ee810d22a9dfbe9f2afad6721f792e6dec7830a1..352bd2d210814c0622fac246e08195a74221e92f 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/inventory/InventoryScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/inventory/InventoryScreen.java
+@@ -54,3 +54,5 @@
+     protected void extractLabels(final GuiGraphicsExtractor graphics) {
+-        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
++        // Incari start: light labels on the containers the look redraws as glass
++        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, incari.client.ui.ContainerSkin.label(this, -12566464), false);
++        // Incari end
+     }

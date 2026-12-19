@@ -84,7 +84,7 @@ final class Badges {
         MutableComponent out = Component.empty();
         int[] offset = {0};
         int[] next = {0};
-        message.visit(
+        message.visitUnbounded(
                 (style, piece) -> {
                     int end = offset[0] + piece.length();
                     int from = 0;

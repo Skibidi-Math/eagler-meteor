@@ -1,6 +1,7 @@
 package incari.client.cosmetics;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import incari.client.render.ImageTexture;
 import incari.online.Cosmetic;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -8,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -20,7 +20,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -250,7 +249,7 @@ final class CosmeticModels {
         }
         ModelPart baked = LayerDefinition.create(mesh, TEXTURE, TEXTURE).bakeRoot();
         Identifier texture = Identifier.fromNamespaceAndPath("incari", "cosmetics/" + id.replace('.', '/'));
-        Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(texture::toString, image));
+        new ImageTexture(texture::toString, image).register(texture);
         CosmeticModel model = new CosmeticModel(baked, renderType(spec.look()), id);
         return new Made(model, texture, spec.anchor(), spec.look());
     }

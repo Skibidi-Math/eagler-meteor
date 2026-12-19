@@ -30,16 +30,19 @@ import org.teavm.jso.webgl.WebGLBuffer;
  *
  * <ul>
  *   <li>read-back targets, which the GPU never reads;
- *   <li>texel buffers: WebGL2 has none, so the device reads them through a texture copied from the
- *       game's copy ({@link TexelBufferTexture});
+ *   <li>texel buffers: WebGL2 has none, so the device reads them through a texture
+ *       ({@link TexelBufferTexture}) that every write updates as it happens. The texture's format
+ *       is only known when a pipeline first binds the buffer; until then a texel buffer that keeps
+ *       no game copy holds its contents in a WebGL buffer of its own ({@link #texelPending}),
+ *       copied into the texture on the GPU then;
  *   <li>indirect command buffers: WebGL2 has no indirect draws, so the render pass reads the game's
  *       copy.
  * </ul>
  *
- * <p>Large draw-only buffers keep no game copy ({@link BufferCopies}): the terrain's vertex heaps,
- * filled only by copies from the staging buffer that go straight to WebGL. Their copies would cost
- * as much linear memory as the heaps take on the GPU (128 MB a layer). If anything asks for their
- * contents, they're read back from WebGL once and kept.
+ * <p>Large draw-only buffers keep no game copy ({@link BufferCopies}): the terrain's heaps, filled
+ * only by copies from the staging buffer that go straight to WebGL. Their copies would cost as much
+ * linear memory as the heaps take on the GPU. If anything asks for their contents, they're read
+ * back from WebGL once and kept.
  */
 final class WebGl2Buffer extends BaseGpuBuffer {
 
@@ -61,8 +64,11 @@ final class WebGl2Buffer extends BaseGpuBuffer {
     /** The game's copy; null for a buffer only drawn from until something asks for its contents. */
     private @Nullable ByteBuffer memory;
 
+    private final boolean texel;
     private @Nullable TexelBufferTexture texelTexture;
-    /** Counts changes to the contents, so copies of them (a texel buffer's texture) know when they're stale. */
+    /** A texel buffer's contents before it has a texture, where it keeps no game copy; null otherwise. */
+    private @Nullable WebGLBuffer texelPending;
+    /** Counts changes to the contents, so what's worked out from them (quad checks, rebased indices) knows when it's stale. */
     private int version;
     /** The {@link #version} {@link #quadSequenceOf} last looked at, and what it found. */
     private int quadCheckedVersion = -1;
@@ -103,6 +109,13 @@ final class WebGl2Buffer extends BaseGpuBuffer {
         } else {
             handle = null;
         }
+        this.texel = (usage & GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER) != 0;
+        if (texel && memory == null) {
+            WebGLBuffer pending = device.gl().createBuffer();
+            device.gl().bindBuffer(COPY_WRITE_BUFFER, pending);
+            device.gl().bufferData(COPY_WRITE_BUFFER, Math.toIntExact(size), STATIC_DRAW);
+            texelPending = pending;
+        }
     }
 
     /** The WebGL buffer; only buffers with a GPU usage have one. */
@@ -135,16 +148,31 @@ final class WebGl2Buffer extends BaseGpuBuffer {
         }
         ByteBuffer current = memory;
         if (current == null) {
-            WebGl.warn("[Incari] Reading back a vertex buffer that kept no copy (usage " + usage() + ", " + size()
+            WebGl.warn("[Incari] Reading back a buffer that kept no copy (usage " + usage() + ", " + size()
                     + " bytes): it keeps one from now on");
             current = MemoryUtil.memCalloc(Math.toIntExact(size())).order(ByteOrder.nativeOrder());
-            if (handle != null) {
-                device.gl().bindBuffer(COPY_READ_BUFFER, handle);
+            WebGLBuffer contents = glContents();
+            TexelBufferTexture texture = texelTexture;
+            if (contents != null) {
+                device.gl().bindBuffer(COPY_READ_BUFFER, contents);
                 device.gl().getBufferSubData(COPY_READ_BUFFER, 0, Int8Array.fromJavaBuffer(current));
+            } else if (texture != null) {
+                texture.readInto(current);
             }
             memory = current;
+            // The copy is the truth from now on; a texture still to be made is made from it.
+            WebGLBuffer pending = texelPending;
+            if (pending != null) {
+                device.gl().deleteBuffer(pending);
+                texelPending = null;
+            }
         }
         return current;
+    }
+
+    /** The WebGL buffer holding the contents, if any: the buffer's own, or a texel buffer's pending one. */
+    private @Nullable WebGLBuffer glContents() {
+        return handle != null ? handle : texelPending;
     }
 
     @Override
@@ -192,15 +220,29 @@ final class WebGl2Buffer extends BaseGpuBuffer {
         if (current != null) {
             current.put(offset, source.memory(), sourceOffset, length);
             upload(offset, length);
-        } else if (source.hasCopy()) {
+        } else if (source.hasCopy() || source.glContents() == null) {
+            // From the source's copy; one only in a texel texture is read back into one first.
             uploadFrom(offset, source.memory(), sourceOffset, length);
         } else {
             // Both only in WebGL: copied there. Neither is an index buffer, which WebGL keeps apart.
             version++;
-            if (handle != null && !closed && length > 0) {
-                device.gl().bindBuffer(COPY_READ_BUFFER, source.handle());
-                device.gl().bindBuffer(COPY_WRITE_BUFFER, handle);
+            WebGLBuffer from = source.glContents();
+            if (closed || length == 0 || from == null) {
+                return;
+            }
+            WebGLBuffer to = glContents();
+            if (to != null) {
+                device.gl().bindBuffer(COPY_READ_BUFFER, from);
+                device.gl().bindBuffer(COPY_WRITE_BUFFER, to);
                 device.gl().copyBufferSubData(COPY_READ_BUFFER, COPY_WRITE_BUFFER, sourceOffset, offset, length);
+            }
+            TexelBufferTexture texture = texelTexture;
+            if (texture != null) {
+                if (!texture.aligned(offset, length)) {
+                    throw new IllegalArgumentException("A copy into a texel buffer that keeps no copy must be whole "
+                            + texture.format() + " elements (" + offset + ", " + length + " bytes)");
+                }
+                texture.copyFrom(offset, from, sourceOffset, length);
             }
         }
     }
@@ -208,11 +250,14 @@ final class WebGl2Buffer extends BaseGpuBuffer {
     /** Sends {@code length} bytes of {@code data} from {@code from} to WebGL at {@code offset}: a buffer without a copy. */
     private void uploadFrom(int offset, ByteBuffer data, int from, int length) {
         version++;
-        if (handle == null || closed || length == 0) {
+        if (closed || length == 0) {
             return;
         }
-        device.gl().bindBuffer(uploadTarget, handle);
-        device.staging().bufferSubData(device.gl(), uploadTarget, offset, data, from, length);
+        if (handle != null) {
+            device.gl().bindBuffer(uploadTarget, handle);
+            device.staging().bufferSubData(device.gl(), uploadTarget, offset, data, from, length);
+        }
+        texelWritten(offset, data, from, length);
     }
 
     /** How many times the contents have changed. */
@@ -221,19 +266,65 @@ final class WebGl2Buffer extends BaseGpuBuffer {
     }
 
     /**
-     * This buffer as a texel buffer of {@code format}: a texture holding its current contents, made
-     * on first use and refreshed when the contents have changed.
+     * Sends bytes {@code offset} to {@code offset + length} of a texel buffer, which are
+     * {@code length} bytes of {@code data} from {@code from}, on to its texture now (or to its
+     * pending contents, before it has one), so drawing finds it current.
+     */
+    private void texelWritten(int offset, ByteBuffer data, int from, int length) {
+        if (!texel) {
+            return;
+        }
+        TexelBufferTexture texture = texelTexture;
+        if (texture != null) {
+            if (texture.aligned(offset, length)) {
+                texture.write(offset, data, from, length);
+                return;
+            }
+            // Not whole elements: widened to them, from the game's copy.
+            ByteBuffer copy = memory;
+            if (copy == null) {
+                throw new IllegalArgumentException("A write to a texel buffer that keeps no copy must be whole "
+                        + texture.format() + " elements (" + offset + ", " + length + " bytes)");
+            }
+            int blockSize = texture.format().blockSize();
+            int start = offset / blockSize * blockSize;
+            int end = Math.min(Math.ceilDiv(offset + length, blockSize) * blockSize, texture.byteSize());
+            texture.write(start, copy, start, end - start);
+            return;
+        }
+        WebGLBuffer pending = texelPending;
+        if (pending != null) {
+            device.gl().bindBuffer(COPY_WRITE_BUFFER, pending);
+            device.staging().bufferSubData(device.gl(), COPY_WRITE_BUFFER, offset, data, from, length);
+        }
+        // Otherwise the game's copy has it, and the texture is made from that.
+    }
+
+    /**
+     * This buffer as a texel buffer of {@code format}: a texture holding its contents, made on
+     * first use from the game's copy or the pending contents, and kept current by every write since.
      */
     TexelBufferTexture texelTexture(GpuFormat format) {
         TexelBufferTexture texture = texelTexture;
-        if (texture == null || texture.format() != format) {
-            if (texture != null) {
-                texture.close();
-            }
-            texture = new TexelBufferTexture(device, format, size());
-            texelTexture = texture;
+        if (texture != null && texture.format() == format) {
+            return texture;
         }
-        texture.refresh(this);
+        if (texture != null) {
+            // Read as another format: the contents move to a new texture, through the game's copy.
+            memory();
+            texture.close();
+        }
+        texture = new TexelBufferTexture(device, format, size());
+        texelTexture = texture;
+        ByteBuffer copy = memory;
+        WebGLBuffer pending = texelPending;
+        if (copy != null) {
+            texture.write(0, copy, 0, texture.byteSize());
+        } else if (pending != null) {
+            texture.copyFrom(0, pending, 0, texture.byteSize());
+            device.gl().deleteBuffer(pending);
+            texelPending = null;
+        }
         return texture;
     }
 
@@ -327,11 +418,15 @@ final class WebGl2Buffer extends BaseGpuBuffer {
                 pages[page] = version;
             }
         }
-        if (handle == null || closed || length == 0) {
+        if (closed || length == 0) {
             return;
         }
-        device.gl().bindBuffer(uploadTarget, handle);
-        device.staging().bufferSubData(device.gl(), uploadTarget, offset, memory(), offset, length);
+        ByteBuffer contents = memory();
+        if (handle != null) {
+            device.gl().bindBuffer(uploadTarget, handle);
+            device.staging().bufferSubData(device.gl(), uploadTarget, offset, contents, offset, length);
+        }
+        texelWritten(offset, contents, offset, length);
     }
 
     @Override
@@ -347,6 +442,11 @@ final class WebGl2Buffer extends BaseGpuBuffer {
         if (texture != null) {
             texture.close();
             texelTexture = null;
+        }
+        WebGLBuffer pending = texelPending;
+        if (pending != null) {
+            device.gl().deleteBuffer(pending);
+            texelPending = null;
         }
         if (memory != null) {
             MemoryUtil.memFree(memory);

@@ -250,7 +250,7 @@ final class HudEditorScreen extends Screen {
     // Drawing.
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // The world and the game's HUD, blurred in either preset: they're the backdrop the
         // elements are placed against, not what's being placed. Out of a world it's the menus'
         // photo, already blurred and drawn every frame. It's drawn in this stratum, after the
@@ -264,7 +264,9 @@ final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         HudCanvas canvas = ModuleHud.begin(graphics);
         try {
             measure(canvas);
@@ -305,7 +307,7 @@ final class HudEditorScreen extends Screen {
         if (empty) {
             extractEmpty(graphics);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
         extractCaption(graphics, fade);
 
         if (drag != Drag.NONE || hovered >= 0) {
@@ -842,9 +844,9 @@ final class HudEditorScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             var font = net.minecraft.client.Minecraft.getInstance().font;
-            if (isHoveredOrFocused()) {
+            if (isHighlighted()) {
                 RoundRects.fill(
                         graphics,
                         getX(),

@@ -4,7 +4,8 @@
 vineflower = "1.12.0"
 teavm = "0.17.0"
 # Must match the LWJGL version in Minecraft's version JSON: platform-desktop compiles against
-# these jars, and the game runs with Mojang's copies of the same version.
+# these jars, and the game runs with Mojang's copies of the same version. Mojang's "-mojang" builds
+# hold the same classes as the upstream release named before the suffix.
 lwjgl = "3.4.3"
 # Netty. Mojang's version JSON ships 4.2.16, which the desktop game runs; :net compiles against
 # these jars. The browser build links this version instead (tools/webbuild's class loader sees it
@@ -16,12 +17,12 @@ netty = "4.2.18.Final"
 asm = "9.11.1"
 # The Via stack the client runs (ADR 0017): ViaVersion translates for older servers,
 # ViaBackwards for newer ones. Pinned together: ViaBackwards is built against this ViaVersion.
-viaversion = "5.12.3"
-viabackwards = "5.12.3"
+viaversion = "5.13.0"
+viabackwards = "5.13.0"
 # Must match the version in Minecraft's version JSON: :via compiles against it (Via's own signatures
 # use it), and the game runs with Mojang's copy.
-guava = "33.6.0-jre"
-gson = "2.14.0"
+guava = "33.8.0-jre"
+gson = "2.15.0"
 jspecify = "1.0.1"
 # Bouncy Castle (MIT): TLS for Microsoft sign-in over a Wisp stream (ADR 0070), and the browser
 # build's AES, RSA and SHA256withRSA (web-classlib). bctls ships with bcprov/bcutil; bump together.

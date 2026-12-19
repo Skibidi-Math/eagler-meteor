@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Mon, 12 Oct 2026 22:21:14 -0400
+Subject: [PATCH] pause: Incari's bug and feedback links, no player reporting,
+ Incari Chat for Mojang's friends
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java b/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
+index b410361524649d8f6259d174de7b10f9185428e4..e3be7454d53953d1b9c1e9ed4e28a4ca8cdbddb3 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/PauseScreen.java
+@@ -130,3 +130,5 @@
+ 
+-        SpriteIconButton reportBugsButton = SpriteIconButton.builder(REPORT_BUGS, ConfirmLinkScreen.confirmLink(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK), true)
++        // Incari start: bugs and feedback go to Incari's repository, not Mojang's
++        SpriteIconButton reportBugsButton = SpriteIconButton.builder(REPORT_BUGS, ConfirmLinkScreen.confirmLink(this, incari.client.credits.Credits.REPORT_BUGS), true)
++        // Incari end
+             .width(20)
+@@ -139,3 +141,5 @@
+                 SEND_FEEDBACK,
+-                ConfirmLinkScreen.confirmLink(this, SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK),
++                // Incari start: bugs and feedback go to Incari's repository, not Mojang's
++                ConfirmLinkScreen.confirmLink(this, incari.client.credits.Credits.FEEDBACK),
++                // Incari end
+                 true
+diff --git a/src/main/java/net/minecraft/client/gui/screens/options/OnlineOptionsScreen.java b/src/main/java/net/minecraft/client/gui/screens/options/OnlineOptionsScreen.java
+index f1f2382a92db87244b7efcd482d7d4ebcf3ba86b..066ed9e9b9d6a094c502eaa7bd7ae4683bf4a654 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/options/OnlineOptionsScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/options/OnlineOptionsScreen.java
+@@ -51,2 +51,5 @@
+     public static void confirmFriendsListEnabled(final Minecraft minecraft, final Runnable onEnabled, final @Nullable Screen lastScreen) {
++        // Incari start: Mojang's friends (a Microsoft account's) are Incari Chat's friends here
++        if (incari.client.online.ChatMenu.openInstead(lastScreen)) return;
++        // Incari end
+         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
+diff --git a/src/main/java/net/minecraft/client/gui/screens/social/PlayerOptionsScreen.java b/src/main/java/net/minecraft/client/gui/screens/social/PlayerOptionsScreen.java
+index 174ef80dbba98217a75cb1ff7ce452aac17ef49f..ac544f508c93a77266387bb24cd7342c12857da9 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/social/PlayerOptionsScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/social/PlayerOptionsScreen.java
+@@ -141,2 +141,5 @@
+             .build();
++        // Incari start: no Report button (Mojang's reporting needs a Microsoft account; Incari Chat has Report)
++        this.reportButton.setVisible(false);
++        // Incari end
+         this.friendButton.setLoading(true);

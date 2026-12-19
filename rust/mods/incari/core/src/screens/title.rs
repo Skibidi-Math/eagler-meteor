@@ -106,28 +106,19 @@ impl Screen for Title {
             cx.go = Some(Go::Game("multiplayer"));
         }
         y += ROW + ROW_GAP;
-        // Incari Settings and modules' own buttons on a row under Multiplayer.
-        let mut extra: Vec<(&str, std::rc::Rc<str>, Option<Icon>)> =
-            vec![("incari", tr("Incari Settings"), Some(Icon::Incari))];
-        for m in cx.modules.modules.iter().filter(|m| m.enabled) {
-            for b in &m.menu_buttons {
-                extra.push((b.id, b.label_tr(), Icon::named(b.icon)));
-            }
-        }
-        let count = extra.len().min(3);
-        let each = ((column_width - (count as f32 - 1.0) * ROW_GAP) / count as f32).floor();
-        for (i, (id, label, icon)) in extra.iter().take(count).enumerate() {
-            let w = if i == count - 1 {
-                column_width - (count as f32 - 1.0) * (each + ROW_GAP)
-            } else {
-                each
-            };
-            let r = [column_x + i as f32 * (each + ROW_GAP), y, w, ROW];
-            if ui::menu_button(p, cx.ui, r, label, *icon, "", true) && *id == "incari" {
-                cx.go = Some(Go::Open(Box::new(
-                    super::incari_settings::IncariSettings::default(),
-                )));
-            }
+        // Incari Settings on a row under Multiplayer: modules' own screens are in there.
+        if ui::menu_button(
+            p,
+            cx.ui,
+            [column_x, y, column_width, ROW],
+            &tr("Incari Settings"),
+            Some(Icon::Incari),
+            "",
+            true,
+        ) {
+            cx.go = Some(Go::Open(Box::new(
+                super::incari_settings::IncariSettings::default(),
+            )));
         }
         y += ROW + ROW_GAP;
         let options = cx.host.translate("menu.options");

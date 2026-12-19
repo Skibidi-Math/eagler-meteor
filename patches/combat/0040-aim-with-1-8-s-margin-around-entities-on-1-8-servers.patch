@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:53:34 -0400
+Subject: [PATCH] combat: Aim with 1.8's margin around entities on 1.8 servers
+
+
+diff --git a/src/main/java/net/minecraft/world/entity/Entity.java b/src/main/java/net/minecraft/world/entity/Entity.java
+index ef54b4e6b2ba3a3380b7be89a4f4d1e34dc42be3..5ccecccfee062baa2ba3ab011bc8bd9dfd260ee7 100644
+--- a/src/main/java/net/minecraft/world/entity/Entity.java
++++ b/src/main/java/net/minecraft/world/entity/Entity.java
+@@ -2667,3 +2667,5 @@
+     public float getPickRadius() {
+-        return 0.0F;
++        // Incari start: 1.8 aims with a 0.1 margin around every entity
++        return incari.client.legacy.LegacyCombat.pickRadius(0.0F);
++        // Incari end
+     }

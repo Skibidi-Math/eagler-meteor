@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -28,7 +29,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -321,7 +321,9 @@ public final class WardrobeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         // Whatever the pointer is on is tried on.
         tryOn = null;
         for (Card card : cards) {
@@ -331,7 +333,7 @@ public final class WardrobeScreen extends Screen {
         }
         Button signInButton = signIn;
         if (signInButton != null) {
-            signInButton.visible = !wardrobe.shared() && online.status() == Online.Status.SIGNED_OUT;
+            signInButton.setVisible(!wardrobe.shared() && online.status() == Online.Status.SIGNED_OUT);
         }
 
         // The sidebar's mark, and the lines between the columns.
@@ -380,7 +382,7 @@ public final class WardrobeScreen extends Screen {
         graphics.fill(labelX - 3, labelY - 2, labelX + labelWidth + 2, labelY + 9, 0x40000000);
         graphics.text(font, label, labelX, labelY, 0xFFFFFFFF, false);
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
 
         // Who sees what's worn.
         PlayerPreview player = preview;
@@ -396,7 +398,7 @@ public final class WardrobeScreen extends Screen {
         graphics.enableScissor(gridX - 6, gridY, gridX + gridWidth + 6, gridY + gridHeight);
         for (Card card : cards) {
             if (card.getBottom() > gridY && card.getY() < gridY + gridHeight) {
-                card.extractRenderState(graphics, mouseX, mouseY, a);
+                card.extractRenderState(graphics);
             }
         }
         graphics.disableScissor();
@@ -476,9 +478,9 @@ public final class WardrobeScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean on = tab == target;
-            if (on || isHoveredOrFocused()) {
+            if (on || isHighlighted()) {
                 RoundRects.fill(
                         graphics,
                         getX(),
@@ -517,7 +519,7 @@ public final class WardrobeScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean on = wardrobe.showOthers();
             // Cut short of the switch beside a narrow preview; the tooltip says what it does.
             graphics.text(
@@ -525,7 +527,7 @@ public final class WardrobeScreen extends Screen {
                     Ui.fit(font, getMessage(), getWidth() - Panels.SWITCH_WIDTH - 4),
                     getX(),
                     getY() + 2,
-                    isHoveredOrFocused() ? Theme.TEXT : Theme.MUTED,
+                    isHighlighted() ? Theme.TEXT : Theme.MUTED,
                     false);
             Panels.toggle(graphics, getRight() - Panels.SWITCH_WIDTH, getY() + 1, on, 1.0F);
         }
@@ -663,11 +665,12 @@ public final class WardrobeScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             boolean on = worn();
             boolean owned = cosmetic == null || wardrobe.owns(cosmetic);
-            Panels.card(
-                    graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), on, owned ? 1.0F : 0.5F);
+            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHighlighted(), on, owned ? 1.0F : 0.5F);
             int artX = getX() + getWidth() / 2;
             int artY = getY() + 6;
             picture(graphics, artX, artY);
@@ -705,7 +708,7 @@ public final class WardrobeScreen extends Screen {
                     // The cape's outer side, as it hangs: 10x16 pixels at twice the size.
                     Identifier texture = CosmeticTextures.capeId(shown);
                     graphics.blit(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             texture,
                             x - 13,
                             y + 1,
@@ -722,7 +725,7 @@ public final class WardrobeScreen extends Screen {
                     Identifier icon = CosmeticTextures.icon(shown);
                     if (icon != null) {
                         graphics.blit(
-                                RenderPipelines.GUI_TEXTURED,
+                                GuiPipeline.TEXTURED,
                                 icon,
                                 x - 18,
                                 y + 4,
@@ -787,7 +790,7 @@ public final class WardrobeScreen extends Screen {
                 Identifier icon = c.slot() == Cosmetic.Slot.CAPE ? null : CosmeticTextures.icon(c);
                 if (c.slot() == Cosmetic.Slot.CAPE) {
                     graphics.blit(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             CosmeticTextures.capeId(c),
                             cx + 2,
                             y + 10,
@@ -801,7 +804,7 @@ public final class WardrobeScreen extends Screen {
                             CosmeticArt.CAPE_HEIGHT);
                 } else if (icon != null) {
                     graphics.blit(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             icon,
                             cx,
                             y + 12,

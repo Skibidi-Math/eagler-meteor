@@ -41,7 +41,8 @@ impl Category {
     }
 }
 
-/// A button a module adds to the title screen's row (MenuButton): an id, a label and an icon.
+/// A module's own screen (MenuButton): an id, a label and an icon. The Java build shows these
+/// as Incari Settings tiles; no module here has one yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MenuButton {
     pub id: &'static str,

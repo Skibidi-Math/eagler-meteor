@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 17:42:38 -0500
+Subject: [PATCH] combat: Fast Crystal takes crystals and anchors away as the
+ player breaks them
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+index 34861304f0f8ce2bb9ba878024bcdafcc0c2d9c2..0a790cb68cc52fb0b8c244b0a53a3cf2cea88266 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+@@ -727,2 +727,3 @@
+         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
++        incari.client.modules.ModuleBreaks.removed(packet.entityIds()); // Incari: Fast Crystal's crystals confirmed
+         packet.entityIds().forEach(entityId -> {
+diff --git a/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java b/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
+index 833873d6d44bac805343641234475d8e3485519f..64f286896ea3c76340589a6c3141426853df6576 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
++++ b/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
+@@ -432,2 +432,3 @@
+         player.attack(entity);
++        incari.client.modules.ModuleBreaks.attacked(player, entity); // Incari: Fast Crystal, after the one packet
+         player.resetAttackStrengthTicker();
+diff --git a/src/main/java/net/minecraft/world/level/block/RespawnAnchorBlock.java b/src/main/java/net/minecraft/world/level/block/RespawnAnchorBlock.java
+index 6ccd7ad03f55ae400d8f9e64b4b2fe6ade64cb37..b24b4ff3887ca3df1adb459f8e74961234b326c2 100644
+--- a/src/main/java/net/minecraft/world/level/block/RespawnAnchorBlock.java
++++ b/src/main/java/net/minecraft/world/level/block/RespawnAnchorBlock.java
+@@ -118,2 +118,3 @@
+         } else {
++            incari.client.modules.ModuleBreaks.anchorUsed(level, pos); // Incari: Fast Crystal's anchors
+             return InteractionResult.CONSUME;

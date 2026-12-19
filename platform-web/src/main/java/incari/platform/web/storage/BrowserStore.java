@@ -86,16 +86,16 @@ final class BrowserStore {
 
     private static void open(JSObject store, String root, String lock, AsyncCallback<JSObject> callback) {
         JSObject message = request("open", "root", root, "lock", lock);
-        setInPlace(message, InPlaceFiles.WITHIN, InPlaceFiles.REPLAYS, InPlaceFiles.REPLAY);
+        setInPlace(message, InPlaceFiles.WITHIN, InPlaceFiles.CACHE, InPlaceFiles.REPLAYS, InPlaceFiles.REPLAY);
         call(store, message, callback::complete);
     }
 
     /** {@link InPlaceFiles}'s rules, as the worker reads them. */
     @JSBody(
-            params = {"message", "within", "replays", "replay"},
+            params = {"message", "within", "cache", "replays", "replay"},
             script = "message.inPlace = [{within: within, suffixes: ['.mca', '.mcc']},"
-                    + " {within: replays, suffixes: [replay]}];")
-    private static native void setInPlace(JSObject message, String within, String replays, String replay);
+                    + " {within: cache, suffixes: ['.bin']}, {within: replays, suffixes: [replay]}];")
+    private static native void setInPlace(JSObject message, String within, String cache, String replays, String replay);
 
     @JSBody(
             params = {"reply", "index"},

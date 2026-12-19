@@ -164,7 +164,12 @@ tasks.register<JavaExec>("teavm") {
     classpath = webbuildTool
     mainClass = "incari.tools.webbuild.Main"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
-    maxHeapSize = "20g"
+    // -Pteavm.heap=<size> where 20g isn't enough (26.4-snapshot-10 needed more).
+    maxHeapSize = providers.gradleProperty("teavm.heap").getOrElse("20g")
+    // -Pteavm.heapDump: a heap dump in build/ if the compile runs out of memory, to see what filled it.
+    if (providers.gradleProperty("teavm.heapDump").isPresent) {
+        jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile}/teavm-oom.hprof")
+    }
     val libraries = repoRoot.dir("work/cache/libraries").asFile
     // Incari's classes and the game as :client compiled it; the tool adds the Mojang libraries
     // tools/survey/rules.txt keeps. Mojang's other jars (LWJGL, JNA...) stay out on purpose.
@@ -683,11 +688,17 @@ tasks.register<JavaExec>("benchmark") {
     // `-Pbenchmark.gcTrace`: each scenario's collector events, phases included, in time order
     // (build/benchmark/<scenario>-<n>.gc.txt; ADR 0027).
     val gcTrace = providers.gradleProperty("benchmark.gcTrace").isPresent
+    // `-Pbenchmark.noTrace`: no trace while measuring (no GC figures), so the frames are free of the
+    // tracer's own work in each collection.
+    val noTrace = providers.gradleProperty("benchmark.noTrace").isPresent
     // `-Pbenchmark.profile`: a CPU profile of each measured stretch, build/benchmark/<scenario>-<n>.cpuprofile.
     val profile = providers.gradleProperty("benchmark.profile").isPresent
     // `-Pbenchmark.heapProfile`: the heap sampler's live objects at the title screen and after each
     // scenario, build/benchmark/<name>.heapprofile.
     val heapProfile = providers.gradleProperty("benchmark.heapProfile").isPresent
+    // `-Pbenchmark.heapProfile=allocations`: each scenario's every allocation instead, garbage too
+    // (what makes its collections), sampled from the scenario's start.
+    val heapAllocations = providers.gradleProperty("benchmark.heapProfile").orNull == "allocations"
     // `-Pbenchmark.heapSnapshot`: heap snapshots at the same points, with their sizes by type.
     val heapSnapshot = providers.gradleProperty("benchmark.heapSnapshot").isPresent
     // `-Pbenchmark.desktopJfr`: the desktop game plays the scenarios instead of the page, each
@@ -738,13 +749,14 @@ tasks.register<JavaExec>("benchmark") {
             (if (query.isPresent) listOf("--query", query.get()) else emptyList()) +
             (if (headed) listOf("--headed") else emptyList()) +
             (if (profile) listOf("--profile") else emptyList()) +
-            (if (heapProfile) listOf("--heap-profile") else emptyList()) +
+            (if (heapProfile) listOf(if (heapAllocations) "--heap-allocations" else "--heap-profile") else emptyList()) +
             (if (heapSnapshot) listOf("--heap-snapshot") else emptyList()) +
             (if (desktopJfr) listOf("--desktop-launch", desktopLaunch.get().asFile.path) else emptyList()) +
             (if (connect.isPresent) listOf("--connect", connect.get()) else emptyList()) +
             (if (pageHost.isPresent) listOf("--page-host", pageHost.get()) else emptyList()) +
             (if (cpuThrottle.isPresent) listOf("--cpu-throttle", cpuThrottle.get()) else emptyList()) +
             (if (gcTrace) listOf("--gc-trace") else emptyList()) +
+            (if (noTrace) listOf("--no-trace") else emptyList()) +
             (if (singleplayer) listOf("--singleplayer") else emptyList())
     })
 }

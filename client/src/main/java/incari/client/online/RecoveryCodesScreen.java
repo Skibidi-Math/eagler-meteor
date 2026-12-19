@@ -95,8 +95,8 @@ final class RecoveryCodesScreen extends FormScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int x = this.width / 2 - CONTENT_WIDTH / 2;
         int y = contentTop() + codesY;
         graphics.fill(x, y - 3, x + CONTENT_WIDTH, y + CODE_ROWS * 12 + 1, Theme.FIELD);

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 30 Sep 2026 23:16:03 -0400
+Subject: [PATCH] blocks: Ask whether a shape fills the block once per shape at
+ bootstrap
+
+
+diff --git a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+index 1ac9e4bc0222d1f229b059538ce2c8b20af3157b..2173cef0ffc0a0494006cae9055c4dfe6865942c 100644
+--- a/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/src/main/java/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -528,3 +528,5 @@
+             this.occlusionShape = this.canOcclude ? this.owner.getOcclusionShape(this.asState()) : Shapes.empty();
+-            this.solidRender = Block.isShapeFullBlock(this.occlusionShape);
++            // Incari start: asked once per shape at bootstrap
++            this.solidRender = incari.client.memory.BlockStateSharing.isFullBlock(this.occlusionShape);
++            // Incari end
+             if (this.occlusionShape.isEmpty()) {
+@@ -1014,3 +1016,5 @@
+ 
+-                this.isCollisionShapeFullBlock = Block.isShapeFullBlock(state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
++                // Incari start: asked once per shape at bootstrap
++                this.isCollisionShapeFullBlock = incari.client.memory.BlockStateSharing.isFullBlock(state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
++                // Incari end
+             }

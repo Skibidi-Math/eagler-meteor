@@ -90,7 +90,7 @@ public final class PlayerPreview extends AbstractWidget {
 
     @Override
     @SuppressWarnings("ReferenceEquality") // the same loadout object, not an equal one
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         // The player renderer comes with the entity models, just after the title screen shows.
         if (!DeferredModels.ready()) {
             return;

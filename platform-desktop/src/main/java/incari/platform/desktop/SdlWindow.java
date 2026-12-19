@@ -43,6 +43,9 @@ final class SdlWindow implements PlatformWindow {
     private final SdlDisplays displays;
     private final PlatformLog log;
     private final boolean borderlessWindowForFullscreen;
+    /** Whether SDL drives the window through Wayland, which has no global cursor position. */
+    private final boolean wayland;
+
     private final Map<SystemCursor, Long> cursors = new EnumMap<>(SystemCursor.class);
     /**
      * Borderless fullscreen done as a plain window covering the display, one pixel wider so the
@@ -64,6 +67,7 @@ final class SdlWindow implements PlatformWindow {
         // window covering the display behaves like the desktop expects there.
         this.borderlessWindowForFullscreen =
                 System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
+        this.wayland = "wayland".equals(SDLVideo.SDL_GetCurrentVideoDriver());
     }
 
     static SdlWindow create(WindowSpec spec, NativeSurfaceFactory surface, SdlDisplays displays, PlatformLog log) {
@@ -369,9 +373,9 @@ final class SdlWindow implements PlatformWindow {
     @Override
     public CursorPosition cursorPosition() {
         // Window position plus SDL's desktop-wide cursor position gives an answer even while the
-        // cursor is outside the window. Without a window position (some Wayland compositors),
-        // only the window-relative position is available.
-        int[] origin = knownPosition();
+        // cursor is outside the window. Wayland gives no trustworthy global position (and some
+        // compositors no window position), so there only the window-relative one is used.
+        int[] origin = wayland ? null : knownPosition();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             FloatBuffer cursorX = stack.mallocFloat(1);
             FloatBuffer cursorY = stack.mallocFloat(1);
@@ -388,6 +392,14 @@ final class SdlWindow implements PlatformWindow {
     public void setCursor(SystemCursor cursor) {
         long sdlCursor = cursors.computeIfAbsent(cursor, SdlWindow::createCursor);
         SDLMouse.SDL_SetCursor(sdlCursor != 0L ? sdlCursor : SDLMouse.SDL_GetDefaultCursor());
+    }
+
+    @Override
+    public void setCursorVisible(boolean visible) {
+        boolean done = visible ? SDLMouse.SDL_ShowCursor() : SDLMouse.SDL_HideCursor();
+        if (!done) {
+            log.warn("Couldn't " + (visible ? "show" : "hide") + " the cursor: " + sdlError());
+        }
     }
 
     private static long createCursor(SystemCursor cursor) {

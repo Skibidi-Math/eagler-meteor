@@ -6,6 +6,7 @@ import {
   createAsyncImports,
   createPageAsyncImports,
   createPageTimer,
+  installClock,
   RUN_DUE_LIMIT,
   type PageTimer,
   type TimerWorker,
@@ -213,5 +214,27 @@ describe("wakeups", () => {
     worker.onmessage?.({ data: second });
     worker.onmessage?.({ data: first });
     assert.deepEqual(ran, [1]);
+  });
+});
+
+describe("installClock", () => {
+  it("reads the time with Date.now in place of a Date each call", () => {
+    const dateToString = (time: number) => new Date(time).toString();
+    const imports: Record<string, unknown> = {
+      teavmDate: { currentTimeMillis: () => new Date().getTime(), dateToString },
+    };
+    installClock(imports);
+    const date = imports.teavmDate as { currentTimeMillis: () => number; dateToString: unknown };
+    const before = Date.now();
+    const time = date.currentTimeMillis();
+    assert.ok(time >= before && time <= Date.now());
+    assert.equal(date.currentTimeMillis.toString(), "() => Date.now()");
+    assert.equal(date.dateToString, dateToString);
+  });
+
+  it("leaves imports without TeaVM's clock alone", () => {
+    const imports: Record<string, unknown> = {};
+    installClock(imports);
+    assert.deepEqual(imports, {});
   });
 });

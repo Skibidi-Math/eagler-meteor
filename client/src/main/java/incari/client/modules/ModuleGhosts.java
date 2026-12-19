@@ -374,7 +374,7 @@ public final class ModuleGhosts {
                 long uv = quad.packedUV(v);
                 into.uvs[q * 8 + v * 2] = UVPair.unpackU(uv);
                 into.uvs[q * 8 + v * 2 + 1] = UVPair.unpackV(uv);
-                into.colors[q * 4 + v] = instance.getColor(v) & 0xFFFFFF;
+                into.colors[q * 4 + v] = ARGB.scaleRGB(instance.getColor(), instance.getBrightness(v)) & 0xFFFFFF;
             }
             into.normals[q] = (byte) quad.direction().get3DDataValue();
             into.count = q + 1;

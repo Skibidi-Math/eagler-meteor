@@ -555,6 +555,18 @@ public final class TestGame implements KeyInput, Game {
         effectSound = sound;
     }
 
+    /**
+     * Fires the slot sweep event for a left-button press ({@code press}) or a drag over a container
+     * screen, and returns what the listeners said.
+     */
+    public incari.framework.event.SlotSweep slotSweep(
+            boolean press, boolean shiftDown, boolean carrying, int slot, boolean slotHasItem) {
+        incari.framework.event.SlotSweep sweep = new incari.framework.event.SlotSweep();
+        sweep.reset(press, shiftDown, carrying, slot, slotHasItem);
+        system.events().fireSlotSweep(sweep);
+        return sweep;
+    }
+
     /** Fires the kill event, as the game does when something the player hit dies. */
     public void kill() {
         system.events().fireKill();

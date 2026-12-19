@@ -56,7 +56,9 @@ public final class EmoteWheelScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         float cx = width / 2.0F;
         float cy = height / 2.0F;
         hovered = pointedAt(mouseX, mouseY);
@@ -140,7 +142,7 @@ public final class EmoteWheelScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // The world stays as it is behind the wheel: the player is in the middle of a game.
     }
 

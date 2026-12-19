@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 7 Oct 2026 01:39:51 -0400
+Subject: [PATCH] gui: World Options asks the world's host, which may run in a
+ worker
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java b/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
+index 049fae16159e065216912d7557cd71624291cecb..e95c21bece4c76b04a155e184485d4ef57b292eb 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
+@@ -2,2 +2,6 @@
+ 
++// Incari start: World Options asks a SingleplayerHost what it asked the IntegratedServer, by the same
++// names, so its server may run in a worker (ADR 0039); each IntegratedServer parameter below is one
++import incari.client.singleplayer.SingleplayerHost;
++// Incari end
+ import java.util.function.Consumer;
+@@ -25,3 +29,2 @@
+ import net.minecraft.client.gui.screens.options.InWorldGameRulesScreen;
+-import net.minecraft.client.server.IntegratedServer;
+ import net.minecraft.network.chat.CommonComponents;
+@@ -134,3 +137,5 @@
+         this.layout.addTitleHeader(TITLE, this.font);
+-        IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
++        // Incari start: the host may be a server in a worker (ADR 0039)
++        SingleplayerHost singleplayerServer = SingleplayerHost.of(this.minecraft);
++        // Incari end
+         LinearLayout content = LinearLayout.vertical().spacing(8);
+@@ -181,3 +186,3 @@
+ 
+-    private void generalOptions(final LinearLayout content, final @Nullable IntegratedServer singleplayerServer) {
++    private void generalOptions(final LinearLayout content, final @Nullable SingleplayerHost singleplayerServer) {
+         GridLayout grid = content.addChild(new GridLayout());
+@@ -221,3 +226,3 @@
+ 
+-    private Button createGameRulesButton(final @Nullable IntegratedServer singleplayerServer) {
++    private Button createGameRulesButton(final @Nullable SingleplayerHost singleplayerServer) {
+         Button gameRulesButton = Button.builder(GAME_RULES, var1 -> {
+@@ -232,3 +237,3 @@
+     private CycleButton<GameType> createGameModeButton(
+-        final IntegratedServer singleplayerServer,
++        final SingleplayerHost singleplayerServer,
+         final Component buttonName,
+@@ -249,3 +254,3 @@
+ 
+-    private CycleButton<Boolean> createAllowCommandsButton(final IntegratedServer singleplayerServer) {
++    private CycleButton<Boolean> createAllowCommandsButton(final SingleplayerHost singleplayerServer) {
+         CycleButton<Boolean> allowCommandsButton = CycleButton.onOffBuilder(singleplayerServer.getWorldData().isAllowCommands())
+@@ -274,3 +279,3 @@
+         final @Nullable AbstractWidget widget,
+-        final @Nullable IntegratedServer singleplayerServer,
++        final @Nullable SingleplayerHost singleplayerServer,
+         final @Nullable Tooltip tooltip,
+@@ -300,3 +305,3 @@
+ 
+-    private void multiplayerOptions(final LinearLayout content, final IntegratedServer singleplayerServer) {
++    private void multiplayerOptions(final LinearLayout content, final SingleplayerHost singleplayerServer) {
+         GridLayout grid = content.addChild(new GridLayout());
+@@ -361,3 +366,3 @@
+ 
+-    private void updateGuestCommandAccessButton(final IntegratedServer singleplayerServer) {
++    private void updateGuestCommandAccessButton(final SingleplayerHost singleplayerServer) {
+         if (this.guestCommandAccessButton != null) {
+@@ -384,3 +389,3 @@
+ 
+-    private void updateForceGameModeButton(final IntegratedServer singleplayerServer) {
++    private void updateForceGameModeButton(final SingleplayerHost singleplayerServer) {
+         if (this.forceGameModeButton != null) {
+@@ -413,3 +418,3 @@
+ 
+-    protected void applyChanges(final @Nullable IntegratedServer singleplayerServer) {
++    protected void applyChanges(final @Nullable SingleplayerHost singleplayerServer) {
+         if (this.wantedDifficulty != null && this.wantedDifficulty != this.initialDifficulty && this.minecraft.getConnection() != null) {
+@@ -498,3 +503,5 @@
+     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
+-        IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
++        // Incari start: the host may be a server in a worker (ADR 0039)
++        SingleplayerHost singleplayerServer = SingleplayerHost.of(this.minecraft);
++        // Incari end
+         this.updatePermissionDependentButtons(singleplayerServer, hasGamemasterPermission, true);
+@@ -509,3 +516,3 @@
+     private void updatePermissionDependentButtons(
+-        final @Nullable IntegratedServer singleplayerServer, final boolean allowCommands, final boolean affectGameRulesButton
++        final @Nullable SingleplayerHost singleplayerServer, final boolean allowCommands, final boolean affectGameRulesButton
+     ) {
+@@ -585,3 +592,3 @@
+ 
+-    private void changeMultiplayerScope(final IntegratedServer singleplayerServer) {
++    private void changeMultiplayerScope(final SingleplayerHost singleplayerServer) {
+         if (this.wantedMultiplayerScope != null) {
+@@ -597,3 +604,3 @@
+ 
+-    private void publish(final IntegratedServer singleplayerServer, final MinecraftServer.MultiplayerScope scope) {
++    private void publish(final SingleplayerHost singleplayerServer, final MinecraftServer.MultiplayerScope scope) {
+         if (!singleplayerServer.publishServer(scope, this.port)) {

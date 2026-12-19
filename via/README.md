@@ -30,7 +30,7 @@ Lets the game join servers of other versions (ADR 0017): ViaVersion for older se
 ./gradlew :via:check
 ```
 
-`ViaPipelineTest` loads Via on the JVM and takes a 26.3 login to a 1.8 server and back. End to end,
+`ViaPipelineTest` loads Via on the JVM and takes a 26.4 login to a 1.8 server and back. End to end,
 against vanilla servers behind the development bridge (`tools/wsbridge`):
 
 ```sh

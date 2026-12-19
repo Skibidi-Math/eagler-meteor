@@ -10,6 +10,10 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 const source = readFileSync(new URL("../../main/js/storage-worker.js", import.meta.url), "utf8");
 
 type Message = Record<string, unknown>;
+interface InPlaceRule {
+  within: string;
+  suffixes: string[];
+}
 
 function domError(name: string, message: string): Error {
   const error = new Error(message);
@@ -268,7 +272,7 @@ class Worker {
     return new Promise((resolve) => this.waiting.push({ match, resolve }));
   }
 
-  open(inPlace?: { within: string; suffixes: string[] }[]): Promise<Message> {
+  open(inPlace?: InPlaceRule | InPlaceRule[]): Promise<Message> {
     return this.request({ type: "open", root: "/incari", lock: "incari-storage", inPlace });
   }
 }
@@ -381,6 +385,29 @@ describe("the storage worker", () => {
       ]);
     });
   }
+
+  it("takes a list of in-place rules, the page's kept caches among them", async () => {
+    const opfs = new FakeDirectory();
+    const first = new Worker({ opfs });
+    await first.open();
+    const region = "/incari/game/saves/World/region/r.0.0.mca";
+    const cache = "/incari/cache/mesher-tables.bin";
+    await first.apply([
+      { op: "write", path: region, size: 5, at: 0, data: bytes("chunk"), mtime: 1 },
+      { op: "write", path: cache, size: 6, at: 0, data: bytes("tables"), mtime: 1 },
+      { op: "write", path: "/incari/cache/notes.txt", size: 1, at: 0, data: bytes("N"), mtime: 1 },
+    ]);
+
+    const opened = await new Worker({ opfs }).open([
+      { within: "/saves/", suffixes: [".mca", ".mcc"] },
+      { within: "/incari/cache/", suffixes: [".bin"] },
+    ]);
+    const entries = opened.entries as (Entry & { size?: number; stored?: boolean })[];
+    const stored = (path: string) => entries.find((entry) => entry.path === path);
+    assert.deepEqual([stored(region)?.stored, stored(region)?.size], [true, 5]);
+    assert.deepEqual([stored(cache)?.stored, stored(cache)?.size, stored(cache)?.data], [true, 6, null]);
+    assert.ok(listing(opened).includes("/incari/cache/notes.txt=N"));
+  });
 
   it("lists in-place files with their sizes and leaves their bytes where they are", async () => {
     const opfs = new FakeDirectory();

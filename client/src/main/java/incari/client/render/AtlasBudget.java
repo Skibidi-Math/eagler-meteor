@@ -119,7 +119,7 @@ public final class AtlasBudget {
     /** Whether {@code sprites} stitch into {@code size} by {@code size}, padded as the game will pad them. */
     private static boolean fits(List<SpriteContents> sprites, int size, int maxMipLevels) {
         int mipLevel = mipLevel(sprites, maxMipLevels);
-        int padding = 1 << mipLevel << Mth.clamp(anisotropyBit() - 1, 0, 4);
+        int padding = 1 << mipLevel << Math.clamp(anisotropyBit() - 1, 0, 4);
         long area = 0;
         for (SpriteContents sprite : sprites) {
             area += (long) (sprite.width() + 2 * padding) * (sprite.height() + 2 * padding);

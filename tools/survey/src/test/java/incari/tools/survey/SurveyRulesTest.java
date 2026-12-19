@@ -99,6 +99,46 @@ class SurveyRulesTest {
     }
 
     @Test
+    void absentClassesAreLeftUnrootedAndEveryReferenceToThemIsDeletedFirst() {
+        SurveyRules rules = SurveyRules.parse(
+                List.of(
+                        "rewrite caller=game.screens.**  Screens to rewrite",
+                        "absent  game.upload.**           Upload, unreachable"),
+                "r");
+        assertThat(rules.isAbsent("game.upload.Uploader$1")).isTrue();
+        assertThat(rules.isAbsent("game.uploads.Other")).isFalse();
+        assertThat(rules.isRooted("game.upload.Uploader")).isFalse();
+        assertThat(rules.isRooted("game.screens.UploadScreen")).isTrue();
+
+        // Wherever the absent line is, it files its references before any triage rule.
+        SurveyRules.TriageRule call = rules.classify(
+                finding(Finding.Kind.MISSING_CLASS, "game.upload.Uploader#start", "game.screens.UploadScreen"),
+                "missing-class",
+                "minecraft");
+        assertThat(call.category()).isEqualTo(SurveyRules.Category.DELETE);
+        assertThat(call.reason()).isEqualTo("Upload, unreachable");
+        assertThat(call.line()).isEqualTo(2);
+        assertThat(rules.classify(
+                                finding(Finding.Kind.MISSING_SUPERTYPE, "game.upload.Task", "game.screens.Job"),
+                                "missing-supertype",
+                                "minecraft")
+                        .reason())
+                .isEqualTo("Upload, unreachable");
+        // Other findings from the same caller still go by the triage rules.
+        assertThat(rules.classify(
+                                finding(
+                                        Finding.Kind.MISSING_CLASS,
+                                        "java.net.http.HttpClient",
+                                        "game.screens.UploadScreen"),
+                                "missing-class",
+                                "minecraft")
+                        .reason())
+                .isEqualTo("Screens to rewrite");
+        assertThatThrownBy(() -> SurveyRules.parse(List.of("absent game.upload.**"), "r"))
+                .hasMessageContaining("expected: absent");
+    }
+
+    @Test
     void theCheckedInRulesFileParses() throws Exception {
         SurveyRules rules =
                 SurveyRules.load(Path.of(System.getProperty("user.dir")).resolve("rules.txt"));

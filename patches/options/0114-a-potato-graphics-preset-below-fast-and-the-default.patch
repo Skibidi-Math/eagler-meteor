@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 9 Oct 2026 19:21:07 -0400
+Subject: [PATCH] options: A Potato graphics preset below Fast, and the default
+
+Low-end Chromebooks want the cheapest settings from the first start:
+render distance 4, no clouds, minimal particles, no mip levels, no menu
+blur. The preset's values live in Incari's PotatoGraphics.
+
+diff --git a/src/main/java/net/minecraft/client/GraphicsPreset.java b/src/main/java/net/minecraft/client/GraphicsPreset.java
+index a7cd8f62d4462c67bdfb1f6667b60aad5827151b..677c05fd1eed1c563331eeaccf4658d56f55a3ad 100644
+--- a/src/main/java/net/minecraft/client/GraphicsPreset.java
++++ b/src/main/java/net/minecraft/client/GraphicsPreset.java
+@@ -11,2 +11,5 @@
+ public enum GraphicsPreset implements StringRepresentable {
++    // Incari start: a Potato preset below Fast, for low-end Chromebooks
++    POTATO("potato", incari.client.tier.PotatoGraphics.KEY),
++    // Incari end
+     FAST("fast", "options.graphics.fast"),
+@@ -38,2 +41,7 @@
+         switch (this) {
++            // Incari start: a Potato preset below Fast, for low-end Chromebooks
++            case POTATO:
++                incari.client.tier.PotatoGraphics.apply(minecraft.options, screen);
++                break;
++            // Incari end
+             case FAST: {
+diff --git a/src/main/java/net/minecraft/client/Options.java b/src/main/java/net/minecraft/client/Options.java
+index 84137ed6543945745faaeb6c4ab93bca5773170e..bdf209fbbef50859b505a3d8b0786a43dbfb4666 100644
+--- a/src/main/java/net/minecraft/client/Options.java
++++ b/src/main/java/net/minecraft/client/Options.java
+@@ -170,3 +170,5 @@
+         GraphicsPreset.CODEC,
+-        GraphicsPreset.FANCY,
++        // Incari start: Potato by default, for low-end Chromebooks
++        GraphicsPreset.POTATO,
++        // Incari end
+         this::applyGraphicsPreset

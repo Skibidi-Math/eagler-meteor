@@ -93,43 +93,50 @@ public final class Events {
      */
     public static final Channel<KillListener> KILL = new Channel<>(15, "kill");
 
-    // Meteor port events (docs/meteor/): each is fired by one hook in :client, added with the
+    /**
+     * When the left mouse button goes down over a container screen, and as the pointer moves while
+     * it's held: listeners may quick-move the slot under it ({@link SlotSweep}). Game thread, as the
+     * mouse moves.
+     */
+    public static final Channel<SlotSweepListener> SLOT_SWEEP = new Channel<>(16, "slot-sweep");
+
+        // Meteor port events (docs/meteor/): each is fired by one hook in :client, added with the
     // first module that needs it, in the same terms as the events above.
 
     /**
      * When the game is about to send a packet to the server: listeners may cancel it
      * ({@link PacketEvent}). Game thread, from the connection's flush.
      */
-    public static final Channel<PacketListener> PACKET_SEND = new Channel<>(16, "packet-send");
+    public static final Channel<PacketListener> PACKET_SEND = new Channel<>(17, "packet-send");
 
     /** When a packet arrives from the server: listeners may cancel it ({@link PacketEvent}). */
-    public static final Channel<PacketListener> PACKET_RECEIVE = new Channel<>(17, "packet-receive");
+    public static final Channel<PacketListener> PACKET_RECEIVE = new Channel<>(18, "packet-receive");
 
     /**
      * Once a physics step while in a world, before the player's movement applies: listeners may
      * change or cancel the velocity ({@link PlayerMove}). Game thread, on the tick.
      */
-    public static final Channel<MoveListener> MOVE = new Channel<>(18, "move");
+    public static final Channel<MoveListener> MOVE = new Channel<>(19, "move");
 
     /**
      * When the server pushes the player's motion (knockback, explosions): listeners may change or
      * cancel it ({@link Knockback}). Game thread, as the packet is applied.
      */
-    public static final Channel<KnockbackListener> KNOCKBACK = new Channel<>(19, "knockback");
+    public static final Channel<KnockbackListener> KNOCKBACK = new Channel<>(20, "knockback");
 
     /** When a chat message arrives from the server: listeners may cancel or rewrite it ({@link ChatEvent}). */
-    public static final Channel<ChatListener> CHAT_RECEIVE = new Channel<>(20, "chat-receive");
+    public static final Channel<ChatListener> CHAT_RECEIVE = new Channel<>(21, "chat-receive");
 
     /** When the player is about to send a chat message: listeners may cancel or rewrite it ({@link ChatEvent}). */
-    public static final Channel<ChatListener> CHAT_SEND = new Channel<>(21, "chat-send");
+    public static final Channel<ChatListener> CHAT_SEND = new Channel<>(22, "chat-send");
 
     /**
      * When the player finishes or advances a block break: which block, how far along, and the
      * listener may cancel ({@link BlockBreak}). Game thread, on the tick.
      */
-    public static final Channel<BlockBreakListener> BLOCK_BREAK = new Channel<>(22, "block-break");
+    public static final Channel<BlockBreakListener> BLOCK_BREAK = new Channel<>(23, "block-break");
 
-    static final int COUNT = 23;
+    static final int COUNT = 24;
 
     private Events() {}
 }

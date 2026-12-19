@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 1 Oct 2026 01:00:20 -0400
+Subject: [PATCH] render: Walk the section layers without copying them per
+ section
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+index 94c31d5ccd997ab37f17e5c688b2cd90f0c3c471..83cd9840c2c37156a32665a314ab8a0705cdc843 100644
+--- a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+@@ -839,3 +839,5 @@
+ 
+-                    for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
++                    // Incari start: one array of the layers, not a copy per section per frame
++                    for (ChunkSectionLayer layer : incari.client.render.SectionLayers.all()) {
++                    // Incari end
+                         SectionMesh.SectionDraw draw = sectionMesh.getSectionDraw(layer);

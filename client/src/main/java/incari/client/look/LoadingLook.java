@@ -3,14 +3,14 @@ package incari.client.look;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import incari.client.render.ImageTexture;
 import incari.client.ui.Logo;
 import incari.client.ui.MenuBackdrop;
 import incari.client.ui.RoundRects;
 import incari.client.ui.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
@@ -166,10 +166,16 @@ public final class LoadingLook {
                     image.setPixel(px, py, Math.round(t * t * 255.0F) << 24 | 0xFFFFFF);
                 }
             }
-            Minecraft.getInstance().getTextureManager().register(GLOW, new Smooth(image));
+            // Sampled smoothly and clamped at its edges; its pixels freed once uploaded.
+            new ImageTexture(
+                            GLOW::toString,
+                            image,
+                            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
+                    .dropPixels()
+                    .register(GLOW);
         }
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 GLOW,
                 centerX - diameter / 2,
                 centerY - diameter / 2,
@@ -182,15 +188,5 @@ public final class LoadingLook {
                 GLOW_PIXELS,
                 GLOW_PIXELS,
                 argb);
-    }
-
-    /** A painted texture sampled smoothly and clamped at its edges, its pixels freed once uploaded. */
-    private static final class Smooth extends DynamicTexture {
-
-        Smooth(NativeImage image) {
-            super(GLOW::toString, image);
-            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            image.close();
-        }
     }
 }

@@ -83,6 +83,13 @@ public final class TintBlend {
 
     private static @Nullable ClientLevel biomeLevel;
 
+    /** Chunk changes kept to apply at the next lookup ({@link #chunkChanged}); more drop every biome. */
+    private static final int CHANGED_CHUNKS = 64;
+
+    private static final int[] changedX = new int[CHANGED_CHUNKS];
+    private static final int[] changedZ = new int[CHANGED_CHUNKS];
+    private static int changedChunks;
+
     static {
         Arrays.fill(biomeEpochs, -1);
     }
@@ -126,23 +133,54 @@ public final class TintBlend {
     /** Hook ({@code ClientLevel.clearTintCaches}): the biomes the client holds may have changed. */
     public static void changed() {
         epoch++;
+        dropAllBiomes();
+    }
+
+    /** Every kept biome goes, and with them the chunk changes still to apply. */
+    private static void dropAllBiomes() {
         biomeEpoch++;
+        changedChunks = 0;
     }
 
     /**
      * Hook ({@code ClientLevel.onChunkLoaded}, {@code unload}): a chunk's biomes came or went. Kept
      * biomes in it and the chunks around it are dropped; the rest stay.
+     *
+     * <p>Dropped when the biomes are next looked up, all the chunks changed since in one pass over
+     * the table (ADR 0084): a frame of chunk packets loads and unloads a dozen chunks or more, and a
+     * pass for each was most of the time the game spent loading and dropping them.
      */
     public static void chunkChanged(int chunkX, int chunkZ) {
         epoch++;
+        if (changedChunks == CHANGED_CHUNKS) {
+            // Too many to compare each kept biome with: drop them all.
+            dropAllBiomes();
+            return;
+        }
+        changedX[changedChunks] = chunkX;
+        changedZ[changedChunks] = chunkZ;
+        changedChunks++;
+    }
+
+    /** Drops the kept biomes in and around the chunks changed since the last lookup. */
+    private static void applyChunkChanges() {
+        int count = changedChunks;
+        if (count == 0) {
+            return;
+        }
+        changedChunks = 0;
         for (int slot = 0; slot < BIOME_SLOTS; slot++) {
             if (biomeEpochs[slot] != biomeEpoch) {
                 continue;
             }
             long key = biomeKeys[slot];
-            if (Math.abs((BlockPos.getX(key) >> 4) - chunkX) <= 1
-                    && Math.abs((BlockPos.getZ(key) >> 4) - chunkZ) <= 1) {
-                biomeEpochs[slot] = -1;
+            int x = BlockPos.getX(key) >> 4;
+            int z = BlockPos.getZ(key) >> 4;
+            for (int i = 0; i < count; i++) {
+                if (Math.abs(x - changedX[i]) <= 1 && Math.abs(z - changedZ[i]) <= 1) {
+                    biomeEpochs[slot] = -1;
+                    break;
+                }
             }
         }
     }
@@ -157,8 +195,9 @@ public final class TintBlend {
             // Another world: nothing kept from the last one holds.
             biomeLevel = level;
             epoch++;
-            biomeEpoch++;
+            dropAllBiomes();
         }
+        applyChunkChanges();
         sampleLevel = level;
         sampleResolver = resolver;
         try {

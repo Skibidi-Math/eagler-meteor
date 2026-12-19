@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 22:08:13 -0400
+Subject: [PATCH] profiler: Draw the profiler's overlay over every screen
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/Gui.java b/src/main/java/net/minecraft/client/gui/Gui.java
+index cb793dce1860eb49c5741d391d9371a712fc0ac6..ce08326c50e42798d146f0f7e953c15e9570beb7 100644
+--- a/src/main/java/net/minecraft/client/gui/Gui.java
++++ b/src/main/java/net/minecraft/client/gui/Gui.java
+@@ -229,2 +229,5 @@
+ 
++        // Incari start: the profiler's overlay
++        incari.client.profiler.ProfilerOverlay.extract(graphics);
++        // Incari end
+         this.hud.extractDeferredSubtitles();

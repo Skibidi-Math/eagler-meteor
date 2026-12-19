@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 20:36:12 -0400
+Subject: [PATCH] startup: The loading screen in the client's look
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java b/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
+index dc4c360fcb4346724b19a14463b125d8aa648ff1..064dbeb8659dfbf90e1c571da0506de836e3dd73 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
++++ b/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
+@@ -99,3 +99,5 @@
+             graphics.nextStratum();
+-            graphics.fill(0, 0, width, height, replaceAlpha(BRAND_BACKGROUND.getAsInt(), alpha));
++            // Incari start: the menus' photo behind, not Mojang's red (LoadingLook)
++            incari.client.look.LoadingLook.background(graphics, width, height, alpha);
++            // Incari end
+             logoAlpha = 1.0F - Math.clamp(fadeOutAnim - 1.0F, 0.0F, 1.0F);
+@@ -110,3 +112,5 @@
+             graphics.nextStratum();
+-            graphics.fill(0, 0, width, height, replaceAlpha(BRAND_BACKGROUND.getAsInt(), alpha));
++            // Incari start: the menus' photo behind, not Mojang's red (LoadingLook)
++            incari.client.look.LoadingLook.background(graphics, width, height, alpha);
++            // Incari end
+             logoAlpha = Math.clamp(fadeInAnim, 0.0F, 1.0F);
+@@ -114,2 +118,3 @@
+             ARGB.setVector4fFromARGB32(this.minecraft.gameRenderer.gameRenderState().guiRenderState.clearColorOverride, BRAND_BACKGROUND.getAsInt());
++            incari.client.look.LoadingLook.background(graphics, width, height, 255); // Incari: the menus' photo (LoadingLook)
+             logoAlpha = 1.0F;
+@@ -117,2 +122,11 @@
+ 
++        // Incari start: Incari's mark and loading bar, not Mojang's logo and bar (LoadingLook)
++        if (incari.client.look.LoadingLook.content(this, graphics, logoAlpha, this.reload.getActualProgress(), fadeOutAnim < 1.0F ? 1.0F - Math.clamp(fadeOutAnim, 0.0F, 1.0F) : 0.0F)) {
++            if (fadeOutAnim >= 2.0F) {
++                this.minecraft.gui.setOverlay(null);
++            }
++            return;
++        }
++        // Incari end
++
+         int contentX = (int)(graphics.guiWidth() * 0.5);

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 13:35:55 -0500
+Subject: [PATCH] render: Align Vulkan texture uploads to the texel size
+
+A buffer-to-image copy's offset must be a multiple of the texel size and of 4. writeToTexture
+staged at 1-byte alignment, so an RGBA write after an odd-sized R8 glyph upload started
+misaligned, and RADV (RX 9060 XT) hung the GPU on Incari's title screen.
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder.java b/src/main/java/com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder.java
+index 9c17a326d6d13cb9eabf8f681a26a6e673300f2e..7702e510ead8d510178ac7bc23cf33e0440b5c01 100644
+--- a/src/main/java/com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder.java
++++ b/src/main/java/com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder.java
+@@ -471,3 +471,5 @@
+     ) {
+-        GpuBufferSlice stagingBuffer = this.transientMemory.uploadStaging(source, 1L, 16);
++        // Incari start: a copy's buffer offset must be a multiple of the texel size (and of 4); after an R8 upload of odd size, RADV hangs the GPU on the next RGBA one
++        GpuBufferSlice stagingBuffer = this.transientMemory.uploadStaging(source, Math.max(4L, destination.getFormat().blockSize()), 16);
++        // Incari end
+ 

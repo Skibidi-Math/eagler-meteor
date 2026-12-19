@@ -6,7 +6,6 @@ import com.mojang.serialization.DynamicOps;
 import incari.client.testing.VanillaRegistries;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,16 +26,12 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -82,7 +77,7 @@ class RemoteTerrainTest {
                         .lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
                         .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
                 settings);
-        randomState = RandomState.create(registries.lookupOrThrow(Registries.NOISE), SEED, settings.value());
+        randomState = RandomState.createForTesting(registries.lookupOrThrow(Registries.NOISE), SEED, settings.value());
         DynamicOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registries);
         CompoundTag setup = new CompoundTag();
         setup.putInt("biomes", RemoteTerrain.biomeNumbering(registries));
@@ -113,8 +108,7 @@ class RemoteTerrainTest {
 
                 Map<ChunkPos, ProtoChunk> there = biomes(x, z);
                 ProtoChunk actual = there.get(new ChunkPos(x, z));
-                byte[] job =
-                        TerrainJob.encode(7, 0, actual, (cx, cz) -> there.get(new ChunkPos(cx, cz)), Beardifier.EMPTY);
+                byte[] job = TerrainJob.encode(7, 0, actual, Beardifier.EMPTY);
                 byte[] result = RemoteTerrain.build(job, helper);
                 assertThat(TerrainJob.resultId(result)).isEqualTo(7);
                 TerrainJob.apply(result, actual);
@@ -132,7 +126,7 @@ class RemoteTerrainTest {
                 new BoundingBox(-23, 36, -22, 44, 99, 42));
         Map<ChunkPos, ProtoChunk> chunks = biomes(0, 0);
         ProtoChunk chunk = chunks.get(new ChunkPos(0, 0));
-        byte[] job = TerrainJob.encode(1, 0, chunk, (cx, cz) -> chunks.get(new ChunkPos(cx, cz)), beardifier);
+        byte[] job = TerrainJob.encode(1, 0, chunk, beardifier);
 
         TerrainJob.Job read = TerrainJob.decode(job, LevelHeightAccessor.create(-64, 384), containers);
 
@@ -149,11 +143,8 @@ class RemoteTerrainTest {
                 .containsExactly(5, 64, 7, -2);
         assertThat(junction.getDestProjection()).isEqualTo(StructureTemplatePool.Projection.TERRAIN_MATCHING);
         assertThat(read.chunk().getPersistedStatus()).isEqualTo(ChunkStatus.BIOMES);
-        Set<Holder<Biome>> possible = new HashSet<>();
-        for (ProtoChunk around : chunks.values()) {
-            around.collectBiomesInPalette(possible);
-        }
-        assertThat(read.possibleBiomes()).isEqualTo(possible);
+        // The server's set since 26.4: the chunk's own biomes.
+        assertThat(read.possibleBiomes()).isEqualTo(chunk.collectBiomesInPalette(new HashSet<>()));
     }
 
     private static void assertSame(ProtoChunk expected, ProtoChunk actual) {
@@ -202,37 +193,14 @@ class RemoteTerrainTest {
 
     /** The chunk at x, z and the eight around it, at the biomes step, as the server has them for its terrain. */
     private static Map<ChunkPos, ProtoChunk> biomes(int chunkX, int chunkZ) {
-        Map<ChunkPos, ProtoChunk> chunks = new HashMap<>();
-        StructureManager structures = noStructures();
-        for (int x = chunkX - 1; x <= chunkX + 1; x++) {
-            for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
-                ProtoChunk chunk = new ProtoChunk(
-                        new ChunkPos(x, z), UpgradeData.EMPTY, LevelHeightAccessor.create(-64, 384), containers, null);
-                generator
-                        .createBiomes(randomState, Blender.empty(), structures, chunk)
-                        .join();
-                chunk.setPersistedStatus(ChunkStatus.BIOMES);
-                chunks.put(chunk.getPos(), chunk);
-            }
-        }
-        return chunks;
+        return TestWorldgen.biomes(generator, randomState, containers, chunkX - 1, chunkZ - 1, chunkX + 1, chunkZ + 1);
     }
 
-    /** Builds the chunk's terrain here, as the server does with its region. */
+    /** Builds the chunk's terrain here, as the server does (no structures, so no region to pass). */
     private static void buildHere(ProtoChunk chunk, Map<ChunkPos, ProtoChunk> chunks) {
-        BiomeResolver beyond = generator.getBiomeSource().createUncachedResolver(randomState);
-        BiomeManager biomes = new BiomeManager(
-                (x, y, z) -> {
-                    ChunkAccess around = chunks.get(new ChunkPos(x >> 2, z >> 2));
-                    return around != null ? around.getNoiseBiome(x, y, z) : beyond.getNoiseBiome(x, y, z);
-                },
-                BiomeManager.obfuscateSeed(SEED));
-        Set<Holder<Biome>> possible = new HashSet<>();
-        for (ProtoChunk around : chunks.values()) {
-            around.collectBiomesInPalette(possible);
-        }
+        Set<Holder<Biome>> possible = chunk.collectBiomesInPalette(new HashSet<>());
         generator
-                .buildTerrain(chunk, Blender.empty(), randomState, noStructures(), biomes, null, possible)
+                .buildTerrain(chunk, Blender.empty(), randomState, noStructures(), null, possible)
                 .join();
     }
 

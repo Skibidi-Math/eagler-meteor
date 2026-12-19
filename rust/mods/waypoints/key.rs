@@ -1,4 +1,9 @@
-// The New waypoint (N) and Waypoint list (U) keys, while playing.
-fn incari_waypoints_key(game: &mut crate::game::Game<'_>, key: &str, pressed: bool) {
+// A key, as the module's keys hear it: down and up, not the system's repeats.
+fn incari_waypoints_key(game: &mut crate::game::Game<'_>, key: &str, action: mod_api::KeyAction) {
+    let pressed = match action {
+        mod_api::KeyAction::Press => true,
+        mod_api::KeyAction::Release => false,
+        mod_api::KeyAction::Repeat => return,
+    };
     crate::game::incari_waypoints_world::key(game, key, pressed);
 }

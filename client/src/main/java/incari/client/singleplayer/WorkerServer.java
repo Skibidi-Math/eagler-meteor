@@ -88,7 +88,8 @@ final class WorkerServer extends MinecraftServer {
                 services,
                 loadListener,
                 false,
-                new NotificationManager());
+                new NotificationManager(),
+                DEFAULT_MIN_REKEY_TIME_MS);
         this.gameDirectory = gameDirectory;
         this.crashed = crashed;
         this.viewDistance = viewDistance;

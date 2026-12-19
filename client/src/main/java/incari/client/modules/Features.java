@@ -36,6 +36,7 @@ import incari.features.replay.ReplayModule;
 import incari.features.saturation.Saturation;
 import incari.features.schematics.SchematicsModule;
 import incari.features.shieldtotem.ShieldTotem;
+import incari.features.shiftdrag.ShiftDrag;
 import incari.features.shortitems.ShortItems;
 import incari.features.shulkertooltips.ShulkerTooltips;
 import incari.features.theme.ThemeEditor;
@@ -429,6 +430,7 @@ final class Features {
                 new PlayerRadar(),
                 new PotionTimers(),
                 new TextHud(),
-                new CommandHost());
+                new CommandHost(),
+                new ShiftDrag());
     }
 }

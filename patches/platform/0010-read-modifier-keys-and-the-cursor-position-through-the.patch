@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 11:05:57 -0400
+Subject: [PATCH] platform: Read modifier keys and the cursor position through
+ the platform
+
+
+diff --git a/src/main/java/net/minecraft/client/MouseHandler.java b/src/main/java/net/minecraft/client/MouseHandler.java
+index d29949534202417b3750517096d91cbc2cdde010..d9d98c38c1a37c8c89e76d82042f784f8bfa2704 100644
+--- a/src/main/java/net/minecraft/client/MouseHandler.java
++++ b/src/main/java/net/minecraft/client/MouseHandler.java
+@@ -30,5 +30,2 @@
+ import org.jspecify.annotations.Nullable;
+-import org.lwjgl.sdl.SDLMouse;
+-import org.lwjgl.sdl.SDLVideo;
+-import org.lwjgl.system.MemoryStack;
+ import org.slf4j.Logger;
+@@ -381,22 +378,7 @@
+         if (!this.mouseGrabbed) {
+-            try (MemoryStack stack = MemoryStack.stackPush()) {
+-                FloatBuffer x = stack.mallocFloat(1);
+-                FloatBuffer y = stack.mallocFloat(1);
+-                if (this.minecraft.getWindow().isWayland()) {
+-                    SDLMouse.SDL_GetMouseState(x, y);
+-                } else {
+-                    IntBuffer windowX = stack.mallocInt(1);
+-                    IntBuffer windowY = stack.mallocInt(1);
+-                    SDLMouse.SDL_GetGlobalMouseState(x, y);
+-                    if (SDLVideo.SDL_GetWindowPosition(this.minecraft.getWindow().handle(), windowX, windowY)) {
+-                        x.put(0, x.get(0) - windowX.get(0));
+-                        y.put(0, y.get(0) - windowY.get(0));
+-                    } else {
+-                        SDLMouse.SDL_GetMouseState(x, y);
+-                    }
+-                }
+-
+-                this.xpos = x.get(0);
+-                this.ypos = y.get(0);
+-            }
++            // Incari start: the cursor position comes from the platform
++            double[] position = incari.client.platform.PlatformInputHooks.cursorPosition(this.minecraft.getWindow());
++            this.xpos = position[0];
++            this.ypos = position[1];
++            // Incari end
+ 
+diff --git a/src/main/java/net/minecraft/client/input/InputQuirks.java b/src/main/java/net/minecraft/client/input/InputQuirks.java
+index 62673652639246edfd45836d07a3353ec03581be..debd8ae181e9b4153f1ee05be83adfee30408d73 100644
+--- a/src/main/java/net/minecraft/client/input/InputQuirks.java
++++ b/src/main/java/net/minecraft/client/input/InputQuirks.java
+@@ -5,3 +5,2 @@
+ import net.minecraft.util.Util;
+-import org.lwjgl.sdl.SDLKeyboard;
+ 
+@@ -18,3 +17,5 @@
+     public static boolean isQuitShortcutDown() {
+-        int modifiers = SDLKeyboard.SDL_GetModState();
++        // Incari start: modifier state from the platform
++        int modifiers = incari.client.platform.PlatformInputHooks.modifiers();
++        // Incari end
+         return ON_OSX ? (modifiers & 3072) != 0 && InputConstants.isKeyDown(20) : (modifiers & 768) != 0 && InputConstants.isKeyDown(61);

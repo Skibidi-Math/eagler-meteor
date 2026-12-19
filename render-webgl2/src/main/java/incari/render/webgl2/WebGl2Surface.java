@@ -33,6 +33,12 @@ final class WebGl2Surface implements GpuSurfaceBackend {
         this.device = device;
     }
 
+    /** Not a DXGI swap chain: the canvas. */
+    @Override
+    public boolean isDXGI() {
+        return false;
+    }
+
     @Override
     public void configure(GpuSurface.Configuration config) {
         configuration = config;

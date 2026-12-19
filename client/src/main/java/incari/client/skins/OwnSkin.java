@@ -2,6 +2,7 @@ package incari.client.skins;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+import incari.client.render.ImageTexture;
 import incari.framework.lang.Lang;
 import incari.net.eagler.EaglerLogin;
 import incari.net.eagler.EaglerTextures;
@@ -21,7 +22,6 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -317,7 +317,7 @@ public final class OwnSkin {
             }
         }
         // Registering again under the same id closes the texture it replaces.
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+        new ImageTexture(id::toString, image).register(id);
     }
 
     /** The skins the player added, by file name. */

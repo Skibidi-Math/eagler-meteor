@@ -1,7 +1,7 @@
 // The mod's outline on the block the game would have outlined.
 fn incari_blockoutline_rim(
     game: &crate::game::Game<'_>,
-    rims: &mut Vec<crate::game::native_hooks::NativeBlockRim>,
+    rims: &mut Vec<mod_api::BlockRim>,
 ) {
     use crate::game::{incari_blockoutline as m, incari_client as c};
     let _ = game;
@@ -16,5 +16,5 @@ fn incari_blockoutline_rim(
     }) else {
         return;
     };
-    rims.push(crate::game::native_hooks::NativeBlockRim { pos, argb, width });
+    rims.push(mod_api::BlockRim::new(pos, argb, width));
 }

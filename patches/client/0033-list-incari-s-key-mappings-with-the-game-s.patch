@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:36:09 -0400
+Subject: [PATCH] client: List Incari's key mappings with the game's
+
+
+diff --git a/src/main/java/net/minecraft/client/Options.java b/src/main/java/net/minecraft/client/Options.java
+index 1a5fc4f4dd1f955be1498099e8487ec3b6bc99c4..84137ed6543945745faaeb6c4ab93bca5773170e 100644
+--- a/src/main/java/net/minecraft/client/Options.java
++++ b/src/main/java/net/minecraft/client/Options.java
+@@ -824,3 +824,6 @@
+             this.keyHotbarSlots,
+-            this.debugKeys
++            this.debugKeys,
++            // Incari start: Incari's key mappings (voice chat's push to talk)
++            incari.client.IncariKeys.all()
++            // Incari end
+         )

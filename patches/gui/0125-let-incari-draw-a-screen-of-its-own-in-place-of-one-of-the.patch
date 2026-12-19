@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 10:09:13 -0400
+Subject: [PATCH] gui: Let Incari draw a screen of its own in place of one of
+ the game's
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/Gui.java b/src/main/java/net/minecraft/client/gui/Gui.java
+index 61471480bfd429cd73ce062526f73370218e476b..f1e48a8eb5c0780610b23dcbdf8192825ad5e4c7 100644
+--- a/src/main/java/net/minecraft/client/gui/Gui.java
++++ b/src/main/java/net/minecraft/client/gui/Gui.java
+@@ -299,2 +299,5 @@
+ 
++        // Incari start: a screen Incari draws in place of the game's (ScreenEdits)
++        newScreen = incari.client.ui.ScreenEdits.replaced(newScreen);
++        // Incari end
+         this.screen = newScreen;

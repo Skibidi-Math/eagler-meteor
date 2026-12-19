@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 30 Sep 2026 22:38:10 -0400
+Subject: [PATCH] startup: Let the loading screen fade out faster
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java b/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
+index aea53660ac6618745b4b2ae56ae229e6d1d4bfc5..dc4c360fcb4346724b19a14463b125d8aa648ff1 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
++++ b/src/main/java/net/minecraft/client/gui/screens/LoadingOverlay.java
+@@ -73,3 +73,5 @@
+     private float fadeOutAnim() {
+-        return this.fadeOutStart > -1L ? (float)(Util.getMillis() - this.fadeOutStart) / 1000.0F : -1.0F;
++        // Incari start: the fade may be shorter (the browser's title screen takes input sooner)
++        return this.fadeOutStart > -1L ? (float)(Util.getMillis() - this.fadeOutStart) / incari.client.startup.LoadingFade.halfMillis() : -1.0F;
++        // Incari end
+     }

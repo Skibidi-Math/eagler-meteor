@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 07:59:55 -0400
+Subject: [PATCH] net: Count servers Via can reach as compatible
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java b/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
+index 0630fa9cf07f118cbeb8c4287d218147e8b24a7e..e31e97831d9c5871995fa2e3a1d33544d3c34c6f 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
++++ b/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
+@@ -305,3 +305,5 @@
+                                                 .setState(
+-                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().protocolVersion()
++                                                    // Incari start: servers Via can translate for are compatible
++                                                    incari.client.net.ServerVersions.isCompatible(this.serverData.protocol)
++                                                    // Incari end
+                                                         ? ServerData.State.SUCCESSFUL

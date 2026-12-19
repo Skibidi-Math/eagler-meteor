@@ -16,6 +16,8 @@ import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.Connection;
+import net.minecraft.network.QueryProperties;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
@@ -156,8 +158,7 @@ public final class RelayConnectScreen extends Screen {
                     }
                     connection = pending;
                     pending.initiateServerboundPlayConnection(
-                            "shared-world",
-                            0,
+                            new ServerConnectionDetails("shared-world", 0, QueryProperties.EMPTY),
                             LoginProtocols.SERVERBOUND,
                             LoginProtocols.CLIENTBOUND,
                             new ClientHandshakePacketListenerImpl(
@@ -196,8 +197,8 @@ public final class RelayConnectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 70, 0xFFFFFFFF);
         graphics.centeredText(this.font, status, this.width / 2, this.height / 2 - 50, 0xFFA0A0A0);
     }

@@ -44,6 +44,22 @@ pub fn with_text<R>(buttons: &'static str, left: u32, right: u32, f: impl FnOnce
     })
 }
 
+thread_local! {
+    /// The attack and use clicks in the last second, as the frame hook read them (the window's
+    /// thread: never a lock).
+    static PER_SECOND: std::cell::Cell<(u32, u32)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+/// Keeps this frame's clicks per second for the HUD ([`clicks`]).
+pub fn set_clicks(left: u32, right: u32) {
+    PER_SECOND.with(|c| c.set((left, right)));
+}
+
+/// The attack and use clicks in the last second, as of this frame.
+pub fn clicks() -> (u32, u32) {
+    PER_SECOND.with(std::cell::Cell::get)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

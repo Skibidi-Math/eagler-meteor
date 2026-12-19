@@ -16,13 +16,19 @@ public class Listener {
     private ListenerTransform transform = ListenerTransform.INITIAL;
     private @Nullable AudioListener target;
 
+    /** Keeps the transform; {@link #update()} sends it to the device. */
     public void setTransform(final ListenerTransform transform) {
         this.transform = transform;
+    }
+
+    /** Sends the current transform to the open device, if there is one. */
+    public void update() {
         push();
     }
 
     public void reset() {
         setTransform(ListenerTransform.INITIAL);
+        update();
     }
 
     public ListenerTransform getTransform() {

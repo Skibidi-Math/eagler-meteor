@@ -1,6 +1,6 @@
 # Incari's Custom Sky (features/customsky) for the Rust build (ADR 0067, 0068, 0069). Hooks by name
-# where Horizon has stamped the hook point (native-hooks.json), by function where it's still
-# pending. Its setting is the client's (rust/mods/incari): the module menu shows it.
+# where Horizon's catalog has the hook point, by function for the fork's own. Its setting is the
+# client's (rust/mods/incari): the module menu shows it.
 [mod]
 id = "incari_customsky"
 version = "0.1.0"
@@ -14,8 +14,8 @@ source = "runtime.rs"
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [
@@ -34,10 +34,8 @@ bindings = [
 
 [[injection]]
 id = "sky_layers"
-# Horizon's sky_layers hook point is still a pending fragment
-# (tools/native-hook-fragments/incari_shell_hooks.json), so this targets its function. Make it
-# `hook = "sky_layers"` and `hook_version = 1` once Horizon stamps it.
-target = "horizon_client::game::native_hooks::Game<'_>::native_sky_layers"
+# sky_layers is the fork's own hook point, not in Horizon's catalog: targeted by function.
+target = "horizon_client::game::native_hooks::sky_layers::Game<'_>::native_sky_layers"
 kind = "HEAD"
 helper = "sky.rs"
 bindings = [

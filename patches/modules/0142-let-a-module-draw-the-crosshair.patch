@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 22:39:00 -0400
+Subject: [PATCH] modules: Let a module draw the crosshair
+
+The crosshair event (ADR 0053): where the game draws its crosshair, a module may draw its own instead (Crosshair Editor).
+
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index 9449adb69d9bb22648c32e9d316a11d4ada57a95..f93b8af5e27722a86d3cbede4b51195ad3d7d8d0 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -452,2 +452,5 @@
+                     int size = 15;
++                    // Incari start: a module may draw the crosshair (Crosshair Editor)
++                    if (!incari.client.modules.ModuleHud.crosshair(graphics))
++                    // Incari end
+                     graphics.blitSprite(GuiPipeline.CROSSHAIR, CROSSHAIR_SPRITE, (graphics.guiWidth() - 15) / 2, (graphics.guiHeight() - 15) / 2, 15, 15);

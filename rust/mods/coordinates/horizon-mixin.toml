@@ -1,6 +1,6 @@
-# Incari's Coordinates (features/coordinates) for the Rust build (ADR 0068, 0069). Hooks by name only
-# (native-hooks.json). Its settings and HUD elements are the client's (rust/mods/incari): the module
-# menu shows them and the HUD editor places them.
+# Incari's Coordinates (features/coordinates) for the Rust build (ADR 0068, 0069). Hooks by name
+# only (Horizon's hook catalog). Its settings and HUD elements are the client's (rust/mods/incari):
+# the module menu shows them and the HUD editor places them.
 [mod]
 id = "incari_coordinates"
 version = "0.1.0"
@@ -14,12 +14,12 @@ source = "runtime.rs"
 
 [[injection]]
 id = "hud"
-hook = "hud"
+hook = "render_gui_post"
 hook_version = 1
 kind = "HEAD"
 helper = "hud.rs"
 bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *draw" },
   { name = "corners", ty = "&mut horizon_client::extras_hud::Corners", value = "&mut *corners" },
 ]

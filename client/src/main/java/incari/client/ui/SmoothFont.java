@@ -5,7 +5,6 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.UnbakedGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import incari.platform.api.Platforms;
@@ -456,7 +455,7 @@ public final class SmoothFont implements GlyphProvider {
                     new NativeImage(NativeImage.Format.LUMINANCE, glyph.width(), glyph.height(), false)) {
                 // A view of the image's own memory: the coverage goes straight in, a byte a pixel.
                 image.getPixelBytes().put(0, glyph.coverage());
-                RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y);
+                incari.client.render.ImageTexture.write(texture, image, x, y);
             }
         }
 

@@ -22,11 +22,6 @@ public final class Snapshot {
     static final int STEP_Z = SIZE;
     static final int STEP_Y = SIZE * SIZE;
 
-    /** Vertex formats: the game's own block format (28 bytes), or Incari's compact one (16). */
-    public static final int FORMAT_VANILLA = 0;
-
-    public static final int FORMAT_COMPACT = 1;
-
     /** Where a section-relative position is in {@link #states} and {@link #light}. */
     public static int index(int x, int y, int z) {
         return ((y + BORDER) * SIZE + (z + BORDER)) * SIZE + (x + BORDER);
@@ -55,8 +50,6 @@ public final class Snapshot {
 
     public float cameraY;
     public float cameraZ;
-    /** {@link #FORMAT_VANILLA} or {@link #FORMAT_COMPACT}. */
-    public int vertexFormat;
     /**
      * Whether a translucent layer may use its {@link FixedOrder} instead of being sorted from
      * {@link #cameraX}.
@@ -183,7 +176,6 @@ public final class Snapshot {
         out.putFloat(cameraX);
         out.putFloat(cameraY);
         out.putFloat(cameraZ);
-        out.putByte(vertexFormat);
         out.putByte(fixedOrder ? 1 : 0);
         out.putChars(states, VOLUME);
         out.putByteArray(light, VOLUME);
@@ -222,7 +214,6 @@ public final class Snapshot {
         cameraX = in.getFloat();
         cameraY = in.getFloat();
         cameraZ = in.getFloat();
-        vertexFormat = in.getByte();
         fixedOrder = in.getByte() != 0;
         in.getChars(states);
         in.getByteArray(light);

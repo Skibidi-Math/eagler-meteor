@@ -1,13 +1,9 @@
-// The emote wheel's key (G): held, the wheel shows over the game; let go, the emote pointed at
-// plays (`incari_core::screens::emote_wheel`).
-fn incari_cosmetics_key(game: &mut crate::game::Game<'_>, key: &str, pressed: bool) {
-    use incari_core::screens::emote_wheel as wheel;
-    if key != wheel::KEY_NAME {
-        return;
-    }
-    wheel::key_held(pressed);
-    // The wheel opens with its key over the game, not over another screen.
-    if pressed && game.native_playing() && game.native_player().is_some() {
-        crate::game::incari_client::open(game, Box::new(wheel::EmoteWheel::new()));
-    }
+// A key, as the module's keys hear it: down and up, not the system's repeats.
+fn incari_cosmetics_key(game: &mut crate::game::Game<'_>, key: &str, action: mod_api::KeyAction) {
+    let pressed = match action {
+        mod_api::KeyAction::Press => true,
+        mod_api::KeyAction::Release => false,
+        mod_api::KeyAction::Repeat => return,
+    };
+    crate::game::incari_cosmetics_keys::key(game, key, pressed);
 }

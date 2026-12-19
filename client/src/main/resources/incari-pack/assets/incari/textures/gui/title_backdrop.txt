@@ -1,4 +1,4 @@
-title_backdrop.png: "Snowy landscape in Eigergletscher, Lauterbrunnen" by Pascale Amez (2016),
-CC0 1.0 Universal Public Domain Dedication, blurred and shrunk by tools/backdrop/make_backdrop.py.
-https://commons.wikimedia.org/wiki/File:Snowy_landscape_in_Eigergletscher,_Lauterbrunnen.jpg
-(originally https://unsplash.com/photos/Q4RuIsRuMcs, published before Unsplash's 2017 licence change)
+title_backdrop.png: "View down to shore of frozen Hooker Glacier Lake in winter" by Pseudopanax
+(English Wikipedia), released into the public domain by its author, blurred and shrunk by
+tools/backdrop/make_backdrop.py.
+https://commons.wikimedia.org/wiki/File:View_down_to_shore_of_frozen_Hooker_Glacier_Lake_in_winter.jpg

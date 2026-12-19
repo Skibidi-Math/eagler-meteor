@@ -131,6 +131,7 @@ class ReplayModuleTest {
         module.setEnabled(true);
         assertThat(module.menuButtons()).singleElement().satisfies(button -> {
             assertThat(button.label()).isEqualTo("Replays");
+            assertThat(button.description()).isEqualTo("Lists your replays, to watch, download or delete.");
             button.action().run();
         });
         assertThat(replay.listsOpened).isEqualTo(1);
