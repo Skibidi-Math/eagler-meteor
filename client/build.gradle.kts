@@ -467,6 +467,9 @@ dependencies {
     implementation(project(":features:bossstack"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:blockesp"))
+
     implementation(project(":features:bettertooltips"))
 
     // Meteor port modules (docs/meteor/).
@@ -482,6 +485,9 @@ dependencies {
     implementation(project(":features:itemhighlight"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:marker"))
+
     implementation(project(":features:logoutspots"))
 
     // Meteor port modules (docs/meteor/).

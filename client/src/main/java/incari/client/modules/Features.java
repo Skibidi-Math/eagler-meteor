@@ -97,6 +97,7 @@ import meteorport.features.betterchat.BetterChat;
 import meteorport.features.bettertab.BetterTab;
 import meteorport.features.bettertooltips.BetterTooltips;
 import meteorport.features.blink.Blink;
+import meteorport.features.blockesp.BlockESP;
 import meteorport.features.blur.Blur;
 import meteorport.features.bookbot.BookBot;
 import meteorport.features.bossstack.BossStack;
@@ -157,6 +158,7 @@ import meteorport.features.offhand.Offhand;
 import meteorport.features.liquidfiller.LiquidFiller;
 import meteorport.features.liquidinteract.LiquidInteract;
 import meteorport.features.logoutspots.LogoutSpots;
+import meteorport.features.marker.Marker;
 import meteorport.features.longjump.LongJump;
 import meteorport.features.messageaura.MessageAura;
 import meteorport.features.middleclickextra.MiddleClickExtra;
@@ -344,11 +346,13 @@ final class Features {
                 new BreakIndicators(),
                 new LightOverlay(),
                 new LogoutSpots(),
+                new Marker(),
                 new ItemHighlight(),
                 new HandView(),
                 new EntityOwner(),
                 new BetterTab(),
                 new BetterTooltips(),
+                new BlockESP(),
                 new BossStack(),
                 new TimeChanger(),
                 new CameraTweaks(),

@@ -618,6 +618,11 @@ include(":features:selfanvil")
 
 // Meteor port modules (docs/meteor/).
 include(":features:offhand")
+// Meteor port modules (docs/meteor/).
+include(":features:marker")
+
+// Meteor port modules (docs/meteor/).
+include(":features:blockesp")
 // Entry points: one game, one platform each.
 include(":app-desktop")
 include(":app-web")
