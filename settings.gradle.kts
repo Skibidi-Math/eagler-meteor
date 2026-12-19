@@ -608,6 +608,11 @@ include(":net")
 // The Via stack in the client: talks to servers of other versions (ADR 0017).
 include(":via")
 
+// Meteor port modules (docs/meteor/).
+include(":features:speed")
+
+// Meteor port modules (docs/meteor/).
+include(":features:elytrafly")
 // Entry points: one game, one platform each.
 include(":app-desktop")
 include(":app-web")

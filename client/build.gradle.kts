@@ -542,6 +542,9 @@ dependencies {
     implementation(project(":features:spider"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:speed"))
+
     implementation(project(":features:sneak"))
 
     // Meteor port modules (docs/meteor/).
@@ -587,6 +590,9 @@ dependencies {
     implementation(project(":features:entitycontrol"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:elytrafly"))
+
     implementation(project(":features:elytraboost"))
 
     // Meteor port modules (docs/meteor/).

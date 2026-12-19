@@ -121,6 +121,7 @@ import meteorport.features.crystalaura.CrystalAura;
 import meteorport.features.discordpresence.DiscordPresence;
 import meteorport.features.echestfarmer.EChestFarmer;
 import meteorport.features.elytraboost.ElytraBoost;
+import meteorport.features.elytrafly.ElytraFly;
 import meteorport.features.endermanlook.EndermanLook;
 import meteorport.features.entitycontrol.EntityControl;
 import meteorport.features.entityowner.EntityOwner;
@@ -194,6 +195,7 @@ import meteorport.features.serverspoof.ServerSpoof;
 import meteorport.features.slippy.Slippy;
 import meteorport.features.sneak.Sneak;
 import meteorport.features.soundblocker.SoundBlocker;
+import meteorport.features.speed.Speed;
 import meteorport.features.spam.Spam;
 import meteorport.features.spawnproofer.SpawnProofer;
 import meteorport.features.speedmine.SpeedMine;
@@ -301,6 +303,7 @@ final class Features {
                 new Blink(),
                 new ClickTP(),
                 new ElytraBoost(),
+                new ElytraFly(),
                 new EntityControl(),
                 new FastClimb(),
                 new Flight(),
@@ -316,6 +319,7 @@ final class Features {
                 new Scaffold(),
                 new Slippy(),
                 new Sneak(),
+                new Speed(),
                 new Spider(),
                 new Sprint(),
                 new Step(),
