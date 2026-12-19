@@ -186,7 +186,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Server Spoof](serverspoof/README.md) | Misc | Spoofs what the server learns about your client. | Not yet |
 | [Shield & Totem HUD](shieldtotem/README.md) | HUD | Shield durability and totem count | Ported |
 | [Short Items](shortitems/README.md) | Visual | Smaller first-person held items | Ported |
-| [Shift Drag](shiftdrag/README.md) | Utility | Shift-drag across slots to move each stack | Ported (not in the creative inventory) |
+| [Shift Drag](shiftdrag/README.md) | Utility | Shift-drag across slots to move each stack (not in the creative inventory) | Ported |
 | [Shulker Tooltips](shulkertooltips/README.md) | Utility | Shulker contents as a grid | Ported |
 | [Slippy](slippy/README.md) | Movement | Makes the ground slippery like ice. | Not yet |
 | [Sneak](sneak/README.md) | Movement | Sneaks for you without slowing your keys. | Not yet |
