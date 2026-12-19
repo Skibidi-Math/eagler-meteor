@@ -632,6 +632,9 @@ dependencies {
     implementation(project(":features:arrowdodge"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:selfanvil"))
+
     implementation(project(":features:quiver"))
 
     // Meteor port modules (docs/meteor/).
@@ -707,6 +710,9 @@ dependencies {
     implementation(project(":features:triggerbot"))
 
     // Meteor port modules (docs/meteor/).
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:offhand"))
+
     implementation(project(":features:killaura"))
     implementation(project(":features:shiftdrag"))
     implementation(project(":features:theme"))

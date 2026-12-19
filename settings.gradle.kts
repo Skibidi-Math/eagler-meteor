@@ -613,6 +613,11 @@ include(":features:speed")
 
 // Meteor port modules (docs/meteor/).
 include(":features:elytrafly")
+// Meteor port modules (docs/meteor/).
+include(":features:selfanvil")
+
+// Meteor port modules (docs/meteor/).
+include(":features:offhand")
 // Entry points: one game, one platform each.
 include(":app-desktop")
 include(":app-web")

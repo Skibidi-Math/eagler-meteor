@@ -153,6 +153,7 @@ import meteorport.features.jesus.Jesus;
 import meteorport.features.killaura.KillAura;
 import meteorport.features.lagnotifier.LagNotifier;
 import meteorport.features.lightoverlay.LightOverlay;
+import meteorport.features.offhand.Offhand;
 import meteorport.features.liquidfiller.LiquidFiller;
 import meteorport.features.liquidinteract.LiquidInteract;
 import meteorport.features.logoutspots.LogoutSpots;
@@ -186,6 +187,7 @@ import meteorport.features.potiontimers.PotionTimers;
 import meteorport.features.quiver.Quiver;
 import meteorport.features.reach.Reach;
 import meteorport.features.reversestep.ReverseStep;
+import meteorport.features.selfanvil.SelfAnvil;
 import meteorport.features.rotation.Rotation;
 import meteorport.features.safewalk.SafeWalk;
 import meteorport.features.scaffold.Scaffold;
@@ -265,6 +267,7 @@ final class Features {
                 new ReplayModule(),
                 new ShulkerTooltips(),
                 new KillAura(),
+                new Offhand(),
                 new TriggerBot(),
                 new AimAssist(),
                 new Velocity(),
@@ -290,6 +293,7 @@ final class Features {
                 new AnchorAura(),
                 new AutoAnvil(),
                 new Quiver(),
+                new SelfAnvil(),
                 new ArrowDodge(),
                 new AttributeSwap(),
                 new AutoArmor(),
