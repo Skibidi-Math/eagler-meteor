@@ -100,7 +100,7 @@ public final class Events {
      */
     public static final Channel<SlotSweepListener> SLOT_SWEEP = new Channel<>(16, "slot-sweep");
 
-        // Meteor port events (docs/meteor/): each is fired by one hook in :client, added with the
+    // Meteor port events (docs/meteor/): each is fired by one hook in :client, added with the
     // first module that needs it, in the same terms as the events above.
 
     /**
