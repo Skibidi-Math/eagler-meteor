@@ -61,6 +61,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [bettertab](bettertab/README.md) | Visual | Makes the player list read better. | Not yet |
 | [bettertooltips](bettertooltips/README.md) | Visual | Shows extra details in item tooltips. | Not yet |
 | [Blink](blink/README.md) | Movement | Holds your packets and sends them at once later. | Not yet |
+| [Block ESP](blockesp/README.md) | Visual | Draws boxes on the blocks you choose, through walls. | Not yet |
 | [Block Outline](blockoutline/README.md) | Visual | Your own block outline colour and width | Ported |
 | [Blur](blur/README.md) | Visual | Blurs the world behind screens. | Not yet |
 | [Book Bot](bookbot/README.md) | Misc | Writes books for you. | Not yet |
@@ -91,6 +92,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Custom Scoreboard](customscoreboard/README.md) | HUD | Place and scale the server's sidebar | Ported |
 | [Custom Sky](customsky/README.md) | Visual | Resource packs' skies, OptiFine's format | Ported |
 | [Discord Presence](discordpresence/README.md) | Misc | Shows what you're doing in Discord. | Not yet |
+| [Elytra Fly](elytrafly/README.md) | Movement | Controls your elytra flight. | Not yet |
 | [elytraboost](elytraboost/README.md) | Movement | Fires firework rockets as you fly. | Not yet |
 | [Enchant Glint](glintcolor/README.md) | Visual | Enchantment shimmer in your colour | Ported |
 | [Ender Chest Farmer](echestfarmer/README.md) | World | Farms ender chests for you. | Not yet |
@@ -139,6 +141,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [longjump](longjump/README.md) | Movement | Makes your jumps carry you farther. | Not yet |
 | [Low Fire](lowfire/README.md) | Visual | Fire overlay drawn lower | Ported |
 | [Low Shield](lowshield/README.md) | Visual | Shield drawn lower | Ported |
+| [Marker](marker/README.md) | Visual | Renders shapes for large scale projects. | Not yet |
 | [Message Aura](messageaura/README.md) | Misc | Sends a message to everyone near you. | Not yet |
 | [Middle Click Extra](middleclickextra/README.md) | Player | Middle click picks blocks or copies names. | Not yet |
 | [Minimap](minimap/README.md) | HUD | Live map, world map, remembered exploration | Ported |
@@ -160,6 +163,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Notebot](notebot/README.md) | Misc | Plays songs on note blocks. | Not yet |
 | [Notifier](notifier/README.md) | Misc | Tells you when things happen. | Not yet |
 | [Nuker](nuker/README.md) | World | Breaks every block around you. | Not yet |
+| [Offhand](offhand/README.md) | Combat | Keeps a chosen item in your offhand. | Not yet |
 | [Old Textures](oldtextures/README.md) | Visual | Programmer Art on and off | Ported |
 | [Packet Canceller](packetcanceller/README.md) | Misc | Drops the packets you choose. | Not yet |
 | [Packet Logger](packetlogger/README.md) | Misc | Logs the packets you choose. | Not yet |
@@ -181,6 +185,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Saturation](saturation/README.md) | HUD | Saturation shown on the hunger bar | Ported |
 | [Scaffold](scaffold/README.md) | Movement | Places blocks under you as you walk. | Not yet |
 | [Schematics](schematics/README.md) | Utility | Ghost blocks of a schematic to build by | Ported |
+| [Self Anvil](selfanvil/README.md) | Combat | Places an anvil above your head. | Not yet |
 | [selftrap](selftrap/README.md) | Combat | Traps yourself in blocks. | Not yet |
 | [selfweb](selfweb/README.md) | Combat | Places a cobweb at your feet. | Not yet |
 | [Server Spoof](serverspoof/README.md) | Misc | Spoofs what the server learns about your client. | Not yet |
@@ -193,6 +198,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Sound Blocker](soundblocker/README.md) | Misc | Mutes the sounds you choose. | Not yet |
 | [Spam](spam/README.md) | Misc | Sends messages over and over. | Not yet |
 | [Spawn Proofer](spawnproofer/README.md) | World | Lights up blocks where monsters can spawn. | Not yet |
+| [Speed](speed/README.md) | Movement | Moves you faster than you could walk. | Not yet |
 | [Speed Mine](speedmine/README.md) | Player | Mines blocks faster. | Not yet |
 | [Spider](spider/README.md) | Movement | Lets you climb walls like a spider. | Not yet |
 | [Sprint](sprint/README.md) | Movement | Sprints for you. | Not yet |

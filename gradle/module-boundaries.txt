@@ -92,7 +92,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:killaura :meteor :framework
-:features:offhand :meteor
+:features:offhand :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:triggerbot :meteor :framework
@@ -168,7 +168,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:quiver :meteor :framework
-:features:selfanvil :meteor
+:features:selfanvil :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:arrowdodge :meteor :framework
@@ -209,7 +209,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:elytraboost :meteor :framework
-:features:elytrafly :meteor
+:features:elytrafly :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:entitycontrol :meteor :framework
@@ -255,7 +255,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:sneak :meteor :framework
-:features:speed :meteor
+:features:speed :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:spider :meteor :framework
@@ -316,7 +316,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:logoutspots :meteor :framework
-:features:marker :meteor
+:features:marker :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:itemhighlight :meteor :framework
@@ -332,7 +332,7 @@
 
 // Meteor port modules (docs/meteor/).
 :features:bettertooltips :meteor :framework
-:features:blockesp :meteor
+:features:blockesp :meteor :framework
 
 // Meteor port modules (docs/meteor/).
 :features:bossstack :meteor :framework
