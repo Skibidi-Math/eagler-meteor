@@ -1,0 +1,78 @@
+# Installs the Meteor port's event hooks into the decompiled tree and bakes them into
+# patches/. The hooks are the vendor-side half of the port's event channels (chat, packets,
+# movement, knockback, block break): without them the port's modules toggle but never fire
+# (docs/meteor/PATCHES.md). The decompile needs more memory than agents have, so this runs
+# here, on a runner, once per change to the hook installer; ./incari rebuild turns the
+# work/client commit into patches/, and the regenerated patches/ push straight back to the
+# branch. No build is published here: patches/ is source.
+name: Meteor hooks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/meteor_hooks.py"
+      - ".github/workflows/meteor-hooks.yml"
+      - "client/src/main/java/incari/client/modules/MeteorGameViews.java"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meteor-hooks
+  cancel-in-progress: false
+
+jobs:
+  hooks:
+    name: Install hooks and regenerate patches
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Who is committing
+        run: |
+          git config --global user.name "meteor-hooks-bot"
+          git config --global user.email "actions@github.com"
+      # Decompiles the pinned Mojang jar into work/ on the runner; never cached or uploaded.
+      - name: Fresh clone to patched tree
+        run: ./incari setup
+      - name: Install the port's event hooks
+        run: python3 scripts/meteor_hooks.py
+      - name: Bake the hooks into patches/
+        run: ./incari rebuild
+      - name: The hooks are in the patches
+        run: |
+          count=$(grep -rl "Meteor start" patches/ | wc -l)
+          echo "patch files carrying hooks: $count"
+          test "$count" -ge 1
+          grep -rh "Meteor start:" patches/ | sort -u
+      - name: Push the regenerated patches
+        run: |
+          git add patches/
+          if git diff --cached --quiet; then
+            echo "patches/ unchanged; the hooks were already baked."
+          else
+            git commit -m "meteor: bake the event-channel hooks into patches"
+            git push
+          fi
+      # An anchor mismatch leaves the hook missing. The decompile never leaves the runner,
+      # so the failure step prints just the signatures the installer matches against.
+      - name: Anchor diagnostics on failure
+        if: failure()
+        run: |
+          for f in \
+            net/minecraft/client/multiplayer/ClientPacketListener.java \
+            net/minecraft/client/multiplayer/chat/ChatListener.java \
+            net/minecraft/network/Connection.java \
+            net/minecraft/world/entity/LivingEntity.java \
+            net/minecraft/client/multiplayer/MultiPlayerGameMode.java; do
+            p="work/client/src/main/java/$f"
+            echo "===== $f"
+            grep -nE "public void sendChat|public void handleSystemMessage|public void send\(|public .*void travel\(|public boolean continueDestroyBlock|public void handleSetEntityMotion|genericsFtw" "$p" 2>/dev/null || echo "(file missing)"
+          done
