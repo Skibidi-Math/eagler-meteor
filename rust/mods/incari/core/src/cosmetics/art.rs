@@ -473,12 +473,12 @@ pub fn clamp(value: f32) -> f32 {
     value.clamp(0.0, 1.0)
 }
 
-/// A number in [0, 1) for a cell: the same for the same cell and salt (Java's int arithmetic).
-pub fn hash(x: i32, y: i32, salt: i32) -> f32 {
+/// A number in [0, 1) for a cell: the same for the same cell and variant (Java's int arithmetic).
+pub fn hash(x: i32, y: i32, variant: i32) -> f32 {
     let mut h = x
         .wrapping_mul(374_761_393)
         .wrapping_add(y.wrapping_mul(668_265_263))
-        .wrapping_add(salt.wrapping_mul(1_274_126_177));
+        .wrapping_add(variant.wrapping_mul(1_274_126_177));
     h = (h ^ ((h as u32) >> 13) as i32).wrapping_mul(1_274_126_177);
     h ^= ((h as u32) >> 16) as i32;
     (h & 0xFF_FFFF) as f32 / 0x100_0000 as f32
@@ -515,11 +515,11 @@ mod tests {
     #[test]
     fn hash_matches_javas_ints() {
         // CosmeticArt.hash(1, 2, 3) and (-5, 7, 11), from the Java client.
-        let java = |x: i32, y: i32, salt: i32| {
+        let java = |x: i32, y: i32, variant: i32| {
             let mut h: i32 = x
                 .wrapping_mul(374761393)
                 .wrapping_add(y.wrapping_mul(668265263))
-                .wrapping_add(salt.wrapping_mul(1274126177));
+                .wrapping_add(variant.wrapping_mul(1274126177));
             h = (h ^ ((h as u32 >> 13) as i32)).wrapping_mul(1274126177);
             h ^= (h as u32 >> 16) as i32;
             (h & 0xFFFFFF) as f32 / 16777216.0

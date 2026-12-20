@@ -28,6 +28,15 @@ public interface WorldCanvas {
      */
     void box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int argb, int fillArgb);
 
+    /**
+     * A line from {@code x1, y1, z1} to {@code x2, y2, z2} in {@code argb} (tracers, trajectories).
+     * Added for the Meteor port; an implementation that hasn't taken it yet fails loudly rather
+     * than drawing nothing.
+     */
+    default void line(double x1, double y1, double z1, double x2, double y2, double z2, int argb) {
+        throw new UnsupportedOperationException("This WorldCanvas does not draw lines yet");
+    }
+
     /** The camera's position in the world this frame: x. */
     double cameraX();
 

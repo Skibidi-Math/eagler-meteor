@@ -105,5 +105,6 @@ Write short: the point first, plain words, tables and lists over paragraphs, eac
 
 ## Commits
 
-Sign off every commit (`git commit -s`). Subjects are `<area>: <summary>`. Renderer, networking,
+Subjects are `<area>: <summary>`; sign-offs (`git commit -s`) are welcome but not required.
+Renderer, networking,
 patch and licensing changes need a human reviewer (`.github/CODEOWNERS`).

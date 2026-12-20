@@ -218,7 +218,8 @@ final class WebSocketNetwork implements PlatformNetwork {
                                 clean
                                         ? null
                                         : new IOException("Connection to " + description + " closed (" + code
-                                                + (reason.isEmpty() ? "" : ": " + reason) + ")"));
+                                                + (reason.isEmpty() ? "" : ": " + reason) + ")"
+                                                + (open ? "" : blockedHint(description, pageProtocol()))));
                     }
                     default -> {
                         // "error" always comes with a "close", which reports it.
@@ -256,6 +257,19 @@ final class WebSocketNetwork implements PlatformNetwork {
             open = false;
             listener.closed(cause);
         }
+    }
+
+    /**
+     * Why a socket that never opened may have died. Code 1006 says only "no close message": the
+     * browser can't tell a blocked socket from an unreachable one, and it reports both the same
+     * way. A page on https that reaches a plain ws:// server is blocked by the browser itself
+     * (mixed content), which looks like the server refusing — so say what that case needs.
+     */
+    static String blockedHint(String url, String pageProtocol) {
+        if (!"https:".equals(pageProtocol) || !url.startsWith("ws://")) {
+            return "";
+        }
+        return "; an https page can't open plain ws://: the server needs wss://, or serve the client over http://";
     }
 
     /** A WebSocket close code with what it means. */
@@ -326,6 +340,9 @@ final class WebSocketNetwork implements PlatformNetwork {
 
     @JSBody(params = "ws", script = "try { ws.close(1000); } catch (e) {}")
     private static native void close(JSObject ws);
+
+    @JSBody(script = "return String(window.location.protocol);")
+    private static native String pageProtocol();
 
     @JSBody(params = "ws", script = "return ws.__incariQueue.length;")
     private static native int queued(JSObject ws);

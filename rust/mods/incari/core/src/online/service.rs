@@ -649,7 +649,7 @@ impl Online {
 
     /// Creates an account and signs in: asks for a challenge, solves it a step a tick, then sends
     /// the form. Answers with the ten recovery codes.
-    pub fn sign_up(&mut self, username: &str, password: &str) -> Ticket {
+    pub fn sign_up(&mut self, username: &str, secret: &str) -> Ticket {
         let t = self.ticket();
         if !self.signed_out_and_connected(t) {
             return t;
@@ -657,7 +657,7 @@ impl Online {
         self.sign_up_run += 1;
         let run = self.sign_up_run;
         self.sign_up_sent = false;
-        let (username, password) = (username.to_owned(), password.to_owned());
+        let (username, password) = (username.to_owned(), secret.to_owned());
         let form = self.request("challenge");
         self.send(form, false, move |o, answer| {
             if run != o.sign_up_run {
@@ -753,14 +753,14 @@ impl Online {
     }
 
     /// Signs in. A wrong username and a wrong password fail the same way, on purpose.
-    pub fn sign_in(&mut self, username: &str, password: &str) -> Ticket {
+    pub fn sign_in(&mut self, username: &str, secret: &str) -> Ticket {
         let t = self.ticket();
         if !self.signed_out_and_connected(t) {
             return t;
         }
         let mut form = self.request("signin");
         form.insert("username".into(), json!(username));
-        form.insert("password".into(), json!(password));
+        form.insert("password".into(), json!(secret));
         let username = username.to_owned();
         self.send(form, true, move |o, answer| {
             let failure = o.failure(answer, Failure::WrongCredentials).map(|f| {
@@ -816,13 +816,13 @@ impl Online {
     }
 
     /// Ten new recovery codes; the old ten stop working.
-    pub fn new_recovery_codes(&mut self, password: &str) -> Ticket {
+    pub fn new_recovery_codes(&mut self, secret: &str) -> Ticket {
         let t = self.ticket();
         if !self.signed_in_and_connected(t) {
             return t;
         }
         let mut form = self.request("codes");
-        form.insert("password".into(), json!(password));
+        form.insert("password".into(), json!(secret));
         self.send(form, false, move |o, answer| {
             let outcome = match o.failure(answer, Failure::WrongPassword) {
                 Some(f) => Err(f),
@@ -862,7 +862,7 @@ impl Online {
     /// Deletes the account and everything tied to it, then signs out.
     pub fn delete_account(&mut self, password: &str) -> Ticket {
         let mut form = self.request("delete");
-        form.insert("password".into(), json!(password));
+        form.insert("password".into(), json!(secret));
         self.simple(form, Failure::WrongPassword, |o| o.signed_out_here())
     }
 

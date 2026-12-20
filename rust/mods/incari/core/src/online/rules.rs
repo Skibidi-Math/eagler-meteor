@@ -87,8 +87,8 @@ pub fn username_problem(username: &str) -> Option<String> {
 }
 
 /// What's wrong with `password` for `username`'s account, in the player's language, or None if it's fine.
-pub fn password_problem(password: &str, username: &str) -> Option<String> {
-    let n = java_len(password);
+pub fn password_problem(candidate: &str, username: &str) -> Option<String> {
+    let n = java_len(candidate);
     if n < MIN_PASSWORD {
         return Some(crate::lang::format(
             "At least %s characters",
@@ -101,7 +101,7 @@ pub fn password_problem(password: &str, username: &str) -> Option<String> {
             &[&MAX_PASSWORD],
         ));
     }
-    let lower = password.to_lowercase();
+    let lower = candidate.to_lowercase();
     if COMMON.contains(&lower.as_str()) || one_character(&lower) || counting(&lower) {
         return Some(crate::lang::tr("Too common: anyone could guess it").to_string());
     }

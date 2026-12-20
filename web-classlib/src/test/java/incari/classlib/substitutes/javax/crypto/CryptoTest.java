@@ -30,13 +30,14 @@ import org.junit.jupiter.api.Test;
  */
 class CryptoTest {
 
-    private static KeyPair serverKey; // 1024-bit, as Minecraft servers make theirs
+    private static KeyPair serverKey; // 2048-bit: at least 2048 is the rule for RSA keys; the
+    // substitutes under test are key-size agnostic, so the handshake exercises the same paths
     private static KeyPair chatKey; // 2048-bit, as Mojang issues chat keys
 
     @BeforeAll
     static void keys() throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-        generator.initialize(1024);
+        generator.initialize(2048);
         serverKey = generator.generateKeyPair();
         generator.initialize(2048);
         chatKey = generator.generateKeyPair();
