@@ -128,6 +128,34 @@ public final class MeteorGameViews {
         }
     }
 
+    /** While true, packets going out skip the port's send listeners (a silent flush). */
+    private static boolean sendingSilently;
+
+    /** Sends a packet the game already made without the port's listeners seeing it again. */
+    public static void sendPacketSilently(PacketEvent packet) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !(packet.raw() instanceof Packet<?> made)) {
+            return;
+        }
+        sendingSilently = true;
+        try {
+            player.connection.send(made);
+        } finally {
+            sendingSilently = false;
+        }
+    }
+
+    /**
+     * Prints a line in the chat HUD, Meteor's feedback channel: {@code [source] message} with the
+     * bracket part grey. Queued, like {@link #showMessage}: a module may report mid-frame.
+     */
+    public static void chatLine(String source, String message) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.execute(() -> minecraft.gui.getChat().addMessage(Component.literal("")
+                .append(Component.literal("[" + source + "] ").withStyle(net.minecraft.ChatFormatting.GRAY))
+                .append(Component.literal(message))));
+    }
+
     /** Leaves the server or the single-player world right now. */
     public static void disconnect(String reason) {
         var connection = Minecraft.getInstance().getConnection();
@@ -159,7 +187,19 @@ public final class MeteorGameViews {
             return null;
         }
         ModuleSystem system = IncariModules.current();
-        if (system == null || system.events().count(Events.CHAT_SEND) == 0) {
+        if (system == null) {
+            return message;
+        }
+        // The port's commands run before any module hears the message, and the channel never
+        // fires for them (Meteor: a prefixed message is never a SendMessageEvent). A cancelled
+        // listener would still leave the message re-readable by the ones after it; the gate
+        // keeps the . commands off the channel entirely.
+        String gated = meteorport.commands.Commands.dispatchHook(message, system);
+        if (gated == null) {
+            return null;
+        }
+        message = gated;
+        if (system.events().count(Events.CHAT_SEND) == 0) {
             return message;
         }
         ChatCarrier carrier = ChatCarrier.INSTANCE.reset(message);
@@ -181,6 +221,9 @@ public final class MeteorGameViews {
 
     /** Hook ({@code Connection.send}): true stops the packet. */
     public static boolean packetSend(Object packet) {
+        if (sendingSilently) {
+            return false;
+        }
         ModuleSystem system = IncariModules.current();
         if (system == null || system.events().count(Events.PACKET_SEND) == 0) {
             return false;

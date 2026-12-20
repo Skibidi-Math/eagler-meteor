@@ -97,7 +97,7 @@ public final class Blink extends MeteorModule {
         timer = 0;
     }
 
-    /** Sends the held packets in order through the adapter's bypass, then drops them. */
+    /** Sends the held packets in order, silently (they were already heard once), then drops them. */
     private void release() {
         MeteorGame game = meteor();
         if (game == null || held.isEmpty()) {
@@ -107,7 +107,9 @@ public final class Blink extends MeteorModule {
         for (HeldPacket packet : held) {
             PacketEvent resend = new PacketEvent();
             resend.reset(packet.typeName(), packet.raw());
-            game.sendPacket(resend);
+            // Meteor sends its flush with sendSilently: the release must not re-fire the send
+            // event, or this module's own listener would cancel what it just released.
+            game.sendPacketSilently(resend);
         }
         held.clear();
         timer = 0;

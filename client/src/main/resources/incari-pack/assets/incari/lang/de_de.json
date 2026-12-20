@@ -2607,5 +2607,7 @@
   "Yaw lock mode": "Yaw lock mode",
   "Your climb speed, blocks per tick.": "Your climb speed, blocks per tick.",
   "Your speed when flying.": "Your speed when flying.",
-  "Your username": "Your username"
+  "Your username": "Your username",
+  "Log to chat": "Log to chat",
+  "Prints every matched packet as a chat line, Meteor's channel.": "Prints every matched packet as a chat line, Meteor's channel."
 }

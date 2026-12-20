@@ -975,6 +975,16 @@ final class ModuleGame implements Game, MeteorGame {
     }
 
     @Override
+    public void sendPacketSilently(PacketEvent packet) {
+        MeteorGameViews.sendPacketSilently(packet);
+    }
+
+    @Override
+    public void chatLine(String source, String message) {
+        MeteorGameViews.chatLine(source, message);
+    }
+
+    @Override
     public void sendChat(String message) {
         MeteorGameViews.sendChat(message);
     }
