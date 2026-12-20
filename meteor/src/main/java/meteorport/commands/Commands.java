@@ -3,6 +3,7 @@ package meteorport.commands;
 import java.util.ArrayList;
 import java.util.List;
 import meteorport.util.FriendSystem;
+import incari.framework.ModuleSystem;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,6 +46,63 @@ public final class Commands {
             }
         }
         return null;
+    }
+
+    /**
+     * The hook-side gate: a message starting with the prefix runs a command and never reaches
+     * the game's send, and never fires {@code CHAT_SEND} (Meteor: a prefixed message is not a
+     * SendMessageEvent). Everything else passes through unchanged.
+     *
+     * @param system the module system the commands act on, or null for none
+     * @return the message to go on with, or null to drop it
+     */
+    public static @Nullable String dispatchHook(String message, @Nullable ModuleSystem system) {
+        if (!message.startsWith(PREFIX) || system == null) {
+            return message;
+        }
+        Command.Context context = new Command.Context() {
+            @Override
+            @SuppressWarnings("StringSplitter")
+            public List<String> args() {
+                String[] parts = message.trim().split("\\s+");
+                List<String> args = new ArrayList<>();
+                for (int i = 1; i < parts.length; i++) {
+                    args.add(parts[i]);
+                }
+                return args;
+            }
+
+            @Override
+            public meteorport.MeteorGame game() {
+                return system.game() instanceof meteorport.MeteorGame portGame ? portGame : null;
+            }
+
+            @Override
+            public void info(String text) {
+                feedback(system, text);
+            }
+
+            @Override
+            public void error(String text) {
+                feedback(system, text);
+            }
+
+            @Override
+            public ModuleSystem system() {
+                return system;
+            }
+        };
+        dispatch(message, context);
+        return null;
+    }
+
+    /** Command feedback, Meteor's chat lines: grey {@code [Meteor]} prefix, chat HUD. */
+    private static void feedback(ModuleSystem system, String message) {
+        if (system.game() instanceof meteorport.MeteorGame portGame) {
+            portGame.chatLine("Meteor", message);
+        } else if (system.game() != null) {
+            system.game().showMessage("Meteor", message);
+        }
     }
 
     /**
@@ -191,6 +249,42 @@ public final class Commands {
                         default -> context.error("Unknown action '" + action + "'.");
                     }
                 }));
+        register(new Command("commands", "commands", "Lists every command.", context ->
+                context.info("Commands: " + names())));
+        register(new Command("say", "say <message>", "Sends the rest of the line as chat.", context -> {
+            if (context.args().isEmpty()) {
+                context.error("Usage: .say <message>");
+                return;
+            }
+            meteorport.MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            game.sendChat(String.join(" ", context.args()));
+        }));
+        register(new Command("disconnect", "disconnect", "Leaves the server right now.", context -> {
+            meteorport.MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            game.disconnect("Disconnected by " + PREFIX + "disconnect");
+        }));
+        register(new Command("binds", "binds", "Lists every module with a key bound.", context -> {
+            StringBuilder binds = new StringBuilder();
+            for (var module : context.system().modules()) {
+                var setting = module.settings().get("toggle");
+                if (setting instanceof incari.framework.setting.KeySetting key
+                        && !key.get().equals(incari.framework.setting.Key.NONE)) {
+                    if (binds.length() > 0) {
+                        binds.append(", ");
+                    }
+                    binds.append(module.id()).append("=").append(key.encode());
+                }
+            }
+            context.info(binds.isEmpty() ? "No module has a key bound." : "Binds: " + binds);
+        }));
     }
 
     /** One parsed call. */

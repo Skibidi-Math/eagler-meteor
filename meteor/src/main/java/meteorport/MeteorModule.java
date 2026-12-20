@@ -55,16 +55,29 @@ public abstract class MeteorModule extends Module {
 
     /** Tells the player something the module did, Meteor's chat feedback style. */
     protected final void info(String message) {
-        system().game().showMessage(name(), message);
+        feedback(message);
     }
 
     /** Tells the player something went wrong but the module went on. */
     protected final void warning(String message) {
-        system().game().showMessage(name(), message);
+        feedback(message);
     }
 
     /** Tells the player the module hit a problem it couldn't recover from. */
     protected final void error(String message) {
-        system().game().showMessage(name(), message);
+        feedback(message);
+    }
+
+    /**
+     * The port's feedback: a line in the chat HUD, {@code [Module] message}, Meteor's channel. A
+     * toast is the fallback when the adapter isn't up (title screen) — nothing is lost.
+     */
+    private void feedback(String message) {
+        Game game = system().game();
+        if (game instanceof MeteorGame portGame) {
+            portGame.chatLine(name(), message);
+        } else {
+            game.showMessage(name(), message);
+        }
     }
 }

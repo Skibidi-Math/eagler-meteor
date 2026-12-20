@@ -33,6 +33,18 @@ public interface MeteorGame extends Game {
     /** Sends a packet the game already made, bypassing the send event (Blink re-orders). */
     void sendPacket(PacketEvent packet);
 
+    /**
+     * Sends a packet the game already made without the port's listeners seeing it again
+     * (Meteor's {@code sendSilently}): Blink's pulse release flushes what it already holds.
+     */
+    void sendPacketSilently(PacketEvent packet);
+
+    /**
+     * Prints a line in the chat HUD, Meteor's feedback channel: {@code [source] message}, the
+     * bracket part grey. Nothing goes to the server and no toast shows.
+     */
+    void chatLine(String source, String message);
+
     /** Sends a chat message or command, exactly as the player typed it. */
     void sendChat(String message);
 

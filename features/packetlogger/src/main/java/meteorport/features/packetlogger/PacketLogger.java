@@ -13,14 +13,14 @@ import meteorport.MeteorModule;
  *
  * <p>Meteor logs matching packets to chat or a file with timestamps, per-type counts and a
  * summary on disable. The port matches by class-name fragment (comma-separated names checked
- * against {@code PacketEvent.typeName()}) and reports through {@code game.showMessage} with an
- * optional timestamp; per-type counts are kept in a small table and the summary is printed when
- * the module turns off.
+ * against {@code PacketEvent.typeName()}) and reports through the chat HUD by default with an
+ * optional HH:mm:ss.SSS timestamp; per-type counts are kept in a small table and the summary is
+ * printed when the module turns off.
  *
  * <p>Known gaps against Meteor 1:1: file logging (the browser's file storage belongs to the
  * framework's config layer, not modules) and packet data dumps ({@code PacketEvent}'s body is
- * opaque; a payload printer would be adapter-side). Settings screen note: the type lists are
- * edited through the profile config until text settings render.
+ * opaque; a payload printer would be adapter-side). Type lists are edited in the settings
+ * screen (StringSetting renders there).
  */
 public final class PacketLogger extends MeteorModule {
 
@@ -33,6 +33,9 @@ public final class PacketLogger extends MeteorModule {
             .add(new StringSetting("c2s-packets", "C2S packets", ""))
             .describedAs("Comma-separated sent-packet type names to log.");
     private final BooleanSetting showTimestamp = settings().bool("show-timestamp", "Show timestamp", true);
+    private final BooleanSetting logToChat = settings()
+            .bool("log-to-chat", "Log to chat", true)
+            .describedAs("Prints every matched packet as a chat line, Meteor's channel.");
     private final BooleanSetting showCount = settings().bool("show-count", "Show count", true);
     private final BooleanSetting showSummary = settings()
             .bool("show-summary", "Show summary", true)
@@ -79,9 +82,27 @@ public final class PacketLogger extends MeteorModule {
             message.append(" x").append(counts[index]);
         }
         if (showTimestamp.get()) {
-            message.append(" (").append(System.currentTimeMillis() % 100000).append(')');
+            // Meteor stamps HH:mm:ss.SSS; java.time's formatter needs reflection the browser's
+            // closed world can't see, so the digits are built by hand.
+            java.time.LocalTime now = java.time.LocalTime.now();
+            message.append(" (")
+                    .append(now.getHour() < 10 ? "0" : "")
+                    .append(now.getHour())
+                    .append(":")
+                    .append(now.getMinute() < 10 ? "0" : "")
+                    .append(now.getMinute())
+                    .append(":")
+                    .append(now.getSecond() < 10 ? "0" : "")
+                    .append(now.getSecond())
+                    .append(".")
+                    .append(String.format(java.util.Locale.ROOT, "%03d", now.getNano() / 1_000_000))
+                    .append(")");
         }
-        game.showMessage(name(), message.toString());
+        if (logToChat.get()) {
+            game.chatLine(name(), message.toString());
+        } else {
+            game.showMessage(name(), message.toString());
+        }
     }
 
     private int indexOf(String typeName) {
@@ -128,7 +149,11 @@ public final class PacketLogger extends MeteorModule {
                 summary.append(", ");
             }
         }
-        game.showMessage(name(), summary.toString());
+        if (logToChat.get()) {
+            game.chatLine(name(), summary.toString());
+        } else {
+            game.showMessage(name(), summary.toString());
+        }
         typeCount = 0;
     }
 }
