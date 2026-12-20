@@ -39,6 +39,7 @@ target/
 # ---------------------------------------------------------------------------
 .gradle/
 .kotlin/
+.wrangler/
 node_modules/
 .pnpm-store/
 .npm/
@@ -46,6 +47,10 @@ playwright-report/
 test-results/
 blob-report/
 *.log
+
+# Code coverage reports (cobertura XML, intermediate data)
+/coverage/
+/rust/coverage.xml
 
 # IDEs and editors
 .idea/

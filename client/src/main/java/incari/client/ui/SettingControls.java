@@ -12,6 +12,7 @@ import incari.framework.setting.Key;
 import incari.framework.setting.KeySetting;
 import incari.framework.setting.Setting;
 import incari.framework.setting.SettingVisitor;
+import incari.framework.setting.StringSetting;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -106,6 +108,23 @@ public final class SettingControls implements SettingVisitor<SettingControls.Con
     @Override
     public Control visit(ChoiceSetting<?> setting) {
         return choice(setting);
+    }
+
+    /** How much text a string setting's field takes: packet-name lists and HUD lines fit. */
+    private static final int MAX_TEXT = 256;
+
+    @Override
+    public Control visit(StringSetting setting) {
+        EditBox field = Ui.textField(font, Component.literal(setting.name()), Theme.CONTROL_WIDTH, MAX_TEXT);
+        field.setValue(setting.get());
+        field.setResponder(setting::set);
+        return new Control(field, () -> {
+            // The player may be typing: don't fight the caret. Refresh covers value changes made
+            // elsewhere (a profile switch, a reset button).
+            if (!field.isFocused() && !field.getValue().equals(setting.get())) {
+                field.setValue(setting.get());
+            }
+        });
     }
 
     private <E extends Enum<E>> Control choice(ChoiceSetting<E> setting) {
