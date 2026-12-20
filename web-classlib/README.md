@@ -33,6 +33,7 @@ for the browser build only. The desktop runs on a real JDK and never loads it.
 | `Base64` has no MIME coders | `TBase64` replaces it whole: the MIME decoder skips line breaks and PEM dashes, as Mojang's chat keys need |
 | `Inflater.reset` starts a new zlib stream (32 KB window) for every packet | `TInflater` and `TDeflater` reset in place, through jzlib's package (`com.jcraft.jzlib.StreamResets`; ADR 0075, `InflatePacketProbe`) |
 | `java.lang.invoke` is empty, so `MethodHandles.lookup()` fails | A lookup that finds nothing, so libraries fall back |
+| No VarHandles; Via's `LongArrayType` makes one as it loads, with no fallback | `TLongArrayType` replaces it. After a Via update, check `removed.txt` for new `java.lang.invoke` callers in Via |
 | `Class.forName("java.lang.Float")` fails | JOML's `Runtime` is substituted |
 | Some methods are `@UnsupportedOn(WEBASSEMBLY_GC)` | An addition with the same signature replaces them |
 | Timed waits are millisecond-only | Waits round up to 1 ms |

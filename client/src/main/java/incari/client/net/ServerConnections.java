@@ -1,6 +1,7 @@
 package incari.client.net;
 
 import com.mojang.logging.LogUtils;
+import incari.client.account.ServerJoins;
 import incari.client.eagler.EaglerAuth;
 import incari.client.eagler.EaglerCookies;
 import incari.client.eagler.EaglerJoin;
@@ -54,6 +55,7 @@ import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -135,10 +137,19 @@ public final class ServerConnections {
         lastEagler = null;
         if (protocol != gameProtocol()) {
             LOGGER.info("Joining {} as {} through Via", address, ServerVersions.name(protocol));
-            IncariVia.configure(new File(Minecraft.getInstance().gameDirectory, "incari/via"), gameProtocol());
+            configureVia();
             IncariVia.load(protocol);
         }
         NEXT.set(new Plan(protocol));
+    }
+
+    /**
+     * Where Via keeps its files, the game's protocol, and how it joins online-mode servers older
+     * than 26.4 (the game's sign-in, on its IO pool: the session server is a web request).
+     */
+    private static void configureVia() {
+        IncariVia.configure(new File(Minecraft.getInstance().gameDirectory, "incari/via"), gameProtocol());
+        IncariVia.sessionJoins(ServerJoins::joinForVia, Util.ioPool());
     }
 
     /** Whether {@code Connection.connect} should hand this connection to {@link #connect}. */
@@ -229,7 +240,7 @@ public final class ServerConnections {
             return connectIncariHost(world, eventLoops, connection);
         }
         int protocol = LAN_PROTOCOL;
-        IncariVia.configure(new File(Minecraft.getInstance().gameDirectory, "incari/via"), gameProtocol());
+        configureVia();
         IncariVia.load(protocol);
         lastJoined = protocol;
         OwnSkin own = OwnSkin.load(Minecraft.getInstance().gameDirectory.toPath());
