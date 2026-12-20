@@ -1,9 +1,9 @@
 package meteorport.commands;
 
+import incari.framework.ModuleSystem;
 import java.util.ArrayList;
 import java.util.List;
 import meteorport.util.FriendSystem;
-import incari.framework.ModuleSystem;
 import org.jspecify.annotations.Nullable;
 
 /**

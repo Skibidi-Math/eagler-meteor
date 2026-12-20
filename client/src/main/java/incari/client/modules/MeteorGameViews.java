@@ -14,6 +14,7 @@ import meteorport.game.SlotView;
 import meteorport.game.WorldView;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -151,6 +152,8 @@ public final class MeteorGameViews {
      * bracket part grey. Queued, like {@link #showMessage}: a module may report mid-frame. With
      * no player the toast still shows it — nothing is lost on the title screen.
      */
+    private static final SystemToast.SystemToastId FEEDBACK = new SystemToast.SystemToastId();
+
     public static void chatLine(String source, String message) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> {
@@ -159,10 +162,10 @@ public final class MeteorGameViews {
                     .append(Component.literal(message));
             LocalPlayer player = minecraft.player;
             if (player != null) {
-                player.displayClientMessage(line, false);
+                player.sendSystemMessage(line);
             } else {
                 SystemToast.addOrUpdate(
-                        minecraft.gui.toastManager(), MESSAGE, Component.literal(source), Component.literal(message));
+                        minecraft.gui.toastManager(), FEEDBACK, Component.literal(source), Component.literal(message));
             }
         });
     }
