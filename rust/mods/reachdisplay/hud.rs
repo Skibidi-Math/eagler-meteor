@@ -1,6 +1,6 @@
 // The last hit's reach on the glass, where the player placed it, until it's hidden.
 fn incari_reachdisplay_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

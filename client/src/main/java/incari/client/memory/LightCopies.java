@@ -5,7 +5,9 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.DataLayerStorageMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,22 +61,30 @@ public final class LightCopies {
     /**
      * Hook ({@code LayerLightSectionStorage.swapSectionMap}): brings {@code visible} up to date with
      * {@code updating} at the {@code changed} sections, in place of copying it; false if the game's
-     * copy is needed instead.
+     * copy is needed instead. A layer of the client's that leaves the visible map this way is in
+     * neither map: unless {@code queued} keeps it to put back, its array may be used again
+     * ({@link LightArrays}, ADR 0086).
      */
+    @SuppressWarnings("ReferenceEquality") // layers are compared as the objects the maps hold
     public static boolean updateInPlace(
-            DataLayerStorageMap<?> visible, DataLayerStorageMap<?> updating, LongSet changed) {
+            DataLayerStorageMap<?> visible,
+            DataLayerStorageMap<?> updating,
+            LongSet changed,
+            Long2ObjectMap<DataLayer> queued,
+            LightChunkGetter chunks) {
         if (!enabled || !ClientPlatform.oneThread()) {
             return false;
         }
+        // The integrated server's light is saved and sent from its own arrays: only the client's go back.
+        boolean client = chunks instanceof ClientChunkCache;
         Long2ObjectOpenHashMap<DataLayer> from = updating.incariLayers();
         Long2ObjectOpenHashMap<DataLayer> to = visible.incariLayers();
         for (LongIterator i = changed.iterator(); i.hasNext(); ) {
             long section = i.nextLong();
             DataLayer layer = from.get(section);
-            if (layer == null) {
-                to.remove(section);
-            } else {
-                to.put(section, layer);
+            DataLayer old = layer == null ? to.remove(section) : to.put(section, layer);
+            if (client && old != null && old != layer && queued.get(section) != old) {
+                LightArrays.released(old);
             }
         }
         visible.incariCopyColumnsFrom(updating);
@@ -104,9 +114,10 @@ public final class LightCopies {
 
     /**
      * Hook ({@code ClientPacketListener.readSectionList}): a section's light from a packet, for the
-     * client to keep: the packet's own array from a remote server, else a copy, as the game makes.
+     * client to keep: the packet's own array from a remote server, else a copy, as the game makes
+     * ({@link LightArrays#copyOf}: a kept array where there is one).
      */
     public static byte[] received(byte[] packetData, boolean memoryConnection) {
-        return enabled && !memoryConnection && ClientPlatform.oneThread() ? packetData : packetData.clone();
+        return enabled && !memoryConnection && ClientPlatform.oneThread() ? packetData : LightArrays.copyOf(packetData);
     }
 }

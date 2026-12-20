@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 07:27:25 -0500
+Subject: [PATCH] memory: Use the client's dropped light arrays again
+
+
+diff --git a/src/main/java/net/minecraft/network/protocol/game/ClientboundLightUpdatePacketData.java b/src/main/java/net/minecraft/network/protocol/game/ClientboundLightUpdatePacketData.java
+index 53ccc1f38cba87c4eb05f37e122c3def5fd4a660..ef80ae87c7ea87edb996324370c4e9f3df60ff97 100644
+--- a/src/main/java/net/minecraft/network/protocol/game/ClientboundLightUpdatePacketData.java
++++ b/src/main/java/net/minecraft/network/protocol/game/ClientboundLightUpdatePacketData.java
+@@ -18,3 +18,3 @@
+ ) {
+-    private static final StreamCodec<ByteBuf, byte[]> DATA_LAYER_STREAM_CODEC = ByteBufCodecs.byteArray(2048);
++    private static final StreamCodec<ByteBuf, byte[]> DATA_LAYER_STREAM_CODEC = incari.client.memory.LightArrays.codec(ByteBufCodecs.byteArray(2048)); // Incari: into used arrays (ADR 0086)
+     public static final StreamCodec<ByteBuf, ClientboundLightUpdatePacketData> STREAM_CODEC = StreamCodec.composite(
+diff --git a/src/main/java/net/minecraft/world/level/chunk/DataLayer.java b/src/main/java/net/minecraft/world/level/chunk/DataLayer.java
+index 117414e25eadded9437a1dd1df7d4bbea0bb8cc5..e64ca4dff57baf7e332e86616ee30be365798b65 100644
+--- a/src/main/java/net/minecraft/world/level/chunk/DataLayer.java
++++ b/src/main/java/net/minecraft/world/level/chunk/DataLayer.java
+@@ -97,3 +97,3 @@
+     public DataLayer copy() {
+-        return this.data == null ? new DataLayer(this.defaultValue) : new DataLayer((byte[])this.data.clone());
++        return this.data == null ? new DataLayer(this.defaultValue) : new DataLayer(incari.client.memory.LightArrays.copyOf(this.data)); // Incari: into a used array (ADR 0086)
+     }
+diff --git a/src/main/java/net/minecraft/world/level/lighting/LayerLightSectionStorage.java b/src/main/java/net/minecraft/world/level/lighting/LayerLightSectionStorage.java
+index 97186d3a2c2d9c01a2f45d783ed6d1b6550a4106..00687cce3a111b1391d1104fbec7c42f7f0534ea 100644
+--- a/src/main/java/net/minecraft/world/level/lighting/LayerLightSectionStorage.java
++++ b/src/main/java/net/minecraft/world/level/lighting/LayerLightSectionStorage.java
+@@ -264,4 +264,4 @@
+         if (!this.changedSections.isEmpty()) {
+-            // Incari start: on one thread the visible map is brought up to date in place, not copied whole (ADR 0032)
+-            if (!incari.client.memory.LightCopies.updateInPlace(this.visibleSectionData, this.updatingSectionData, this.changedSections)) {
++            // Incari start: on one thread the visible map is brought up to date in place, not copied whole (ADR 0032), and the client's layers it drops used again (ADR 0086)
++            if (!incari.client.memory.LightCopies.updateInPlace(this.visibleSectionData, this.updatingSectionData, this.changedSections, this.queuedSections, this.chunkSource)) {
+             // Incari end

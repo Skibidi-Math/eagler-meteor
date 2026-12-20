@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 15 Oct 2026 20:25:12 -0400
+Subject: [PATCH] modules: Let a module show saturation on the hunger bar
+
+Saturation outlines each saturated shank over the game's.
+
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index f93b8af5e27722a86d3cbede4b51195ad3d7d8d0..e0a228b053766a8919e03c44d2661180a9088929 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -997,2 +997,5 @@
+             }
++            // Incari start: a module may show saturation on the bar (Saturation)
++            incari.client.modules.ModuleHunger.shank(graphics, player, i, xo, yo, half, full);
++            // Incari end
+         }

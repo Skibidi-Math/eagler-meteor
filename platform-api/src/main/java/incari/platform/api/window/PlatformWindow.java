@@ -105,6 +105,12 @@ public interface PlatformWindow extends AutoCloseable {
 
     void setCursor(SystemCursor cursor);
 
+    /**
+     * Shows or hides the cursor over the window, without locking it: the game hides it while the
+     * player steers menus with the keyboard, and shows it again when the mouse moves.
+     */
+    void setCursorVisible(boolean visible);
+
     /** Starts delivering {@link PlatformEventListener#textInput} and composition events. */
     void startTextInput();
 

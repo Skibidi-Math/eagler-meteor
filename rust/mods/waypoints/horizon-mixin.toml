@@ -1,10 +1,10 @@
 # Incari's Waypoints (features/waypoints) for the Rust build (ADR 0051, 0068, 0069). Hooks by name
-# (native-hooks.json). Its settings are the client's (rust/mods/incari): the module menu shows them.
-# The waypoints themselves are the client's (`incari_core::waypoint`), in the Java client's files,
-# so the minimap and the screens share them; this mod opens the world's, watches for deaths, draws
-# them over the HUD and binds the module's keys.
+# (Horizon's hook catalog). Its settings are the client's (rust/mods/incari): the module menu shows
+# them. The waypoints themselves are the client's (`incari_core::waypoint`), in the Java client's
+# files, so the minimap and the screens share them; this mod opens the world's, watches for deaths,
+# draws them over the HUD and binds the module's keys.
 #
-# The world map's land is what Horizon's minimap scanned (the fork's pending hook
+# The world map's land is what Horizon's minimap scanned (the fork's own hook
 # `native_map_tile`, targeted by function), remembered in the Java client's region files.
 [mod]
 id = "incari_waypoints"
@@ -25,7 +25,7 @@ source = "world.rs"
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"
@@ -35,8 +35,8 @@ bindings = [
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [
@@ -45,31 +45,43 @@ bindings = [
 
 [[injection]]
 id = "key"
-hook = "key"
-hook_version = 1
+hook = "input_key"
+hook_version = 2
 kind = "HEAD"
 helper = "key.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
   { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[injection]]
+id = "mouse"
+hook = "mouse_button_post"
+hook_version = 1
+kind = "HEAD"
+helper = "mouse.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
   { name = "pressed", ty = "bool", value = "pressed" },
 ]
 
 [[injection]]
 id = "hud"
-hook = "hud"
+hook = "render_gui_post"
 hook_version = 1
 kind = "HEAD"
 helper = "hud.rs"
 bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *draw" },
   { name = "corners", ty = "&mut horizon_client::extras_hud::Corners", value = "&mut *corners" },
 ]
 
 [[injection]]
 id = "map_tile"
-target = "horizon_client::game::native_hooks::Game<'_>::native_map_tile"
+target = "horizon_client::game::native_hooks::map_tile::Game<'_>::native_map_tile"
 kind = "HEAD"
 helper = "map_tile.rs"
 bindings = [

@@ -99,3 +99,9 @@ when you make a decision someone would otherwise have to rediscover.
 | [0078](0078-replay.md) | Replay: worlds recorded as the client heard them, watched from a free camera |
 | [0079](0079-incari-in-the-players-language.md) | Incari in the player's language: English keys, the game's language picks |
 | [0080](0080-replay-on-demand.md) | Replay records on demand (F7), keeps to a storage limit, and stays out of memory |
+| [0081](0081-webgl2-subpasses-and-dynamic-pipelines.md) | WebGL2 draws 26.4's subpasses one framebuffer at a time |
+| [0082](0082-shift-drag.md) | Shift Drag: Shift and a held left button quick-move every slot swept |
+| [0083](0083-26-4-start-up-pass.md) | 26.4's start-up pass: shapes compared by their boxes, walls shared, the font read in blocks |
+| [0084](0084-26-4-play-pass.md) | 26.4's play pass: packets paced, chunk changes batched, world text replayed |
+| [0085](0085-fly-through-gc-pauses.md) | What the fly-through's GC pauses are: epilogues, the memory reducer, promotion |
+| [0086](0086-chunk-memory-reused.md) | Chunks' memory used again: sections, light arrays, one threading detector |

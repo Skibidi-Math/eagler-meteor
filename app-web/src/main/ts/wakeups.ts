@@ -250,3 +250,16 @@ export function createPageAsyncImports(scope: PageWakeupScope): PageAsyncImports
 export function pageWakeupScope(timer: PageTimer | null): PageWakeupScope {
   return { ...browserScope, hidden: () => document.hidden, timer };
 }
+
+/**
+ * TeaVM's clock import (`teavmDate.currentTimeMillis`) makes a `Date` each time the game reads the
+ * time, an object for the collector every call: about 1% of what a fly-through allocates (ADR 0085).
+ * `Date.now()` reads the same clock without one (ADR 0086). Called from `installImports`, after
+ * TeaVM has put its own imports in.
+ */
+export function installClock(imports: Record<string, unknown>): void {
+  const date = imports.teavmDate;
+  if (typeof date === "object" && date !== null) {
+    (date as Record<string, unknown>).currentTimeMillis = () => Date.now();
+  }
+}

@@ -860,7 +860,7 @@ impl Online {
     }
 
     /// Deletes the account and everything tied to it, then signs out.
-    pub fn delete_account(&mut self, secret: &str) -> Ticket {
+    pub fn delete_account(&mut self, password: &str) -> Ticket {
         let mut form = self.request("delete");
         form.insert("password".into(), json!(secret));
         self.simple(form, Failure::WrongPassword, |o| o.signed_out_here())

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 20:37:49 -0500
+Subject: [PATCH] render: Leave out block entities outside the view
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/culling/Frustum.java b/src/main/java/net/minecraft/client/renderer/culling/Frustum.java
+index 6b776697cbf2d555880fe3cffad0bb3e16528fdc..760a9bff43e960f3e059d8b8573e2bae3e9a87ec 100644
+--- a/src/main/java/net/minecraft/client/renderer/culling/Frustum.java
++++ b/src/main/java/net/minecraft/client/renderer/culling/Frustum.java
+@@ -91,3 +91,3 @@
+ 
+-    private int cubeInFrustum(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
++    public int cubeInFrustum(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) { // Incari: public, for block entities (ADR 0084)
+         float x1 = (float)(minX - this.camX);
+diff --git a/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java b/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java
+index 6513187849c4f5cff3239d4d3cdc65529e86de26..063a4e54af8933a0e4c1cd7376dd4e659fff813e 100644
+--- a/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java
++++ b/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java
+@@ -333,2 +333,3 @@
+                     BlockPos blockPos = blockEntity.getBlockPos();
++                    if (!incari.client.render.BlockEntityCulling.visible(camera, blockPos)) continue; // Incari: off-screen ones left out (ADR 0084)
+                     SortedSet<BlockDestructionProgress> progresses = this.level.destructionProgress().get(blockPos.asLong());

@@ -186,6 +186,8 @@ public final class TextLayouts {
         }
         Font.PreparedText prepared = font.prepareText(text, x, y, color, shadow, false, background);
         if (!obfuscated(prepared)) {
+            // Kept, it's drawn from its recorded vertices from now on (ADR 0084).
+            prepared = TextReplay.of(prepared);
             Layout layout = new Layout(font, x, y, color, shadow, background, prepared);
             if (layouts == null || layouts.length >= 4) {
                 LAYOUTS.put(READING.copy(), new Layout[] {layout});
@@ -207,6 +209,7 @@ public final class TextLayouts {
     /** Hook (a resource reload, a font option): the fonts may have changed; every layout goes. */
     public static void clear() {
         LAYOUTS.clear();
+        SignLines.clearWidths();
     }
 
     /** Layouts kept now. */

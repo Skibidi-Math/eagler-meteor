@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 20:37:49 -0500
+Subject: [PATCH] particles: Read ambient ticks' fluid from the block, and note
+ biomes with particles
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+index d0ff54f8a22b2b6b89f993507a1bfa20f56749ca..d8b78f0748310a19c44351da7c6ed76097e6a6a2 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+@@ -514,2 +514,3 @@
+         incari.client.render.TintBlend.chunkChanged(pos.x(), pos.z()); // Incari: the biomes held changed (ADR 0027, 0034)
++        incari.client.particle.AmbientParticles.chunkLoaded(this, pos.x(), pos.z()); // Incari: biomes with particles (ADR 0084)
+         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x(), pos.z()));
+@@ -602,3 +603,3 @@
+         state.getBlock().animateTick(state, this, pos, animateRandom);
+-        FluidState fluidState = this.getFluidState(pos);
++        FluidState fluidState = state.getFluidState(); // Incari: the block's own fluid, not a second lookup (ADR 0084)
+         if (!fluidState.isEmpty()) {

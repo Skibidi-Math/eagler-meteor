@@ -51,7 +51,11 @@ impl Blocks for World<'_, '_> {
 
 /// Raw deflate for the gzipped files, at most `limit` bytes.
 fn inflate(data: &[u8], limit: usize) -> Option<Vec<u8>> {
-    miniz_oxide::inflate::decompress_to_vec_with_limit(data, limit).ok()
+    use std::io::Read;
+    let mut out = Vec::new();
+    // One past the limit, to tell a file that fits from one cut off at it.
+    let read = flate2::read::DeflateDecoder::new(data).take(limit as u64 + 1).read_to_end(&mut out).ok()?;
+    (read <= limit).then_some(out)
 }
 
 /// The game folder (where the `schematics` folder is).
@@ -156,13 +160,13 @@ pub(super) fn tick(game: &mut super::Game<'_>) {
 
 /// The module's keys, while playing; sneaking reverses Turn, Nudge, Up and Layer.
 pub(super) fn key(game: &mut super::Game<'_>, name: &str, pressed: bool) {
-    if !pressed || !game.native_playing() {
+    if !pressed || !game.playing() {
         return;
     }
     let Some((keys, look)) = c::settings(m::ID, |s| (Keys::of(s), Look::of(s))) else {
         return;
     };
-    let sneaking = game.native_mapping("key.sneak").is_some_and(|(down, _)| down);
+    let sneaking = game.mapping("key.sneak").is_ok_and(|mapping| mapping.is_some_and(|m| m.down));
     let Some(action) = keys.action(incari_core::input::Key::from_name(name), sneaking) else {
         return;
     };
@@ -173,11 +177,11 @@ pub(super) fn key(game: &mut super::Game<'_>, name: &str, pressed: bool) {
 }
 
 /// The two HUD elements. Hot path: their lines are cached by the client's code.
-pub(super) fn hud(game: &mut super::Game<'_>, batch: &mut horizon_client::hud::HudBatch) {
+pub(super) fn hud(game: &super::Game<'_>, batch: &mut horizon_client::hud::HudBatch) {
     let Some(look) = c::settings(m::ID, Look::of) else {
         return;
     };
-    let g: &super::Game<'_> = game;
+    let g = game;
     c::element(g, batch, m::ID, "status", |canvas| session::with(|s| panels::status(canvas, s, &look)).flatten());
     // An item's name: its own, else its block's (the game's text for a missing key is the key).
     let name = |id: &str| {

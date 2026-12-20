@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 1 Oct 2026 18:11:22 -0400
+Subject: [PATCH] entities: Draw all-or-nothing-alpha skins in the solid phase
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/SubmitNodeCollection.java b/src/main/java/net/minecraft/client/renderer/SubmitNodeCollection.java
+index 88dc48572d853934f57e271ddc3ac0dc1ff3529b..6ad8fb722aaa55218e6f83b1ad8089c199760a85 100644
+--- a/src/main/java/net/minecraft/client/renderer/SubmitNodeCollection.java
++++ b/src/main/java/net/minecraft/client/renderer/SubmitNodeCollection.java
+@@ -256,3 +256,4 @@
+                 this.waterMask.submit(submit);
+-            } else if (!renderType.forceSolidModelPhase() && renderType.hasBlending()) {
++            } else if (!renderType.forceSolidModelPhase() && renderType.hasBlending()
++                && !incari.client.render.entity.OpaqueSkins.drawsAsSolid(renderType, tintedColor)) { // Incari: all-or-nothing alpha draws as solid (ADR 0027)
+                 this.translucentModels.submit(submit);
+diff --git a/src/main/java/net/minecraft/client/renderer/texture/TextureResources.java b/src/main/java/net/minecraft/client/renderer/texture/TextureResources.java
+index 9fff54d1be5b7a80aa5f2db5f16b5c1dc5715c00..b91a0309a7032cfa0f4760358cb522efd829fa99 100644
+--- a/src/main/java/net/minecraft/client/renderer/texture/TextureResources.java
++++ b/src/main/java/net/minecraft/client/renderer/texture/TextureResources.java
+@@ -37,2 +37,3 @@
+         image.writeToGpuTexture(device.createCommandEncoder(), texture);
++        incari.client.render.entity.OpaqueSkins.uploaded(texture, image); // Incari: note all-or-nothing alpha (ADR 0027)
+         return new TextureResources(texture, textureView, sampler);

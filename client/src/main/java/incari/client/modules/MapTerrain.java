@@ -5,22 +5,21 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import incari.client.render.ImageTexture;
 import incari.client.ui.Circles;
 import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
@@ -362,9 +361,7 @@ public final class MapTerrain {
     private static void upload(NativeImage image, int chunkX, int chunkZ) {
         GpuTexture current = texture;
         if (current != null) {
-            RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .writeToTexture(current, image, 0, 0, (chunkX & (SLOTS - 1)) * 16, (chunkZ & (SLOTS - 1)) * 16);
+            ImageTexture.write(current, image, (chunkX & (SLOTS - 1)) * 16, (chunkZ & (SLOTS - 1)) * 16);
         }
     }
 
@@ -521,8 +518,7 @@ public final class MapTerrain {
     }
 
     private static Biome biome(LevelChunk chunk, int x, int y, int z) {
-        return chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z))
-                .value();
+        return chunk.getBiome(x, y, z).value();
     }
 
     /** {@code argb} with each color brighter or darker by {@code factor}, alpha kept. */
@@ -612,8 +608,8 @@ public final class MapTerrain {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.GUI_TEXTURED;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXTURED;
         }
 
         @Override

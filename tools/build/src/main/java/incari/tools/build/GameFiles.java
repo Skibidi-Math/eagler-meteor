@@ -33,25 +33,11 @@ public record GameFiles(MojangMetadata.Version version, Path clientJar, List<Lib
             Files.writeString(ws.versionManifestFile(), manifest);
             MojangMetadata.Download listed = MojangMetadata.findVersion(manifest, id);
             if (!listed.sha1().equals(config.versionJsonSha1())) {
-                // Mojang keeps republishing versions' metadata (26.3's JSON moved twice in two days
-                // in December 2026 while the client jar stayed put). The invariant that matters -
-                // incari.properties' own comment says so - is the client jar's hash, which must not
-                // move: that is what makes every machine decompile the exact same bytes. So take
-                // the republished metadata and keep going when the client jar it names is still the
-                // pinned one; refuse only when that invariant breaks, because then the game itself
-                // changed and a human really does have to review before re-pinning.
-                downloader.fetch(listed.url(), listed.sha1(), versionJson);
-                MojangMetadata.Version republished = MojangMetadata.parseVersion(Files.readString(versionJson));
-                if (!republished.client().sha1().equals(config.clientSha1())) {
-                    throw new CliException("Mojang's metadata for " + id + " now names a client jar with SHA-1 "
-                            + republished.client().sha1() + " but " + BuildConfig.FILE_NAME + " pins "
-                            + config.clientSha1() + ". The game itself changed; review before re-pinning.");
-                }
-                Log.warn("Mojang republished " + id + "'s metadata (version JSON SHA-1 " + config.versionJsonSha1()
-                        + " -> " + listed.sha1() + "); the client jar it names still matches the pin, continuing.");
-            } else {
-                downloader.fetch(listed.url(), listed.sha1(), versionJson);
+                throw new CliException("Mojang's metadata for " + id + " has SHA-1 " + listed.sha1()
+                        + " but " + BuildConfig.FILE_NAME + " pins " + config.versionJsonSha1()
+                        + ". Mojang changed a published version; review before re-pinning.");
             }
+            downloader.fetch(listed.url(), listed.sha1(), versionJson);
         }
 
         MojangMetadata.Version version = MojangMetadata.parseVersion(Files.readString(versionJson));

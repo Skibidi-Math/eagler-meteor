@@ -55,7 +55,9 @@ Wispcraft gets past that by running TLS in the page over a Wisp stream (epoxy-tl
 
 ## Consequences
 
-- Online-mode Java servers work through Wisp and on the desktop, with secure chat.
+- Online-mode Java servers work through Wisp and on the desktop, with secure chat. Since 26.4,
+  servers older than 26.4 use a key exchange the game dropped: Via answers it with this sign-in
+  (`via/README.md`, `OnlineLogins`).
 - Bouncy Castle is in both builds (credits and `NOTICE.md`). Only the classes reached are linked.
 - If a host moves to a root that isn't pinned, sign-in fails ("not issued by a trusted root") until
   `TrustAnchors` is updated. No revocation checks, as browsers soft-fail them.

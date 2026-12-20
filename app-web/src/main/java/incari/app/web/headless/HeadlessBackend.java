@@ -3,6 +3,7 @@ package incari.app.web.headless;
 import com.mojang.renderpearl.api.device.GpuBackend;
 import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
+import incari.client.render.PipelineCompilingBackend;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,7 +31,9 @@ public final class HeadlessBackend implements GpuBackend {
     }
 
     @Override
-    public GpuDevice createDevice(GpuDebugOptions debugOptions) {
-        return new HeadlessDevice();
+    public GpuDevice createDevice(String applicationName, int applicationVersion, GpuDebugOptions debugOptions) {
+        HeadlessDevice device = new HeadlessDevice();
+        PipelineCompilingBackend.install(device);
+        return device;
     }
 }

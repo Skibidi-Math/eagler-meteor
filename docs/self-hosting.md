@@ -7,12 +7,12 @@ HTML file that plays from disk.
 
 **Never share, upload, mirror or publish a build**, any part of one, or a link to a page serving one.
 
-> **Exception (the repository owner's explicit call, 2026-12):** this repository does publish the
-> browser build — `.github/workflows/deploy-game.yml` deploys it to GitHub Pages on every push to
-> `main`, and the preview Worker (`wrangler.jsonc`, `worker/index.js`) serves the same build at the
-> Cloudflare preview URLs by proxying Pages. Everything below still applies to anyone else.
-
 Every build contains Minecraft's code and files, which Mojang doesn't allow redistributing. So the
+**Exception (the repository owner's explicit call, 2026-12):** this repository does publish the
+browser build — `.github/workflows/deploy-game.yml` deploys it to GitHub Pages on every push to
+`main`, and the preview Worker (`wrangler.jsonc`, `worker/index.js`) serves the same build at the
+Cloudflare preview URLs by proxying Pages. Everything below still applies to anyone else.
+
 project publishes no builds anywhere else, gives nobody else permission to distribute one, and isn't
 responsible for builds others make or pass around. A build also bundles ViaVersion and
 ViaBackwards, whose GPL raises its own question when combined with Minecraft (ADR 0002).

@@ -6,7 +6,7 @@ Subject: [PATCH] decompile: Restore types the decompiler lost in Blaze3D,
 
 
 diff --git a/src/main/java/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java b/src/main/java/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
-index b8cacf92d345c53430c14b86e5528f5c7a2d3b3e..a28de50387107834790592947c7352cc034831fc 100644
+index 9998336cb7d8196384a555ada316c7614f6ce23e..e164e5c4f364dc2b51fcc6d747612f561245eccd 100644
 --- a/src/main/java/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
 +++ b/src/main/java/com/mojang/realmsclient/gui/screens/RealmsPdpScreen.java
 @@ -278,3 +278,3 @@
@@ -14,37 +14,28 @@ index b8cacf92d345c53430c14b86e5528f5c7a2d3b3e..a28de50387107834790592947c7352cc
 -        private void addHeader(final Component title, final @Nullable RealmsPdpScreen.PdpHeaderEntry.Subtitle subTitle) {
 +        private void addHeader(final Component title, final RealmsPdpScreen.PdpHeaderEntry.@Nullable Subtitle subTitle) {
              RealmsPdpScreen.PdpHeaderEntry entry = RealmsPdpScreen.this.new PdpHeaderEntry(title, subTitle);
-diff --git a/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java b/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
-index 2a752f1d0d2e20022d7a2247a7f4eb670cdd3663..f3364c4410287eb88685bddbcac8005c907af16c 100644
---- a/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
-+++ b/src/main/java/com/mojang/renderpearl/backend/opengl/GlPipelineRecompiler.java
-@@ -167,3 +167,3 @@
-                     case 9:
--                        String blockName = "_push_constants_instance";
-+                        blockName = "_push_constants_instance";
-                         if (SHADER_DEBUG_MODE) {
 diff --git a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
-index 14f3890718957c83931e40bd9e4b927c9164f6e7..faa0c96d331c3a4ddf62ba873ed6be1fe453b07e 100644
+index c7d517f3b1fa76ca8e22aa345223b68875d5799c..edc2a5f09e376a42d48c181b477f98698690b49a 100644
 --- a/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
 +++ b/src/main/java/com/mojang/renderpearl/frontend/FrontendRenderPass.java
-@@ -587,2 +587,3 @@
+@@ -615,2 +615,3 @@
                              TextureViewAndSampler var10000 = var9;
 +                            GpuTextureView var30;
  
-@@ -597,2 +598,3 @@
+@@ -625,2 +626,3 @@
                              var10000 = var9;
 +                            GpuSampler var32;
  
 diff --git a/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java b/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java
-index 1915913a013a733e48fb3d457e9f19d4a3d38c3e..9d6bd1600cb24fdd150258af49edeb21c7b1b6d6 100644
+index e7f098e998fb8aac577b78a422449bb604176091..0686dca641e08560bf540e6242aa70f12faeeb35 100644
 --- a/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java
 +++ b/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java
-@@ -323,3 +323,3 @@
+@@ -325,3 +325,3 @@
                  break;
 -            case 2003:
 +            case 2003: {
                  double x = pos.getX() + 0.5;
-@@ -356,2 +356,3 @@
+@@ -358,2 +358,3 @@
                  break;
 +            }
              case 2004:
@@ -94,17 +85,17 @@ index 370e46fdb84bc3964b38d2988f615e4708901d26..541607799384213075d3dabe439e2eeb
 +            (pose, buffer) -> renderPart(pose, buffer, ARGB.color(32, color), beamStart, beamEnd, gwnx, gwnz, genx, genz, gwsx, gwsz, gesx, gesz, 0.0F, 1.0F, gvv1, gvv2)
          );
 diff --git a/src/main/java/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java b/src/main/java/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
-index 3ef76d4ca1d077181a56d73dda9151986fd56c78..54332dd30958fccee78ac53401e72e43968d8258 100644
+index 96b9b042dc6519798e29bd27c72d4e2dec818734..48eeb39a09f0866e8eb1bb94087447b0c3e10313 100644
 --- a/src/main/java/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
 +++ b/src/main/java/net/minecraft/client/renderer/entity/EntityRenderDispatcher.java
-@@ -91,4 +91,4 @@
+@@ -93,4 +93,4 @@
          return switch (entity) {
 -            case AbstractClientPlayer player -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)player);
 -            case ClientMannequin mannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)mannequin);
 +            case AbstractClientPlayer player -> (EntityRenderer)this.getAvatarRenderer(this.playerRenderers, player);
 +            case ClientMannequin mannequin -> (EntityRenderer)this.getAvatarRenderer(this.mannequinRenderers, mannequin);
              default -> (EntityRenderer)this.renderers.get(entity.getType());
-@@ -110,3 +110,3 @@
+@@ -112,3 +112,3 @@
          return entityRenderState instanceof AvatarRenderState avatarRenderState
 -            ? this.getRenderer(avatarRenderState)
 +            ? (EntityRenderer)this.getRenderer(avatarRenderState)

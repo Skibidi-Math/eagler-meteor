@@ -3,7 +3,6 @@ package incari.tools.webbuild;
 import incari.tools.build.CliException;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
@@ -189,19 +187,10 @@ final class DesktopSceneClient implements SceneClient {
 
     @Override
     public BufferedImage shot(Path file) throws IOException {
-        // The agent sends the PNG itself (base64, as the DevTools protocol does for the browser):
-        // every path stays on this side of the socket, so the game can't write anywhere but its
-        // own temporary file.
-        String answer = send("shot");
-        String[] parts = answer.split(" ", -1);
-        if (parts.length != 4) {
-            throw new IOException("The desktop game sent no screenshot: ok" + answer);
-        }
-        byte[] png = Base64.getDecoder().decode(parts[3]);
-        Files.write(file, png);
-        BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+        send("shot " + file.toAbsolutePath());
+        BufferedImage image = ImageIO.read(file.toFile());
         if (image == null) {
-            throw new IOException("The desktop game sent no readable PNG at " + parts[1] + "x" + parts[2]);
+            throw new IOException("The desktop game wrote no readable PNG at " + file);
         }
         return image;
     }

@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 15:16:25 -0400
+Subject: [PATCH] client: The HUD editor's blurred backdrop kept between
+ refreshes on Potato
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java b/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
+index 99e9dd3114b029c2e61f334b69eae3f23058f377..8e13f1f70053039efea27aecf48cb5e280e95e13 100644
+--- a/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
++++ b/src/main/java/net/minecraft/client/gui/render/GuiRenderer.java
+@@ -208,2 +208,5 @@
+                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mainRenderTarget.getDepthTexture(), 0.0);
++                // Incari start: the HUD editor's backdrop, blurred a few times a second on Potato and kept between (BackdropCache)
++                if (!incari.client.gui.BackdropCache.blur(mainRenderTarget))
++                // Incari end
+                 minecraft.gameRenderer.processBlurEffect();
+diff --git a/src/main/java/net/minecraft/client/renderer/GameRenderer.java b/src/main/java/net/minecraft/client/renderer/GameRenderer.java
+index 6f8e39e2e9cb73add567ce6897fea7b36b102670..121dbfdd7a7d91db59fcceede02b94a0cd6b2aa5 100644
+--- a/src/main/java/net/minecraft/client/renderer/GameRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/GameRenderer.java
+@@ -440,2 +440,5 @@
+         this.gameRenderState.shouldRenderLevel = resourcesLoaded && advanceGameTime && this.minecraft.level != null;
++        // Incari start: between the HUD editor's backdrop refreshes on Potato, the level isn't drawn (BackdropCache)
++        if (incari.client.gui.BackdropCache.beginFrame(this.mainRenderTarget)) this.gameRenderState.shouldRenderLevel = false;
++        // Incari end
+         float worldPartialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
+@@ -514,2 +517,5 @@
+         this.renderBuffers.endFrame();
++        // Incari start: frames that reuse the HUD editor's kept backdrop use no pooled targets; they mustn't age them out (BackdropCache)
++        if (!incari.client.gui.BackdropCache.reusing())
++        // Incari end
+         this.resourcePool.endFrame();

@@ -49,15 +49,14 @@ public final class Skins {
     }
 
     /** {@code AbstractWidget.extractRenderState}: whether the skin drew {@code widget}. */
-    public static boolean widget(
-            GuiGraphicsExtractor graphics, AbstractWidget widget, int mouseX, int mouseY, float a) {
+    public static boolean widget(GuiGraphicsExtractor graphics, AbstractWidget widget) {
         GuiSkin current = skin;
         if (current == null || drawing) {
             return false;
         }
         drawing = true;
         try {
-            return current.widget(graphics, widget, mouseX, mouseY, a);
+            return current.widget(graphics, widget, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
         } catch (RuntimeException e) {
             return failed(current, e);
         } finally {
@@ -153,14 +152,14 @@ public final class Skins {
     }
 
     /** {@code Screen.extractBackground}: whether the skin drew {@code screen}'s backdrop. */
-    public static boolean background(GuiGraphicsExtractor graphics, Screen screen, float a) {
+    public static boolean background(GuiGraphicsExtractor graphics, Screen screen) {
         GuiSkin current = skin;
         if (current == null || drawing) {
             return false;
         }
         drawing = true;
         try {
-            return current.background(graphics, screen, a);
+            return current.background(graphics, screen, graphics.partialTicks());
         } catch (RuntimeException e) {
             return failed(current, e);
         } finally {

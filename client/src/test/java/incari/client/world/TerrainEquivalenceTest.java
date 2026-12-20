@@ -7,23 +7,17 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.UpgradeData;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -40,8 +34,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  * The vanilla overworld's terrain step (biomes, then noise, surface and carvers) leaves every
  * block and heightmap of a chunk the same with ADR 0041's to 0043's changes as without them: the
  * surface writer, the biome cells, the cached heights, the density functions' lazy range choices,
- * the positional randoms' first draws and the surface's reused density buffers, on
- * areas of three worlds.
+ * the positional randoms' first draws, the surface's reused density buffers, the kept carver
+ * biomes, the biomes step's reused arrays and the upscaler's array-free point values, on areas of
+ * three worlds.
  *
  * <p>A whole world can't be compared this way between two runs of the server: the features one
  * chunk places in its neighbours land in the order chunks happen to generate, which differs from
@@ -111,12 +106,13 @@ class TerrainEquivalenceTest {
     }
 
     private static void changes(boolean on) {
-        SurfaceWrites.setEnabled(on);
-        BiomeCells.setEnabled(on);
         Heights.setEnabled(on);
         DensityBranches.setEnabled(on);
         PositionalRandoms.setEnabled(on);
         SurfaceBuffers.setEnabled(on);
+        CarverBiomes.setEnabled(on);
+        BiomeScratch.setEnabled(on);
+        Upscales.setEnabled(on);
     }
 
     /** The vanilla overworld for a seed. */
@@ -134,7 +130,8 @@ class TerrainEquivalenceTest {
                             .lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
                             .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)),
                     settings);
-            randomState = RandomState.create(registries.lookupOrThrow(Registries.NOISE), seed, settings.value());
+            randomState =
+                    RandomState.createForTesting(registries.lookupOrThrow(Registries.NOISE), seed, settings.value());
         }
 
         /**
@@ -142,26 +139,9 @@ class TerrainEquivalenceTest {
          * chunk's width around them too, as the game has them by then.
          */
         Map<ChunkPos, ProtoChunk> terrain(int chunkX, int chunkZ) {
-            Map<ChunkPos, ProtoChunk> chunks = new HashMap<>();
+            Map<ChunkPos, ProtoChunk> chunks = TestWorldgen.biomes(
+                    generator, randomState, containers, chunkX - 1, chunkZ - 1, chunkX + 4, chunkZ + 4);
             StructureManager structures = noStructures();
-            for (int x = chunkX - 1; x <= chunkX + 4; x++) {
-                for (int z = chunkZ - 1; z <= chunkZ + 4; z++) {
-                    ProtoChunk chunk = new ProtoChunk(
-                            new ChunkPos(x, z),
-                            UpgradeData.EMPTY,
-                            LevelHeightAccessor.create(-64, 384),
-                            containers,
-                            null);
-                    generator
-                            .createBiomes(randomState, Blender.empty(), structures, chunk)
-                            .join();
-                    chunk.setPersistedStatus(ChunkStatus.BIOMES);
-                    chunks.put(chunk.getPos(), chunk);
-                }
-            }
-            BiomeManager biomes = new BiomeManager(
-                    (x, y, z) -> chunks.get(new ChunkPos(x >> 2, z >> 2)).getNoiseBiome(x, y, z),
-                    BiomeManager.obfuscateSeed(seed));
             Map<ChunkPos, ProtoChunk> built = new HashMap<>();
             for (int x = chunkX; x < chunkX + 4; x++) {
                 for (int z = chunkZ; z < chunkZ + 4; z++) {
@@ -172,32 +152,13 @@ class TerrainEquivalenceTest {
                                     Blender.empty(),
                                     randomState,
                                     structures,
-                                    biomes,
                                     null,
-                                    possibleBiomes(chunks, x, z))
+                                    chunk.collectBiomesInPalette(new HashSet<>()))
                             .join();
                     built.put(chunk.getPos(), chunk);
                 }
             }
             return built;
-        }
-
-        /** The biomes of the chunk and its neighbours, as the game collects them for its surface. */
-        private static Set<Holder<Biome>> possibleBiomes(Map<ChunkPos, ProtoChunk> chunks, int chunkX, int chunkZ) {
-            Set<Holder<Biome>> biomes = new HashSet<>();
-            for (int x = chunkX - 1; x <= chunkX + 1; x++) {
-                for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
-                    ProtoChunk chunk = chunks.get(new ChunkPos(x, z));
-                    for (int qy = -16; qy < 80; qy++) {
-                        for (int qx = 0; qx < 4; qx++) {
-                            for (int qz = 0; qz < 4; qz++) {
-                                biomes.add(chunk.getNoiseBiome(x * 4 + qx, qy, z * 4 + qz));
-                            }
-                        }
-                    }
-                }
-            }
-            return biomes;
         }
 
         /** A structure manager with no structures anywhere. */

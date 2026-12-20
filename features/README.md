@@ -8,32 +8,35 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 
 | Module | Category | What it does | Rust |
 | --- | --- | --- | --- |
-| [1.7 Animations](oldanimations/README.md) | Visual | 1.7's block-hit swing and first-person poses | Ported |
 | [Active Modules](activemodules/README.md) | HUD | Lists the modules you have on. | Not yet |
 | [Aim Assist](aimassist/README.md) | Combat | Helps your aim toward the nearest target. | Not yet |
-| [Air Place](airplace/README.md) | Player | Lets you place blocks in the air. | Not yet |
 | [airjump](airjump/README.md) | Movement | Lets you jump in mid-air. | Not yet |
+| [Air Place](airplace/README.md) | Player | Lets you place blocks in the air. | Not yet |
 | [Ambience](ambience/README.md) | World | Changes the sky and weather you see. | Not yet |
 | [Anchor](anchor/README.md) | Movement | Stops your motion when you stop moving. | Not yet |
 | [Anchor Aura](anchoraura/README.md) | Combat | Places and breaks respawn anchors to damage targets. | Not yet |
 | [Anti AFK](antiafk/README.md) | Player | Moves you slightly so the server never idles you. | Not yet |
-| [Anti Hunger](antihunger/README.md) | Player | Tricks the server into draining hunger slower. | Not yet |
-| [Anti Packet Kick](antipacketkick/README.md) | Misc | Stops huge packets from kicking you. | Not yet |
 | [antianchor](antianchor/README.md) | Combat | Protects you from respawn anchors exploding. | Not yet |
 | [antianvil](antianvil/README.md) | Combat | Prevents anvils placed above you from landing. | Not yet |
 | [antibed](antibed/README.md) | Combat | Protects you from beds exploding in your dimension. | Not yet |
+| [Anti Hunger](antihunger/README.md) | Player | Tricks the server into draining hunger slower. | Not yet |
+| [Anti Packet Kick](antipacketkick/README.md) | Misc | Stops huge packets from kicking you. | Not yet |
 | [antivoid](antivoid/README.md) | Movement | Stops you from falling into the void. | Not yet |
 | [Armor & Potion View](armorpotionview/README.md) | HUD | Armor durability and active effects | Ported |
 | [arrowdodge](arrowdodge/README.md) | Combat | Steps aside when a projectile is about to hit. | Not yet |
 | [Attribute Swap](attributeswap/README.md) | Combat | Swaps your gear to the strongest set for the fight. | Not yet |
+| [Bed Aura](aura-bed/README.md) | Combat | Places and breaks beds to damage targets. | Not yet |
+| [autoanvil](autoanvil/README.md) | Combat | Drops anvils on targets. | Not yet |
 | [Auto Armor](autoarmor/README.md) | Combat | Equips your best armor pieces. | Not yet |
 | [Auto Breed](autobreed/README.md) | World | Feeds nearby animals to breed them. | Not yet |
 | [Auto Brewer](autobrewer/README.md) | World | Brews potions for you. | Not yet |
+| [autocity](autocity/README.md) | Combat | Breaks the blocks around a trapped target. | Not yet |
 | [Auto Clicker](autoclicker/README.md) | Player | Clicks for you at a set rate. | Not yet |
 | [Auto Eat](autoeat/README.md) | Player | Eats for you when you get hungry. | Not yet |
 | [Auto EXP](autoexp/README.md) | Combat | Repairs your armor with experience bottles. | Not yet |
 | [Auto Fish](autofish/README.md) | Player | Fishes for you. | Not yet |
 | [Auto Gap](autogap/README.md) | Player | Eats golden apples when your health drops. | Not yet |
+| [autojump](autojump/README.md) | Movement | Jumps for you while you walk. | Not yet |
 | [Auto Log](autolog/README.md) | Combat | Disconnects when your health drops too low. | Not yet |
 | [Auto Mend](automend/README.md) | Player | Mends your armor with experience for you. | Not yet |
 | [Auto Mount](automount/README.md) | World | Mounts and dismounts entities for you. | Not yet |
@@ -44,18 +47,14 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Auto Shearer](autoshearer/README.md) | World | Shears sheep for you. | Not yet |
 | [Auto Sign](autosign/README.md) | World | Fills signs with your text for you. | Not yet |
 | [Auto Smelter](autosmelter/README.md) | World | Feeds furnaces for you. | Not yet |
+| [autosurround](autosurround/README.md) | Combat | Places blocks around you to take less blast damage. | Not yet |
 | [Auto Tool](autotool/README.md) | Player | Swaps to the best tool for the block you break. | Not yet |
 | [Auto Totem](autototem/README.md) | Combat | Keeps a totem of undying in your offhand. | Not yet |
-| [Auto Weapon](autoweapon/README.md) | Combat | Swaps to your best weapon before a hit. | Not yet |
-| [autoanvil](autoanvil/README.md) | Combat | Drops anvils on targets. | Not yet |
-| [autocity](autocity/README.md) | Combat | Breaks the blocks around a trapped target. | Not yet |
-| [autojump](autojump/README.md) | Movement | Jumps for you while you walk. | Not yet |
-| [autosurround](autosurround/README.md) | Combat | Places blocks around you to take less blast damage. | Not yet |
 | [autotrap](autotrap/README.md) | Combat | Traps targets in blocks. | Not yet |
 | [autowalk](autowalk/README.md) | Movement | Walks forward for you. | Not yet |
 | [autowasp](autowasp/README.md) | Movement | Boosts your elytra when it dips. | Not yet |
+| [Auto Weapon](autoweapon/README.md) | Combat | Swaps to your best weapon before a hit. | Not yet |
 | [autoweb](autoweb/README.md) | Combat | Places cobwebs at targets' feet. | Not yet |
-| [Bed Aura](aura-bed/README.md) | Combat | Places and breaks beds to damage targets. | Not yet |
 | [Better Beacons](betterbeacons/README.md) | Misc | Shows beacons' effects without standing in them. | Not yet |
 | [Better Chat](betterchat/README.md) | Misc | Makes chat read and filter better. | Not yet |
 | [bettertab](bettertab/README.md) | Visual | Makes the player list read better. | Not yet |
@@ -91,9 +90,8 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Custom Scoreboard](customscoreboard/README.md) | HUD | Place and scale the server's sidebar | Ported |
 | [Custom Sky](customsky/README.md) | Visual | Resource packs' skies, OptiFine's format | Ported |
 | [Discord Presence](discordpresence/README.md) | Misc | Shows what you're doing in Discord. | Not yet |
-| [elytraboost](elytraboost/README.md) | Movement | Fires firework rockets as you fly. | Not yet |
-| [Enchant Glint](glintcolor/README.md) | Visual | Enchantment shimmer in your colour | Ported |
 | [Ender Chest Farmer](echestfarmer/README.md) | World | Farms ender chests for you. | Not yet |
+| [elytraboost](elytraboost/README.md) | Movement | Fires firework rockets as you fly. | Not yet |
 | [Enderman Look](endermanlook/README.md) | World | Stops endermen from getting angry at your view. | Not yet |
 | [entitycontrol](entitycontrol/README.md) | Movement | Controls mounts better. | Not yet |
 | [entityowner](entityowner/README.md) | Visual | Shows who owns the entity you look at. | Not yet |
@@ -101,9 +99,9 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Excavator](excavator/README.md) | World | Breaks an area of blocks for you. | Not yet |
 | [EXP Thrower](expthrower/README.md) | Player | Throws experience bottles for you. | Not yet |
 | [Fake Player](fakeplayer/README.md) | Player | Spawns a test dummy to practice on. | Not yet |
+| [fastclimb](fastclimb/README.md) | Movement | Climbs ladders and vines faster. | Not yet |
 | [Fast Crystal](fastcrystal/README.md) | Combat | Crystals and anchors gone as you break them, not a ping later | Ported |
 | [Fast Use](fastuse/README.md) | Player | Uses items faster. | Not yet |
-| [fastclimb](fastclimb/README.md) | Movement | Climbs ladders and vines faster. | Not yet |
 | [Flamethrower](flamethrower/README.md) | World | Sets mobs on fire for you. | Not yet |
 | [Flight](flight/README.md) | Movement | Lets you fly. | Not yet |
 | [FPS Display](fpsdisplay/README.md) | HUD | Frames per second | Ported |
@@ -111,22 +109,23 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Freelook](freelook/README.md) | Visual | Look around without turning | Ported |
 | [Fullbright](fullbright/README.md) | Visual | Caves and nights as light as day | Ported |
 | [Ghost Hand](ghosthand/README.md) | Player | Lets you reach blocks behind other blocks. | Not yet |
+| [Enchant Glint](glintcolor/README.md) | Visual | Enchantment shimmer in your colour | Ported |
 | [guimove](guimove/README.md) | Movement | Lets you walk while screens are open. | Not yet |
 | [handview](handview/README.md) | Visual | Shows your offhand item in your main view. | Not yet |
 | [highjump](highjump/README.md) | Movement | Makes your jumps higher. | Not yet |
 | [Highway Builder](highwaybuilder/README.md) | World | Builds travel highways for you. | Not yet |
-| [Hit & Kill Effects](hiteffects/README.md) | Combat | Particles on hits and kills | Ported |
-| [Hit Color](hitcolor/README.md) | Visual | Hurt flash in your colour | Ported |
 | [Hitboxes](hitboxes/README.md) | Combat | Entities' hitboxes in your color | Ported |
-| [Hole HUD](holehud/README.md) | HUD | Shows whether you stand in a blast-proof hole. | Not yet |
+| [Hit Color](hitcolor/README.md) | Visual | Hurt flash in your colour | Ported |
+| [Hit & Kill Effects](hiteffects/README.md) | Combat | Particles on hits and kills | Ported |
 | [holeesp](holeesp/README.md) | Visual | Draws boxes around blast-proof holes. | Not yet |
 | [holefiller](holefiller/README.md) | Combat | Fills the holes players stand in. | Not yet |
+| [Hole HUD](holehud/README.md) | HUD | Shows whether you stand in a blast-proof hole. | Not yet |
 | [Infinity Miner](infinityminer/README.md) | World | Mines a loop of blocks for you forever. | Not yet |
 | [Instant Rebreak](instantrebreak/README.md) | Player | Re-breaks blocks the tick they return. | Not yet |
 | [Inventory HUD](inventoryhud/README.md) | HUD | Shows your inventory on screen. | Not yet |
 | [Inventory Tweaks](inventorytweaks/README.md) | Misc | Keeps your inventory tidy for you. | Not yet |
-| [Item HUD](itemhud/README.md) | HUD | Shows your held item's count and durability. | Not yet |
 | [itemhighlight](itemhighlight/README.md) | Visual | Highlights dropped items you pick up. | Not yet |
+| [Item HUD](itemhud/README.md) | HUD | Shows your held item's count and durability. | Not yet |
 | [itemphysics](itemphysics/README.md) | Visual | Drops items that tumble like physics objects. | Not yet |
 | [Jesus](jesus/README.md) | Movement | Walks on water and lava. | Not yet |
 | [Keystrokes](keystrokes/README.md) | HUD | Keys and mouse buttons, lit while held | Ported |
@@ -147,6 +146,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Multitask](multitask/README.md) | Player | Lets you mine and eat at once. | Not yet |
 | [Name Protect](nameprotect/README.md) | Player | Hides your name on your own screen. | Not yet |
 | [Nametags](nametags/README.md) | Visual | Shows richer name tags above entities. | Not yet |
+| [nofall](nofall/README.md) | Movement | You take no fall damage. | Not yet |
 | [No Fog](nofog/README.md) | Visual | No fog in the air or sky, no fade at the edge | Ported |
 | [No Ghost Blocks](noghostblocks/README.md) | World | Removes blocks the server refused to break. | Not yet |
 | [No Hurt Cam](nohurtcam/README.md) | Visual | No camera tilt when hurt | Ported |
@@ -154,13 +154,13 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [No Mining Trace](nominingtrace/README.md) | Player | Stops servers from seeing your block picks. | Not yet |
 | [No Render](norender/README.md) | Visual | Hide items on the ground, XP orbs, particles | Ported |
 | [No Rotate](norotate/README.md) | Player | Rejects the server's forced rotations. | Not yet |
-| [No Status Effects](nostatuseffects/README.md) | Player | Hides status effect overlays. | Not yet |
-| [nofall](nofall/README.md) | Movement | You take no fall damage. | Not yet |
 | [noslow](noslow/README.md) | Movement | Using items no longer slows you. | Not yet |
+| [No Status Effects](nostatuseffects/README.md) | Player | Hides status effect overlays. | Not yet |
 | [Notebot](notebot/README.md) | Misc | Plays songs on note blocks. | Not yet |
 | [Notifier](notifier/README.md) | Misc | Tells you when things happen. | Not yet |
 | [Nuker](nuker/README.md) | World | Breaks every block around you. | Not yet |
 | [Offhand](offhand/README.md) | Combat | Allows you to hold specified items in your offhand. | Not yet |
+| [1.7 Animations](oldanimations/README.md) | Visual | 1.7's block-hit swing and first-person poses | Ported |
 | [Old Textures](oldtextures/README.md) | Visual | Programmer Art on and off | Ported |
 | [Packet Canceller](packetcanceller/README.md) | Misc | Drops the packets you choose. | Not yet |
 | [Packet Logger](packetlogger/README.md) | Misc | Logs the packets you choose. | Not yet |
@@ -187,6 +187,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [selfweb](selfweb/README.md) | Combat | Places a cobweb at your feet. | Not yet |
 | [Server Spoof](serverspoof/README.md) | Misc | Spoofs what the server learns about your client. | Not yet |
 | [Shield & Totem HUD](shieldtotem/README.md) | HUD | Shield durability and totem count | Ported |
+| [Shift Drag](shiftdrag/README.md) | Utility | Shift-drag across slots to move each stack | Ported |
 | [Short Items](shortitems/README.md) | Visual | Smaller first-person held items | Ported |
 | [Shulker Tooltips](shulkertooltips/README.md) | Utility | Shulker contents as a grid | Ported |
 | [Slippy](slippy/README.md) | Movement | Makes the ground slippery like ice. | Not yet |
@@ -219,5 +220,3 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Weather Changer](weatherchanger/README.md) | Visual | Your own weather and time of day | Ported |
 | [Xray](xray/README.md) | Visual | Shows ores through the world. | Not yet |
 | [Zoom](zoom/README.md) | Visual | Hold C to zoom in, as OptiFine's | Ported |
-
-Test one module with `./gradlew :features:<name>:check`.

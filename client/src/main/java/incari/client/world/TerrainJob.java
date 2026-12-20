@@ -8,14 +8,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiFunction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
@@ -33,9 +31,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * A chunk's terrain step (noise, surface, carvers: 26.3's {@code buildTerrain}) as a helper worker is
  * given it and what it gives back ({@link RemoteTerrain}, ADR 0042). The step reads nothing of the
- * world but the seed's noise, the biomes of the chunk and the eight around it, and the structure
- * pieces near it (the {@link Beardifier} the server works out), and writes nothing but the chunk's
- * blocks, its heightmaps and its fluids to update later: those cross as bytes.
+ * world but the seed's noise, the chunk's own biomes, and the structure pieces near it (the {@link
+ * Beardifier} the server works out), and writes nothing but the chunk's blocks, its heightmaps and
+ * its fluids to update later: those cross as bytes. The carvers' biomes around it come from the
+ * noise (the server's are cached per chunk, made from the same noise), so its neighbours' biomes
+ * aren't sent.
  *
  * <p>Biomes and blocks cross in the game's own section format, palette and all, so the chunk the
  * server ends up with is the one the helper made, down to its palettes' order, and is saved the
@@ -50,16 +50,8 @@ public final class TerrainJob {
 
     // --- The job: the server's side ------------------------------------------------------------
 
-    /**
-     * The job for {@code chunk}: its biomes and its neighbours' ({@code chunks} answers for the 3x3
-     * around it), and what of the structures near it shapes its terrain.
-     */
-    public static byte[] encode(
-            int id,
-            int generator,
-            ChunkAccess chunk,
-            BiFunction<Integer, Integer, ChunkAccess> chunks,
-            Beardifier beardifier) {
+    /** The job for {@code chunk}: its biomes, and what of the structures near it shapes its terrain. */
+    public static byte[] encode(int id, int generator, ChunkAccess chunk, Beardifier beardifier) {
         FriendlyByteBuf out = new FriendlyByteBuf(Unpooled.buffer(16 * 1024));
         ChunkPos pos = chunk.getPos();
         out.writeVarInt(id);
@@ -67,13 +59,8 @@ public final class TerrainJob {
         out.writeInt(pos.x());
         out.writeInt(pos.z());
         out.writeVarInt(BuiltInRegistries.CHUNK_STATUS.getId(chunk.getPersistedStatus()));
-        for (int dz = -1; dz <= 1; dz++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                ChunkAccess around = dx == 0 && dz == 0 ? chunk : chunks.apply(pos.x() + dx, pos.z() + dz);
-                for (LevelChunkSection section : around.getSections()) {
-                    section.getBiomes().write(out);
-                }
-            }
+        for (LevelChunkSection section : chunk.getSections()) {
+            section.getBiomes().write(out);
         }
         List<Beardifier.Rigid> pieces = beardifier.pieces();
         out.writeVarInt(pieces.size());
@@ -101,27 +88,11 @@ public final class TerrainJob {
 
     // --- The job: the helper's side ------------------------------------------------------------
 
-    /** A job as the helper reads it: the chunk to build, with its biomes, and what it needs around it. */
+    /** A job as the helper reads it: the chunk to build, with its biomes, and the structures near it. */
     public record Job(
-            int id,
-            int generator,
-            ProtoChunk chunk,
-            Map<ChunkPos, ProtoChunk> around,
-            Set<Holder<Biome>> possibleBiomes,
-            Beardifier beardifier) {
+            int id, int generator, ProtoChunk chunk, Set<Holder<Biome>> possibleBiomes, Beardifier beardifier) {}
 
-        /** The biomes as the server's region gives them for the surface: the 3x3 chunks' own. */
-        public BiomeResolver biomes(BiomeResolver beyond) {
-            return (quartX, quartY, quartZ) -> {
-                ProtoChunk chunk = around.get(new ChunkPos(quartX >> 2, quartZ >> 2));
-                return chunk != null
-                        ? chunk.getNoiseBiome(quartX, quartY, quartZ)
-                        : beyond.getNoiseBiome(quartX, quartY, quartZ);
-            };
-        }
-    }
-
-    /** Reads a job, making the chunk and its neighbours as the server had them, biomes and all. */
+    /** Reads a job, making the chunk as the server had it, biomes and all. */
     public static Job decode(byte[] bytes, LevelHeightAccessor height, PalettedContainerFactory containers) {
         FriendlyByteBuf in = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
         int id = in.readVarInt();
@@ -129,25 +100,13 @@ public final class TerrainJob {
         int chunkX = in.readInt();
         int chunkZ = in.readInt();
         ChunkStatus status = BuiltInRegistries.CHUNK_STATUS.byIdOrThrow(in.readVarInt());
-        Map<ChunkPos, ProtoChunk> around = new java.util.HashMap<>();
-        Set<Holder<Biome>> possibleBiomes = new HashSet<>();
-        ProtoChunk center = null;
-        for (int dz = -1; dz <= 1; dz++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                ProtoChunk chunk = new ProtoChunk(
-                        new ChunkPos(chunkX + dx, chunkZ + dz), UpgradeData.EMPTY, height, containers, null);
-                for (LevelChunkSection section : chunk.getSections()) {
-                    section.readBiomes(in);
-                }
-                chunk.setPersistedStatus(status);
-                // The server's set: every biome in the 3x3 chunks' palettes.
-                chunk.collectBiomesInPalette(possibleBiomes);
-                around.put(chunk.getPos(), chunk);
-                if (dx == 0 && dz == 0) {
-                    center = chunk;
-                }
-            }
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(chunkX, chunkZ), UpgradeData.EMPTY, height, containers, null);
+        for (LevelChunkSection section : chunk.getSections()) {
+            section.readBiomes(in);
         }
+        chunk.setPersistedStatus(status);
+        // The server's set since 26.4: the chunk's own palettes' biomes.
+        Set<Holder<Biome>> possibleBiomes = chunk.collectBiomesInPalette(new HashSet<>());
         int pieceCount = in.readVarInt();
         List<Beardifier.Rigid> pieces = new ArrayList<>(pieceCount);
         for (int i = 0; i < pieceCount; i++) {
@@ -170,10 +129,7 @@ public final class TerrainJob {
         Beardifier beardifier = pieces.isEmpty() && junctions.isEmpty() && affected == null
                 ? Beardifier.EMPTY
                 : new Beardifier(List.copyOf(pieces), List.copyOf(junctions), affected);
-        if (center == null) {
-            throw new IllegalStateException("No chunk in the job");
-        }
-        return new Job(id, generator, center, Map.copyOf(around), possibleBiomes, beardifier);
+        return new Job(id, generator, chunk, possibleBiomes, beardifier);
     }
 
     // --- The result ----------------------------------------------------------------------------

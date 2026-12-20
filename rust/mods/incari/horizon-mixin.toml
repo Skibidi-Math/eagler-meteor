@@ -1,7 +1,7 @@
 # Incari Client itself on Horizon (ADR 0069): its look over the game's screens, its title and pause
 # menus, the module menu, the HUD editor, Incari Settings and the profiles. The client is the
-# `core` crate (no game types); these helpers are its game side. The hook points are the fork's
-# pending fragment `incari_shell_hooks.json`, targeted by function until they're stamped.
+# `core` crate (no game types); these helpers are its game side. Hooks by name where Horizon's
+# catalog has the hook point, by function for the fork's own.
 [mod]
 id = "incari_client"
 version = "0.1.0"
@@ -19,7 +19,7 @@ source = "glue.rs"
 
 [[injection]]
 id = "claim"
-target = "horizon_client::game::native_hooks::Game<'_>::native_screen_claim"
+target = "horizon_client::game::native_hooks::screen_claim::Game<'_>::native_screen_claim"
 kind = "HEAD"
 helper = "claim.rs"
 bindings = [
@@ -30,7 +30,7 @@ bindings = [
 
 [[injection]]
 id = "backdrop_claim"
-target = "horizon_client::game::native_hooks::Game<'_>::native_backdrop_claim"
+target = "horizon_client::game::native_hooks::backdrop_claim::Game<'_>::native_backdrop_claim"
 kind = "HEAD"
 helper = "backdrop_claim.rs"
 bindings = [
@@ -39,7 +39,7 @@ bindings = [
 
 [[injection]]
 id = "startup_claim"
-target = "horizon_client::game::native_hooks::Game<'_>::native_startup_title_claim"
+target = "horizon_client::game::native_hooks::startup_title_claim::Game<'_>::native_startup_title_claim"
 kind = "HEAD"
 helper = "startup_claim.rs"
 bindings = [
@@ -48,7 +48,7 @@ bindings = [
 
 [[injection]]
 id = "backdrop"
-target = "horizon_client::game::native_hooks::Game<'_>::native_backdrop"
+target = "horizon_client::game::native_hooks::backdrop::Game<'_>::native_backdrop"
 kind = "HEAD"
 helper = "backdrop.rs"
 bindings = [
@@ -58,7 +58,7 @@ bindings = [
 
 [[injection]]
 id = "overlay"
-target = "horizon_client::game::native_hooks::Game<'_>::native_overlay"
+target = "horizon_client::game::native_hooks::overlay::Game<'_>::native_overlay"
 kind = "HEAD"
 helper = "overlay.rs"
 bindings = [
@@ -68,7 +68,7 @@ bindings = [
 
 [[injection]]
 id = "input"
-target = "horizon_client::game::native_hooks::Game<'_>::native_overlay_input"
+target = "horizon_client::game::native_hooks::overlay_input::Game<'_>::native_overlay_input"
 kind = "HEAD"
 helper = "input.rs"
 bindings = [
@@ -79,7 +79,7 @@ bindings = [
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"
@@ -97,7 +97,7 @@ bindings = []
 
 [[injection]]
 id = "screenshot"
-target = "horizon_client::game::native_hooks::Game<'_>::native_screenshot_saved"
+target = "horizon_client::game::native_hooks::screenshot_saved::Game<'_>::native_screenshot_saved"
 kind = "HEAD"
 helper = "screenshot.rs"
 bindings = [

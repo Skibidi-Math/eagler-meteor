@@ -1,0 +1,14 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 3 Oct 2026 01:21:55 -0400
+Subject: [PATCH] render: Leave blank sign lines out
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java b/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
+index 68724c26db71e8b4e76e3e6c4b0a1dccae42d96e..1098f8a934ffc4523ae67894ab032ad92a2eb34c 100644
+--- a/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
+@@ -78,2 +78,3 @@
+             FormattedCharSequence actualLine = formattedLines[i];
++            if (incari.client.render.SignLines.skip(actualLine)) continue; // Incari: blank sign lines left out (ADR 0031)
+             float x1 = -this.font.width(actualLine) / 2;

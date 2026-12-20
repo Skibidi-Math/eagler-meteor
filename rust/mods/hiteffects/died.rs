@@ -24,6 +24,9 @@ fn incari_hiteffects_died(game: &mut crate::game::Game<'_>, entity: u32, pos: [f
     }
     if sound {
         let at = [pos[0], pos[1] + size[1] / 2.0, pos[2]];
-        game.native_play_local_sound(event, at, m::VOLUME, m::PITCH, 0);
+        let sound = mod_api::SoundPlay::at(event, mod_api::SoundSource::Players, at)
+            .with_volume(m::VOLUME)
+            .with_pitch(m::PITCH);
+        game.play_local_sound(&sound, 0);
     }
 }

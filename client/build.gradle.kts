@@ -121,7 +121,7 @@ val buildInfoSource = tasks.register("buildInfoSource") {
             |    /** The featured servers built in, as "name|address" joined by ";" (ADR 0062). */
             |    public static final String FEATURED = ${quoted(featured)};
             |    /**
-            |     * The Minecraft release this tree targets ("26.3"). For code that runs before the game's
+            |     * The Minecraft release this tree targets ("26.4"). For code that runs before the game's
             |     * own SharedConstants can be read, such as the page naming its cached client jar.
             |     */
             |    public static final String MINECRAFT_VERSION = ${quoted(minecraftVersion)};
@@ -195,523 +195,182 @@ dependencies {
     implementation(project(":features:fastcrystal"))
     implementation(project(":features:oldanimations"))
     implementation(project(":features:shulkertooltips"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:commandhost"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:texthud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:potiontimers"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:playerradar"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:playermodel"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:moduleinfos"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:lagnotifier"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:itemhud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:inventoryhud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:holehud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:compasshud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:combathud"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:activemodules"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:spam"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:soundblocker"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:serverspoof"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:packetlogger"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:packetcanceller"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:notifier"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:notebot"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:messageaura"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:inventorytweaks"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:discordpresence"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bookbot"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:betterchat"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:betterbeacons"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoreconnect"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antipacketkick"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:veinminer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:timer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:stashfinder"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:spawnproofer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:packetmine"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nuker"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:noghostblocks"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:liquidfiller"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:infinityminer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:highwaybuilder"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:flamethrower"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:excavator"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:endermanlook"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:echestfarmer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:collisions"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:buildheight"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autosmelter"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autosign"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoshearer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autonametag"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:automount"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autobrewer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autobreed"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:ambience"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:speedmine"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:rotation"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:reach"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:potionsaver"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:portals"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nostatuseffects"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:norotate"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nominingtrace"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nointeract"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nameprotect"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:multitask"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:middleclickextra"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:liquidinteract"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:instantrebreak"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:ghosthand"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:fastuse"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:fakeplayer"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:expthrower"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:chestswap"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:breakdelay"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autotool"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autorespawn"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoreplenish"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:automend"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autogap"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autofish"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoeat"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoclicker"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antihunger"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antiafk"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:airplace"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:freecam"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:popchams"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:wallhack"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:itemphysics"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:blur"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:cameratweaks"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:timechanger"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bossstack"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bettertooltips"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bettertab"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:entityowner"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:handview"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:itemhighlight"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:logoutspots"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:lightoverlay"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:breakindicators"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:trail"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:breadcrumbs"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:trajectories"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:voidesp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:tunnelesp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:cityesp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:holeesp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:storageesp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:xray"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:chams"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nametags"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:tracers"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:esp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:tridentboost"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:step"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:sprint"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:spider"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:sneak"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:slippy"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:scaffold"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:safewalk"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:reversestep"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:parkour"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:noslow"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:nofall"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:longjump"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:jesus"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:highjump"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:guimove"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:flight"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:fastclimb"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:entitycontrol"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:elytraboost"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:clicktp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:blink"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autowasp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autowalk"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autojump"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antivoid"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:anchor"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:airjump"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoweb"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:offhand"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:selfanvil"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoarmor"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:attributeswap"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:arrowdodge"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:quiver"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoanvil"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:anchoraura"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:crystalaura"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:aura-bed"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antianchor"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antibed"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:antianvil"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:burrow"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:holefiller"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:selfweb"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:selftrap"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autotrap"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autocity"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autosurround"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoexp"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autolog"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bowspam"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:bowaimbot"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autoweapon"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:autototem"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:criticals"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:velocity"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:aimassist"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:triggerbot"))
-
-    // Meteor port modules (docs/meteor/).
-    implementation(project(":features:killaura"))
+    implementation(project(":features:shiftdrag"))
     implementation(project(":features:theme"))
+
+// The Meteor port layer (docs/meteor/).
+implementation(project(":features:commandhost"))
+implementation(project(":features:texthud"))
+implementation(project(":features:potiontimers"))
+implementation(project(":features:playerradar"))
+implementation(project(":features:playermodel"))
+implementation(project(":features:moduleinfos"))
+implementation(project(":features:lagnotifier"))
+implementation(project(":features:itemhud"))
+implementation(project(":features:inventoryhud"))
+implementation(project(":features:holehud"))
+implementation(project(":features:compasshud"))
+implementation(project(":features:combathud"))
+implementation(project(":features:activemodules"))
+implementation(project(":features:spam"))
+implementation(project(":features:soundblocker"))
+implementation(project(":features:serverspoof"))
+implementation(project(":features:packetlogger"))
+implementation(project(":features:packetcanceller"))
+implementation(project(":features:notifier"))
+implementation(project(":features:notebot"))
+implementation(project(":features:messageaura"))
+implementation(project(":features:inventorytweaks"))
+implementation(project(":features:discordpresence"))
+implementation(project(":features:bookbot"))
+implementation(project(":features:betterchat"))
+implementation(project(":features:betterbeacons"))
+implementation(project(":features:autoreconnect"))
+implementation(project(":features:antipacketkick"))
+implementation(project(":features:veinminer"))
+implementation(project(":features:timer"))
+implementation(project(":features:stashfinder"))
+implementation(project(":features:spawnproofer"))
+implementation(project(":features:packetmine"))
+implementation(project(":features:nuker"))
+implementation(project(":features:noghostblocks"))
+implementation(project(":features:liquidfiller"))
+implementation(project(":features:infinityminer"))
+implementation(project(":features:highwaybuilder"))
+implementation(project(":features:flamethrower"))
+implementation(project(":features:excavator"))
+implementation(project(":features:endermanlook"))
+implementation(project(":features:echestfarmer"))
+implementation(project(":features:collisions"))
+implementation(project(":features:buildheight"))
+implementation(project(":features:autosmelter"))
+implementation(project(":features:autosign"))
+implementation(project(":features:autoshearer"))
+implementation(project(":features:autonametag"))
+implementation(project(":features:automount"))
+implementation(project(":features:autobrewer"))
+implementation(project(":features:autobreed"))
+implementation(project(":features:ambience"))
+implementation(project(":features:speedmine"))
+implementation(project(":features:rotation"))
+implementation(project(":features:reach"))
+implementation(project(":features:potionsaver"))
+implementation(project(":features:portals"))
+implementation(project(":features:nostatuseffects"))
+implementation(project(":features:norotate"))
+implementation(project(":features:nominingtrace"))
+implementation(project(":features:nointeract"))
+implementation(project(":features:nameprotect"))
+implementation(project(":features:multitask"))
+implementation(project(":features:middleclickextra"))
+implementation(project(":features:liquidinteract"))
+implementation(project(":features:instantrebreak"))
+implementation(project(":features:ghosthand"))
+implementation(project(":features:fastuse"))
+implementation(project(":features:fakeplayer"))
+implementation(project(":features:expthrower"))
+implementation(project(":features:chestswap"))
+implementation(project(":features:breakdelay"))
+implementation(project(":features:autotool"))
+implementation(project(":features:autorespawn"))
+implementation(project(":features:autoreplenish"))
+implementation(project(":features:automend"))
+implementation(project(":features:autogap"))
+implementation(project(":features:autofish"))
+implementation(project(":features:autoeat"))
+implementation(project(":features:autoclicker"))
+implementation(project(":features:antihunger"))
+implementation(project(":features:antiafk"))
+implementation(project(":features:airplace"))
+implementation(project(":features:freecam"))
+implementation(project(":features:popchams"))
+implementation(project(":features:wallhack"))
+implementation(project(":features:itemphysics"))
+implementation(project(":features:blur"))
+implementation(project(":features:cameratweaks"))
+implementation(project(":features:timechanger"))
+implementation(project(":features:bossstack"))
+implementation(project(":features:bettertooltips"))
+implementation(project(":features:bettertab"))
+implementation(project(":features:entityowner"))
+implementation(project(":features:handview"))
+implementation(project(":features:itemhighlight"))
+implementation(project(":features:logoutspots"))
+implementation(project(":features:lightoverlay"))
+implementation(project(":features:breakindicators"))
+implementation(project(":features:trail"))
+implementation(project(":features:breadcrumbs"))
+implementation(project(":features:trajectories"))
+implementation(project(":features:voidesp"))
+implementation(project(":features:tunnelesp"))
+implementation(project(":features:cityesp"))
+implementation(project(":features:holeesp"))
+implementation(project(":features:storageesp"))
+implementation(project(":features:xray"))
+implementation(project(":features:chams"))
+implementation(project(":features:nametags"))
+implementation(project(":features:tracers"))
+implementation(project(":features:esp"))
+implementation(project(":features:tridentboost"))
+implementation(project(":features:step"))
+implementation(project(":features:sprint"))
+implementation(project(":features:spider"))
+implementation(project(":features:sneak"))
+implementation(project(":features:slippy"))
+implementation(project(":features:scaffold"))
+implementation(project(":features:safewalk"))
+implementation(project(":features:reversestep"))
+implementation(project(":features:parkour"))
+implementation(project(":features:noslow"))
+implementation(project(":features:nofall"))
+implementation(project(":features:longjump"))
+implementation(project(":features:jesus"))
+implementation(project(":features:highjump"))
+implementation(project(":features:guimove"))
+implementation(project(":features:flight"))
+implementation(project(":features:fastclimb"))
+implementation(project(":features:entitycontrol"))
+implementation(project(":features:elytraboost"))
+implementation(project(":features:clicktp"))
+implementation(project(":features:blink"))
+implementation(project(":features:autowasp"))
+implementation(project(":features:autowalk"))
+implementation(project(":features:autojump"))
+implementation(project(":features:antivoid"))
+implementation(project(":features:anchor"))
+implementation(project(":features:airjump"))
+implementation(project(":features:autoweb"))
+implementation(project(":features:offhand"))
+implementation(project(":features:selfanvil"))
+implementation(project(":features:autoarmor"))
+implementation(project(":features:attributeswap"))
+implementation(project(":features:arrowdodge"))
+implementation(project(":features:quiver"))
+implementation(project(":features:autoanvil"))
+implementation(project(":features:anchoraura"))
+implementation(project(":features:crystalaura"))
+implementation(project(":features:aura-bed"))
+implementation(project(":features:antianchor"))
+implementation(project(":features:antibed"))
+implementation(project(":features:antianvil"))
+implementation(project(":features:burrow"))
+implementation(project(":features:holefiller"))
+implementation(project(":features:selfweb"))
+implementation(project(":features:selftrap"))
+implementation(project(":features:autotrap"))
+implementation(project(":features:autocity"))
+implementation(project(":features:autosurround"))
+implementation(project(":features:autoexp"))
+implementation(project(":features:autolog"))
+implementation(project(":features:bowspam"))
+implementation(project(":features:bowaimbot"))
+implementation(project(":features:autoweapon"))
+implementation(project(":features:autototem"))
+implementation(project(":features:criticals"))
+implementation(project(":features:velocity"))
+implementation(project(":features:aimassist"))
+implementation(project(":features:triggerbot"))
+implementation(project(":features:killaura"))
     api(files(vendorLibraries))
     // Annotations Mojang compiled against but doesn't ship in the game's libraries.
     compileOnlyApi(libs.jetbrains.annotations)

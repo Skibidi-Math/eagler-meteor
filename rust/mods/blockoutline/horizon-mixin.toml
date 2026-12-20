@@ -1,6 +1,6 @@
 # Incari's Block Outline (features/blockoutline) for the Rust build (ADR 0068, 0069). Hooks by name
-# only (native-hooks.json). Its settings are the client's (rust/mods/incari), shown in the module
-# menu.
+# only (Horizon's hook catalog). Its settings are the client's (rust/mods/incari), shown in the
+# module menu.
 [mod]
 id = "incari_blockoutline"
 version = "0.1.0"
@@ -32,5 +32,5 @@ kind = "HEAD"
 helper = "visuals.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "rims", ty = "&mut Vec<crate::game::native_hooks::NativeBlockRim>", value = "&mut *rims" },
+  { name = "rims", ty = "&mut Vec<mod_api::BlockRim>", value = "&mut *rims" },
 ]

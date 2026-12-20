@@ -5,15 +5,6 @@ Subject: [PATCH] decompile: Restore types the decompiler lost in data,
  commands and networking
 
 
-diff --git a/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java b/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
-index d0bfea7364378fb30fb844ae62f9ac3685cd6b84..01fb36dc5ad51ba0914d3c15eb792657089a7ff3 100644
---- a/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
-+++ b/src/main/java/net/minecraft/advancements/predicates/MinMaxBounds.java
-@@ -78,3 +78,3 @@
-         public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> any() {
--            return new MinMaxBounds.Bounds<>(Optional.empty(), Optional.empty());
-+            return new MinMaxBounds.Bounds<T>(Optional.empty(), Optional.empty());
-         }
 diff --git a/src/main/java/net/minecraft/advancements/predicates/entity/EntityFlagsPredicate.java b/src/main/java/net/minecraft/advancements/predicates/entity/EntityFlagsPredicate.java
 index bdb8a63d2995cbb373cad0ac2cc1d2060c8e24d6..cad544492ce380750bb7207a6295c15e12a75b6a 100644
 --- a/src/main/java/net/minecraft/advancements/predicates/entity/EntityFlagsPredicate.java
@@ -24,7 +15,7 @@ index bdb8a63d2995cbb373cad0ac2cc1d2060c8e24d6..cad544492ce380750bb7207a6295c15e
 +                : !(this.isBaby.isPresent() && entity instanceof LivingEntity livingEntity) || livingEntity.isBaby() == this.isBaby.get();
          }
 diff --git a/src/main/java/net/minecraft/advancements/predicates/entity/PlayerPredicate.java b/src/main/java/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
-index c8841b24fc9d5e438e82213445fa3cf8d7ad1e57..523f9bfdf30ee0009c67e1c8d509e86079ca4d26 100644
+index 02e516101f6ccb31b4678dcc956fead27fe75016..500fa3dc018adb67f20d13e3a269aa69cf7f8266 100644
 --- a/src/main/java/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
 +++ b/src/main/java/net/minecraft/advancements/predicates/entity/PlayerPredicate.java
 @@ -258,3 +258,3 @@
@@ -56,41 +47,6 @@ index 049ae7bcbf7d9035a12ce872d7aa21e3da91ba44..6cd75a9e45cd0417c137fce627a4689d
 -            if (executeContext.getCommand() instanceof CustomCommandExecutor<T> customCommandExecutor) {
 +            if (executeContext.getCommand() instanceof CustomCommandExecutor customCommandExecutor) {
                  ExecutionControl<T> executionControl = ExecutionControl.create(context, frame);
-diff --git a/src/main/java/net/minecraft/commands/synchronization/ArgumentTypeInfos.java b/src/main/java/net/minecraft/commands/synchronization/ArgumentTypeInfos.java
-index 21051341ed7629a91438d227c913c8a3f534be22..e3d7cfca9e1d23824f17e6ac680c2cb42290d620 100644
---- a/src/main/java/net/minecraft/commands/synchronization/ArgumentTypeInfos.java
-+++ b/src/main/java/net/minecraft/commands/synchronization/ArgumentTypeInfos.java
-@@ -123,7 +123,7 @@
-         register(registry, "time", TimeArgument.class, new TimeArgument.Info());
--        register(registry, "resource_or_tag", fixClassType(ResourceOrTagArgument.class), new ResourceOrTagArgument.Info());
--        register(registry, "resource_or_tag_key", fixClassType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info());
--        register(registry, "resource", fixClassType(ResourceArgument.class), new ResourceArgument.Info());
--        register(registry, "resource_key", fixClassType(ResourceKeyArgument.class), new ResourceKeyArgument.Info());
--        register(registry, "resource_selector", fixClassType(ResourceSelectorArgument.class), new ResourceSelectorArgument.Info());
-+        register(registry, "resource_or_tag", fixClassType(ResourceOrTagArgument.class), new ResourceOrTagArgument.Info<>());
-+        register(registry, "resource_or_tag_key", fixClassType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
-+        register(registry, "resource", fixClassType(ResourceArgument.class), new ResourceArgument.Info<>());
-+        register(registry, "resource_key", fixClassType(ResourceKeyArgument.class), new ResourceKeyArgument.Info<>());
-+        register(registry, "resource_selector", fixClassType(ResourceSelectorArgument.class), new ResourceSelectorArgument.Info<>());
-         register(registry, "template_mirror", TemplateMirrorArgument.class, SingletonArgumentInfo.contextFree(TemplateMirrorArgument::templateMirror));
-diff --git a/src/main/java/net/minecraft/commands/synchronization/SuggestionProviders.java b/src/main/java/net/minecraft/commands/synchronization/SuggestionProviders.java
-index 25761ea524e4f93a3ff136ae3f2640522ee72e9b..4bd7fa38e8a0b61f61edfebb9a7ca140044dac58 100644
---- a/src/main/java/net/minecraft/commands/synchronization/SuggestionProviders.java
-+++ b/src/main/java/net/minecraft/commands/synchronization/SuggestionProviders.java
-@@ -42,3 +42,3 @@
-         } else {
--            return new SuggestionProviders.RegisteredSuggestion(name, provider);
-+            return (SuggestionProvider<S>)new SuggestionProviders.RegisteredSuggestion(name, provider);
-         }
-diff --git a/src/main/java/net/minecraft/core/Registry.java b/src/main/java/net/minecraft/core/Registry.java
-index d0c4e7e05e7e0dbb7094c8c3c7676e2d4fe4cc56..7eb593ad697a329f6b9c9c1e6b3c04659aa943d9 100644
---- a/src/main/java/net/minecraft/core/Registry.java
-+++ b/src/main/java/net/minecraft/core/Registry.java
-@@ -138,3 +138,3 @@
-     default Iterable<Holder<T>> getTagOrEmpty(final TagKey<T> id) {
--        return DataFixUtils.orElse(this.get(id), List.<T>of());
-+        return DataFixUtils.orElse(this.get(id), List.<Holder<T>>of());
-     }
 diff --git a/src/main/java/net/minecraft/core/component/DataComponentPatch.java b/src/main/java/net/minecraft/core/component/DataComponentPatch.java
 index a10a0ca460525638eea6e9fe92753fcc5a5d0886..137184338eb365a430c2ace41043599586785000 100644
 --- a/src/main/java/net/minecraft/core/component/DataComponentPatch.java
@@ -132,17 +88,8 @@ index efff43c05a58541a18bd12103bf797548b4dc103..0b4a7eeda9bc308ec9d132c9bb85b0c9
 -            map -> map.entrySet().stream().map(DataComponentPredicate.Single::fromEntry).toList()
 +            map -> map.entrySet().stream().<DataComponentPredicate.Single<?>>map(DataComponentPredicate.Single::fromEntry).toList()
          );
-diff --git a/src/main/java/net/minecraft/core/registries/BuiltInRegistries.java b/src/main/java/net/minecraft/core/registries/BuiltInRegistries.java
-index 7467559548920dceb8769fed46b645a5916fa547..974f47507987169ca97689c4de177d391248fd3a 100644
---- a/src/main/java/net/minecraft/core/registries/BuiltInRegistries.java
-+++ b/src/main/java/net/minecraft/core/registries/BuiltInRegistries.java
-@@ -398,3 +398,3 @@
-         LOADERS.put(key, () -> loader.run(registry));
--        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)name, registry, RegistrationInfo.BUILT_IN);
-+        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)(ResourceKey)name, registry, RegistrationInfo.BUILT_IN);
-         return registry;
 diff --git a/src/main/java/net/minecraft/core/registries/codec/HolderSetCodec.java b/src/main/java/net/minecraft/core/registries/codec/HolderSetCodec.java
-index 0c530e0ca976724d5bfaecd4e1fac6eda22c67dd..bb6d4e3525145c66501234f011c37f3b34d79a58 100644
+index 6996d9d5d8a4a4c168b63fc2c658449a910b75a5..6a73c99da61a40130ac7f91e9b2190a49573e3dc 100644
 --- a/src/main/java/net/minecraft/core/registries/codec/HolderSetCodec.java
 +++ b/src/main/java/net/minecraft/core/registries/codec/HolderSetCodec.java
 @@ -66,3 +66,3 @@
@@ -164,15 +111,6 @@ index 0a5a48b1efcdd3ceedea7f24b6ec1c3933fd7f8a..a53be2a1e4e3ef5f82ed1001bd004d24
 -        int registryId = BuiltInRegistries.REGISTRY.getId(registry);
 +        int registryId = ((Registry)BuiltInRegistries.REGISTRY).getId(registry);
          result.addProperty("protocol_id", registryId);
-diff --git a/src/main/java/net/minecraft/locale/Language.java b/src/main/java/net/minecraft/locale/Language.java
-index 2830669cb8333a234f95c393c896efa79182fe05..47cd33bce908744e64356b585853d6a8ecf82443 100644
---- a/src/main/java/net/minecraft/locale/Language.java
-+++ b/src/main/java/net/minecraft/locale/Language.java
-@@ -60,3 +60,3 @@
-                 return outputx -> logicalOrderText.visit(
--                        (style, contents) -> StringDecomposer.iterateFormatted(contents, style, output) ? Optional.empty() : FormattedText.STOP_ITERATION,
-+                        (style, contents) -> StringDecomposer.iterateFormatted(contents, style, outputx) ? Optional.empty() : FormattedText.STOP_ITERATION,
-                         Style.EMPTY
 diff --git a/src/main/java/net/minecraft/network/codec/StreamCodec.java b/src/main/java/net/minecraft/network/codec/StreamCodec.java
 index 24ddd68e52cabc0ea9959b6e4e2c888afef866e2..1f830bfb4de17264c54e5ff4132255b654e463b8 100644
 --- a/src/main/java/net/minecraft/network/codec/StreamCodec.java
@@ -183,7 +121,7 @@ index 24ddd68e52cabc0ea9959b6e4e2c888afef866e2..1f830bfb4de17264c54e5ff4132255b6
 +        return (StreamCodec<S, V>)this;
      }
 diff --git a/src/main/java/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java b/src/main/java/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
-index 8d09b599b12df41ff1f39c9945581998a23994de..82891eb7f2748051d0df35b570e795e8b1019f06 100644
+index da35acb95be0c1f8e699bf80d4208930a98d7b37..235be0fed3f887fba758ebca4ba6bde528147113 100644
 --- a/src/main/java/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
 +++ b/src/main/java/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
 @@ -36,3 +36,3 @@
@@ -200,23 +138,6 @@ index 1dd733cdda3a130259b9f161dc08346c231f6365..664611686ac0a081e2c9a2127cf2f3d1
 -    public static final StreamCodec<FriendlyByteBuf, ClientboundGameRuleValuesPacket> STREAM_CODEC = ByteBufCodecs.map(
 +    public static final StreamCodec<FriendlyByteBuf, ClientboundGameRuleValuesPacket> STREAM_CODEC = ByteBufCodecs.<FriendlyByteBuf, ResourceKey<GameRule<?>>, String, Map<ResourceKey<GameRule<?>>, String>>map(
              HashMap::new, ResourceKey.streamCodec(Registries.GAME_RULE), ByteBufCodecs.STRING_UTF8
-diff --git a/src/main/java/net/minecraft/network/protocol/game/VecDelta.java b/src/main/java/net/minecraft/network/protocol/game/VecDelta.java
-index a0101180327da7c13b7dc9c6531f875a33668159..11a5ab2c3dc15117ad1ace8313c6c15402178d7e 100644
---- a/src/main/java/net/minecraft/network/protocol/game/VecDelta.java
-+++ b/src/main/java/net/minecraft/network/protocol/game/VecDelta.java
-@@ -59,3 +59,3 @@
-                 case VecDelta.Stepped(List var20):
--                    List var10 = var20;
-+                    List<VecDelta.Stepped.DeltaStep> var10 = var20;
- 
-diff --git a/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java b/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
-index c32adfd4f936a45feb0286e4e576a7459ae723f9..d4f99d044caae69328763c3f5a6670af2cd28b71 100644
---- a/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
-+++ b/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java
-@@ -55,2 +55,3 @@
-                 var10000 = var6;
-+                List var14;
- 
 diff --git a/src/main/java/net/minecraft/network/syncher/EntityDataSerializer.java b/src/main/java/net/minecraft/network/syncher/EntityDataSerializer.java
 index c23b268bb5e98a56e70ca56457ca1ed071948125..4ac8950b2e046ea3533456509112c11027d8145b 100644
 --- a/src/main/java/net/minecraft/network/syncher/EntityDataSerializer.java
@@ -227,7 +148,7 @@ index c23b268bb5e98a56e70ca56457ca1ed071948125..4ac8950b2e046ea3533456509112c110
 +        return (EntityDataSerializer.ForValueType<T>)() -> codec;
      }
 diff --git a/src/main/java/net/minecraft/network/syncher/EntityDataSerializers.java b/src/main/java/net/minecraft/network/syncher/EntityDataSerializers.java
-index 4642e10f08a0af8ad620c4f3d8d144621a48d1f5..2e0a8177142f2c7202dd72733ff1f90c0eed4362 100644
+index 804813659757bdf1ed2bbd2a5a77fefb238dc3d7..6180a0861aaebf2f35cd700362afb729db752b0f 100644
 --- a/src/main/java/net/minecraft/network/syncher/EntityDataSerializers.java
 +++ b/src/main/java/net/minecraft/network/syncher/EntityDataSerializers.java
 @@ -100,3 +100,3 @@
@@ -236,25 +157,16 @@ index 4642e10f08a0af8ad620c4f3d8d144621a48d1f5..2e0a8177142f2c7202dd72733ff1f90c
 +        EntityReference.<LivingEntity>streamCodec().apply(ByteBufCodecs::optional)
      );
 diff --git a/src/main/java/net/minecraft/resources/RegistryDataLoader.java b/src/main/java/net/minecraft/resources/RegistryDataLoader.java
-index 472c4da5df48e26db46597c72fd410d50defc932..a60ef33655bb22f73f675511fce1f9ed27a218ed 100644
+index 777a17e76122ca1795adf848cea6e97692e689aa..3e8e436b524736b0621bfac6acf1c6f71a493d98 100644
 --- a/src/main/java/net/minecraft/resources/RegistryDataLoader.java
 +++ b/src/main/java/net/minecraft/resources/RegistryDataLoader.java
-@@ -96,3 +96,3 @@
+@@ -101,3 +101,3 @@
      private static final Logger LOGGER = LogUtils.getLogger();
 -    private static final Comparator<ResourceKey<?>> ERROR_KEY_COMPARATOR = Comparator.comparing(ResourceKey::registry).thenComparing(ResourceKey::identifier);
 +    private static final Comparator<ResourceKey<?>> ERROR_KEY_COMPARATOR = Comparator.<ResourceKey<?>, Identifier>comparing(ResourceKey::registry).thenComparing(ResourceKey::identifier);
      public static final List<RegistryDataLoader.RegistryData<?>> WORLD_REGISTRIES = List.of(
-diff --git a/src/main/java/net/minecraft/server/commands/PlaceCommand.java b/src/main/java/net/minecraft/server/commands/PlaceCommand.java
-index d5091a3480d425c1707692f8fe73b328979fda0d..ef3f3d0934aed1346644ec787c36bcbdc4b93dbd 100644
---- a/src/main/java/net/minecraft/server/commands/PlaceCommand.java
-+++ b/src/main/java/net/minecraft/server/commands/PlaceCommand.java
-@@ -73,3 +73,3 @@
-                         .then(
--                            ((RequiredArgumentBuilder)Commands.argument("feature", ResourceOrIdArgument.feature(context))
-+                            (Commands.argument("feature", ResourceOrIdArgument.feature(context))
-                                     .executes(
 diff --git a/src/main/java/net/minecraft/server/dedicated/Settings.java b/src/main/java/net/minecraft/server/dedicated/Settings.java
-index 9500d9729a8a625694123bfe4c6c5032b010fca3..72fc496852c75a547926a453fc6d870f670faea2 100644
+index 4de7eb5ad8bbc8b0783249f50d6395eef10fadfa..f6591db06ddf6afaf708fe73357c4a67b6740292 100644
 --- a/src/main/java/net/minecraft/server/dedicated/Settings.java
 +++ b/src/main/java/net/minecraft/server/dedicated/Settings.java
 @@ -115,3 +115,3 @@
@@ -272,7 +184,7 @@ index 87e213d70f3070ca97f793a4eded76a94871b085..5cdac3e58ffc72377206268268ab2e86
 +                MapCodec<ClickEvent> mapCodec = (MapCodec<ClickEvent>)action.valueCodec();
                  result.put(action, mapCodec.xmap(StaticAction::new, StaticAction::value));
 diff --git a/src/main/java/net/minecraft/server/jsonrpc/IncomingRpcMethods.java b/src/main/java/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
-index 7a228fa301307a3a98ba91de6bcc4a27abf24e37..357aeb4ca6302e18ac1f912d61cf6e45079a3029 100644
+index d99797b116253d5510dd495037618b0c693cf21d..36e4947cbc36978f0618817366a73aba720c19ee 100644
 --- a/src/main/java/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
 +++ b/src/main/java/net/minecraft/server/jsonrpc/IncomingRpcMethods.java
 @@ -357,3 +357,3 @@
@@ -346,7 +258,7 @@ index 2e88db7f02d3250ca4b171dc1b86cff99a3798f1..0ab5c74db5f58cfd8974a79f88affe7d
 +                        gameRule.valueCodec()
                              .fieldOf("value")
 diff --git a/src/main/java/net/minecraft/server/level/ChunkTaskPriorityQueue.java b/src/main/java/net/minecraft/server/level/ChunkTaskPriorityQueue.java
-index 5c8742dfd40d15599ebb9bd5326b801649687b7b..7d4c3df37abad310001fae002380f1dbbb2857c2 100644
+index 5a5c727fccb94e11a2a0881b82593c45ca2e5209..03230f74c2fd3a1eced3e8658cdda54d4d124a87 100644
 --- a/src/main/java/net/minecraft/server/level/ChunkTaskPriorityQueue.java
 +++ b/src/main/java/net/minecraft/server/level/ChunkTaskPriorityQueue.java
 @@ -12,3 +12,3 @@
@@ -355,10 +267,10 @@ index 5c8742dfd40d15599ebb9bd5326b801649687b7b..7d4c3df37abad310001fae002380f1db
 +        .mapToObj(priority -> new Long2ObjectLinkedOpenHashMap<List<Runnable>>())
          .toList();
 diff --git a/src/main/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/src/main/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 2e5ecc9dd5a2fe20e2ee591207cedb3212761d5d..84ce93c395e2b5c3d42b6f35ffcb1bb1836e5749 100644
+index fa815c7206ea185d53e8ec9b0adcb3d3d46c6118..3fbeedd06e33ec0112f16d7df91445e42f79f85c 100644
 --- a/src/main/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/src/main/java/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1026,3 +1026,3 @@
+@@ -1023,3 +1023,3 @@
              writtenBook.remove(DataComponents.WRITABLE_BOOK_CONTENT);
 -            List<Filterable<Component>> pages = contents.stream().map(page -> this.filterableFromOutgoing(page).map(Component::literal)).toList();
 +            List<Filterable<Component>> pages = contents.stream().map(page -> this.filterableFromOutgoing(page).<Component>map(Component::literal)).toList();
@@ -390,7 +302,7 @@ index 1e1d4edc6a7dee3c79096753573a93824219f622..a17368c7174279517a30323190fc12ce
 +            case NONE -> uri;
              case EXPIRED_TRIAL -> uri + "&ref=expiredTrial";
 diff --git a/src/main/java/net/minecraft/util/CubicSpline.java b/src/main/java/net/minecraft/util/CubicSpline.java
-index 0923cf152a7feb728170b7fcbbf9b20f20a11083..8ad2da2913b3dd718c4274b873532c15438a36e6 100644
+index c569881404dde0411b99a6f284d3ef6db38863cc..faba23b6343102d34bb2a2ec1c87246aab6d5f71 100644
 --- a/src/main/java/net/minecraft/util/CubicSpline.java
 +++ b/src/main/java/net/minecraft/util/CubicSpline.java
 @@ -62,3 +62,3 @@
@@ -415,10 +327,10 @@ index 6ded93292f97c8f7ed4e8f360658e6a96775f018..4508e92da4211cf49f21420250ab9b1a
 +                    .getUnchecked(new EncoderCache.Key<>(codec, input, ops)))
                      .map(value -> value instanceof Tag tag ? tag.copy() : value);
 diff --git a/src/main/java/net/minecraft/util/ExtraCodecs.java b/src/main/java/net/minecraft/util/ExtraCodecs.java
-index 3c064520a91311380f5724886c32a8c4841bf732..ec82f8c31c2f1e2ef2914be65dd12601807a82df 100644
+index 3d947a8a33af468f255e280a6be3110ea1e373c5..bee563204d3d50976e4ac9bbc0d70127b92ae129 100644
 --- a/src/main/java/net/minecraft/util/ExtraCodecs.java
 +++ b/src/main/java/net/minecraft/util/ExtraCodecs.java
-@@ -294,3 +294,3 @@
+@@ -295,3 +295,3 @@
          }), p -> ImmutableList.of(getMin.apply((I)p), getMax.apply((I)p)));
 -        Codec<I> objectCodec = RecordCodecBuilder.<Pair>create(
 +        Codec<I> objectCodec = RecordCodecBuilder.<Pair<P, P>>create(
@@ -433,10 +345,10 @@ index 8958b20ad1e425cd4fee7f2d405988bd3de290c1..476957cddab281b1d89ef3b9f8652c8a
 +    private static final Comparator<Pair<HashCode, HashCode>> MAPLIKE_ENTRY_ORDER = Comparator.<Pair<HashCode, HashCode>, HashCode>comparing(Pair::getFirst, HASH_COMPARATOR)
          .thenComparing(Pair::getSecond, HASH_COMPARATOR);
 diff --git a/src/main/java/net/minecraft/util/PlaceholderLookupProvider.java b/src/main/java/net/minecraft/util/PlaceholderLookupProvider.java
-index 1f37f7aa85160d82c6740f8a22e5f56df15eeae0..11552d175b0428f47983ee626af812e6f749a4fe 100644
+index 0a73bf1d95a205d06ea3ece5229ac3c6627a1a36..4e420883367d1e528da2c5a5245d6b0fa05d75e4 100644
 --- a/src/main/java/net/minecraft/util/PlaceholderLookupProvider.java
 +++ b/src/main/java/net/minecraft/util/PlaceholderLookupProvider.java
-@@ -87,3 +87,3 @@
+@@ -76,3 +76,3 @@
          public <T> HolderGetter<T> castAsLookup() {
 -            return this;
 +            return (HolderGetter<T>)this;
@@ -451,24 +363,24 @@ index 28431f2a7827026603eac8bad29686d02f54cabb..0833ff5aeba6cb8b4d8921709de14480
 +        return new SortedArraySet<>(initialCapacity, Comparator.<T>naturalOrder());
      }
 diff --git a/src/main/java/net/minecraft/util/Util.java b/src/main/java/net/minecraft/util/Util.java
-index 5a74e9593730649fc174d87b4a3597184d2f4b0f..f0552281f421b4da1e1c078943b4e5385713430e 100644
+index 38c75ad874b08d1b00e3ab65e101e4da5a08b94c..2b4328ef890f63faf1853695db9a9e0d81eecb52 100644
 --- a/src/main/java/net/minecraft/util/Util.java
 +++ b/src/main/java/net/minecraft/util/Util.java
-@@ -635,3 +635,3 @@
+@@ -621,3 +621,3 @@
  
 -        for (K key : (Enum[])keyType.getEnumConstants()) {
 +        for (K key : (K[])keyType.getEnumConstants()) {
              map.put(key, function.apply(key));
 diff --git a/src/main/java/net/minecraft/util/datafix/DataFixers.java b/src/main/java/net/minecraft/util/datafix/DataFixers.java
-index e47ad9720f5ea1fd4490df7444e20ec6e18568c0..8e67be08f6b0f1b0ae7c5a5aee5d727f69cee9e4 100644
+index 83e0113209da4ad61465c5f0f49ad08a059e4749..b8be318c25bc87dfde36b76abc464e0f81409bc9 100644
 --- a/src/main/java/net/minecraft/util/datafix/DataFixers.java
 +++ b/src/main/java/net/minecraft/util/datafix/DataFixers.java
-@@ -1191,3 +1191,3 @@
+@@ -1158,3 +1158,3 @@
          fixerUpper.addFixer(
 -            new EntityVariantFix(v3086, "Change cat variant type", References.ENTITY, "minecraft:cat", "CatType", Util.make(new Int2ObjectOpenHashMap(), m -> {
 +            new EntityVariantFix(v3086, "Change cat variant type", References.ENTITY, "minecraft:cat", "CatType", Util.make(new Int2ObjectOpenHashMap<String>(), m -> {
                  m.defaultReturnValue("minecraft:tabby");
-@@ -1227,3 +1227,3 @@
+@@ -1194,3 +1194,3 @@
              new EntityVariantFix(
 -                v3087, "Change frog variant type", References.ENTITY, "minecraft:frog", "Variant", Util.make(new Int2ObjectOpenHashMap(), m -> {
 +                v3087, "Change frog variant type", References.ENTITY, "minecraft:frog", "Variant", Util.make(new Int2ObjectOpenHashMap<String>(), m -> {
@@ -483,10 +395,10 @@ index 58d2c352099fac22f379a3424e7dc527c9a32d37..60359e5fe4b1014b8e54e6e4b34eee94
 +            .<Dynamic<?>>map(ownerTag -> tag.remove("Owner").set("SkullOwner", (Dynamic<?>)ownerTag))
              .result()
 diff --git a/src/main/java/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java b/src/main/java/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
-index a5f8f7f3096fae5690ff6f76fa63ec4c23b77c13..ec801b187f1a12b4ab3a4c2bb55c6eba8014bdfa 100644
+index a704b4a9013e318e197b882d92127747561b1e95..f400f6a24144d44b6005edd69dd4a7791a52880d 100644
 --- a/src/main/java/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
 +++ b/src/main/java/net/minecraft/util/datafix/fixes/ChunkBedBlockEntityInjecterFix.java
-@@ -13,2 +13,3 @@
+@@ -11,2 +11,3 @@
  import com.mojang.datafixers.types.templates.List.ListType;
 +import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
  import com.mojang.serialization.Dynamic;
@@ -507,10 +419,10 @@ index 007ec6b1c00ba280067313ca706b297c37bdeaa6..9fd21d2af285d5f2fee822898999aa16
 +            ImmutableMap.<Dynamic<?>, Dynamic<?>>builder()
                  .put(tag.createString("i"), tag.createString(type))
 diff --git a/src/main/java/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java b/src/main/java/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
-index 2cebb7ee4fd38bb57f71becc65cfab1d2f986f26..badb0df0f02ee4493c73cc7f91dc4ecceda5c9c5 100644
+index f298f79933cbed08060cbab864a91df992537dff..b615874622a4e576a32e95a728db47ef660e581e 100644
 --- a/src/main/java/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
 +++ b/src/main/java/net/minecraft/util/datafix/fixes/EntitySpawnerItemVariantComponentFix.java
-@@ -34,5 +34,5 @@
+@@ -33,5 +33,5 @@
                  return switch (id) {
 -                    case "minecraft:salmon_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixSalmonBucket);
 -                    case "minecraft:axolotl_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixAxolotlBucket);
@@ -520,7 +432,7 @@ index 2cebb7ee4fd38bb57f71becc65cfab1d2f986f26..badb0df0f02ee4493c73cc7f91dc4ecc
 +                    case "minecraft:tropical_fish_bucket" -> input.updateTyped(componentsFinder, (EntitySpawnerItemVariantComponentFix.Fixer)EntitySpawnerItemVariantComponentFix::fixTropicalFishBucket);
                      case "minecraft:painting" -> input.updateTyped(
 diff --git a/src/main/java/net/minecraft/util/datafix/fixes/LeavesFix.java b/src/main/java/net/minecraft/util/datafix/fixes/LeavesFix.java
-index b671713c134954426b137599480ba9f7ce19bd83..dc3ae8c56eeafa56956296b1601fb7e254793c35 100644
+index e74a2b0708f9aad15cc9845ee2e67c40f63b99f1..0cdc5018e668734bda5246c39d689f61aa93cfcb 100644
 --- a/src/main/java/net/minecraft/util/datafix/fixes/LeavesFix.java
 +++ b/src/main/java/net/minecraft/util/datafix/fixes/LeavesFix.java
 @@ -347,3 +347,3 @@
@@ -620,7 +532,7 @@ index e762e68a6fffa02a3d51c89a43d01331f174f6f8..739e7fcde85a6851a153db8535c1bc27
 +    IntegerModifier<Integer> MAXIMUM = (IntegerModifier.Simple)Math::max;
  
 diff --git a/src/main/java/net/minecraft/world/item/AdventureModePredicate.java b/src/main/java/net/minecraft/world/item/AdventureModePredicate.java
-index f8bef3745675fdc18b61e0227438e948ec6c338a..7f08eb8bbf2ad82e12c262b1e4f86fe3f06d54d1 100644
+index 70be164c5e0c1b27ce93936d758b23deb7cadba8..8d3fc7c95a04f678dde6932186ce4938949db11f 100644
 --- a/src/main/java/net/minecraft/world/item/AdventureModePredicate.java
 +++ b/src/main/java/net/minecraft/world/item/AdventureModePredicate.java
 @@ -118,3 +118,3 @@
@@ -629,7 +541,7 @@ index f8bef3745675fdc18b61e0227438e948ec6c338a..7f08eb8bbf2ad82e12c262b1e4f86fe3
 +            .<Component>map(block -> block.value().getName().withStyle(ChatFormatting.DARK_GRAY))
              .toList();
 diff --git a/src/main/java/net/minecraft/world/item/HoneycombItem.java b/src/main/java/net/minecraft/world/item/HoneycombItem.java
-index bc405db875ce9b8a66258a562843ec52cfe88f87..430d1a4104732022daf0f773afb859467e3bf9fa 100644
+index e64586041e9975840c73d760e077a05c5adb8605..681001a8ff636b454e47df380465c5f25d864db1 100644
 --- a/src/main/java/net/minecraft/world/item/HoneycombItem.java
 +++ b/src/main/java/net/minecraft/world/item/HoneycombItem.java
 @@ -71,3 +71,3 @@
@@ -647,7 +559,7 @@ index 1841b9582569ceaac2ad3cfddb153074a08a1313..434ad69d05d5db4ef81eecfee2a9362b
 +                .<Collection<EntityHitResult>>map(a -> List.of(), e -> e)) {
                  Entity otherEntity = hitResult.getEntity();
 diff --git a/src/main/java/net/minecraft/world/item/component/PiercingWeapon.java b/src/main/java/net/minecraft/world/item/component/PiercingWeapon.java
-index 35e7308c0058dc1467f10d644d60e4d97863e748..bbd8546aee322b5819053550d6df67b3b08bcdb3 100644
+index cecd23bde751fd4927cb9e45b6026739dc633ebb..efba6d641946feb2f05e737287fe159304fc5767 100644
 --- a/src/main/java/net/minecraft/world/item/component/PiercingWeapon.java
 +++ b/src/main/java/net/minecraft/world/item/component/PiercingWeapon.java
 @@ -82,3 +82,3 @@
@@ -665,10 +577,10 @@ index 3145a254044d2d2d569dc9793b360c4ffee9e96f..28d8b31e663fe861aa1aed041980f804
 +        return (Collection<RecipeHolder<T>>)(Collection)this.byType.get(type);
      }
 diff --git a/src/main/java/net/minecraft/world/level/biome/Climate.java b/src/main/java/net/minecraft/world/level/biome/Climate.java
-index 82af2bc1fb43f868af2c3cfdb7c8baf05728b335..ffdaf9c3ad2e1ca53e86b0542ed358f8f94992cd 100644
+index a4b246f78271af2a9a40858d1f91ec4f4d27a4ec..6d5ea2192b1b38dce91da80b2d77018fc5dd388c 100644
 --- a/src/main/java/net/minecraft/world/level/biome/Climate.java
 +++ b/src/main/java/net/minecraft/world/level/biome/Climate.java
-@@ -269,3 +269,3 @@
+@@ -305,3 +305,3 @@
              List<Climate.RTree.Leaf<T>> leaves = values.stream()
 -                .map(p -> new Climate.RTree.Leaf(p.getFirst(), p.getSecond()))
 +                .map(p -> new Climate.RTree.Leaf<T>(p.getFirst(), p.getSecond()))
@@ -682,29 +594,20 @@ index 62697724042251545145e5a7bd8c8f7b37d70394..e79bd4d2058fa971f6b6bcc2cbc340a2
 -        return expected == actual ? ticker : null;
 +        return expected == actual ? (BlockEntityTicker<A>)ticker : null;
      }
-diff --git a/src/main/java/net/minecraft/world/level/block/Block.java b/src/main/java/net/minecraft/world/level/block/Block.java
-index efb8313789c38b07062964772e8c54f47e98a5bb..a8a8c017ffa5761abcb1c1e28caca59eaa90e8b0 100644
---- a/src/main/java/net/minecraft/world/level/block/Block.java
-+++ b/src/main/java/net/minecraft/world/level/block/Block.java
-@@ -609,3 +609,3 @@
-     private static <S extends StateHolder<?, S>, T extends Comparable<T>> S setValueHelper(final S state, final Property<T> property, final Object value) {
--        return state.setValue(property, (Comparable)value);
-+        return state.setValue(property, (T)value);
-     }
 diff --git a/src/main/java/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java b/src/main/java/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
-index 4bbe92a1da1aefb9aa429ebb060bb84c14abddbe..afe935729e0dfe6860ca2354f3dafc14f452566a 100644
+index 9922282b4b0bb6b9a147d566a57cbd46aed73a18..ee9d64e9c78b0273ae0f63c3767bb013c5f983fc 100644
 --- a/src/main/java/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
 +++ b/src/main/java/net/minecraft/world/level/block/entity/TestInstanceBlockEntity.java
-@@ -109,3 +109,3 @@
+@@ -107,3 +107,3 @@
      public Component getTestName() {
 -        return this.test().map(key -> Component.literal(key.identifier().toString())).orElse(INVALID_TEST_NAME);
 +        return this.test().<Component>map(key -> Component.literal(key.identifier().toString())).orElse(INVALID_TEST_NAME);
      }
 diff --git a/src/main/java/net/minecraft/world/level/dimension/end/EnderDragonFight.java b/src/main/java/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-index a6ca158f776559a1afdeb85e1a478dcbb6d41ddc..c6e92348fc1af8fb56124a36e832a0f290cf780d 100644
+index 1e08062570a33e87575d29bde64bd77e2de2a09e..e6b641cf1b0c71d4f066a40f229b6a4160d7df0c 100644
 --- a/src/main/java/net/minecraft/world/level/dimension/end/EnderDragonFight.java
 +++ b/src/main/java/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-@@ -115,3 +115,3 @@
+@@ -114,3 +114,3 @@
                  Codec.list(Codec.INT).lenientOptionalFieldOf("gateways", new ArrayList<>()).forGetter(fight -> fight.gateways),
 -                Codec.list(EntityReference.codec()).optionalFieldOf("respawn_crystals", List.of()).forGetter(fight -> fight.respawnCrystals)
 +                Codec.list(EntityReference.<EndCrystal>codec()).optionalFieldOf("respawn_crystals", List.of()).forGetter(fight -> fight.respawnCrystals)
@@ -737,10 +640,10 @@ index b674d2412217a37ce8a7c8e97ae7b5481b7a2aef..dcb008318fa4cc1f2129167757c6ce9c
 +        return (LootContextArg.SimpleGetter<R>)() -> contextParam;
      }
 diff --git a/src/main/java/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java b/src/main/java/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
-index 28cc0d2f7bbfad51cb80955c8a67e2d741703a43..a84a0dfaa1f2233409b4da4ed5d0bbf17d7dbb1d 100644
+index 3b538b472bd1733bb1cd4b42d77578cc1fe956f0..b5afaf1a2d9381cc924e1c9f4a01cf7992c3920e 100644
 --- a/src/main/java/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
 +++ b/src/main/java/net/minecraft/world/level/storage/loot/predicates/EnvironmentAttributeCheck.java
-@@ -22,3 +22,3 @@
+@@ -23,3 +23,3 @@
      public MapCodec<EnvironmentAttributeCheck<Value>> codec() {
 -        return (MapCodec<EnvironmentAttributeCheck<Value>>)MAP_CODEC;
 +        return (MapCodec<EnvironmentAttributeCheck<Value>>)(MapCodec)MAP_CODEC;

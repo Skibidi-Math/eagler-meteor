@@ -3,10 +3,13 @@ package incari.client.modules;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import incari.client.render.ImageTexture;
 import incari.framework.ModuleSystem;
 import incari.framework.event.Events;
 import incari.framework.game.Effect;
 import java.io.IOException;
+import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,9 +18,10 @@ import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -63,7 +67,7 @@ public final class ModuleEffects {
     private static int hitColor = GAME_HIT_COLOR;
 
     private static boolean hitColorHeld;
-    private static @Nullable DynamicTexture overlay;
+    private static @Nullable GpuTexture overlay;
 
     private static int glintColor = -1;
 
@@ -262,12 +266,17 @@ public final class ModuleEffects {
     // Hit Color
     // ---------------------------------------------------------------------------------------------
 
-    /** Hook ({@code OverlayTexture}'s constructor): the texture whose top rows are the hurt tint. */
-    public static void overlay(DynamicTexture texture) {
+    /**
+     * Hook ({@code OverlayTexture}'s constructor): the texture whose top rows are the hurt tint. The
+     * game closes its handle once it's written; true keeps it open, for painting the tint again. It
+     * lives as long as the game's overlay, which is made once.
+     */
+    public static boolean overlay(GpuTexture texture) {
         overlay = texture;
         if (hitColorHeld) {
             paintOverlay(hitColor);
         }
+        return true;
     }
 
     /** {@code Game.overrideHitColor}'s: strength 0 gives the game's red back. */
@@ -286,18 +295,20 @@ public final class ModuleEffects {
     }
 
     private static void paintOverlay(int argb) {
-        DynamicTexture texture = overlay;
-        if (texture == null) {
+        GpuTexture texture = overlay;
+        if (texture == null || texture.isClosed()) {
             return;
         }
-        NativeImage pixels = texture.getPixels();
-        // The game's overlay: the hurt tint in the top half, the white flash's fade below.
-        for (int y = 0; y < 8; y++) {
-            for (int x = 0; x < 16; x++) {
-                pixels.setPixel(x, y, argb);
+        // The game's overlay: the hurt tint in the top half, the white flash's fade below, which
+        // stays the game's.
+        try (NativeImage tint = new NativeImage(16, 8, false)) {
+            for (int y = 0; y < 8; y++) {
+                for (int x = 0; x < 16; x++) {
+                    tint.setPixel(x, y, argb);
+                }
             }
+            ImageTexture.write(texture, tint, 0, 0);
         }
-        texture.upload();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -318,34 +329,33 @@ public final class ModuleEffects {
                 }) {
             if (rgb < 0) {
                 // Released, the game loads it from the resource packs the next time it's drawn.
-                Minecraft.getInstance().getTextureManager().release(id);
+                ImageTexture.release(id);
             } else {
                 tintGlint(id, rgb);
             }
         }
     }
 
+    /** Whether the glint textures are painted in a chosen color (the smoke test's check). */
+    public static boolean glintTinted() {
+        return glintColor >= 0;
+    }
+
     private static void tintGlint(Identifier id, int rgb) {
-        Minecraft.getInstance().getTextureManager().registerAndLoad(id, new TintedGlint(id, rgb));
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new TintedGlint(rgb));
     }
 
     /**
      * A glint texture in the chosen color: the game's own from the resource packs, its pixels
-     * repainted as it loads. Loaded like the game's (its {@code .mcmeta}'s blur kept) and loaded
-     * again with every resource reload, so a pack changed while it's held is colored too.
+     * repainted as it loads. Loaded like the game's (its {@code .mcmeta}'s blur kept, as the game's
+     * {@code TextureProvider2d} does) and loaded again with every resource reload, so a pack changed
+     * while it's held is colored too.
      */
-    private static final class TintedGlint extends ReloadableTexture {
-
-        private final int rgb;
-
-        TintedGlint(Identifier id, int rgb) {
-            super(id);
-            this.rgb = rgb;
-        }
+    private record TintedGlint(int rgb) implements TextureProvider<TextureContents, TextureResources> {
 
         @Override
-        public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
-            TextureContents contents = TextureContents.load(resourceManager, resourceId());
+        public TextureContents prepareState(ResourceManager resourceManager, Identifier id) throws IOException {
+            TextureContents contents = TextureProvider2d.INSTANCE.prepareState(resourceManager, id);
             NativeImage image = contents.image();
             int r = (rgb >> 16) & 255;
             int g = (rgb >> 8) & 255;
@@ -361,6 +371,26 @@ public final class ModuleEffects {
                 }
             }
             return contents;
+        }
+
+        @Override
+        public TextureContents missingState() {
+            return TextureProvider2d.INSTANCE.missingState();
+        }
+
+        @Override
+        public TextureResources createTexture(TextureContents state, Identifier id) {
+            return TextureProvider2d.INSTANCE.createTexture(state, id);
+        }
+
+        @Override
+        public void dumpContents(Identifier id, Path outputDirectory, TextureResources texture) {
+            TextureProvider2d.INSTANCE.dumpContents(id, outputDirectory, texture);
+        }
+
+        @Override
+        public void releaseTexture(TextureResources texture) {
+            TextureProvider2d.INSTANCE.releaseTexture(texture);
         }
     }
 
@@ -484,7 +514,7 @@ public final class ModuleEffects {
             case SPARKS -> SoundEvents.AMETHYST_BLOCK_CHIME;
             case HEARTS -> SoundEvents.EXPERIENCE_ORB_PICKUP;
             case FLAMES -> SoundEvents.FIRECHARGE_USE;
-            case SNOW -> SoundEvents.POWDER_SNOW_BREAK;
+            case SNOW -> SoundEvents.POWDER_SNOW.breakSound().orElseThrow().value();
             case FIREWORK -> SoundEvents.FIREWORK_ROCKET_BLAST;
             case SOULS -> SoundEvents.SOUL_ESCAPE.value();
             case SMOKE -> SoundEvents.FIRE_EXTINGUISH;

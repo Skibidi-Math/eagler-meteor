@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 1 Oct 2026 08:20:46 -0400
+Subject: [PATCH] render: Blend biome tints reusing the row's samples
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+index 7619509d2182a00a82d4c39e42201c434c82f1e5..886e2b07c2391623f086340dc2b30b0868b8dfbf 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+@@ -502,2 +502,3 @@
+     public void unload(final LevelChunk levelChunk) {
++        incari.client.render.TintBlend.changed(); // Incari: the biomes held changed (ADR 0027)
+         levelChunk.clearAllBlockEntities();
+@@ -508,2 +509,3 @@
+     public void onChunkLoaded(final ChunkPos pos) {
++        incari.client.render.TintBlend.changed(); // Incari: the biomes held changed (ADR 0027)
+         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x(), pos.z()));
+@@ -513,2 +515,3 @@
+     public void clearTintCaches() {
++        incari.client.render.TintBlend.changed(); // Incari: the tints are made again (ADR 0027)
+         this.tintCaches.forEach((resolver, cache) -> cache.invalidateAll());
+@@ -1031,2 +1034,7 @@
+ 
++        // Incari start: the same blend, reusing the colours the last block on the row sampled (ADR 0027)
++        if (incari.client.render.TintBlend.enabled()) {
++            return incari.client.render.TintBlend.blend(this, pos, colorResolver, dist);
++        }
++        // Incari end
+         int count = (dist * 2 + 1) * (dist * 2 + 1);

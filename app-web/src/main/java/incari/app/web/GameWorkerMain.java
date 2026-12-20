@@ -6,10 +6,12 @@ import incari.client.datafix.DataFixing;
 import incari.client.memory.LightCopies;
 import incari.client.net.PacketHandoff;
 import incari.client.net.PlatformEventLoopGroupHolder;
+import incari.client.platform.RuntimeClasses;
 import incari.client.singleplayer.ChannelLink;
 import incari.client.singleplayer.WorldWorker;
 import incari.client.startup.CriterionCodecs;
-import incari.client.world.BiomeCells;
+import incari.client.world.BiomeScratch;
+import incari.client.world.CarverBiomes;
 import incari.client.world.ChunkCompression;
 import incari.client.world.Collisions;
 import incari.client.world.DensityBranches;
@@ -20,7 +22,7 @@ import incari.client.world.RemoteTerrain;
 import incari.client.world.SpawnCosts;
 import incari.client.world.StrongholdRings;
 import incari.client.world.SurfaceBuffers;
-import incari.client.world.SurfaceWrites;
+import incari.client.world.Upscales;
 import incari.platform.api.Platforms;
 import incari.platform.web.WebPlatform;
 import incari.platform.web.WorkerPlatform;
@@ -53,6 +55,9 @@ final class GameWorkerMain {
         System.out.println("[Incari] Worker (" + role + "): " + mounted + " of the client jar's resources mounted");
         Platforms.install(new WorkerPlatform(WebStorage.DEFAULT, files));
         PlatformEventLoopGroupHolder.useLocalEventLoops();
+        // No classes made at run time, as on the page (WebMain): the server's worldgen delegates
+        // stay as they are, or the monomorphizer's reflection fails the first chunk.
+        RuntimeClasses.disable();
         // The page's defaults for what the server's code reads as well (WebMain).
         DataFixing.buildLazily();
         LightCopies.setEnabled(true);
@@ -61,9 +66,6 @@ final class GameWorkerMain {
         StrongholdRings.setEnabled(!"game".equals(option(query, "rings")));
         SpawnCosts.setEnabled(!"game".equals(option(query, "spawncosts")));
         SpawnCosts.setVerify("verify".equals(option(query, "spawncosts")));
-        SurfaceWrites.setEnabled(!"game".equals(option(query, "surface")));
-        BiomeCells.setEnabled(!"game".equals(option(query, "biomecells")));
-        BiomeCells.setVerify("verify".equals(option(query, "biomecells")));
         Heights.setEnabled(!"game".equals(option(query, "heights")));
         GoalFlags.setEnabled(!"game".equals(option(query, "goalflags")));
         DensityBranches.setEnabled(!"game".equals(option(query, "densitychoices")));
@@ -71,7 +73,11 @@ final class GameWorkerMain {
         CriterionCodecs.setEnabled(!"game".equals(option(query, "criteria")));
         ChunkCompression.setEnabled(!"game".equals(option(query, "deflate")));
         PositionalRandoms.setEnabled(!"game".equals(option(query, "randoms")));
+        // The 26.4 world generation's reused arrays and kept answers (WebMain).
         SurfaceBuffers.setEnabled(!"game".equals(option(query, "surfacebuffers")));
+        BiomeScratch.setEnabled(!"game".equals(option(query, "biomescratch")));
+        CarverBiomes.setEnabled(!"game".equals(option(query, "carverbiomes")));
+        Upscales.setEnabled(!"game".equals(option(query, "upscales")));
         // ADR 0041's packets a flush per message (?packets=each: one each, as before).
         ChannelLink.setBatched(!"each".equals(option(query, "packets")));
         switch (role) {

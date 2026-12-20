@@ -52,7 +52,7 @@ final class ReplayPlayersScreen extends ListScreen {
     private List<Player> players() {
         ClientLevel level = minecraft.level;
         if (level == null) {
-            return new ArrayList<>();
+            return List.of();
         }
         List<Player> players = new ArrayList<>();
         for (Player player : level.players()) {

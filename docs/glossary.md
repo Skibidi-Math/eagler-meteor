@@ -5,7 +5,7 @@ so a name in Incari code means what it means in the game. These are the project'
 
 | Term | Meaning |
 | --- | --- |
-| **Drop** | A Minecraft release Incari follows (26.3 now). Each drop means re-pinning `incari.properties`, re-fixing decompile errors and rebasing patches. |
+| **Drop** | A Minecraft release Incari follows (26.4 now). Each drop means re-pinning `incari.properties`, re-fixing decompile errors and rebasing patches. |
 | **Vendor tree** | The decompiled, patched game source in `work/client`. Generated, never tracked. |
 | **Vendor code** | Mojang's code, in the vendor tree. Touched minimally, never reformatted. |
 | **Incari code** | Everything in this repo's modules. Held to the full quality gates. |

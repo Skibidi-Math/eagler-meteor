@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 27 Sep 2026 17:03:51 -0400
+Subject: [PATCH] net: Build remote connections with Incari's pipeline
+ (WebSocket, Eagler, Via)
+
+
+diff --git a/src/main/java/net/minecraft/network/Connection.java b/src/main/java/net/minecraft/network/Connection.java
+index 69f4a9c9ca6dbf0646bf6addfce21277b236779b..4c845bf2e3fc92c8e1a60963bd962c2f1d78b2e3 100644
+--- a/src/main/java/net/minecraft/network/Connection.java
++++ b/src/main/java/net/minecraft/network/Connection.java
+@@ -445,2 +445,7 @@
+     public static ChannelFuture connect(final InetSocketAddress address, final EventLoopGroupHolder eventLoopGroupHolder, final Connection connection) {
++        // Incari start: WebSocket (Eagler) servers and servers of other versions (Via) get Incari's pipeline
++        if (incari.client.net.ServerConnections.accepts(address)) {
++            return incari.client.net.ServerConnections.connect(address, eventLoopGroupHolder, connection, connection.bandwidthDebugMonitor);
++        }
++        // Incari end
+         return new Bootstrap().group(eventLoopGroupHolder.eventLoopGroup()).handler(new ChannelInitializer<Channel>() {

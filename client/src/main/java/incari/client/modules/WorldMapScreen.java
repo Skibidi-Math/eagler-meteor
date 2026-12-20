@@ -30,11 +30,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -189,7 +189,7 @@ final class WorldMapScreen extends Screen {
 
     // The map is the backdrop: opaque, under the buttons, and no blur over the world behind.
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         frame++;
         graphics.fill(0, 0, width, height, UNSEEN);
         String dimension = dimension();
@@ -259,7 +259,7 @@ final class WorldMapScreen extends Screen {
                 .gameRenderState()
                 .guiRenderState
                 .addGuiElement(new BlitRenderState(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         TextureSetup.singleTexture(texture.view, sampler),
                         pose,
                         0,
@@ -308,7 +308,7 @@ final class WorldMapScreen extends Screen {
                 }
             }
         }
-        RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.texture, image);
+        image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture);
         texture.revision = region.revision;
         texture.madeAt = now;
         return texture;
@@ -340,7 +340,9 @@ final class WorldMapScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         Waypoint hovered = drawWaypoints(graphics, mouseX, mouseY);
         drawPlayer(graphics);
         // The bar along the top: the title and the dimension, the buttons on the right.
@@ -375,7 +377,7 @@ final class WorldMapScreen extends Screen {
         int hintWidth = font.width(hint) + 12;
         RoundRects.fill(graphics, width - 6 - hintWidth, barY, hintWidth, 14, Theme.RADIUS, Theme.FLOATING);
         graphics.text(font, hint, width - hintWidth, barY + 3, Theme.MUTED, false);
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     /** "1 block = 2 px"-like: how many blocks a GUI unit, or units a block, as words a player reads. */

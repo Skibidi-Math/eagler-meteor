@@ -46,11 +46,31 @@ class DrawIdRewriteTest {
                             highp ivec4 incari_draw_rows[1024];
                         };
                         """)
-                .contains("#define ChunkPosition (ivec3(incari_draw_rows[gl_DrawID].xyz))")
-                .contains("#define ChunkVisibility (float(intBitsToFloat(incari_draw_rows[gl_DrawID].w)))")
+                .contains("#define ChunkPosition (ivec3(incari_draw_rows[gl_DrawID * 2].xyz))")
+                .contains("#define ChunkVisibility (float(intBitsToFloat(incari_draw_rows[gl_DrawID * 2].w)))")
                 .contains("layout(location = 0) in vec3 Position;")
                 .doesNotContain("in ivec3 ChunkPosition")
                 .doesNotContain("in float ChunkVisibility");
+    }
+
+    @Test
+    void inputsPastTheFirstVectorReadTheRowsSecond() {
+        // 26.4's section entry: where the section's faces and quad table start, after origin and fade.
+        String glsl = "#version 300 es\nlayout(location = 6) in ivec2 BufferStartOffsets;\nvoid main() {}\n";
+
+        String rewritten = DrawIdRewrite.rewrite(
+                glsl, List.of(new DrawIdRewrite.Input("BufferStartOffsets", 4, DrawIdRewrite.Kind.INT)));
+
+        assertThat(rewritten).contains("#define BufferStartOffsets (ivec2(incari_draw_rows[gl_DrawID * 2 + 1].xy))");
+    }
+
+    @Test
+    void inputsMayNotCrossVectors() {
+        assertThat(DrawIdRewrite.fits(4, 2)).isTrue();
+        assertThat(DrawIdRewrite.fits(3, 1)).isTrue();
+        assertThat(DrawIdRewrite.fits(3, 2)).isFalse();
+        assertThat(DrawIdRewrite.fits(6, 3)).isFalse();
+        assertThat(DrawIdRewrite.fits(8, 1)).isFalse();
     }
 
     @Test
@@ -60,7 +80,7 @@ class DrawIdRewriteTest {
         String rewritten =
                 DrawIdRewrite.rewrite(glsl, List.of(new DrawIdRewrite.Input("Pair", 1, DrawIdRewrite.Kind.UINT)));
 
-        assertThat(rewritten).contains("#define Pair (uvec2(uvec2(incari_draw_rows[gl_DrawID].yz)))");
+        assertThat(rewritten).contains("#define Pair (uvec2(uvec2(incari_draw_rows[gl_DrawID * 2].yz)))");
     }
 
     @Test

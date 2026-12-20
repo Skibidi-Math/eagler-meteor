@@ -34,6 +34,8 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.network.Connection;
+import net.minecraft.network.QueryProperties;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
@@ -233,8 +235,7 @@ public final class WorkerWorlds {
                 .syncUninterruptibly();
         Duration loadTime = Duration.between(loadStart, Instant.now());
         client.initiateServerboundPlayConnection(
-                "singleplayer",
-                0,
+                new ServerConnectionDetails("singleplayer", 0, QueryProperties.EMPTY),
                 new ClientHandshakePacketListenerImpl(
                         client, minecraft, null, null, newWorld, loadTime, status -> {}, tracker, null));
         client.send(new ServerboundHelloPacket(

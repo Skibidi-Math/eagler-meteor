@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn lifts_the_skys_fog_past_the_sky_disc() {
-        // A constant assertion: checked at compile time (clippy's assertions_on_constants).
+        // Both are constants: checked when the tests compile.
         const { assert!(NO_SKY_FOG > 512.0) };
     }
 }

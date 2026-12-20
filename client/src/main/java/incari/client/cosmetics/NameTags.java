@@ -69,7 +69,7 @@ public final class NameTags {
 
     /** Whether any part of {@code tag} has a color of the server's. */
     private static boolean colored(Component tag) {
-        Optional<Boolean> found = tag.visit(
+        Optional<Boolean> found = tag.visitUnbounded(
                 (Style style, String text) ->
                         style.getColor() != null && !text.isEmpty() ? Optional.of(Boolean.TRUE) : Optional.empty(),
                 Style.EMPTY);

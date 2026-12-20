@@ -49,9 +49,6 @@ include(":online")
 
 // The module framework (ADR 0046) and the features built on it, one project each.
 include(":framework")
-
-// The Meteor port layer (docs/meteor/).
-include(":meteor")
 include(":features:togglesprint")
 include(":features:lowfire")
 include(":features:nohurtcam")
@@ -77,6 +74,36 @@ include(":features:shortitems")
 include(":features:oldtextures")
 include(":features:oldanimations")
 include(":features:shulkertooltips")
+include(":features:shiftdrag")
+include(":features:theme")
+include(":features:blockoutline")
+include(":features:hitcolor")
+include(":features:glintcolor")
+include(":features:hiteffects")
+include(":features:fullbright")
+include(":features:nofog")
+include(":features:replay")
+include(":features:motionblur")
+include(":features:customsky")
+include(":features:hitboxes")
+include(":features:schematics")
+include(":features:norender")
+include(":features:fastcrystal")
+
+// Graphics backends under the game's GpuDevice API (the desktop keeps Mojang's own).
+include(":render-webgl2")
+
+// The network transport under the game's Netty pipeline (WebSocket, the Eagler handshake).
+include(":net")
+// The Via stack in the client: talks to servers of other versions (ADR 0017).
+include(":via")
+
+// Entry points: one game, one platform each.
+include(":app-desktop")
+include(":app-web")
+
+// The Meteor port layer (docs/meteor/).
+include(":meteor")
 
 // Meteor port modules (docs/meteor/).
 include(":features:commandhost")
@@ -593,29 +620,3 @@ include(":features:triggerbot")
 
 // Meteor port modules (docs/meteor/).
 include(":features:killaura")
-include(":features:theme")
-include(":features:blockoutline")
-include(":features:hitcolor")
-include(":features:glintcolor")
-include(":features:hiteffects")
-include(":features:fullbright")
-include(":features:nofog")
-include(":features:replay")
-include(":features:motionblur")
-include(":features:customsky")
-include(":features:hitboxes")
-include(":features:schematics")
-include(":features:norender")
-include(":features:fastcrystal")
-
-// Graphics backends under the game's GpuDevice API (the desktop keeps Mojang's own).
-include(":render-webgl2")
-
-// The network transport under the game's Netty pipeline (WebSocket, the Eagler handshake).
-include(":net")
-// The Via stack in the client: talks to servers of other versions (ADR 0017).
-include(":via")
-
-// Entry points: one game, one platform each.
-include(":app-desktop")
-include(":app-web")

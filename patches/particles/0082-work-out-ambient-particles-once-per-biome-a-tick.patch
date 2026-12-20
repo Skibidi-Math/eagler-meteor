@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 3 Oct 2026 01:21:55 -0400
+Subject: [PATCH] particles: Work out ambient particles once per biome a tick
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+index 886e2b07c2391623f086340dc2b30b0868b8dfbf..880fac10b33e76fd52e9bee8a41683dfcd040132 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientLevel.java
+@@ -563,2 +563,3 @@
+         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
++        incari.client.particle.AmbientParticles.beginTick(); // Incari: ambient particles once per biome a tick (ADR 0031)
+ 
+@@ -613,3 +614,5 @@
+         if (!state.isCollisionShapeFullBlock(this, pos)) {
+-            for (AmbientParticle particle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos)) {
++            // Incari start: ambient particles once per biome a tick (ADR 0031)
++            for (AmbientParticle particle : incari.client.particle.AmbientParticles.at(this, pos)) {
++            // Incari end
+                 if (particle.canSpawn(this.random)) {

@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 19:20:26 -0500
+Subject: [PATCH] chat: Sign chat with the Microsoft account's key
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 503f7c43a49e1b7cfa6623ddc2e90dcba5a24d74..ef073b5f65fa55685985c9fb330d330cba39b95c 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -2093,3 +2093,5 @@
+     public ProfileKeyPairManager getProfileKeyPairManager() {
+-        return this.profileKeyPairManager;
++        // Incari start: the chat key of the account signed in with Microsoft in Edit Profile
++        return incari.client.account.MicrosoftProfileKeys.manager(this.profileKeyPairManager);
++        // Incari end
+     }

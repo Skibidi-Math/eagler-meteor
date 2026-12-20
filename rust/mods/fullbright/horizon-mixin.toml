@@ -1,5 +1,6 @@
 # Incari's Fullbright (features/fullbright) for the Rust build (ADR 0068, 0069). Hooks by name only
-# (native-hooks.json). Its settings are the client's (rust/mods/incari), shown in the module menu.
+# (Horizon's hook catalog). Its settings are the client's (rust/mods/incari), shown in the module
+# menu.
 [mod]
 id = "incari_fullbright"
 version = "0.1.0"
@@ -13,8 +14,8 @@ source = "runtime.rs"
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [

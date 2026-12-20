@@ -8,7 +8,9 @@ translated and what WebGL2 can't run). Both hold translated Mojang shaders: neve
 ## How it works
 
 1. `GameShaderFiles` reads shader sources and post effects from the client jar.
-2. `PipelineCatalog` loads the game's pipeline registry on this JVM and lists every distinct stage.
+2. `PipelineCatalog` loads the game's pipelines on this JVM and lists every distinct stage: the
+   static ones, and each `RenderPipelines` factory called with every combination of its parameters
+   (variant, flags, OIT stage), since 26.4 makes most pipelines on demand (ADR 0077).
 3. `Includes` expands includes, `SpirvCompiler` compiles with shaderc, `EsslTranslator` turns SPIR-V
    into GLSL ES with SPIRV-Cross, and `EsslRewrites` fills WebGL2's gaps (texel buffers become 2D
    textures; output arrays become separate outputs). Stages that depend on 0-to-1 depth get a

@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 18:40:17 -0400
+Subject: [PATCH] modules: A module keybind waiting for a key gets the game's
+ own keys
+
+
+diff --git a/src/main/java/net/minecraft/client/KeyboardHandler.java b/src/main/java/net/minecraft/client/KeyboardHandler.java
+index 31f1c93a055fb601504228f37c9f964728c6a5b0..0a676850f397efc66b670d0896e4334c487013ef 100644
+--- a/src/main/java/net/minecraft/client/KeyboardHandler.java
++++ b/src/main/java/net/minecraft/client/KeyboardHandler.java
+@@ -483,2 +483,5 @@
+                 || screen instanceof KeyBindsScreen keyBindsScreen && keyBindsScreen.lastKeySelection > Util.getMillis() - 20L
++                // Incari start: a module keybind waiting for a key gets the game's own keys too (F2, F11)
++                || incari.client.modules.IncariModules.capturingKey(screen)
++                // Incari end
+                 || !this.minecraft.handleGlobalKeyPress(InputConstants.getKey(event), event.hasControlDownWithQuirk())) {

@@ -36,8 +36,10 @@ import org.slf4j.LoggerFactory;
  * before and the file is left alone.
  *
  * <p>The file: {@value #MAGIC} and the format version as ints, the key's length and bytes, then the
- * workers' tables message (as {@code Meshing} broadcasts it) with its length. It's in the game's
- * heap while the page runs (the file system's tree holds it, about 11 MB). Off unless the page
+ * workers' tables message (as {@code Meshing} broadcasts it) with its length, about 11 MB; and the
+ * key again in {@code mesher-tables.key}, for {@link #holds}. With
+ * OPFS the page's file system leaves it in the store and reads it only for {@link #load}, so it
+ * isn't in the heap after the workers have it; the start that writes it holds it. Off unless the page
  * turns it on ({@code ?meshtables=build} leaves it off); the desktop builds its tables every time.
  */
 public final class MeshTableCache {
@@ -85,6 +87,24 @@ public final class MeshTableCache {
             out.putInt(sprite.incariAnimatedId);
         }
         atlasKey = out.toArray();
+    }
+
+    /**
+     * Whether the kept tables are for these settings and the game's packs and atlas now, as far as
+     * the small key file beside them says (without reading the tables): so the title screen
+     * doesn't build what {@link #load} would read. {@link #load} checks again.
+     */
+    static synchronized boolean holds(boolean ambientOcclusion, boolean cutoutLeaves) {
+        Path at = file;
+        byte[] key = key(ambientOcclusion, cutoutLeaves);
+        if (at == null || key == null || !Files.exists(at)) {
+            return false;
+        }
+        try {
+            return Arrays.equals(Files.readAllBytes(keyFile(at)), key);
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /** The kept tables for these settings and the game's packs and atlas now, or null. */
@@ -152,9 +172,17 @@ public final class MeshTableCache {
         try {
             Files.createDirectories(at.getParent());
             Files.write(at, Arrays.copyOf(out.array(), out.size()));
+            Files.write(keyFile(at), key);
         } catch (IOException e) {
             LOGGER.warn("Can't keep the mesher tables", e);
         }
+    }
+
+    /** The tables' key alone, beside them: {@code mesher-tables.key}. */
+    private static Path keyFile(Path tables) {
+        String name = tables.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        return tables.resolveSibling((dot < 0 ? name : name.substring(0, dot)) + ".key");
     }
 
     /** Everything the tables are made from, or null if something of it can't be named. */

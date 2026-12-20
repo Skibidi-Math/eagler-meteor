@@ -2,7 +2,7 @@
 // HUD element draws it where the player placed it.
 fn incari_minimap_map(
     game: &crate::game::Game<'_>,
-    minimap: &mut Option<crate::game::native_hooks::NativeMinimap>,
+    minimap: &mut Option<mod_api::Minimap>,
 ) {
     use crate::game::{incari_client as c, incari_minimap as m};
     let _ = game;
@@ -13,7 +13,7 @@ fn incari_minimap_map(
         return;
     };
     let (blocks_per_pixel, _) = m::view(m::blocks_across(m::zoom_level(zoom)), round);
-    *minimap = Some(crate::game::native_hooks::NativeMinimap {
+    *minimap = Some(mod_api::Minimap {
         corner: horizon_client::extras::Corner::TopRight,
         size: m::SIZE - 2.0 * m::FRAME,
         blocks_per_pixel,

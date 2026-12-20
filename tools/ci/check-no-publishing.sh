@@ -2,16 +2,18 @@
 # Fails if any workflow could publish a build. Every Incari build contains Mojang code, so CI
 # may compile and test, but must never upload artifacts, cut releases or deploy pages.
 #
-# Exception (the repository owner's explicit call, 2026-12): the deploy-* workflows publish
-# the built game to the live links (PR #6). Those files are exempt from this check;
-# everything else stays banned.
+# Exceptions (the repository owner's explicit call, 2026-12):
+# - the deploy-* workflows publish the built game to the live links (PR #6);
+# - meteor-hooks.yml pushes regenerated patches/ (source, never a build) back to the branch
+#   it ran on, which needs contents: write.
+# Those files are exempt from this check; everything else stays banned.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-workflows=$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml' | grep -v '/deploy-')
+workflows=$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml' | grep -vE '/(deploy-|meteor-hooks)')
 if [ -z "${workflows:-}" ]; then
-  echo "No workflows to check (deploy-* workflows are the publishing exception)."
+  echo "No workflows to check (deploy-* and meteor-hooks are the exceptions)."
   exit 0
 fi
 

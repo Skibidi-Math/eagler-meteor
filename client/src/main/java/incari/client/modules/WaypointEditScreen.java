@@ -286,7 +286,7 @@ final class WaypointEditScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, panelX + PADDING, panelY + PADDING, Theme.TEXT, false);
         String where = WaypointListScreen.inDimension(edited.dimension());
         graphics.text(
@@ -301,7 +301,7 @@ final class WaypointEditScreen extends Screen {
                 graphics.text(font, "XYZ".substring(i, i + 1), field.getX() - 9, field.getY() + 6, Theme.MUTED, false);
             }
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     /** The waypoint as the world will show it: its icon, and its name and distance on a glass tag. */
@@ -364,10 +364,10 @@ final class WaypointEditScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean chosen = edited.rgb() == rgb;
             float center = SWATCH / 2.0F;
-            if (chosen || isHoveredOrFocused()) {
+            if (chosen || isHighlighted()) {
                 incari.client.ui.Circles.ring(
                         graphics, getX() + center, getY() + center, center, 1.5F, chosen ? Theme.ACCENT : Theme.MUTED);
             }
@@ -397,11 +397,10 @@ final class WaypointEditScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean chosen = edited.icon() == shape;
             // The chosen one lit as if under the pointer, and edged in the accent.
-            Panels.card(
-                    graphics, getX(), getY(), getWidth(), getHeight(), chosen || isHoveredOrFocused(), chosen, 1.0F);
+            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), chosen || isHighlighted(), chosen, 1.0F);
             if (chosen) {
                 RoundRects.outline(graphics, getX(), getY(), getWidth(), getHeight(), Theme.RADIUS + 1, Theme.ACCENT);
             }
@@ -439,9 +438,9 @@ final class WaypointEditScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean on = value.getAsBoolean();
-            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), false, 1.0F);
+            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHighlighted(), false, 1.0F);
             Font font = Minecraft.getInstance().font;
             graphics.text(font, getMessage(), getX() + 8, getY() + (getHeight() - 8) / 2, Theme.TEXT, false);
             Panels.toggle(

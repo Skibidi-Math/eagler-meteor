@@ -124,7 +124,10 @@ class LangFilesTest {
             module.name();
             module.description();
             module.category().label();
-            module.menuButtons().forEach(button -> button.label());
+            module.menuButtons().forEach(button -> {
+                button.label();
+                button.description();
+            });
             read(module.settings().all());
             for (HudElement element : module.hudElements()) {
                 element.name();

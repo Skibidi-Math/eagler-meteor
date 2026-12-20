@@ -4,11 +4,15 @@ import com.mojang.renderpearl.api.device.GpuBackend;
 import incari.app.web.headless.HeadlessBackend;
 import incari.classlib.concurrent.Waits;
 import incari.classlib.resources.ClassPathResources;
+import incari.client.PacketPacing;
 import incari.client.TickPacing;
 import incari.client.datafix.DataFixing;
 import incari.client.gui.HudCache;
+import incari.client.memory.ChunkReuse;
+import incari.client.memory.LightArrays;
 import incari.client.memory.LightCopies;
 import incari.client.memory.PackedUnihex;
+import incari.client.memory.PaletteDetectors;
 import incari.client.modules.IncariModules;
 import incari.client.net.PacketHandoff;
 import incari.client.net.PlatformEventLoopGroupHolder;
@@ -20,17 +24,19 @@ import incari.client.particle.ParticleInstancing;
 import incari.client.particle.ParticleLight;
 import incari.client.platform.GraphicsBackends;
 import incari.client.platform.OnlineServices;
+import incari.client.platform.RuntimeClasses;
 import incari.client.profile.PlayerName;
 import incari.client.profiler.Profiling;
 import incari.client.render.AnimatedSprites;
+import incari.client.render.BlockEntityCulling;
 import incari.client.render.EntityOcclusion;
 import incari.client.render.GlyphQuads;
 import incari.client.render.GraphUpdates;
 import incari.client.render.QuadSort;
 import incari.client.render.SignLines;
 import incari.client.render.SpriteCache;
-import incari.client.render.TerrainVertexFormat;
 import incari.client.render.TextLayouts;
+import incari.client.render.TextReplay;
 import incari.client.render.TintBlend;
 import incari.client.render.VertexMath;
 import incari.client.render.entity.ModelBatches;
@@ -46,7 +52,8 @@ import incari.client.startup.CriterionCodecs;
 import incari.client.startup.DeferredModels;
 import incari.client.startup.LoadingFade;
 import incari.client.tier.DeviceTier;
-import incari.client.world.BiomeCells;
+import incari.client.world.BiomeScratch;
+import incari.client.world.CarverBiomes;
 import incari.client.world.ChunkCompression;
 import incari.client.world.Collisions;
 import incari.client.world.DensityBranches;
@@ -56,7 +63,7 @@ import incari.client.world.PositionalRandoms;
 import incari.client.world.SpawnCosts;
 import incari.client.world.StrongholdRings;
 import incari.client.world.SurfaceBuffers;
-import incari.client.world.SurfaceWrites;
+import incari.client.world.Upscales;
 import incari.platform.api.Platforms;
 import incari.platform.web.WebPlatform;
 import incari.platform.web.storage.WebFileSystem;
@@ -165,17 +172,18 @@ public final class WebMain {
         OnlineServices.disableRealms();
         // Nor does it call Mojang's other services: no discovery, profile, key or telemetry requests.
         OnlineServices.disableMojang();
+        // No classes made at run time: the build strips java.lang.classfile (tools/survey/rules.txt).
+        RuntimeClasses.disable();
         // No sockets, so no selector for Netty's event loops to wait on (ADR 0008).
         PlatformEventLoopGroupHolder.useLocalEventLoops();
-        // Terrain meshing (ADR 0023): Incari's mesher in Web Workers, writing the compact
-        // terrain vertex. ?mesher=inline meshes on the page's thread instead; ?mesher=vanilla uses
-        // the game's compiler and vertex format; ?mesher=verify meshes both ways and compares.
+        // Terrain meshing (ADR 0023): Incari's mesher in Web Workers, writing 26.4's terrain faces.
+        // ?mesher=inline meshes on the page's thread instead; ?mesher=vanilla uses the game's
+        // compiler; ?mesher=verify meshes both ways and compares.
         String mesher = option("mesher");
         switch (mesher) {
             case "vanilla" -> Meshing.configure(Meshing.Mode.VANILLA, false);
             case "verify" -> Meshing.configure(Meshing.Mode.VERIFY, false);
             default -> {
-                TerrainVertexFormat.useCompact();
                 Meshing.configure(Meshing.Mode.INCARI, !"inline".equals(mesher));
                 // Translucent layers in an order that holds from every camera are never re-sorted
                 // (ADR 0034); ?resort=game sorts them all as the game does.
@@ -199,6 +207,8 @@ public final class WebMain {
         // section holds, and ?instancing=off entity models the game's way, to compare; ?particles=potato,
         // standard or high picks the particle cap whatever the device's tier.
         EntityOcclusion.setEnabled(!"off".equals(option("entityculling")));
+        // ADR 0084: block entities outside the view left out; ?beculling=off draws every one a visible section holds.
+        BlockEntityCulling.setEnabled(!"off".equals(option("beculling")));
         if (!"off".equals(option("instancing")) && !"headless".equals(option("renderer"))) {
             ModelBatches.enable();
             // Particles too (ADR 0032); ?particlequads=game builds their vertices as the game does.
@@ -221,6 +231,8 @@ public final class WebMain {
         // The memory diet's reuse of world text and its baked-quad writer: ?text=game and
         // ?quads=game take the game's own paths, to compare.
         TextLayouts.setEnabled(!"game".equals(option("text")));
+        // ADR 0084: kept world text written again from its recorded vertices; ?textreplay=game builds them each frame.
+        TextReplay.setEnabled(!"game".equals(option("textreplay")));
         VertexMath.setQuadsEnabled(!"game".equals(option("quads")));
         // ADR 0027's changes, each with the game's (or ADR 0025's) way to compare.
         QuadSort.setEnabled(!"game".equals(option("sort")));
@@ -244,6 +256,8 @@ public final class WebMain {
         ParticleLight.setAcrossFrames(!"frame".equals(option("particlelight")));
         // ADR 0032's catch-up ticks spread over frames; ?ticks=game runs them back to back.
         TickPacing.setEnabled(!"game".equals(option("ticks")));
+        // ADR 0084's packets handled a frame's share at a time; ?packets=game handles them all at once.
+        PacketPacing.setEnabled(!"game".equals(option("packets")));
         // The background pool's least share of a frame while it has work (ADR 0035);
         // ?poolfloor=<ms> to compare, 1 being the old minimum.
         String poolFloor = option("poolfloor");
@@ -254,16 +268,19 @@ public final class WebMain {
         SpawnCosts.setEnabled(!"game".equals(option("spawncosts")));
         SpawnCosts.setVerify("verify".equals(option("spawncosts")));
         // ADR 0041's world generation and loading changes, each with the game's way to compare.
-        SurfaceWrites.setEnabled(!"game".equals(option("surface")));
-        BiomeCells.setEnabled(!"game".equals(option("biomecells")));
-        BiomeCells.setVerify("verify".equals(option("biomecells")));
         Heights.setEnabled(!"game".equals(option("heights")));
         CriterionCodecs.setEnabled(!"game".equals(option("criteria")));
         // Saved chunks deflated at zlib's fastest level (?deflate=game: its default).
         ChunkCompression.setEnabled(!"game".equals(option("deflate")));
         // The surface rules' positional randoms drawn without making them (?randoms=game: made).
         PositionalRandoms.setEnabled(!"game".equals(option("randoms")));
+        // 26.4's world generation: the surface's density buffers and the biomes step's arrays reused
+        // (?surfacebuffers=game, ?biomescratch=game: made new), a helper's carver biomes kept
+        // (?carverbiomes=game), single-block upscaled values without arrays (?upscales=game).
         SurfaceBuffers.setEnabled(!"game".equals(option("surfacebuffers")));
+        BiomeScratch.setEnabled(!"game".equals(option("biomescratch")));
+        CarverBiomes.setEnabled(!"game".equals(option("carverbiomes")));
+        Upscales.setEnabled(!"game".equals(option("upscales")));
         // The Unicode font's glyphs packed into arrays (?unihex=game: an object each, as the game keeps them).
         PackedUnihex.setEnabled(!"game".equals(option("unihex")));
         // ADR 0042's lazy range choices (the server worker reads the same option).
@@ -276,6 +293,11 @@ public final class WebMain {
         // ADR 0032's light maps brought up to date in place; ?light=game copies them as the game does.
         LightCopies.setEnabled(!"game".equals(option("light")));
         LightCopies.setVerify("verify".equals(option("light")));
+        // ADR 0086: unloaded chunks' sections and light arrays used again, one threading detector for
+        // every block container; ?sections=game, ?lightarrays=game and ?detectors=game make them new.
+        ChunkReuse.setEnabled(!"game".equals(option("sections")));
+        LightArrays.setEnabled(!"game".equals(option("lightarrays")));
+        PaletteDetectors.setEnabled(!"game".equals(option("detectors")));
         // ADR 0033: packets their handlers only hand to the game's thread queued without the round
         // trip; ?handoff=game calls the handler on the network's thread first, as the game does.
         PacketHandoff.setEnabled(!"game".equals(option("handoff")));

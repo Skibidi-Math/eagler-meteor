@@ -7,10 +7,10 @@ Run ON A MACHINE THAT HAS RUN ./incari setup (needs work/client):
     python3 scripts/meteor_hooks.py
 
 Every hook is wrapped in `// Meteor start:` / `// Meteor end:` like Incari's own
-(// Incari start:) hooks, calls incari.client.modules.MeteorHooks (the adapter that
-fires the framework's channels), and is idempotent: an already-installed hook is
-skipped. A hook whose anchor doesn't match is reported and skipped WITHOUT failing
-the rest; the commit only covers what installed. After this, run:
+(// Incari start:) hooks, calls incari.client.modules.MeteorGameViews (the adapter
+that fires the framework's channels), and is idempotent: an already-installed hook is
+skipped. A hook whose anchor doesn't match is reported; the run exits non-zero when
+anything failed, so CI can't bake a half-hooked tree silently. After this, run:
 
     ./incari rebuild          # regenerates patches/ from the work/client commit
 """
@@ -19,9 +19,10 @@ import re
 import subprocess
 import sys
 
-ROOT = "/home/z/my-project/work/incari-client"
+# The repo this script lives in; work/client comes from ./incari setup in it.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREE = os.path.join(ROOT, "work/client/src/main/java")
-NET = "incari.client.modules.MeteorHooks"
+NET = "incari.client.modules.MeteorGameViews"
 
 
 def read(path):
@@ -76,7 +77,7 @@ results["chat-send"] = install(
     None,
     template=(
         "        // Meteor start: modules see and change outgoing chat (the . commands).\n"
-        "        {0} = incari.client.modules.MeteorHooks.chatSend({0});\n"
+        "        {0} = incari.client.modules.MeteorGameViews.chatSend({0});\n"
         "        if ({0} == null) {{\n"
         "            return;\n"
         "        }}\n"
@@ -91,7 +92,7 @@ results["chat-receive"] = install(
     None,
     template=(
         "        // Meteor start: modules see incoming chat.\n"
-        "        if (incari.client.modules.MeteorHooks.chatReceive({0}.getString())) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.chatReceive({0}.getString())) {{\n"
         "            return;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -105,7 +106,7 @@ results["packet-send"] = install(
     None,
     template=(
         "        // Meteor start: modules see outgoing packets.\n"
-        "        if (incari.client.modules.MeteorHooks.packetSend({0})) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.packetSend({0})) {{\n"
         "            return;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -123,7 +124,7 @@ if os.path.exists(path):
         text = text.replace(
             "genericsFtw(packet, packetListener);",
             "// Meteor start: modules see incoming packets.\n"
-            "        if (incari.client.modules.MeteorHooks.packetReceive(packet)) {\n"
+            "        if (incari.client.modules.MeteorGameViews.packetReceive(packet)) {\n"
             "            return;\n"
             "        }\n"
             "        // Meteor end\n"
@@ -148,7 +149,7 @@ results["move"] = install(
     None,
     template=(
         "        // Meteor start: modules drive the local player's step.\n"
-        "        if (incari.client.modules.MeteorHooks.move(this)) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.move(this)) {{\n"
         "            return;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -162,7 +163,7 @@ results["knockback"] = install(
     None,
     template=(
         "        // Meteor start: modules can cancel knockback.\n"
-        "        if (incari.client.modules.MeteorHooks.knockbackMotion({0})) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.knockbackMotion({0})) {{\n"
         "            return;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -176,7 +177,7 @@ results["block-break"] = install(
     None,
     template=(
         "        // Meteor start: modules can cancel the break.\n"
-        "        if (incari.client.modules.MeteorHooks.blockBreak({0})) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.blockBreak({0})) {{\n"
         "            return false;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -188,18 +189,21 @@ print(f"\ninstalled: {', '.join(installed) or 'none'}")
 if failed:
     print(f"FAILED (skipped): {', '.join(failed)}")
     print("Nothing is committed. Paste the failure lines and the missing anchors will be adapted.")
+    sys.exit(2)
 
-if installed:
-    subprocess.run(["git", "add", "-A"], cwd=os.path.join(ROOT, "work/client"), check=True)
-    subprocess.run(
-        ["git", "commit", "-m",
-         "meteor: fire the port's event channels (chat, packets, move, knockback, break)"],
-        cwd=os.path.join(ROOT, "work/client"),
-        check=True,
-    )
-    print("\nCommitted to work/client. Now bake it into patches/:")
-    print("    ./incari rebuild")
-    print("Then commit the regenerated patches/ in the repo and rebuild:")
-    print("    ./gradlew :app-web:teavm -Pteavm.release")
+if not installed:
+    print("Nothing installed and nothing failed: every hook is already in the tree.")
     sys.exit(0)
-sys.exit(1)
+
+subprocess.run(["git", "add", "-A"], cwd=os.path.join(ROOT, "work/client"), check=True)
+subprocess.run(
+    ["git", "commit", "-m",
+     "meteor: fire the port's event channels (chat, packets, move, knockback, break)"],
+    cwd=os.path.join(ROOT, "work/client"),
+    check=True,
+)
+print("\nCommitted to work/client. Now bake it into patches/:")
+print("    ./incari rebuild")
+print("Then commit the regenerated patches/ in the repo and rebuild:")
+print("    ./gradlew :app-web:teavm -Pteavm.release")
+sys.exit(0)

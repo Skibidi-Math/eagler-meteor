@@ -160,7 +160,7 @@ public final class Ui {
         List<FormattedText> lines = font.getSplitter().splitLines(text, Math.max(1, width), Style.EMPTY);
         List<FormattedCharSequence> shown = new ArrayList<>(Math.min(lines.size(), maxLines));
         for (int i = 0; i < lines.size() && i < maxLines; i++) {
-            String line = lines.get(i).getString();
+            String line = lines.get(i).getString(Integer.MAX_VALUE);
             if (i == maxLines - 1 && lines.size() > maxLines) {
                 line = cut(font, line, width);
             }
@@ -206,12 +206,12 @@ public final class Ui {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             extractDefaultSprite(graphics);
             Font font = Minecraft.getInstance().font;
             int color = ARGB.multiplyAlpha(active ? Theme.TEXT : Theme.MUTED, alpha);
-            float t = Motion.ease(
-                    Motion.key(getX(), getY(), getWidth(), getHeight()), active && isHoveredOrFocused() ? 1 : 0);
+            float t =
+                    Motion.ease(Motion.key(getX(), getY(), getWidth(), getHeight()), active && isHighlighted() ? 1 : 0);
             int x = getX() + 8 + Math.round(t * 3);
             int right = getRight() - 8;
             int iconRoom = icon != null ? ICON + 6 : 0;
@@ -259,9 +259,9 @@ public final class Ui {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
-            boolean hot = active && isHoveredOrFocused();
+            boolean hot = active && isHighlighted();
             Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), hot, false, alpha);
             float t = Motion.ease(Motion.key(getX(), getY(), -getWidth(), getHeight()), hot ? 1 : 0);
             int badgeX = getX() + 8;
@@ -399,8 +399,8 @@ public final class Ui {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             int x = getX() + getWidth() - SWATCH - 4;
             int y = getY() + (getHeight() - SWATCH) / 2;
             graphics.fill(x - 1, y - 1, x + SWATCH + 1, y + SWATCH + 1, Theme.MUTED);

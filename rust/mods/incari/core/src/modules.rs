@@ -282,6 +282,7 @@ pub fn all() -> Vec<Module> {
         schematics(),
         replay(),
         shulker_tooltips(),
+        shift_drag(),
     ]
 }
 
@@ -1499,6 +1500,15 @@ fn shulker_tooltips() -> Module {
     )
 }
 
+fn shift_drag() -> Module {
+    module!(
+        "shiftdrag",
+        "Shift Drag",
+        "Hold Shift and drag across slots to move each stack, as Shift+click does.",
+        Category::Utility
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1545,7 +1555,7 @@ mod tests {
 
     #[test]
     fn has_every_java_module() {
-        assert_eq!(all().len(), 39, "Features.all registers 39");
+        assert_eq!(all().len(), 40, "Features.all registers 40");
         let theme = all().into_iter().find(|m| m.id == "theme").unwrap();
         assert!(theme.always_on);
         let fps = all().into_iter().find(|m| m.id == "fpsdisplay").unwrap();

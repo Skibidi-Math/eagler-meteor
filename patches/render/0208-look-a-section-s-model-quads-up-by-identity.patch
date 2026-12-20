@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 07:53:10 -0500
+Subject: [PATCH] render: Look a section's model quads up by identity
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/com/mojang/blaze3d/vertex/SectionBufferBuilder.java b/src/main/java/com/mojang/blaze3d/vertex/SectionBufferBuilder.java
+index 34c4d8aa63ea92dc0510dc5d276848f16113e866..eda94d4ac0de931b3e197105f0c7129590d8788e 100644
+--- a/src/main/java/com/mojang/blaze3d/vertex/SectionBufferBuilder.java
++++ b/src/main/java/com/mojang/blaze3d/vertex/SectionBufferBuilder.java
+@@ -21,3 +21,5 @@
+     private final PrimitiveTopology primitiveTopology;
+-    private final Object2IntMap<BakedQuad> bakedQuadCache = new Object2IntOpenHashMap<>();
++    // Incari start: model quads looked up by identity, not hashed and compared deeply for every face
++    private final Object2IntMap<BakedQuad> bakedQuadCache = new incari.client.render.terrain.SectionQuadIndex();
++    // Incari end
+     private final ArrayList<BakedQuad> bakedQuads = new ArrayList<>();

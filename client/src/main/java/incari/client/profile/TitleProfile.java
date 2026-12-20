@@ -25,7 +25,6 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
@@ -180,7 +179,9 @@ public final class TitleProfile {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             if (nameTag) {
                 extractNameTag(graphics);
             }
@@ -193,7 +194,7 @@ public final class TitleProfile {
                     preview = worn;
                 }
                 worn.setRectangle(getWidth(), getHeight(), getX(), getY());
-                worn.extractRenderState(graphics, mouseX, mouseY, a);
+                worn.extractRenderState(graphics);
                 return;
             }
             // The entity models load just after the title screen first shows (ADR 0026).
@@ -207,9 +208,9 @@ public final class TitleProfile {
             }
             // Turned toward the pointer, as far as a glance: the eyes are near the top.
             float eyeY = getY() + getHeight() * 0.12F;
-            float targetYaw = Mth.clamp(
+            float targetYaw = Math.clamp(
                     (float) Math.toDegrees(Math.atan((mouseX - getX() - getWidth() / 2.0F) / 60.0F)), -55, 55);
-            float targetPitch = Mth.clamp((float) Math.toDegrees(Math.atan((eyeY - mouseY) / 120.0F)) * 0.5F, -20, 20);
+            float targetPitch = Math.clamp((float) Math.toDegrees(Math.atan((eyeY - mouseY) / 120.0F)) * 0.5F, -20, 20);
             yaw = ease(yaw, targetYaw);
             pitch = ease(pitch, targetPitch);
             PlayerSkin playerSkin = skin.playerSkin();

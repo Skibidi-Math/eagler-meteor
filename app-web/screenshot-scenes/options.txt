@@ -1,4 +1,5 @@
-version:5023
+version:5136
+preferredGraphicsBackend:"default"
 onboardAccessibility:false
 pauseOnLostFocus:false
 joinedFirstServer:true

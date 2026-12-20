@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Mon, 12 Oct 2026 11:35:50 -0400
+Subject: [PATCH] online: Open Incari's chat menu with the Friends key
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 61daf43dd27b3f2853f8441981713d19e8e03d5d..d4828dcd2924fd799ebe4c4395e3ef356e1f99ae 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -2400,2 +2400,5 @@
+     private boolean toggleFriendsScreen() {
++        // Incari start: the Friends key opens Incari's chat menu (Mojang's friends need a Microsoft account)
++        if (incari.client.online.ChatMenu.toggle(this)) return true;
++        // Incari end
+         if (!this.isDemo() && !this.isOfflineDeveloperMode()) {

@@ -80,48 +80,6 @@ final class ModuleGame implements Game, MeteorGame {
     /** Longest-lasting first, as the game's HUD orders them. */
     private static final Comparator<MobEffectInstance> ORDER = Collections.reverseOrder();
 
-    // The Meteor port's facade (docs/meteor/PATCHES.md): the game as the port's modules see it,
-    // over the same client types this class already reads. Game thread.
-    @Override
-    public @Nullable SelfView self() {
-        return MeteorGameViews.self();
-    }
-
-    @Override
-    public @Nullable WorldView worldView() {
-        return MeteorGameViews.worldView();
-    }
-
-    @Override
-    public List<EntityView> entities() {
-        return MeteorGameViews.entities();
-    }
-
-    @Override
-    public @Nullable EntityView entity(int id) {
-        return MeteorGameViews.entity(id);
-    }
-
-    @Override
-    public void sendPacket(PacketEvent packet) {
-        MeteorGameViews.sendPacket(packet);
-    }
-
-    @Override
-    public void sendChat(String message) {
-        MeteorGameViews.sendChat(message);
-    }
-
-    @Override
-    public void disconnect(String reason) {
-        MeteorGameViews.disconnect(reason);
-    }
-
-    @Override
-    public float tickDelta() {
-        return MeteorGameViews.tickDelta();
-    }
-
     /** Made once: {@code values()} copies its array each call. */
     private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
 
@@ -987,5 +945,47 @@ final class ModuleGame implements Game, MeteorGame {
                 case NEUTRAL -> EffectCategory.NEUTRAL;
             };
         }
+    }
+
+    // The Meteor port's facade (docs/meteor/PATCHES.md): the game as the port's modules see it,
+    // over the same client types this class already reads. Game thread.
+    @Override
+    public @Nullable SelfView self() {
+        return MeteorGameViews.self();
+    }
+
+    @Override
+    public @Nullable WorldView worldView() {
+        return MeteorGameViews.worldView();
+    }
+
+    @Override
+    public List<EntityView> entities() {
+        return MeteorGameViews.entities();
+    }
+
+    @Override
+    public @Nullable EntityView entity(int id) {
+        return MeteorGameViews.entity(id);
+    }
+
+    @Override
+    public void sendPacket(PacketEvent packet) {
+        MeteorGameViews.sendPacket(packet);
+    }
+
+    @Override
+    public void sendChat(String message) {
+        MeteorGameViews.sendChat(message);
+    }
+
+    @Override
+    public void disconnect(String reason) {
+        MeteorGameViews.disconnect(reason);
+    }
+
+    @Override
+    public float tickDelta() {
+        return MeteorGameViews.tickDelta();
     }
 }

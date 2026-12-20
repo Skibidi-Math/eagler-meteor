@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import net.minecraft.SharedConstants;
+import net.minecraft.client.gui.components.debug.DebugFact;
+import net.minecraft.util.DevUtil;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -158,15 +158,16 @@ public class Library {
         }
     }
 
-    /** The "Sounds:" line of the debug screen: used/size of the static then the streaming pool. */
-    public String getChannelDebugString() {
-        return String.format(
-                Locale.ROOT,
-                "Sounds: %d/%d + %d/%d",
-                staticChannels.usedCount(),
-                staticChannels.limit(),
-                streamingChannels.usedCount(),
-                streamingChannels.limit());
+    /** The debug screen's sounds fact: used/size of the static pool, then of the streaming one. */
+    public void getChannelDebugString(final DebugFact fact) {
+        fact.value(staticChannels.usedCount())
+                .text("/")
+                .value(staticChannels.limit())
+                .text(" static + ")
+                .value(streamingChannels.usedCount())
+                .text("/")
+                .value(streamingChannels.limit())
+                .text(" streaming");
     }
 
     public boolean isCurrentDeviceDisconnected() {
@@ -211,7 +212,7 @@ public class Library {
                 return null;
             }
             if (active.size() >= limit) {
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                if (DevUtil.IS_RUNNING_IN_IDE) {
                     LOGGER.warn("Maximum sound pool size {} reached", limit);
                 }
                 return null;

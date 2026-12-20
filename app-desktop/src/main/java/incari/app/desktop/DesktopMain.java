@@ -59,13 +59,13 @@ public final class DesktopMain {
         net.minecraft.client.main.Main.main(args);
     }
 
-    /** OpenGL first, as vanilla does, unless the player chose Vulkan; the other is the fallback. */
+    /** As vanilla: OpenGL first only when the player chose it; otherwise Vulkan, with the other as the fallback. */
     private static GpuBackend[] desktopBackends(PreferredGraphicsApi preference) {
         GpuBackend opengl = new GlBackend();
         GpuBackend vulkan = new VulkanBackend();
-        return preference == PreferredGraphicsApi.VULKAN
-                ? new GpuBackend[] {vulkan, opengl}
-                : new GpuBackend[] {opengl, vulkan};
+        return preference == PreferredGraphicsApi.OPENGL
+                ? new GpuBackend[] {opengl, vulkan}
+                : new GpuBackend[] {vulkan, opengl};
     }
 
     private static PlatformLog slf4j(Logger logger) {

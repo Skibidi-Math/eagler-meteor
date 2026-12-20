@@ -17,6 +17,7 @@ for the browser build only. The desktop runs on a real JDK and never loads it.
 | `resources.ClassPathResources` | Class-path resources from the unpacked client jar |
 | `security.Digest` | MD5, SHA-1 and SHA-256 behind `MessageDigest` (Guava's hashing needs them) |
 | `security.RsaPublicKey`, `RsaPrivateKey` | RSA keys behind `KeyFactory`, `Cipher` (RSA/PKCS#1, AES/CFB8), `Signature` (SHA256withRSA) and `KeyGenerator`: the login handshake and chat signing, over Bouncy Castle (ADR 0070) |
+| `security.XdhPublicKey`, `XdhPrivateKey` | X25519 keys behind `KeyFactory`, `KeyPairGenerator` and `KeyAgreement`, with `KDF` (HKDF-SHA256) and `Mac` (HmacSHA256): 26.4's login key exchange. Its packet codecs ask for the XDH `KeyFactory` as they load, so the game can't start without it |
 | `logging`, `concurrent`, `nio`, `util` | Helpers: the console SLF4J binding, file channels, and more |
 
 ## TeaVM behaviour to design around
@@ -28,8 +29,11 @@ for the browser build only. The desktop runs on a real JDK and never loads it.
 | `ThreadLocal` reads a weak map (a JavaScript call) every time | `TThreadLocal` caches the last thread's slot (11,000 → 900 calls/s) |
 | `ConcurrentMap.computeIfAbsent` returns null after inserting | `TConcurrentMap` has correct defaults |
 | `Files.find` fails on non-matching directories | `FilesAdditions.find` replaces it |
+| `Charset.forName` knows only canonical names (`"ISO_8859_1"` threw, failing 26.3's online-mode login) | `CharsetAdditions.forName` takes the JDK's aliases; `isSupported` added |
+| `Base64` has no MIME coders | `TBase64` replaces it whole: the MIME decoder skips line breaks and PEM dashes, as Mojang's chat keys need |
 | `Inflater.reset` starts a new zlib stream (32 KB window) for every packet | `TInflater` and `TDeflater` reset in place, through jzlib's package (`com.jcraft.jzlib.StreamResets`; ADR 0075, `InflatePacketProbe`) |
 | `java.lang.invoke` is empty, so `MethodHandles.lookup()` fails | A lookup that finds nothing, so libraries fall back |
+| No VarHandles; Via's `LongArrayType` makes one as it loads, with no fallback | `TLongArrayType` replaces it. After a Via update, check `removed.txt` for new `java.lang.invoke` callers in Via |
 | `Class.forName("java.lang.Float")` fails | JOML's `Runtime` is substituted |
 | Some methods are `@UnsupportedOn(WEBASSEMBLY_GC)` | An addition with the same signature replaces them |
 | Timed waits are millisecond-only | Waits round up to 1 ms |

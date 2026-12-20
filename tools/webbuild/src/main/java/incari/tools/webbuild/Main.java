@@ -6,6 +6,7 @@ import incari.tools.build.GameFiles;
 import incari.tools.build.Log;
 import incari.tools.build.Workspace;
 import incari.tools.survey.HostJdkHidingLoader;
+import incari.tools.survey.LeftOutHidingLoader;
 import incari.tools.survey.Origins;
 import incari.tools.survey.SurveyRules;
 import java.io.IOException;
@@ -91,7 +92,7 @@ public final class Main {
                 classpath.add(library.jar());
             }
         }
-        Origins origins = new Origins(jars, Main.class.getClassLoader());
+        Origins origins = new Origins(jars, Main.class.getClassLoader(), rules::isAbsent);
 
         Files.createDirectories(options.outputDirectory());
         URL[] urls = new URL[classpath.size()];
@@ -100,7 +101,8 @@ public final class Main {
         }
         Log.step("Compiling " + options.mainClass() + " with TeaVM (" + options.target() + ")");
         ClassLoader parent = new HostJdkHidingLoader(Main.class.getClassLoader(), origins);
-        try (URLClassLoader loader = new URLClassLoader(urls, parent)) {
+        // Client classes an `absent` rule leaves off aren't on it: references to them are removed.
+        try (URLClassLoader loader = new LeftOutHidingLoader(urls, parent, origins, null)) {
             TeaVMTool tool = new TeaVMTool();
             tool.setTargetType(options.target());
             tool.setMainClass(options.mainClass());
@@ -132,6 +134,9 @@ public final class Main {
             }
             tool.setFastDependencyAnalysis(options.fastAnalysis());
             tool.setLog(new ConsoleLog(options.verbose()));
+            if (options.verbose()) {
+                tool.setProgressListener(new PhaseLog());
+            }
             Removals removals = new Removals(rules, origins);
             RemovalTransformer.removals = removals;
             MonitorElision.classes = classlibClasses(options.appClasspath());

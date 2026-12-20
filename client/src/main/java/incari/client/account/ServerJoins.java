@@ -1,5 +1,7 @@
 package incari.client.account;
 
+import com.mojang.authlib.exceptions.AuthenticationException;
+import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.logging.LogUtils;
 import incari.client.profile.PlayerName;
 import incari.framework.lang.Lang;
@@ -10,6 +12,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -73,6 +76,37 @@ public final class ServerJoins {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return failed(Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
+        }
+    }
+
+    /**
+     * Via's login to an online-mode server older than 26.4 ({@code IncariVia.sessionJoins}): such a
+     * server still uses the old key exchange, which Via answers for the game, so the game's own
+     * join above never runs. Joins the same way the game would, on the IO pool.
+     *
+     * @return null when joined, else why not, as the disconnect screen would say it
+     */
+    public static @Nullable String joinForVia(String serverHash) {
+        Component failure = handles() ? authenticate(serverHash) : joinAsLauncherAccount(serverHash);
+        return failure == null ? null : failure.getString();
+    }
+
+    /** The account the desktop was launched with: the game's session service joins for it. */
+    private static @Nullable Component joinAsLauncherAccount(String serverHash) {
+        Minecraft minecraft = Minecraft.getInstance();
+        try {
+            minecraft
+                    .services()
+                    .sessionService()
+                    .joinServer(
+                            minecraft.getUser().getProfileId(),
+                            minecraft.getUser().getAccessToken(),
+                            serverHash);
+            return null;
+        } catch (AuthenticationUnavailableException e) {
+            return failed(Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
+        } catch (AuthenticationException e) {
+            return failed(Component.literal(String.valueOf(e.getMessage())));
         }
     }
 

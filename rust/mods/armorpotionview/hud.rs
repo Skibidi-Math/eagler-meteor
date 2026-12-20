@@ -1,7 +1,7 @@
 // The armor and the effects on the glass, each where the player placed it (the Java module's
 // ArmorElement and EffectsElement).
 fn incari_armorpotionview_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
@@ -9,7 +9,6 @@ fn incari_armorpotionview_hud(
     use incari_core::hud::{HudCanvas, LINE};
     use incari_core::theme::Tone;
     let _ = corners;
-    let game = &*game;
     let tone = |t: m::Tone| match t {
         m::Tone::Text => Tone::Text,
         m::Tone::Muted => Tone::Muted,

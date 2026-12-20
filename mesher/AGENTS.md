@@ -6,10 +6,11 @@
 - Worker-side code: no game objects, nothing but the flat formats defined here (`MeshTables`,
   `Snapshot`, `MeshResult`, `MeshJobs`' messages). A change to a format changes both sides:
   `client`'s `incari.client.render.mesher` fills and reads them.
-- The mesher writes exactly what the game's section compiler writes, vertex for vertex. A change
+- The mesher writes exactly what the game's section compiler writes, face for face and quad for
+  quad (26.4's format, `Faces`). A change
   to what it writes must still pass `./gradlew :app-desktop:smokeMesher` (a display and the game's
   assets: every section meshed both ways and compared, the debug world's every block state
   included).
-- Hot paths (`SectionMesher`, `FluidMesher`, `VertexFormats`, `QuadSorter`) don't allocate once
+- Hot paths (`SectionMesher`, `FluidMesher`, `Faces`, `QuadSorter`) don't allocate once
   their scratch space has grown.
 - Test: `./gradlew :mesher:check`, then `smokeMesher` for anything that changes a mesh.

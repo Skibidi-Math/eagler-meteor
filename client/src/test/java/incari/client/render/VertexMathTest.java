@@ -117,7 +117,7 @@ class VertexMathTest {
         poses.mulPose(new org.joml.Matrix4f().rotateXYZ(0.3F, 1.1F, -0.4F));
         poses.scale(0.7F, 1.3F, -0.9F);
         QuadInstance instance = new QuadInstance();
-        instance.setColor(0, 0xFF102030);
+        instance.setColor(0xFF102030);
         instance.setLightCoords(2, 0x00F000A0);
         instance.setOverlayCoords(0x000A0003);
 

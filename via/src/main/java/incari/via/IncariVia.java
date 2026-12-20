@@ -1,5 +1,6 @@
 package incari.via;
 
+import com.viaversion.viabackwards.ViaBackwards;
 import com.viaversion.viabackwards.api.ViaBackwardsPlatform;
 import com.viaversion.viaversion.ViaAPIBase;
 import com.viaversion.viaversion.ViaManagerImpl;
@@ -17,11 +18,13 @@ import com.viaversion.viaversion.commands.ViaCommandHandler;
 import com.viaversion.viaversion.libs.fastutil.objects.ObjectLinkedOpenHashSet;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.protocol.ProtocolManagerImpl;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.LegacyKeyExchangeProvider;
 import io.netty.buffer.ByteBuf;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SortedSet;
+import java.util.concurrent.Executor;
 import java.util.logging.Logger;
 import org.jspecify.annotations.Nullable;
 
@@ -40,8 +43,13 @@ public final class IncariVia {
     private static final Object LOCK = new Object();
     private static volatile boolean loaded;
     private static volatile boolean backwardsLoaded;
+    /** Why ViaBackwards failed to start, if it did: it can't be started again this session. */
+    private static @Nullable String backwardsFailure;
+
     private static @Nullable File dataFolder;
     private static int nativeProtocol;
+    private static volatile @Nullable SessionJoin sessionJoin;
+    private static volatile @Nullable Executor joinExecutor;
 
     private IncariVia() {}
 
@@ -54,6 +62,24 @@ public final class IncariVia {
             dataFolder = folder;
             nativeProtocol = gameProtocol;
         }
+    }
+
+    /**
+     * Lets Via log in to online-mode servers older than 26.4, which use the key exchange the game
+     * dropped: {@code join} tells Mojang's session server, run on {@code executor} (it blocks).
+     * Without it, such servers refuse the join.
+     */
+    public static void sessionJoins(SessionJoin join, Executor executor) {
+        sessionJoin = join;
+        joinExecutor = executor;
+    }
+
+    static @Nullable SessionJoin sessionJoin() {
+        return sessionJoin;
+    }
+
+    static @Nullable Executor joinExecutor() {
+        return joinExecutor;
     }
 
     /** The protocol the game itself speaks. */
@@ -143,10 +169,7 @@ public final class IncariVia {
                 loaded = true;
             }
             if (serverProtocol > nativeProtocol && !backwardsLoaded) {
-                LOGGER.info("Loading ViaBackwards for a server newer than the game (" + target.getName() + ")");
-                new BackwardsPlatform();
-                ((ProtocolManagerImpl) Via.getManager().getProtocolManager()).refreshVersions();
-                backwardsLoaded = true;
+                startBackwards(target);
             }
         }
         awaitMappings();
@@ -170,6 +193,27 @@ public final class IncariVia {
         }
     }
 
+    /**
+     * Starts ViaBackwards. Like Via, it takes its platform once per session ({@code
+     * ViaBackwards.init}), and its start can't be resumed halfway, so a failed one is final: later
+     * joins get its first error, not "ViaBackwards is already initialized".
+     */
+    private static void startBackwards(ProtocolVersion target) {
+        if (backwardsFailure != null || ViaBackwards.getPlatform() != null) {
+            throw new IllegalStateException("ViaBackwards failed to start earlier (" + backwardsFailure
+                    + "); restart the game to join servers newer than it");
+        }
+        LOGGER.info("Loading ViaBackwards for a server newer than the game (" + target.getName() + ")");
+        try {
+            new BackwardsPlatform();
+            ((ProtocolManagerImpl) Via.getManager().getProtocolManager()).refreshVersions();
+        } catch (RuntimeException | Error e) {
+            backwardsFailure = e.toString();
+            throw e;
+        }
+        backwardsLoaded = true;
+    }
+
     /** Stops Via's scheduler and connections, if Via was started. The game's exit. */
     public static void shutdown() {
         synchronized (LOCK) {
@@ -180,30 +224,44 @@ public final class IncariVia {
         }
     }
 
+    /**
+     * Starts Via, or finishes a start that failed partway (out of memory on a small device, say).
+     * {@code Via.init} takes a manager once per session and refuses another ("ViaManager is already
+     * set"), so a retry carries on with the manager it already has, from the step that failed.
+     */
     private static void start() {
-        File folder = dataFolder;
-        if (folder == null) {
-            throw new IllegalStateException("IncariVia.configure first");
-        }
         long started = System.currentTimeMillis();
-        Platform platform = new Platform(folder);
-        ViaManagerImpl manager = ViaManagerImpl.builder()
-                .platform(platform)
-                .injector(new Injector())
-                .loader(new Loader())
-                .commandHandler(new ViaCommandHandler(false))
-                .build();
-        Via.init(manager);
-        platform.getConf().reload();
-        manager.init();
+        if (!Via.isLoaded()) {
+            Via.init(newManager());
+        }
+        ViaManagerImpl manager = (ViaManagerImpl) Via.getManager();
+        if (!manager.isInitialized()) {
+            // init() ends by marking the manager initialized, so it hasn't finished: run it again.
+            manager.getPlatform().getConf().reload();
+            manager.init();
+        }
         manager.onServerLoaded();
         ProtocolManagerImpl protocols = (ProtocolManagerImpl) manager.getProtocolManager();
         // A client can take any path to a server, however long.
         protocols.setMaxProtocolPathSize(Integer.MAX_VALUE);
         protocols.setMaxPathDeltaIncrease(-1);
         protocols.refreshVersions();
-        LOGGER.info(
-                "Via " + platform.getPluginVersion() + " started in " + (System.currentTimeMillis() - started) + " ms");
+        LOGGER.info("Via " + manager.getPlatform().getPluginVersion() + " started in "
+                + (System.currentTimeMillis() - started) + " ms");
+    }
+
+    /** A manager for this client's Via, not yet given to {@code Via.init}. */
+    static ViaManagerImpl newManager() {
+        File folder = dataFolder;
+        if (folder == null) {
+            throw new IllegalStateException("IncariVia.configure first");
+        }
+        return ViaManagerImpl.builder()
+                .platform(new Platform(folder))
+                .injector(new Injector())
+                .loader(new Loader())
+                .commandHandler(new ViaCommandHandler(false))
+                .build();
     }
 
     /** Via's view of this client: a proxy in front of servers of every version. */
@@ -302,12 +360,16 @@ public final class IncariVia {
         }
     }
 
-    /** Registers the connection's server version with Via, in place of Via's own guess. */
+    /**
+     * Registers the connection's server version with Via, in place of Via's own guess, and the
+     * login to online-mode servers older than 26.4 ({@link OnlineLogins}).
+     */
     private static final class Loader implements ViaPlatformLoader {
 
         @Override
         public void load() {
             Via.getManager().getProviders().use(VersionProvider.class, new ServerVersions());
+            Via.getManager().getProviders().use(LegacyKeyExchangeProvider.class, new OnlineLogins());
         }
 
         @Override

@@ -2,6 +2,7 @@ package incari.client.skins;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
+import incari.client.render.ImageTexture;
 import incari.net.eagler.EaglerMessages;
 import incari.net.eagler.EaglerSession;
 import incari.net.eagler.EaglerTextures;
@@ -14,7 +15,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -191,7 +191,7 @@ public final class EaglerSkins implements EaglerSession, EaglerTextures.Listener
             }
         }
         // Registering again under the same id closes the texture it replaces.
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+        new ImageTexture(id::toString, image).register(id);
         if (!registered.contains(id)) {
             registered.add(id);
         }
@@ -199,13 +199,13 @@ public final class EaglerSkins implements EaglerSession, EaglerTextures.Listener
 
     private void release(Identifier id) {
         if (registered.remove(id)) {
-            Minecraft.getInstance().getTextureManager().release(id);
+            ImageTexture.release(id);
         }
     }
 
     private void releaseAll() {
         for (Identifier id : registered) {
-            Minecraft.getInstance().getTextureManager().release(id);
+            ImageTexture.release(id);
         }
         registered.clear();
         skins.clear();

@@ -1,0 +1,15 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 20:44:17 -0500
+Subject: [PATCH] text: Keep each sign line's width
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java b/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
+index 1098f8a934ffc4523ae67894ab032ad92a2eb34c..52dd3078bd998a32bda6bf3ad890b76fb1fd7571 100644
+--- a/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/blockentity/AbstractSignRenderer.java
+@@ -79,3 +79,3 @@
+             if (incari.client.render.SignLines.skip(actualLine)) continue; // Incari: blank sign lines left out (ADR 0031)
+-            float x1 = -this.font.width(actualLine) / 2;
++            float x1 = -incari.client.render.SignLines.width(this.font, actualLine) / 2; // Incari: each line's width kept (ADR 0084)
+             submitNodeCollector.submitText(

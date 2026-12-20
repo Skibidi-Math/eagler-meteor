@@ -1,11 +1,10 @@
 package incari.client.cosmetics;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import incari.client.render.ImageTexture;
 import incari.online.Cosmetic;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -27,12 +26,12 @@ final class CosmeticTextures {
     private static final class Cape {
         final Identifier id;
         final ClientAsset.Texture asset;
-        final DynamicTexture texture;
+        final ImageTexture texture;
         final int[] pixels = new int[CosmeticArt.CAPE_WIDTH * CosmeticArt.CAPE_HEIGHT];
         final boolean animated;
         long lastDrawn;
 
-        Cape(Identifier id, DynamicTexture texture, boolean animated) {
+        Cape(Identifier id, ImageTexture texture, boolean animated) {
             this.id = id;
             this.asset = new ClientAsset.ResourceTexture(id, id);
             this.texture = texture;
@@ -66,11 +65,11 @@ final class CosmeticTextures {
             Identifier id = Identifier.fromNamespaceAndPath(
                     "incari", "cosmetics/" + cape.id().replace('.', '/'));
             NativeImage image = new NativeImage(CosmeticArt.CAPE_WIDTH, CosmeticArt.CAPE_HEIGHT, true);
-            DynamicTexture texture = new DynamicTexture(id::toString, image);
+            ImageTexture texture = new ImageTexture(id::toString, image);
             made = new Cape(id, texture, CosmeticArt.animated(cape.id()));
             paint(cape.id(), made);
             texture.upload();
-            Minecraft.getInstance().getTextureManager().register(id, texture);
+            texture.register(id);
             CAPES.put(cape.id(), made);
         }
         return made;
@@ -93,7 +92,7 @@ final class CosmeticTextures {
 
     private static void paint(String id, Cape cape) {
         CosmeticArt.cape(id, (Util.getMillis() - START) / 1000.0F, cape.pixels);
-        NativeImage image = cape.texture.getPixels();
+        NativeImage image = java.util.Objects.requireNonNull(cape.texture.getPixels());
         for (int y = 0; y < CosmeticArt.CAPE_HEIGHT; y++) {
             for (int x = 0; x < CosmeticArt.CAPE_WIDTH; x++) {
                 image.setPixel(x, y, cape.pixels[y * CosmeticArt.CAPE_WIDTH + x]);
@@ -119,7 +118,7 @@ final class CosmeticTextures {
             id = Identifier.fromNamespaceAndPath(
                     "incari", "cosmetics/icon/" + cosmetic.id().replace('.', '/'));
             Identifier label = id;
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(label::toString, image));
+            new ImageTexture(label::toString, image).register(id);
             ICONS.put(cosmetic.id(), id);
         }
         return id;

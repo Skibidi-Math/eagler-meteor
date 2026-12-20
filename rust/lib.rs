@@ -65,6 +65,8 @@ pub mod incari_saturation;
 pub mod incari_schematics;
 #[path = "mods/shieldtotem/runtime.rs"]
 pub mod incari_shieldtotem;
+#[path = "mods/shiftdrag/runtime.rs"]
+pub mod incari_shiftdrag;
 #[path = "mods/shortitems/runtime.rs"]
 pub mod incari_shortitems;
 #[path = "mods/shulkertooltips/runtime.rs"]

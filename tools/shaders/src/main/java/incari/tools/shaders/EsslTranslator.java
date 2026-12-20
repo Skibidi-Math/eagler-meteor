@@ -33,6 +33,7 @@ final class EsslTranslator {
 
     // SPIR-V enum values (the SPIR-V specification's, as LWJGL passes them through).
     private static final int DECORATION_LOCATION = 30;
+    private static final int DECORATION_INPUT_ATTACHMENT_INDEX = 43;
     private static final int DIM_2D = 1;
     private static final int DIM_CUBE = 3;
     private static final int DIM_BUFFER = 5;
@@ -104,6 +105,16 @@ final class EsslTranslator {
                     }
                 }
 
+                // Subpass inputs: without Vulkan semantics SPIRV-Cross writes each as a sampler2D
+                // read with texelFetch at gl_FragCoord, which is how WebGL2 reads them (ADR 0077).
+                List<TranslatedStage.InputAttachment> inputs = new ArrayList<>();
+                for (SpvcReflectedResource input : list(resources, Spvc.SPVC_RESOURCE_TYPE_SUBPASS_INPUT, stack)) {
+                    inputs.add(new TranslatedStage.InputAttachment(
+                            input.nameString(),
+                            Spvc.spvc_compiler_get_decoration(
+                                    compiler, input.id(), DECORATION_INPUT_ATTACHMENT_INDEX)));
+                }
+
                 check(context, Spvc.spvc_compiler_create_compiler_options(compiler, out), "create options");
                 long options = out.get(0);
                 Spvc.spvc_compiler_options_set_uint(options, Spvc.SPVC_COMPILER_OPTION_GLSL_VERSION, 300);
@@ -126,7 +137,7 @@ final class EsslTranslator {
                 if (type == ShaderType.FRAGMENT) {
                     glsl = EsslRewrites.fragmentOutputArrays(glsl);
                 }
-                return new TranslatedStage(key, sourceHash, glsl, attributes, blocks, samplers, null);
+                return new TranslatedStage(key, sourceHash, glsl, attributes, blocks, samplers, inputs, null);
             } finally {
                 Spvc.spvc_context_destroy(context);
             }

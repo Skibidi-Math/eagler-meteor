@@ -231,7 +231,7 @@ public final class WebFileSystem {
         tree.setInPlaceStore(new PageStore(store));
         long[] loaded = tree.measure(ROOT);
         log("[Incari] Storage: " + backend + ", " + loaded[0] + " files (" + (loaded[1] / 1024) + " KiB) loaded in "
-                + Math.round(now() - start) + " ms; " + loaded[2] + " region files and replays (" + (loaded[3] / 1024)
+                + Math.round(now() - start) + " ms; " + loaded[2] + " files (" + (loaded[3] / 1024)
                 + " KiB) left in place");
         String problems = BrowserStore.problems(reply);
         if (!problems.isEmpty()) {

@@ -1,7 +1,7 @@
 // The zoom, while it's on: Horizon asks while playing, and the spyglass's own wins.
 fn incari_zoom_view(
     game: &crate::game::Game<'_>,
-    zoom: &mut Option<crate::game::native_hooks::NativeZoom>,
+    zoom: &mut Option<mod_api::Zoom>,
 ) {
     use crate::game::{incari_client as c, incari_zoom as m};
     let _ = game;
@@ -16,7 +16,7 @@ fn incari_zoom_view(
         return;
     }
     if let Some((_, (factor, smooth, turn))) = wanted {
-        *zoom = Some(crate::game::native_hooks::NativeZoom {
+        *zoom = Some(mod_api::Zoom {
             factor,
             smooth,
             turn,
