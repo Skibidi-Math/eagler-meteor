@@ -37,10 +37,11 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
     private final IntSetting radius = settings()
             .integer("radius", "Radius", 16, 128, 48)
             .describedAs("How far around you the ghosts reach (Meteor's are unbounded).");
+
     @SuppressWarnings("UnusedVariable") // rides the section-mesh hook, P-34
-    private final BooleanSetting occludeChunks =
-            settings().bool("occlude-chunks", "Occlude chunks", false)
-                    .describedAs("Whether caves occlude underground (waits on the section-mesh hook).");
+    private final BooleanSetting occludeChunks = settings()
+            .bool("occlude-chunks", "Occlude chunks", false)
+            .describedAs("Whether caves occlude underground (waits on the section-mesh hook).");
 
     // The occluders, one toggle each: Meteor's block list, empty until you pick.
     private final BooleanSetting stone = settings().bool("stone", "Stone", false);
@@ -57,6 +58,7 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
 
     /** The ghosts' mesh revision: bumped when the player crosses a section or the module toggles. */
     private long revision;
+
     private long lastSection = Long.MIN_VALUE;
     /** The radius the region was built with, read by the renderer between ticks. */
     private int regionRadius = 48;
@@ -86,9 +88,9 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
         }
         regionRadius = radius.get();
         SelfView self = game.self();
-        long section =
-                (((long) Math.floor(self.x()) >> 4) << 40) | (((long) Math.floor(self.y()) >> 4) << 20)
-                        | ((long) Math.floor(self.z()) >> 4);
+        long section = (((long) Math.floor(self.x()) >> 4) << 40)
+                | (((long) Math.floor(self.y()) >> 4) << 20)
+                | ((long) Math.floor(self.z()) >> 4);
         if (section != lastSection) {
             lastSection = section;
             revision++;
@@ -98,8 +100,7 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
     /** Whether the block id is one of the toggled occluders. */
     private boolean isTarget(String id) {
         return (stone.get() && id.equals("minecraft:stone"))
-                || (deepslate.get()
-                        && (id.equals("minecraft:deepslate") || id.equals("minecraft:cobbled_deepslate")))
+                || (deepslate.get() && (id.equals("minecraft:deepslate") || id.equals("minecraft:cobbled_deepslate")))
                 || (dirt.get() && id.equals("minecraft:dirt"))
                 || (grass.get() && id.equals("minecraft:grass_block"))
                 || (sand.get() && id.equals("minecraft:sand"))
