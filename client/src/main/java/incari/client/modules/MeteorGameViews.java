@@ -181,32 +181,46 @@ public final class MeteorGameViews {
     // decision: a null chat message or true means the game skips what it was about to do.
     // ---------------------------------------------------------------------------------------------
 
-    /** Hook ({@code ClientPacketListener.sendChat}): the outgoing message, or null to drop. */
-    public static @Nullable String chatSend(@Nullable String message) {
-        if (message == null) {
-            return null;
-        }
+    /** While true, the outgoing-chat gate stands down: the resend's own send passes untouched. */
+    private static boolean chatPassthrough;
+
+    /**
+     * Whether the outgoing-chat gate is armed: the module layer is up and this isn't the gate's
+     * own resend. When false, {@code sendChat} runs the game's original path unchanged.
+     */
+    public static boolean chatGate() {
+        return !chatPassthrough && IncariModules.current() != null;
+    }
+
+    /**
+     * The gated outgoing-chat path: the {@code .} commands run first (a prefixed message is
+     * never sent and never fires the channel, as in Meteor), then the {@code CHAT_SEND}
+     * listeners may rewrite or cancel, and whatever survives goes out from here. The vendor
+     * hook calls this and returns; the resend re-enters {@code sendChat} with the gate down.
+     */
+    public static void chatSend(String message) {
         ModuleSystem system = IncariModules.current();
-        if (system == null) {
-            return message;
+        String out = message;
+        if (system != null) {
+            out = meteorport.commands.Commands.dispatchHook(out, system);
+            if (out != null && system.events().count(Events.CHAT_SEND) > 0) {
+                ChatCarrier carrier = ChatCarrier.INSTANCE.reset(out);
+                if (system.events().fireChatSend(carrier.event)) {
+                    out = null;
+                } else {
+                    out = carrier.event.message();
+                }
+            }
         }
-        // The port's commands run before any module hears the message, and the channel never
-        // fires for them (Meteor: a prefixed message is never a SendMessageEvent). A cancelled
-        // listener would still leave the message re-readable by the ones after it; the gate
-        // keeps the . commands off the channel entirely.
-        String gated = meteorport.commands.Commands.dispatchHook(message, system);
-        if (gated == null) {
-            return null;
+        chatPassthrough = true;
+        try {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (out != null && player != null) {
+                player.connection.sendChat(out);
+            }
+        } finally {
+            chatPassthrough = false;
         }
-        message = gated;
-        if (system.events().count(Events.CHAT_SEND) == 0) {
-            return message;
-        }
-        ChatCarrier carrier = ChatCarrier.INSTANCE.reset(message);
-        if (system.events().fireChatSend(carrier.event)) {
-            return null;
-        }
-        return carrier.event.message();
     }
 
     /** Hook ({@code ClientPacketListener.handleSystemMessage}): true stops the message. */

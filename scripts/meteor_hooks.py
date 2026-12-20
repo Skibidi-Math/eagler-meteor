@@ -68,17 +68,19 @@ print("Installing Meteor port hooks:")
 
 results = {}
 
-# CHAT_SEND: the message the player sends, before the packet is made. The parameter
-# name comes from the decompile; the hook uses it.
+# CHAT_SEND: the message the player sends, before the packet is made. 26.4.1's parameters are
+# final, so the hook never reassigns: when the gate is armed the adapter takes the message
+# over entirely (commands, listeners, then the resend under a passthrough flag); otherwise the
+# game's own path runs untouched.
 results["chat-send"] = install(
     "chat-send",
     "net/minecraft/client/multiplayer/ClientPacketListener.java",
-    r"public void sendChat\(String (\w+)\)",
+    r"public void sendChat\(\s*(?:final )?String (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules see and change outgoing chat (the . commands).\n"
-        "        {0} = incari.client.modules.MeteorGameViews.chatSend({0});\n"
-        "        if ({0} == null) {{\n"
+        "        if (incari.client.modules.MeteorGameViews.chatGate()) {{\n"
+        "            incari.client.modules.MeteorGameViews.chatSend({0});\n"
         "            return;\n"
         "        }}\n"
         "        // Meteor end"),
@@ -88,7 +90,7 @@ results["chat-send"] = install(
 results["chat-receive"] = install(
     "chat-receive",
     "net/minecraft/client/multiplayer/chat/ChatListener.java",
-    r"public void handleSystemMessage\(Component (\w+), boolean (\w+)\)",
+    r"public void handleSystemMessage\(\s*(?:final )?Component (\w+),\s*(?:final )?boolean (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules see incoming chat.\n"
@@ -98,11 +100,13 @@ results["chat-receive"] = install(
         "        // Meteor end"),
 )
 
-# PACKET_SEND: the connection's send path, the one chokepoint every packet passes.
+# PACKET_SEND: the connection's two-arg send, the funnel Meteor's mixin targets (the one-arg
+# delegate and every queue flush land in it; the three-arg overload stays unhooked, so a
+# packet fires once). 26.4.1 spells it with final parameters and @Nullable.
 results["packet-send"] = install(
     "packet-send",
     "net/minecraft/network/Connection.java",
-    r"public void send\(Packet<\?> (\w+)\)",
+    r"public void send\(\s*(?:final )?Packet<\?> (\w+),\s*(?:final )?@Nullable ChannelFutureListener (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules see outgoing packets.\n"
@@ -117,7 +121,7 @@ results["packet-send"] = install(
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):
     text = read(path)
-    if "MeteorHooks.packetReceive" in text:
+    if "MeteorGameViews.packetReceive" in text:
         print("  [SKIP] packet-receive: already installed")
         results["packet-receive"] = "already"
     elif "genericsFtw(packet, packetListener);" in text:
@@ -145,7 +149,7 @@ else:
 results["move"] = install(
     "move",
     "net/minecraft/world/entity/LivingEntity.java",
-    r"(public|protected) void travel\(Vec3 (\w+)\)",
+    r"public void travel\(\s*(?:final )?Vec3 (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules drive the local player's step.\n"
@@ -159,7 +163,7 @@ results["move"] = install(
 results["knockback"] = install(
     "knockback",
     "net/minecraft/client/multiplayer/ClientPacketListener.java",
-    r"public void handleSetEntityMotion\(ClientboundSetEntityMotionPacket (\w+)\)",
+    r"public void handleSetEntityMotion\(\s*(?:final )?ClientboundSetEntityMotionPacket (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules can cancel knockback.\n"
@@ -173,7 +177,7 @@ results["knockback"] = install(
 results["block-break"] = install(
     "block-break",
     "net/minecraft/client/multiplayer/MultiPlayerGameMode.java",
-    r"public boolean continueDestroyBlock\(BlockPos (\w+)",
+    r"public boolean continueDestroyBlock\(\s*(?:final )?BlockPos (\w+)",
     None,
     template=(
         "        // Meteor start: modules can cancel the break.\n"
