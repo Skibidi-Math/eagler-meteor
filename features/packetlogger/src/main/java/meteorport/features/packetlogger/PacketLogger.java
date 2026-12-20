@@ -84,7 +84,7 @@ public final class PacketLogger extends MeteorModule {
         if (showTimestamp.get()) {
             // Meteor stamps HH:mm:ss.SSS; java.time's formatter needs reflection the browser's
             // closed world can't see, so the digits are built by hand.
-            java.time.LocalTime now = java.time.LocalTime.now();
+            java.time.LocalTime now = java.time.LocalTime.now(java.time.ZoneId.systemDefault());
             message.append(" (")
                     .append(now.getHour() < 10 ? "0" : "")
                     .append(now.getHour())
