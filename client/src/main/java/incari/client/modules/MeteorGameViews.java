@@ -12,6 +12,7 @@ import meteorport.game.HitView;
 import meteorport.game.SelfView;
 import meteorport.game.SlotView;
 import meteorport.game.WorldView;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -147,13 +148,23 @@ public final class MeteorGameViews {
 
     /**
      * Prints a line in the chat HUD, Meteor's feedback channel: {@code [source] message} with the
-     * bracket part grey. Queued, like {@link #showMessage}: a module may report mid-frame.
+     * bracket part grey. Queued, like {@link #showMessage}: a module may report mid-frame. With
+     * no player the toast still shows it — nothing is lost on the title screen.
      */
     public static void chatLine(String source, String message) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.execute(() -> minecraft.gui.getChat().addMessage(Component.literal("")
-                .append(Component.literal("[" + source + "] ").withStyle(net.minecraft.ChatFormatting.GRAY))
-                .append(Component.literal(message))));
+        minecraft.execute(() -> {
+            Component line = Component.literal("")
+                    .append(Component.literal("[" + source + "] ").withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal(message));
+            LocalPlayer player = minecraft.player;
+            if (player != null) {
+                player.displayClientMessage(line, false);
+            } else {
+                SystemToast.addOrUpdate(
+                        minecraft.gui.toastManager(), MESSAGE, Component.literal(source), Component.literal(message));
+            }
+        });
     }
 
     /** Leaves the server or the single-player world right now. */
