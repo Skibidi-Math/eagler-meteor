@@ -42,12 +42,16 @@ mod tests {
     #[test]
     fn lifts_past_the_render_distances_corners() {
         let [start, end] = lifted(192.0);
-        assert!(start > 192.0 * std::f32::consts::SQRT_2, "no sphere of fog inside the cylinder");
+        assert!(
+            start > 192.0 * std::f32::consts::SQRT_2,
+            "no sphere of fog inside the cylinder"
+        );
         assert!(end > start);
     }
 
     #[test]
     fn lifts_the_skys_fog_past_the_sky_disc() {
-        assert!(NO_SKY_FOG > 512.0);
+        // Both are constants: checked when the tests compile.
+        const { assert!(NO_SKY_FOG > 512.0) };
     }
 }
