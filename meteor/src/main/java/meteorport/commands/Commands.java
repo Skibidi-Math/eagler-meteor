@@ -249,8 +249,8 @@ public final class Commands {
                         default -> context.error("Unknown action '" + action + "'.");
                     }
                 }));
-        register(new Command("commands", "commands", "Lists every command.", context ->
-                context.info("Commands: " + names())));
+        register(new Command(
+                "commands", "commands", "Lists every command.", context -> context.info("Commands: " + names())));
         register(new Command("say", "say <message>", "Sends the rest of the line as chat.", context -> {
             if (context.args().isEmpty()) {
                 context.error("Usage: .say <message>");
