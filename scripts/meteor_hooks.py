@@ -159,19 +159,45 @@ results["move"] = install(
         "        // Meteor end"),
 )
 
-# KNOCKBACK: the motion packet applied to entities; the adapter filters to the player.
-results["knockback"] = install(
-    "knockback",
-    "net/minecraft/client/multiplayer/ClientPacketListener.java",
-    r"public void handleSetEntityMotion\(\s*(?:final )?ClientboundSetEntityMotionPacket (\w+)\)",
-    None,
-    template=(
-        "        // Meteor start: modules can cancel knockback.\n"
-        "        if (incari.client.modules.MeteorGameViews.knockbackMotion({0})) {{\n"
-        "            return;\n"
-        "        }}\n"
-        "        // Meteor end"),
-)
+# KNOCKBACK: the motion packet applied to entities; the adapter filters to the player. The
+# hook sits AFTER the handler's thread handoff, not at the brace: the channel must fire on the
+# game thread, and PacketHandoffTest reads the patched tree expecting the handoff first.
+path = os.path.join(TREE, "net/minecraft/client/multiplayer/ClientPacketListener.java")
+if os.path.exists(path):
+    text = read(path)
+    if "MeteorGameViews.knockbackMotion" in text:
+        print("  [SKIP] knockback: already installed")
+        results["knockback"] = "already"
+    else:
+        method = re.search(
+            r"public void handleSetEntityMotion\(\s*(?:final )?ClientboundSetEntityMotionPacket (\w+)\) \{\n",
+            text)
+        if not method:
+            print("  [FAIL] knockback: handleSetEntityMotion anchor not found")
+            results["knockback"] = "failed"
+        else:
+            packet = method.group(1)
+            handoff = re.compile(
+                r"(PacketUtils\.ensureRunningOnSameThread\("
+                + packet
+                + r", this, this\.minecraft\.packetProcessor\(\)\);\n)")
+            placed = handoff.search(text, method.end())
+            if not placed:
+                print("  [FAIL] knockback: the handler's thread handoff not found")
+                results["knockback"] = "failed"
+            else:
+                block = (
+                    "        // Meteor start: modules can cancel knockback.\n"
+                    "        if (incari.client.modules.MeteorGameViews.knockbackMotion(" + packet + ")) {\n"
+                    "            return;\n"
+                    "        }\n"
+                    "        // Meteor end\n")
+                text = text[: placed.end()] + block + text[placed.end() :]
+                write(path, text)
+                print("  [OK]   knockback: installed after the handler's thread handoff")
+                results["knockback"] = "installed"
+else:
+    results["knockback"] = "failed"
 
 # BLOCK_BREAK: the continue-destroy path, where the client actually breaks a block.
 results["block-break"] = install(
