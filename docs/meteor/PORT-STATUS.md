@@ -202,3 +202,19 @@ world around you rather than a held map) — the menu lists those instead.
 Update this file whenever an adapter hook lands (the waiting modules are listed in PATCHES.md)
 or when a module's fidelity changes: rerun `python3 scripts/gen_port_status.py`.
 
+## The parity backlog's next ten (2026-12 review against meteor-client master)
+
+Ranked by how much of a Meteor session each unlocks. Hooks cite PATCHES.md.
+
+1. PacketMine's core: the destroy packets themselves (P-41 mining control) and its missing
+   settings (render group, shape mode, colors, multi-target list).
+2. Packet field access so AntiHunger/NoFall/Criticals packet modes read and write (P-42, P-09).
+3. The remaining 30 commands of Meteor's 39 (`.settings`, `.profiles`, `.binds` lists raw codes
+   until the client's key names are exposed to the port).
+4. The GUI: tabbed panels and Levenshtein search over titles+aliases like Meteor's.
+5. Bundle packets: unwrap ClientboundBundlePacket in packetReceive, per sub-packet.
+6. Friends persistence + online-name validation.
+7. A configurable command prefix (Meteor's is a config value).
+8. Chat suggestions while typing a command (Meteor's brigadier completions).
+9. PacketLogger's file-logging group (framework config layer owns files).
+10. PacketCanceller's exact-type matching and HIGHEST+1 priority short-circuit.
