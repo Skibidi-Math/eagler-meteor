@@ -104,12 +104,14 @@ public final class Offhand extends MeteorModule {
     private final IntSetting minHealth = settings()
             .integer("min-health", "Min health", 0, 36, 10)
             .describedAs("Lock a totem below this much health.");
+    @SuppressWarnings("UnusedVariable") // waits on the gliding flag read, P-17
     private final BooleanSetting elytra = settings()
             .bool("elytra", "Elytra", false)
             .describedAs("Always hold a totem while gliding (waits on the gliding flag read).");
     private final BooleanSetting falling = settings()
             .bool("falling", "Falling", false)
             .describedAs("Lock a totem when a fall from here could kill you.");
+    @SuppressWarnings("UnusedVariable") // waits on the explosion packet read, P-25
     private final BooleanSetting explosion = settings()
             .bool("explosion", "Explosion", true)
             .describedAs("Lock a totem when an explosion could kill you (waits on the packet read).");
@@ -222,7 +224,8 @@ public final class Offhand extends MeteorModule {
 
     /**
      * Whether a totem must be held: your health plus absorption, minus what a fall from here can
-     * still take, under the threshold. The explosion half waits on the explosion packet read.
+     * still take, under the threshold. The explosion half waits on the explosion packet read (P-25)
+     * and the elytra half on the gliding flag read (P-17); neither predicts anything yet.
      */
     private boolean totemLock(SelfView self) {
         float reduction = 0;
