@@ -72,6 +72,11 @@ public final class GameMath {
         for (int i = 0; i < SINE.length; i++) {
             SINE[i] = (float) Math.sin(i / SINE_STEPS_PER_RADIAN);
         }
+        // Since 26.4 the quarter turns are exact.
+        SINE[0] = 0.0F;
+        SINE[16384] = 1.0F;
+        SINE[32768] = 0.0F;
+        SINE[49152] = -1.0F;
         for (int i = 0; i <= 256; i++) {
             double arcsine = Math.asin(i / 256.0);
             ARCSINE[i] = arcsine;
@@ -79,14 +84,21 @@ public final class GameMath {
         }
     }
 
-    /** The game's table sine. */
+    /**
+     * The game's table sine (26.4): the nearest step, and odd, so a negative angle reads the table
+     * at its magnitude (NaN reads step 0, negated).
+     */
     public static float sin(double radians) {
-        return SINE[(int) ((long) (radians * SINE_STEPS_PER_RADIAN) & 0xFFFFL)];
+        if (radians >= 0.0) {
+            return SINE[(int) ((long) (radians * SINE_STEPS_PER_RADIAN + 0.5) & 0xFFFFL)];
+        }
+        return -SINE[(int) ((long) (-radians * SINE_STEPS_PER_RADIAN + 0.5) & 0xFFFFL)];
     }
 
-    /** The game's table cosine: the sine a quarter turn on. */
+    /** The game's table cosine (26.4): the sine a quarter turn on, at the angle's magnitude. */
     public static float cos(double radians) {
-        return SINE[(int) ((long) (radians * SINE_STEPS_PER_RADIAN + 16384.0) & 0xFFFFL)];
+        double magnitude = radians >= 0.0 ? radians : -radians;
+        return SINE[(int) ((long) (magnitude * SINE_STEPS_PER_RADIAN + 16384.0 + 0.5) & 0xFFFFL)];
     }
 
     /** The game's fast arctangent of {@code y / x}. */

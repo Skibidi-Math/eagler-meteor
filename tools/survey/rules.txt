@@ -1,7 +1,9 @@
 # TeaVM survey policy. Read by `./incari survey`; see tools/survey/README.md.
 #
-# Two kinds of lines:
+# Kinds of lines:
 #   library <maven coordinate prefix> <keep|replace|delete> <reason>
+#   no-root <class glob> <reason>
+#   absent <class glob> <reason>
 #   <stub|shim|rewrite|delete> <selector>=<glob>... <reason: the work item's name in the backlog>
 #
 # Triage rules are tried top to bottom; the first match wins, so put narrow rules first.
@@ -68,6 +70,17 @@ no-root net.minecraft.server.jsonrpc.**      Dedicated server management protoco
 no-root net.minecraft.server.chase.**        Debug tool that mirrors a player between servers
 
 # ---------------------------------------------------------------------------------------------
+# Absent: client classes left off the class path, like a deleted library. Every reference to one
+# is filed under delete with the line's reason (before any triage rule), so the web build strips
+# it: calls vanish, `new` and results are null, `instanceof` is false. Only for code the browser
+# can't reach, or whose stripped calls do no harm; say which in the reason. Not for code a kept
+# class extends, or that a registry bootstraps from (a null there crashes at start).
+# ---------------------------------------------------------------------------------------------
+
+absent com.mojang.realmsclient.client.worldupload.**  Realms world upload (26.4, Azure and ContentV2): only Realms' reset and upload screens reach it, and the browser never gets past Realms' availability check
+absent net.minecraft.client.gui.screens.debug.DebugEnvironmentAttributeOptionsScreen**  Environment attribute debug screen (26.4): its key works only with MC_DEBUG_ENABLED or in Mojang's IDE; stripped, the key just closes the open screen
+
+# ---------------------------------------------------------------------------------------------
 # Triage. The reason is the work item's name in docs/port-backlog.md; rule lines that share a
 # reason form one work item. Narrow rules first.
 # ---------------------------------------------------------------------------------------------
@@ -77,6 +90,11 @@ no-root net.minecraft.server.chase.**        Debug tool that mirrors a player be
 delete  symbol=com.mojang.jtracy.**                         Tracy profiler hooks
 delete  caller=net.minecraft.util.profiling.jfr.**          Java Flight Recorder profiling
 delete  symbol=jdk.jfr.**                                   Java Flight Recorder profiling
+delete  symbol=java.lang.classfile.**                      Runtime class generation (the worldgen monomorphizer, 26.4): the browser defines no classes, so delegates stay as they are
+delete  symbol=java.lang.constant.**                       Runtime class generation (the worldgen monomorphizer, 26.4): the browser defines no classes, so delegates stay as they are
+delete  caller=net.minecraft.util.monomorphizer.**          Runtime class generation (the worldgen monomorphizer, 26.4): the browser defines no classes, so delegates stay as they are
+delete  caller=com.mojang.authlib.services.signaling.**  Mojang's signaling service (26.4, friends' presence; authlib 13): never made where Mojang's services are off
+delete  caller=net.minecraft.world.level.validation.DirectoryValidator symbol=java.nio.file.Files#readAttributes  Windows-only file attribute checks (DOS reparse points): a browser has no Windows file system
 delete  symbol=io.netty.buffer.*Event                       Java Flight Recorder profiling
 delete  symbol=oshi.**                                      OSHI hardware info (crash reports, telemetry)
 delete  symbol=com.sun.jna.**                               JNA Windows process inspection (crash reports)

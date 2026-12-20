@@ -3,9 +3,10 @@ package incari.mesher;
 import java.util.Arrays;
 
 /**
- * What meshing a section produced: each layer's vertices in the snapshot's vertex format, which
- * faces of the section can see each other (for the game's occlusion graph), and for translucent
- * geometry, each quad's center and an index buffer sorted back to front from the camera.
+ * What meshing a section produced: each layer's faces and table of quads in the game's format
+ * ({@link Faces}), which faces of the section can see each other (for the game's occlusion graph),
+ * and for translucent geometry, each face's center and an index buffer sorted back to front from
+ * the camera.
  *
  * <p>Reused from one mesh to the next: {@link #clear} keeps the buffers.
  */
@@ -14,10 +15,14 @@ public final class MeshResult {
     /** Bit {@code a + 6 * b}: section face a can see face b (the game's {@code VisibilitySet}). */
     public long visibility;
 
+    /** Each layer's faces, {@link Faces#FACE_BYTES} each. */
     final Bytes.Out[] vertices = {new Bytes.Out(64 * 1024), new Bytes.Out(16 * 1024), new Bytes.Out(16 * 1024)};
+    /** Each layer's vertices as the game counts them: four a face. */
     final int[] vertexCounts = new int[MeshTables.LAYER_COUNT];
+    /** Each layer's table of the distinct quads its faces show. */
+    final Faces.QuadTable[] quads = {new Faces.QuadTable(), new Faces.QuadTable(), new Faces.QuadTable()};
 
-    /** The translucent quads' centers, x y z each, in the order their vertices were written. */
+    /** The translucent faces' centers, x y z each, in the order they were written. */
     float[] centroids = new float[3 * 256];
 
     int translucentQuads;
@@ -25,8 +30,6 @@ public final class MeshResult {
     boolean intIndices;
     /** Whether the translucent layer is in its {@link FixedOrder}, which no camera needs re-sorted. */
     boolean fixedOrder;
-
-    int vertexSize;
 
     /**
      * Per layer, how many quads each of its runs holds, in {@link Facings#runOf}'s order: the solid and
@@ -43,6 +46,10 @@ public final class MeshResult {
         for (Bytes.Out out : vertices) {
             out.clear();
         }
+        for (Faces.QuadTable table : quads) {
+            table.bytes.clear();
+            table.count = 0;
+        }
         Arrays.fill(vertexCounts, 0);
         translucentQuads = 0;
         sortedIndices.clear();
@@ -56,13 +63,34 @@ public final class MeshResult {
         return vertexCounts[layer];
     }
 
-    /** The layer's vertex bytes: {@link #vertexCount} times the vertex size. */
+    /** The layer's faces: a quarter of {@link #vertexCount} of them, {@link #faceBytes} each. */
     public byte[] vertexBytes(int layer) {
         return vertices[layer].array();
     }
 
     public int vertexByteCount(int layer) {
         return vertices[layer].size();
+    }
+
+    /** The layer's table of quads, {@link #quadBytes} each, after its faces in the game's buffer. */
+    public byte[] quadTableBytes(int layer) {
+        return quads[layer].bytes.array();
+    }
+
+    public int quadTableByteCount(int layer) {
+        return quads[layer].bytes.size();
+    }
+
+    public int quadCount(int layer) {
+        return quads[layer].count;
+    }
+
+    public static int faceBytes() {
+        return Faces.FACE_BYTES;
+    }
+
+    public static int quadBytes() {
+        return Faces.QUAD_BYTES;
     }
 
     public int translucentQuadCount() {
@@ -126,10 +154,11 @@ public final class MeshResult {
 
     public void encode(Bytes.Out out) {
         out.putLong(visibility);
-        out.putByte(vertexSize);
         for (int layer = 0; layer < MeshTables.LAYER_COUNT; layer++) {
             out.putInt(vertexCounts[layer]);
             out.putByteArray(vertices[layer].array(), vertices[layer].size());
+            out.putInt(quads[layer].count);
+            out.putByteArray(quads[layer].bytes.array(), quads[layer].bytes.size());
         }
         out.putFloats(centroids, translucentQuads * 3);
         out.putByte(intIndices ? 1 : 0);
@@ -142,11 +171,13 @@ public final class MeshResult {
     public void decode(Bytes.In in) {
         clear();
         visibility = in.getLong();
-        vertexSize = in.getUnsignedByte();
         for (int layer = 0; layer < MeshTables.LAYER_COUNT; layer++) {
             vertexCounts[layer] = in.getInt();
             byte[] bytes = in.getByteArray();
             vertices[layer].putBytes(bytes, 0, bytes.length);
+            quads[layer].count = in.getInt();
+            byte[] table = in.getByteArray();
+            quads[layer].bytes.putBytes(table, 0, table.length);
         }
         centroids = in.getFloats();
         translucentQuads = centroids.length / 3;

@@ -57,7 +57,9 @@ public final class GridScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int size = setting.size();
         int side = cell * size;
         Ui.title(graphics, this.font, this.title, this.width / 2, 12);
@@ -96,7 +98,7 @@ public final class GridScreen extends Screen {
                 }
             }
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override

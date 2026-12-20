@@ -276,6 +276,18 @@ public final class EventBus {
         }
     }
 
+    /** Fires {@link Events#SLOT_SWEEP}. */
+    public void fireSlotSweep(SlotSweep sweep) {
+        Object[] list = lists[Events.SLOT_SWEEP.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((SlotSweepListener) list[i + 1]).onSlotSweep(sweep);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.SLOT_SWEEP, e);
+            }
+        }
+    }
+
     /**
      * Fires {@link Events#PACKET_SEND}.
      *

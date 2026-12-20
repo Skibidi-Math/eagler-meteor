@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 07:57:22 -0500
+Subject: [PATCH] render: Keep terrain's pipelines in a table, not a new key
+ per layer per frame
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/renderer/chunk/ChunkSectionLayer.java b/src/main/java/net/minecraft/client/renderer/chunk/ChunkSectionLayer.java
+index e1da56146e5e75baa3f07bc254764bfdd7fa61e7..574841d61d7571285b83dd6af1223710f5d8f64e 100644
+--- a/src/main/java/net/minecraft/client/renderer/chunk/ChunkSectionLayer.java
++++ b/src/main/java/net/minecraft/client/renderer/chunk/ChunkSectionLayer.java
+@@ -45,5 +45,5 @@
+     ) {
+-        return RenderPipelines.terrain(
+-            new RenderPipelines.TerrainParameters(this.variant, improvedFog, cloudsInFog, multiDraw, wireframe, oitStage, hasWaterMask)
+-        );
++        // Incari start: the pipeline from a table, not a new key and a map lookup per layer per frame
++        return incari.client.render.terrain.TerrainPipelines.get(this.ordinal(), this.variant, multiDraw, improvedFog, cloudsInFog, wireframe, oitStage, hasWaterMask);
++        // Incari end
+     }

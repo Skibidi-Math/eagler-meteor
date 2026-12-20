@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 27 Sep 2026 09:37:40 -0400
+Subject: [PATCH] render: Let a backend compile its own pipelines
+
+
+diff --git a/src/main/java/com/mojang/blaze3d/pipeline/PipelineBuilder.java b/src/main/java/com/mojang/blaze3d/pipeline/PipelineBuilder.java
+index d50d20fa861e0f7ed0bba1037d378cfb06ca2d68..f4c7949a6690f0212577a367628716c4f67b392d 100644
+--- a/src/main/java/com/mojang/blaze3d/pipeline/PipelineBuilder.java
++++ b/src/main/java/com/mojang/blaze3d/pipeline/PipelineBuilder.java
+@@ -41,3 +41,5 @@
+         this.device = device;
+-        this.compiler = new GlslCompiler();
++        // Incari start: a backend that compiles its own pipelines (the browser's) never needs shaderc
++        this.compiler = incari.client.render.PipelineCompilingBackend.installed() != null ? null : new GlslCompiler();
++        // Incari end
+     }
+@@ -46,3 +48,7 @@
+     public void close() {
+-        this.compiler.close();
++        // Incari start: there's no compiler when the backend compiles its own pipelines
++        if (this.compiler != null) {
++            this.compiler.close();
++        }
++        // Incari end
+     }
+@@ -181,2 +187,8 @@
+     ) {
++        // Incari start: a backend that compiles its own pipelines gets them directly
++        incari.client.render.PipelineCompilingBackend compiling = incari.client.render.PipelineCompilingBackend.installed();
++        if (compiling != null) {
++            return compiling.compilePipeline(pipeline, subpass, shaderSource);
++        }
++        // Incari end
+         CompiledRenderPipeline.CreateInfo createInfo;

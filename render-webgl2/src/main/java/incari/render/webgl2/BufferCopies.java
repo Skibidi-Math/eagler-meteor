@@ -5,10 +5,11 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 /**
  * Which buffers keep the game's copy of their contents (ADR 0025). Every buffer used to (ADR
  * 0007): the game's copy is what writes, maps and copies go through first. A large buffer that is
- * only drawn from keeps none: a vertex buffer of a megabyte or more that is never mapped and serves
- * nothing the CPU reads (the terrain's vertex heaps, whose copies cost as much linear memory as the
- * heaps take on the GPU). Small vertex buffers keep theirs: among them the per-instance rows the
- * render pass reads, and their copies cost nothing worth saving.
+ * only drawn from keeps none: a vertex or texel buffer of a megabyte or more that is never mapped
+ * and serves nothing the CPU reads (the terrain's heaps, whose copies cost as much linear memory as
+ * the heaps take on the GPU). Small ones keep theirs: among them the per-instance rows the render
+ * pass reads, and their copies cost nothing worth saving. A texel buffer that is mapped (the
+ * clouds' faces) keeps its copy for the mapping.
  */
 final class BufferCopies {
 
@@ -20,8 +21,10 @@ final class BufferCopies {
             | GpuBuffer.USAGE_MAP_WRITE
             | GpuBuffer.USAGE_INDEX
             | GpuBuffer.USAGE_UNIFORM
-            | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER
             | GpuBuffer.USAGE_INDIRECT_PARAMETERS;
+
+    /** Usages the GPU only draws from, which need no copy. */
+    private static final int DRAWN = GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER;
 
     /** Every buffer keeps a copy, as before ADR 0025, when the page asks ({@code ?copies=all}), to compare. */
     static volatile boolean keepAll;
@@ -30,6 +33,6 @@ final class BufferCopies {
 
     /** Whether a buffer of {@code usage} and {@code size} keeps the game's copy from the start. */
     static boolean keepsCopy(@GpuBuffer.Usage int usage, long size) {
-        return keepAll || size < LARGE || (usage & GpuBuffer.USAGE_VERTEX) == 0 || (usage & CPU_USAGES) != 0;
+        return keepAll || size < LARGE || (usage & DRAWN) == 0 || (usage & CPU_USAGES) != 0;
     }
 }

@@ -36,8 +36,17 @@ final class Horizon {
     /** A checkout to build instead of the pinned one. */
     static final String DIR_VARIABLE = "INCARI_HORIZON_DIR";
 
-    /** What {@code incari.properties} pins. */
-    record Pin(String repository, String revision, String mixinsRepository, String mixinsRevision) {
+    /**
+     * What {@code incari.properties} pins. {@code game} is the Minecraft release Horizon is built
+     * from: {@code horizon.minecraft.*} when Horizon is behind the Java build's release, else null
+     * (the Java build's own).
+     */
+    record Pin(
+            String repository,
+            String revision,
+            String mixinsRepository,
+            String mixinsRevision,
+            @Nullable BuildConfig game) {
 
         static Pin load(Path repoRoot) throws IOException {
             Path file = repoRoot.resolve(BuildConfig.FILE_NAME);
@@ -45,11 +54,23 @@ final class Horizon {
             try (Reader reader = Files.newBufferedReader(file)) {
                 props.load(reader);
             }
+            BuildConfig game = props.getProperty("horizon.minecraft.version") == null
+                    ? null
+                    : new BuildConfig(
+                            require(props, file, "horizon.minecraft.version"),
+                            require(props, file, "horizon.minecraft.versionJson.sha1"),
+                            require(props, file, "horizon.minecraft.client.sha1"));
             return new Pin(
                     require(props, file, "horizon.repository"),
                     require(props, file, "horizon.revision"),
                     require(props, file, "horizon.mixins.repository"),
-                    require(props, file, "horizon.mixins.revision"));
+                    require(props, file, "horizon.mixins.revision"),
+                    game);
+        }
+
+        /** The release Horizon's resources come from: its own pin, or the Java build's. */
+        BuildConfig game(BuildConfig config) {
+            return game != null ? game : config;
         }
 
         private static String require(Properties props, Path file, String key) {
@@ -172,9 +193,15 @@ final class Horizon {
     static void build(Workspace ws, BuildConfig config, Path checkout, Pin pin)
             throws IOException, InterruptedException {
         Path source = checkout.equals(pinnedSource(ws)) ? checkout : snapshot(ws, checkout);
-        Path resources = prepare(ws, config, source);
+        BuildConfig game = pin.game(config);
+        if (!game.equals(config)) {
+            // Horizon pins an older release than the Java build: its jars are fetched on their own.
+            GameFiles.fetch(ws, game, new Downloader());
+        }
+        Path resources = prepare(ws, game, source);
         incariPack(ws, resources);
-        Path tool = mixins(ws, pin);
+        Path tool = mixins(ws, pin, source);
+        Path input = mixinsInput(ws, checkout, source);
         Path stage = stage(ws);
         // web/package.py writes its builds inside the source it runs in, and horizon-mixins refuses
         // to restage over them (a symlink among them). They were copied out after the last build.
@@ -189,19 +216,23 @@ final class Horizon {
                         tool.toString(),
                         "apply",
                         "--workspace",
-                        source.toString(),
+                        input.toString(),
                         "--mods",
                         mods(ws).toString(),
                         "--out",
                         stage.toString()),
                 ws.repoRoot(),
                 false);
+        // Horizon's hook catalog refuses this file in a tree it builds (mixinsInput).
+        Files.deleteIfExists(stage.resolve(HOOK_LIST));
         Log.step("Compiling Horizon for the browser (long the first time)");
         Path packaged = ws.workDir().resolve("horizon-out");
         ProcessRunner.Result result = ProcessRunner.start(
                 List.of("python3", "web/package.py", "--out", packaged.toString()),
                 stage,
                 Map.of(
+                        // The stage has no .git for Horizon to read its commit from.
+                        "HORIZON_GAME_BUILD_ID", buildId(checkout, pin),
                         "HORIZON_RESOURCES", resources.toString(),
                         // Outside the stage, which horizon-mixins owns.
                         "CARGO_TARGET_DIR",
@@ -216,6 +247,12 @@ final class Horizon {
         FileTrees.copyTree(packaged.resolve("horizon-web"), out, "");
         brandPage(ws, out);
         Log.step("Rust build in " + ws.repoRoot().relativize(out));
+    }
+
+    /** The commit the stage was made from: the checkout's own, else the pin's. */
+    private static String buildId(Path checkout, Pin pin) throws IOException, InterruptedException {
+        String commit = head(checkout);
+        return commit.isEmpty() ? pin.revision() : commit;
     }
 
     /** The tab's icon, served beside the page. */
@@ -346,31 +383,74 @@ final class Horizon {
         return jar;
     }
 
-    /** horizon-mixins at the pinned commit, built once into {@code work/cache/horizon-mixins/<commit>}. */
-    private static Path mixins(Workspace ws, Pin pin) throws IOException, InterruptedException {
-        Path root = ws.cacheDir().resolve("horizon-mixins").resolve(pin.mixinsRevision());
+    /**
+     * horizon-mixins at the pinned commit with Horizon's own patches to it ({@code tools/mixins/*.patch}
+     * in {@code source}, in name order, as Horizon's launcher builds it), built once into
+     * {@code work/cache/horizon-mixins/<commit>-<patches' hash>}.
+     */
+    private static Path mixins(Workspace ws, Pin pin, Path source) throws IOException, InterruptedException {
+        List<Path> patches = new ArrayList<>();
+        Path patchDir = source.resolve("tools/mixins");
+        if (Files.isDirectory(patchDir)) {
+            try (Stream<Path> files = Files.list(patchDir)) {
+                files.filter(f -> f.getFileName().toString().endsWith(".patch"))
+                        .sorted()
+                        .forEach(patches::add);
+            }
+        }
+        String key = pin.mixinsRevision();
+        if (!patches.isEmpty()) {
+            StringBuilder all = new StringBuilder();
+            for (Path patch : patches) {
+                all.append(patch.getFileName())
+                        .append('\0')
+                        .append(Files.readString(patch))
+                        .append('\0');
+            }
+            key += "-" + sha256(all.toString()).substring(0, 12);
+        }
+        Path root = ws.cacheDir().resolve("horizon-mixins").resolve(key);
         boolean windows = System.getProperty("os.name").startsWith("Windows");
         Path tool = root.resolve("bin").resolve(windows ? "horizon-mixins.exe" : "horizon-mixins");
         if (Files.isRegularFile(tool)) {
             return tool;
         }
-        Log.step("Building horizon-mixins " + pin.mixinsRevision().substring(0, 12) + " (once)");
+        Log.step("Building horizon-mixins " + pin.mixinsRevision().substring(0, 12) + " with " + patches.size()
+                + " Horizon patch(es) (once)");
+        Path checkout = root.resolve("src");
+        FileTrees.deleteRecursively(checkout);
+        ProcessRunner.run(
+                List.of("git", "clone", "--quiet", pin.mixinsRepository(), checkout.toString()), ws.repoRoot(), true);
+        ProcessRunner.run(
+                List.of("git", "-c", "advice.detachedHead=false", "checkout", "--quiet", pin.mixinsRevision()),
+                checkout,
+                true);
+        for (Path patch : patches) {
+            ProcessRunner.run(List.of("git", "apply", patch.toString()), checkout, false);
+        }
         ProcessRunner.run(
                 List.of(
                         "cargo",
                         "install",
                         "--quiet",
                         "--locked",
-                        "--git",
-                        pin.mixinsRepository(),
-                        "--rev",
-                        pin.mixinsRevision(),
+                        "--path",
+                        checkout.resolve("crates/horizon-mixins-cli").toString(),
                         "--root",
-                        root.toString(),
-                        "horizon-mixins-cli"),
-                ws.repoRoot(),
+                        root.toString()),
+                checkout,
                 true);
         return tool;
+    }
+
+    private static String sha256(String text) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -381,8 +461,51 @@ final class Horizon {
      * incremental.
      */
     static Path snapshot(Workspace ws, Path checkout) throws IOException, InterruptedException {
-        Path copy = ws.workDir().resolve("horizon-override");
         Log.step("Copying " + checkout + " into work/horizon-override");
+        return copyCheckout(checkout, ws.workDir().resolve("horizon-override"));
+    }
+
+    /** The hook list horizon-mixins resolves named hooks from, at its workspace's root. */
+    private static final String HOOK_LIST = "native-hooks.json";
+
+    /**
+     * What horizon-mixins reads as its workspace, as Horizon's launcher makes it: a copy of the
+     * checkout ({@code work/horizon-mixins-input}) with the generated module lists written out and
+     * the hook catalog, which Horizon declares in Rust, listed in {@code native-hooks.json} (the
+     * fork's {@code mixins_input} example). The build itself compiles {@code source}'s files.
+     */
+    static Path mixinsInput(Workspace ws, Path checkout, Path source) throws IOException, InterruptedException {
+        Log.step("Listing Horizon's hooks for horizon-mixins");
+        Path input = copyCheckout(checkout, ws.workDir().resolve("horizon-mixins-input"));
+        List<String> command = List.of(
+                "cargo",
+                "run",
+                "--quiet",
+                "--release",
+                "-p",
+                "horizon-mod-api-gen",
+                "--example",
+                "mixins_input",
+                "--",
+                input.toString());
+        ProcessRunner.Result result = ProcessRunner.start(
+                command,
+                source,
+                Map.of(
+                        "CARGO_TARGET_DIR",
+                        ws.workDir().resolve("horizon-target/tools").toString()),
+                false,
+                null);
+        if (result.exitCode() != 0) {
+            throw new CliException("Listing Horizon's hooks failed (exit " + result.exitCode() + "); a Horizon"
+                    + " without the fork's mixins_input example can't take rust/mods\n"
+                    + result.stderr().strip());
+        }
+        return input;
+    }
+
+    /** {@code checkout}'s files as git sees them, copied into {@code copy}, its other files removed. */
+    private static Path copyCheckout(Path checkout, Path copy) throws IOException, InterruptedException {
         Set<Path> kept = new HashSet<>();
         String names = git(checkout, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
                 .stdout();

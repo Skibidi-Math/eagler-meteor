@@ -100,8 +100,8 @@ public final class BytecodeScanner {
                         continue;
                     }
                     String className = name.substring(0, name.length() - 6).replace('/', '.');
-                    if (!reachableClasses.contains(className)) {
-                        continue;
+                    if (!reachableClasses.contains(className) || origins.isLeftOut(className)) {
+                        continue; // unreachable, or left off: what's reachable under its name is a stub
                     }
                     try (InputStream in = file.getInputStream(entry)) {
                         new ClassReader(in)

@@ -32,7 +32,12 @@ class GameMathTest {
         // Within a step of the true value everywhere.
         for (double a = -10.0; a < 10.0; a += 0.01) {
             assertThat((double) GameMath.sin(a)).isCloseTo(Math.sin(a), org.assertj.core.data.Offset.offset(2e-4));
+            // Since 26.4: odd and even, and the quarter turns exact.
+            assertThat(GameMath.sin(-a)).isEqualTo(-GameMath.sin(a));
+            assertThat(GameMath.cos(-a)).isEqualTo(GameMath.cos(a));
         }
+        assertThat(GameMath.sin(Math.PI)).isEqualTo(0.0F);
+        assertThat(GameMath.cos(Math.PI)).isEqualTo(-1.0F);
     }
 
     @Test

@@ -4,32 +4,33 @@ import static org.teavm.jso.webgl.WebGL2RenderingContext.COLOR;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.COLOR_BUFFER_BIT;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.DEPTH;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.DEPTH_BUFFER_BIT;
+import static org.teavm.jso.webgl.WebGL2RenderingContext.DEPTH_STENCIL;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.DRAW_FRAMEBUFFER;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.NEAREST;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.PACK_ALIGNMENT;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.READ_FRAMEBUFFER;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.SCISSOR_TEST;
+import static org.teavm.jso.webgl.WebGL2RenderingContext.STENCIL;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.UNPACK_ALIGNMENT;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.UNPACK_ROW_LENGTH;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.UNPACK_SKIP_PIXELS;
 import static org.teavm.jso.webgl.WebGL2RenderingContext.UNPACK_SKIP_ROWS;
 
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.buffers.TransientMemory;
 import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.renderpearl.api.commands.GpuQueryPool;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.api.CommandEncoderBackend;
 import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import org.joml.Vector4fc;
-import org.jspecify.annotations.Nullable;
 import org.teavm.jso.webgl.WebGL2RenderingContext;
 
 /**
@@ -47,6 +48,7 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
     private final WebGl2TransientMemory transientMemory;
     private final float[] clearColor = new float[4];
     private final float[] clearDepth = new float[1];
+    private final int[] clearStencil = new int[1];
 
     WebGl2CommandEncoder(WebGl2Device device) {
         this.device = device;
@@ -67,43 +69,111 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
     public RenderPassBackend createRenderPass(RenderPassDescriptor descriptor) {
         device.gpuTimer().frameWork();
         WebGL2RenderingContext gl = device.gl();
-        List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
-        List<Framebuffers.@Nullable Attachment> colorAttachments = new ArrayList<>(colors.size());
-        int width = 0;
-        int height = 0;
-        for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> color : colors) {
-            WebGl2TextureView view = color == null ? null : (WebGl2TextureView) color.textureView();
-            colorAttachments.add(Framebuffers.Attachment.of(view));
-            if (view != null) {
-                width = view.getWidth(0);
-                height = view.getHeight(0);
-            }
-        }
-        RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
-        WebGl2TextureView depthView = depth == null ? null : (WebGl2TextureView) depth.textureView();
-        if (depthView != null && width == 0) {
-            width = depthView.getWidth(0);
-            height = depthView.getHeight(0);
-        }
-        device.framebuffers().bind(DRAW_FRAMEBUFFER, colorAttachments, Framebuffers.Attachment.of(depthView));
+        List<RenderPassDescriptor.Attachment> attachments = descriptor.attachments();
+        // The frontend checked that every attachment is the first one's size.
+        GpuTextureView first = attachments.getFirst().textureView();
+        int width = first.getWidth(0);
+        int height = first.getHeight(0);
 
         // Clears and draws are limited to the render area; the viewport covers the whole target.
         var area = descriptor.renderArea();
         gl.enable(SCISSOR_TEST);
         gl.scissor(area.x(), area.y(), area.width(), area.height());
-        for (int i = 0; i < colors.size(); i++) {
-            RenderPassDescriptor.Attachment<Optional<Vector4fc>> color = colors.get(i);
-            if (color != null && color.clearValue().isPresent()) {
-                device.state().colorMask(15);
-                gl.clearBufferfv(COLOR, i, rgba(color.clearValue().get()));
+        SubpassClears clears = device.subpassClears(descriptor.layout());
+        for (int index : clears.undrawn()) {
+            // No subpass draws into it, so no subpass framebuffer has it: cleared alone.
+            RenderPassDescriptor.Attachment attachment = attachments.get(index);
+            RenderPassDescriptor.Attachment.ClearValue clear = attachment.clearValue();
+            if (clear != null) {
+                WebGl2TextureView view = (WebGl2TextureView) attachment.textureView();
+                device.framebuffers().bindSingle(DRAW_FRAMEBUFFER, view.glTexture(), view.baseMipLevel());
+                if (view.texture().getFormat().hasColorAspect()) {
+                    clearColor(0, clear);
+                } else {
+                    clearDepthStencil(view.texture().getFormat(), clear);
+                }
             }
         }
-        if (depth != null && depth.clearValue().isPresent()) {
-            device.state().depthMask(true);
-            gl.clearBufferfv(DEPTH, 0, depth((float) depth.clearValue().getAsDouble()));
-        }
         gl.viewport(0, 0, width, height);
-        return new WebGl2RenderPass(device, area);
+        WebGl2RenderPass pass = new WebGl2RenderPass(device, this, descriptor.layout(), clears, attachments, area);
+        beginSubpass(pass, 0);
+        return pass;
+    }
+
+    /**
+     * Draws into a subpass's attachments from now on, clearing those it's the first to draw into
+     * ({@link SubpassClears}). WebGL2 has no subpasses: each is drawn into its own framebuffer, of
+     * that subpass's color and depth attachments only, as the game's OpenGL backend does. An input
+     * attachment is read as a texture ({@code texelFetch(.., gl_FragCoord)}, as SPIRV-Cross writes
+     * {@code subpassLoad}), which is no feedback loop: a subpass never also draws into what it
+     * reads.
+     *
+     * <p>Store ops aren't passed on ({@code invalidateFramebuffer}): the game's only attachments
+     * it doesn't store (OIT's) are read by later subpasses, so they must be kept past their own
+     * subpass, and by the pass's end they're in no bound framebuffer.
+     */
+    void beginSubpass(WebGl2RenderPass pass, int index) {
+        RenderPassLayout.Subpass subpass = pass.layout().subpass(index);
+        List<RenderPassDescriptor.Attachment> attachments = pass.attachments();
+        device.framebuffers().bindSubpass(subpass, attachments);
+        SubpassClears clears = pass.clears();
+        int[] colors = clears.colors(index);
+        int depth = clears.depth(index);
+        boolean scissored = false;
+        for (int i = 0; i < colors.length; i += 2) {
+            RenderPassDescriptor.Attachment.ClearValue clear =
+                    attachments.get(colors[i]).clearValue();
+            if (clear != null) {
+                scissored = clearArea(pass, index, scissored);
+                clearColor(colors[i + 1], clear);
+            }
+        }
+        if (depth != RenderPassLayout.ATTACHMENT_UNUSED) {
+            RenderPassDescriptor.Attachment attachment = attachments.get(depth);
+            RenderPassDescriptor.Attachment.ClearValue clear = attachment.clearValue();
+            if (clear != null) {
+                scissored = clearArea(pass, index, scissored);
+                clearDepthStencil(attachment.textureView().texture().getFormat(), clear);
+            }
+        }
+        if (scissored) {
+            pass.restoreScissor();
+        }
+    }
+
+    /**
+     * Limits a clear to the pass's render area: in a later subpass the game may have scissored
+     * since; the first subpass starts with the area (see {@link #createRenderPass}). True once set.
+     */
+    private boolean clearArea(WebGl2RenderPass pass, int subpass, boolean already) {
+        if (subpass == 0 || already) {
+            return already;
+        }
+        var area = pass.area();
+        device.gl().scissor(area.x(), area.y(), area.width(), area.height());
+        return true;
+    }
+
+    /** Clears draw buffer {@code drawBuffer} of the bound draw framebuffer to the clear's color. */
+    private void clearColor(int drawBuffer, RenderPassDescriptor.Attachment.ClearValue clear) {
+        device.state().colorMask(15);
+        device.gl().clearBufferfv(COLOR, drawBuffer, rgba(clear.color()));
+    }
+
+    /** Clears the bound draw framebuffer's depth and stencil, as far as {@code format} has them. */
+    private void clearDepthStencil(GpuFormat format, RenderPassDescriptor.Attachment.ClearValue clear) {
+        WebGL2RenderingContext gl = device.gl();
+        if (format.hasDepthAspect() && format.hasStencilAspect()) {
+            device.state().depthMask(true);
+            gl.stencilMask(0xFF);
+            gl.clearBufferfi(DEPTH_STENCIL, 0, clear.depth(), clear.stencil());
+        } else if (format.hasDepthAspect()) {
+            device.state().depthMask(true);
+            gl.clearBufferfv(DEPTH, 0, depth(clear.depth()));
+        } else {
+            gl.stencilMask(0xFF);
+            gl.clearBufferiv(STENCIL, 0, stencil(clear.stencil()));
+        }
     }
 
     @Override
@@ -130,31 +200,6 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
     }
 
     @Override
-    public void clearColorAndDepthTextures(
-            GpuTexture colorTexture,
-            Vector4fc color,
-            GpuTexture depthTexture,
-            double clearDepth,
-            int regionX,
-            int regionY,
-            int regionWidth,
-            int regionHeight,
-            int mipLevel) {
-        device.gpuTimer().frameWork();
-        WebGL2RenderingContext gl = device.gl();
-        List<Framebuffers.@Nullable Attachment> colors = new ArrayList<>(1);
-        colors.add(new Framebuffers.Attachment((WebGl2Texture) colorTexture, mipLevel));
-        device.framebuffers()
-                .bind(DRAW_FRAMEBUFFER, colors, new Framebuffers.Attachment((WebGl2Texture) depthTexture, mipLevel));
-        device.state().colorMask(15);
-        device.state().depthMask(true);
-        gl.enable(SCISSOR_TEST);
-        gl.scissor(regionX, regionY, regionWidth, regionHeight);
-        gl.clearBufferfv(COLOR, 0, rgba(color));
-        gl.clearBufferfv(DEPTH, 0, depth((float) clearDepth));
-    }
-
-    @Override
     public void clearDepthTexture(GpuTexture depthTexture, double clearDepth) {
         device.gpuTimer().frameWork();
         WebGl2Texture texture = (WebGl2Texture) depthTexture;
@@ -162,6 +207,18 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
             device.framebuffers().bindSingle(DRAW_FRAMEBUFFER, texture, level);
             prepareFullClear(false, true);
             device.gl().clearBufferfv(DEPTH, 0, depth((float) clearDepth));
+        }
+    }
+
+    @Override
+    public void clearStencilTexture(GpuTexture stencilTexture, byte clearStencil) {
+        device.gpuTimer().frameWork();
+        WebGl2Texture texture = (WebGl2Texture) stencilTexture;
+        for (int level = 0; level < texture.getMipLevels(); level++) {
+            device.framebuffers().bindSingle(DRAW_FRAMEBUFFER, texture, level);
+            device.gl().disable(SCISSOR_TEST);
+            device.gl().stencilMask(0xFF);
+            device.gl().clearBufferiv(STENCIL, 0, stencil(clearStencil));
         }
     }
 
@@ -275,30 +332,7 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
 
     @Override
     public void copyTextureToBuffer(
-            GpuTexture source, GpuBuffer destination, long offset, Runnable callback, int mipLevel) {
-        copyTextureToBuffer(
-                source,
-                destination,
-                offset,
-                callback,
-                mipLevel,
-                0,
-                0,
-                source.getWidth(mipLevel),
-                source.getHeight(mipLevel));
-    }
-
-    @Override
-    public void copyTextureToBuffer(
-            GpuTexture source,
-            GpuBuffer destination,
-            long offset,
-            Runnable callback,
-            int mipLevel,
-            int x,
-            int y,
-            int width,
-            int height) {
+            GpuTexture source, GpuBuffer destination, long offset, int mipLevel, int x, int y, int width, int height) {
         WebGl2Texture texture = (WebGl2Texture) source;
         GlFormats.TextureFormat format = texture.glFormat();
         WebGl2Buffer buffer = (WebGl2Buffer) destination;
@@ -315,9 +349,8 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
                         format.type(),
                         device.staging().scratch(length, format.type()));
         device.staging().readBack(buffer.memory(), Math.toIntExact(offset), length);
+        // readPixels waited for the GPU, so the data is there now, before any fence is asked.
         buffer.upload(Math.toIntExact(offset), length);
-        // readPixels waited for the GPU, so the data is there now.
-        callback.run();
     }
 
     @Override
@@ -371,6 +404,11 @@ final class WebGl2CommandEncoder implements CommandEncoderBackend {
     private float[] depth(float value) {
         clearDepth[0] = value;
         return clearDepth;
+    }
+
+    private int[] stencil(byte value) {
+        clearStencil[0] = value & 0xFF;
+        return clearStencil;
     }
 
     private float[] rgba(Vector4fc color) {

@@ -36,7 +36,7 @@ final class LayoutCheck {
         Recorder recorder = new Recorder(Skins.current());
         Skins.use(recorder);
         try {
-            screen.extractRenderStateWithTooltipAndSubtitles(graphics, -1, -1, 0);
+            graphics.extractWithoutMouse(() -> screen.extractRenderStateWithTooltipAndSubtitles(graphics));
         } finally {
             Skins.use(recorder.inner);
         }

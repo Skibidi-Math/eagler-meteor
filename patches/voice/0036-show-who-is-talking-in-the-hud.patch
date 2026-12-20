@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:36:09 -0400
+Subject: [PATCH] voice: Show who is talking in the HUD
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index e84f012e4ac3986f5bb80367f8afb1be2e20ace0..1931defecd4305bcb33bcbbef2156bde4d8495bf 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -247,2 +247,5 @@
+                 this.extractTitle(graphics);
++                // Incari start: who is talking in voice chat
++                incari.client.eagler.VoiceOverlay.extract(graphics);
++                // Incari end
+                 this.extractChat(graphics);

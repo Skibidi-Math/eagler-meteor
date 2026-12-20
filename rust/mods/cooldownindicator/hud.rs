@@ -1,6 +1,6 @@
 // The cooldown as a bar, a percentage or a ring, where the player placed it.
 fn incari_cooldownindicator_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

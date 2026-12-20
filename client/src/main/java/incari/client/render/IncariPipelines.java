@@ -1,9 +1,9 @@
 package incari.client.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import java.util.List;
 import net.minecraft.resources.Identifier;
@@ -18,11 +18,11 @@ public final class IncariPipelines {
 
     /**
      * Motion Blur: the world smeared along each pixel's movement on screen, from its depth and the
-     * last frame's camera. Draws one triangle over the target with the game's {@code screenquad}.
+     * last frame's camera. Draws one triangle over the target with the game's {@code screentriangle}.
      */
     public static final RenderPipeline MOTION_BLUR = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("incari", "pipeline/motion_blur"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(Identifier.fromNamespaceAndPath("incari", "post/motion_blur"))
             .withBindGroupLayout(BindGroupLayout.builder()
                     .withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER)

@@ -179,8 +179,7 @@ final class VersionSelectScreen extends Screen {
             }
 
             @Override
-            public void extractContent(
-                    GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 int textY = getContentYMiddle() - 4;
                 graphics.text(font, choice.name(), getContentX() + 4, textY, 0xFFFFFFFF);
                 if (!choice.note().isEmpty()) {

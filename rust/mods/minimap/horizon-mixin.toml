@@ -1,6 +1,6 @@
-# Incari's Minimap (features/minimap) for the Rust build (ADR 0068, 0069). Hooks by name where Horizon
-# has stamped the hook point (native-hooks.json), by function where it's still pending. Its
-# settings and HUD element are the client's (rust/mods/incari): the module menu shows them and the HUD editor places it.
+# Incari's Minimap (features/minimap) for the Rust build (ADR 0068, 0069). Hooks by name where
+# Horizon's catalog has the hook point, by function for the fork's own. Its settings and HUD element
+# are the client's (rust/mods/incari): the module menu shows them and the HUD editor places it.
 [mod]
 id = "incari_minimap"
 version = "0.1.0"
@@ -12,15 +12,33 @@ file = "crates/horizon-client/src/game.rs"
 name = "incari_minimap"
 source = "runtime.rs"
 
+[[module]]
+id = "keys"
+file = "crates/horizon-client/src/game.rs"
+name = "incari_minimap_keys"
+source = "keys.rs"
+
 [[injection]]
 id = "key"
-hook = "key"
-hook_version = 1
+hook = "input_key"
+hook_version = 2
 kind = "HEAD"
 helper = "key.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
   { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[injection]]
+id = "mouse"
+hook = "mouse_button_post"
+hook_version = 1
+kind = "HEAD"
+helper = "mouse.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "i32", value = "button" },
   { name = "pressed", ty = "bool", value = "pressed" },
 ]
 
@@ -32,25 +50,25 @@ kind = "HEAD"
 helper = "minimap.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
-  { name = "minimap", ty = "&mut Option<crate::game::native_hooks::NativeMinimap>", value = "&mut *minimap" },
+  { name = "minimap", ty = "&mut Option<mod_api::Minimap>", value = "&mut *minimap" },
 ]
 
 [[injection]]
 id = "hud"
-hook = "hud"
+hook = "render_gui_post"
 hook_version = 1
 kind = "HEAD"
 helper = "hud.rs"
 bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *draw" },
   { name = "corners", ty = "&mut horizon_client::extras_hud::Corners", value = "&mut *corners" },
 ]
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [

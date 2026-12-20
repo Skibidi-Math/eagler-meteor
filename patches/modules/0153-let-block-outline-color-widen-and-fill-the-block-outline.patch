@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Mon, 12 Oct 2026 19:25:17 -0400
+Subject: [PATCH] modules: Let Block Outline color, widen and fill the block
+ outline
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+index 4138dfca5def2eb9545431b00960f7ed33ecb363..5dae323aebd1bf3a965caaa9d8ca953a6028a063 100644
+--- a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+@@ -1197,2 +1197,3 @@
+             int outlineColor = state.highContrast() ? -11010079 : ARGB.black(102);
++            outlineColor = incari.client.modules.ModuleEffects.outlineColor(outlineColor, state.highContrast(), poseStack, submitNodeCollector, state.shape()); // Incari: Block Outline
+             RenderType blockOutlineRenderType;
+@@ -1212,3 +1213,3 @@
+                 outlineColor,
+-                this.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth,
++                incari.client.modules.ModuleEffects.outlineWidth(this.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth), // Incari: Block Outline
+                 state.isTranslucent()

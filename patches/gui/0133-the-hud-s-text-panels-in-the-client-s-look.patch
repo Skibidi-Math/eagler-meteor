@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 12:07:44 -0400
+Subject: [PATCH] gui: The HUD's text panels in the client's look
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/gui/Hud.java b/src/main/java/net/minecraft/client/gui/Hud.java
+index da95dbdb46bcfe11d7d5d859f057a3e243c685eb..8e22aee372acca4d52d855a84fa4ba9e48bb0f17 100644
+--- a/src/main/java/net/minecraft/client/gui/Hud.java
++++ b/src/main/java/net/minecraft/client/gui/Hud.java
+@@ -712,4 +712,10 @@
+         int headerY = bottom - entriesCount * 9;
++        // Incari start: the sidebar on one glass card (HudLook)
++        if (!incari.client.look.HudLook.scoreboard(graphics, left - 2, headerY - 9 - 1, right, bottom, headerY - 1)) {
++        // Incari end
+         graphics.fill(left - 2, headerY - 9 - 1, right, headerY - 1, headerBackgroundColor);
+         graphics.fill(left - 2, headerY - 1, right, bottom, backgroundColor);
++        // Incari start
++        }
++        // Incari end
+         graphics.text(this.getFont(), objectiveDisplayName, left + width / 2 - objectiveDisplayNameWidth / 2, headerY - 9, -1, false);
+diff --git a/src/main/java/net/minecraft/client/gui/components/ChatComponent.java b/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
+index 2a46276fcf271e19bd16b0c5f13cbe7d2a7d6ddc..b78bf4dd29b11bdfbdb933a17353507eb02ec0bb 100644
+--- a/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
++++ b/src/main/java/net/minecraft/client/gui/components/ChatComponent.java
+@@ -157,3 +157,5 @@
+                 int entryTop = entryBottom - entryHeight;
+-                graphics.fill(-4, entryTop, maxWidth + 4 + 4, entryBottom, ARGB.black(alphax * backgroundOpacity));
++                // Incari start: chat's lines on the look's cold tint (HudLook)
++                graphics.fill(-4, entryTop, maxWidth + 4 + 4, entryBottom, incari.client.look.HudLook.chatLine(ARGB.black(alphax * backgroundOpacity)));
++                // Incari end
+             });
+diff --git a/src/main/java/net/minecraft/client/gui/components/PlayerTabOverlay.java b/src/main/java/net/minecraft/client/gui/components/PlayerTabOverlay.java
+index 699fc49eb54b3989091966ad39d43dbfad964670..401bdb7c5d4a6a7dae3d87503410078571230f2b 100644
+--- a/src/main/java/net/minecraft/client/gui/components/PlayerTabOverlay.java
++++ b/src/main/java/net/minecraft/client/gui/components/PlayerTabOverlay.java
+@@ -196,2 +196,5 @@
+         if (headerLines != null) {
++            // Incari start: the tab list on rounded glass (HudLook)
++            if (!incari.client.look.HudLook.tabBox(graphics, screenWidth / 2 - maxLineWidth / 2 - 1, yyo - 1, screenWidth / 2 + maxLineWidth / 2 + 1, yyo + headerLines.size() * 9, true, false))
++            // Incari end
+             graphics.fill(
+@@ -209,2 +212,5 @@
+ 
++        // Incari start: the tab list on rounded glass (HudLook)
++        if (!incari.client.look.HudLook.tabBox(graphics, screenWidth / 2 - maxLineWidth / 2 - 1, yyo - 1, screenWidth / 2 + maxLineWidth / 2 + 1, yyo + rows * 9, headerLines == null, footerLines == null))
++        // Incari end
+         graphics.fill(screenWidth / 2 - maxLineWidth / 2 - 1, yyo - 1, screenWidth / 2 + maxLineWidth / 2 + 1, yyo + rows * 9, Integer.MIN_VALUE);
+@@ -217,2 +223,5 @@
+             int yo = yyo + row * 9;
++            // Incari start: the tab list on rounded glass (HudLook)
++            if (!incari.client.look.HudLook.tabRow(graphics, xo, yo, xo + slotWidth, yo + 8))
++            // Incari end
+             graphics.fill(xo, yo, xo + slotWidth, yo + 8, background);
+@@ -244,2 +253,5 @@
+             yyo += rows * 9 + 1;
++            // Incari start: the tab list on rounded glass (HudLook)
++            if (!incari.client.look.HudLook.tabBox(graphics, screenWidth / 2 - maxLineWidth / 2 - 1, yyo - 1, screenWidth / 2 + maxLineWidth / 2 + 1, yyo + footerLines.size() * 9, false, true))
++            // Incari end
+             graphics.fill(
+diff --git a/src/main/java/net/minecraft/client/gui/screens/ChatScreen.java b/src/main/java/net/minecraft/client/gui/screens/ChatScreen.java
+index 21289ff7af4b8202957643323a8eae129b8383d5..e4508f595589568fa64d37deb61d6fbce74d44d2 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/ChatScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/ChatScreen.java
+@@ -282,2 +282,5 @@
+     public void extractRenderState(final GuiGraphicsExtractor graphics) {
++        // Incari start: the chat field as a rounded well (HudLook)
++        if (!incari.client.look.HudLook.chatField(graphics, 2, this.height - 14, this.width - 2, this.height - 2))
++        // Incari end
+         graphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));

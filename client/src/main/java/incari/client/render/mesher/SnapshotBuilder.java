@@ -1,5 +1,6 @@
 package incari.client.render.mesher;
 
+import incari.client.memory.LightArrays;
 import incari.client.platform.ClientPlatform;
 import incari.mesher.MeshTables;
 import incari.mesher.Snapshot;
@@ -71,10 +72,7 @@ final class SnapshotBuilder {
         directReads = on;
     }
 
-    /**
-     * Reads the 27 sections' copies for {@link #stateAt}; false where they can't be read directly
-     * (a debug world's copies make their blocks up).
-     */
+    /** Reads the 27 sections' copies for {@link #stateAt}; false where direct reads are off. */
     private boolean readContainers(RenderSectionRegion region, SectionPos section) {
         if (!directReads) {
             return false;
@@ -83,9 +81,6 @@ final class SnapshotBuilder {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dx = -1; dx <= 1; dx++) {
                     SectionCopy copy = region.incariSection(section.x() + dx, section.y() + dy, section.z() + dz);
-                    if (copy.incariDebug()) {
-                        return false;
-                    }
                     containers[(dy + 1) * 9 + (dz + 1) * 3 + dx + 1] = copy.incariStates();
                 }
             }
@@ -117,7 +112,6 @@ final class SnapshotBuilder {
             RenderSectionRegion region,
             SectionPos section,
             Vec3 camera,
-            int vertexFormat,
             List<BlockEntity> blockEntities) {
         s.clearLists();
         int ox = section.minBlockX();
@@ -129,17 +123,39 @@ final class SnapshotBuilder {
         s.cameraX = (float) (camera.x - ox);
         s.cameraY = (float) (camera.y - oy);
         s.cameraZ = (float) (camera.z - oz);
-        s.vertexFormat = vertexFormat;
         CardinalLighting cardinal = region.cardinalLighting();
         for (Direction direction : DIRECTIONS) {
             s.cardinalLighting[direction.get3DDataValue()] = cardinal.byFace(direction);
         }
 
-        char[] states = s.states;
-        byte[] light = s.light;
         LayerLightEventListener sky = region.getLightEngine().getLayerListener(LightLayer.SKY);
         LayerLightEventListener blockLight = region.getLightEngine().getLayerListener(LightLayer.BLOCK);
-        // Each section's light arrays once, not two light-engine lookups a block (ADR 0027).
+        // Each section's light arrays once, not two light-engine lookups a block (ADR 0027). They're
+        // read until the loop below ends, which may pause between frames: until then the arrays
+        // aren't used again for other light (ADR 0086).
+        long lightRead = LightArrays.readStarted();
+        try {
+            return fillRead(s, tables, colors, fluidModels, region, section, sky, blockLight, blockEntities);
+        } finally {
+            LightArrays.readFinished(lightRead);
+        }
+    }
+
+    private boolean fillRead(
+            Snapshot s,
+            MeshTables tables,
+            BlockColors colors,
+            FluidStateModelSet fluidModels,
+            RenderSectionRegion region,
+            SectionPos section,
+            LayerLightEventListener sky,
+            LayerLightEventListener blockLight,
+            List<BlockEntity> blockEntities) {
+        int ox = s.originX;
+        int oy = s.originY;
+        int oz = s.originZ;
+        char[] states = s.states;
+        byte[] light = s.light;
         boolean wholeLight =
                 WHOLE_LIGHT && sectionLight.read(sky, blockLight, region, section.x(), section.y(), section.z());
         boolean supported = true;

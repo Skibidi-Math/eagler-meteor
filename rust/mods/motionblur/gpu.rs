@@ -5,7 +5,8 @@
 // on; one atomic read while it's off. Render thread only: its state is a thread-local, never a
 // lock.
 
-use super::{WorldDrawn, incari_motionblur as m};
+use super::WorldDrawn;
+use horizon_client_render::incari_motionblur as m;
 use glam::{DVec3, Mat4};
 use std::cell::RefCell;
 

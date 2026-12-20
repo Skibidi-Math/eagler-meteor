@@ -39,6 +39,10 @@ bad = []
 for key, coordinate in pins.items():
     want = mojang.get(coordinate)
     have = ours.get(key)
+    # Mojang ships its own builds of some libraries ("3.4.3-mojang"): the same classes as the
+    # upstream release, which is what Maven Central has to compile against.
+    if want is not None and want.endswith("-mojang"):
+        want = want.removesuffix("-mojang")
     if want is None:
         bad.append(f"{coordinate} is no longer in Minecraft's version JSON (libs.versions.toml: {key} = {have})")
     elif have != want:

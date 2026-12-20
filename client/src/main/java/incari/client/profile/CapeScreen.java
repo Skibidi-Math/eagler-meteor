@@ -81,8 +81,8 @@ final class CapeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
         String current = skin.hasCape() ? Lang.tr("You wear your own cape.") : Lang.tr("You wear no cape.");
         graphics.centeredText(this.font, current, this.width / 2, this.height / 2 - 50, 0xFFA0A0A0);

@@ -1,6 +1,6 @@
 // The status line, where the player placed it.
 fn incari_togglesprint_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

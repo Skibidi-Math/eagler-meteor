@@ -11,6 +11,7 @@ import java.net.Proxy;
  * <p>The browser build also never calls Mojang's services on its own: no service discovery, profile,
  * user property, key or telemetry requests (each one a failed or CORS-blocked request on a school
  * network). Microsoft sign-in in Edit Profile still talks to Mojang, only when the player asks.
+ * Nor does it open 26.4's signaling connection (friends' presence), which retries for ever.
  */
 public final class OnlineServices {
 
@@ -34,7 +35,7 @@ public final class OnlineServices {
         return realms;
     }
 
-    /** Whether the game may call Mojang's services. */
+    /** Whether the game may call Mojang's services; also a hook ({@code Minecraft}: signaling). */
     public static boolean isMojangAvailable() {
         return mojang;
     }
@@ -43,9 +44,9 @@ public final class OnlineServices {
      * Hook ({@code Minecraft}'s constructor): the game's discovery service. Off, it's the offline one,
      * which never fetches; the online one starts fetching (and retrying) the moment it's made.
      */
-    public static MinecraftServicesDiscoveryService discovery(Proxy proxy, boolean keys) {
+    public static MinecraftServicesDiscoveryService discovery(Proxy proxy, boolean keys, String gameVersion) {
         return mojang
-                ? MinecraftServicesDiscoveryService.create(proxy, keys)
-                : MinecraftServicesDiscoveryService.createOffline(proxy);
+                ? MinecraftServicesDiscoveryService.create(proxy, keys, gameVersion)
+                : MinecraftServicesDiscoveryService.createOffline(proxy, gameVersion);
     }
 }

@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 20:37:49 -0500
+Subject: [PATCH] ticks: Handle a frame's share of packets, the rest the next
+ frame
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 75f74042c19cc2a0f94071047bd3bc219f804aa3..6e13f6682dcd117d8c0708138eab14c793b43fe2 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1215,3 +1215,3 @@
+                 profiler.push("scheduledPacketProcessing");
+-                this.packetProcessor.processQueuedPackets();
++                incari.client.PacketPacing.process(this, this.packetProcessor); // Incari: a frame's share of packets (ADR 0084)
+                 profiler.popPush("scheduledExecutables");
+diff --git a/src/main/java/net/minecraft/network/PacketProcessor.java b/src/main/java/net/minecraft/network/PacketProcessor.java
+index e9e2d8260b6cef5149287a7b703f92288202d1bd..7cf8eab98bb7404b4bf52e443440ab36aea6d962 100644
+--- a/src/main/java/net/minecraft/network/PacketProcessor.java
++++ b/src/main/java/net/minecraft/network/PacketProcessor.java
+@@ -41,2 +41,12 @@
+ 
++    // Incari start: packets handled until the frame's share of time is spent (PacketPacing, ADR 0084)
++    public boolean incariProcessQueuedPackets(final java.util.function.BooleanSupplier spent) {
++        while (!this.closed && !this.packetsToBeHandled.isEmpty()) {
++            if (spent.getAsBoolean()) return true;
++            this.packetsToBeHandled.poll().handle();
++        }
++        return false;
++    }
++    // Incari end
++
+     @Override

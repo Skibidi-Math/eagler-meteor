@@ -11,6 +11,10 @@ Lets the game join servers of other versions (ADR 0017): ViaVersion for older se
 - `ViaPipeline.install(channel, serverProtocol, splitter, prepender)`: adds `via-decoder`,
   `via-relay` and `via-encoder` to one connection.
 - `ServerVersions` (package-private): tells Via which version each connection's server speaks.
+- `OnlineLogins` (package-private): logs in to online-mode servers older than 26.4. They use the
+  old key exchange (RSA, then AES/CFB8), which the 26.4 game dropped, so Via answers it: the
+  client's `SessionJoin` (`IncariVia.sessionJoins`) tells the session server, off the event loop,
+  then Via replies and adds `via-decrypt`/`via-encrypt` around "splitter"/"prepender".
 - `ViaSettings`: Via's settings, in memory.
 
 ## Invariants
@@ -30,7 +34,8 @@ Lets the game join servers of other versions (ADR 0017): ViaVersion for older se
 ./gradlew :via:check
 ```
 
-`ViaPipelineTest` loads Via on the JVM and takes a 26.3 login to a 1.8 server and back. End to end,
+`ViaPipelineTest` loads Via on the JVM and takes a 26.4 login to a 1.8 server and back, and an
+online-mode login to a 1.20.4 server (signed in, then encrypted; or refused with the reason). End to end,
 against vanilla servers behind the development bridge (`tools/wsbridge`):
 
 ```sh

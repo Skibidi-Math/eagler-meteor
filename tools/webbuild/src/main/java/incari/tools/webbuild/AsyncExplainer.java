@@ -166,7 +166,7 @@ final class AsyncExplainer {
                 }
             }
         }
-        return new ArrayList<>();
+        return List.of();
     }
 
     private boolean suspends(MethodReference reference) {

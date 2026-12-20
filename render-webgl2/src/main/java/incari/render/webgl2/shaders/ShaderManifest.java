@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 public final class ShaderManifest {
 
     /** Bumped when the layout changes, so a stale file fails clearly instead of half-working. */
-    public static final int FORMAT = 1;
+    public static final int FORMAT = 2;
 
     private final String minecraftVersion;
     private final Map<String, TranslatedStage> stages;
@@ -73,6 +73,14 @@ public final class ShaderManifest {
                 json.add("attributes", attributes);
                 json.add("uniformBlocks", strings(stage.uniformBlocks()));
                 json.add("samplers", strings(stage.samplers()));
+                JsonArray inputs = new JsonArray();
+                for (TranslatedStage.InputAttachment input : stage.inputAttachments()) {
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty("name", input.name());
+                    entry.addProperty("index", input.index());
+                    inputs.add(entry);
+                }
+                json.add("inputAttachments", inputs);
             }
             all.add(stage.key(), json);
         }
@@ -105,6 +113,12 @@ public final class ShaderManifest {
                         attribute.get("location").getAsInt(),
                         attribute.get("integer").getAsBoolean()));
             }
+            List<TranslatedStage.InputAttachment> inputs = new ArrayList<>();
+            for (JsonElement element : json.getAsJsonArray("inputAttachments")) {
+                JsonObject input = element.getAsJsonObject();
+                inputs.add(new TranslatedStage.InputAttachment(
+                        input.get("name").getAsString(), input.get("index").getAsInt()));
+            }
             stages.add(new TranslatedStage(
                     entry.getKey(),
                     sourceHash,
@@ -112,6 +126,7 @@ public final class ShaderManifest {
                     attributes,
                     strings(json.getAsJsonArray("uniformBlocks")),
                     strings(json.getAsJsonArray("samplers")),
+                    inputs,
                     null));
         }
         return new ShaderManifest(root.get("minecraft").getAsString(), stages);

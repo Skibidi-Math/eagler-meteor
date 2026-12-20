@@ -1,14 +1,14 @@
 package incari.client.render.entity;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.renderpearl.api.pipeline.UniformType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -101,8 +101,7 @@ final class InstancedPipelines {
                     pipeline.isCull(),
                     new VertexFormat[] {ModelMesh.VERTEX, INSTANCE},
                     pipeline.getPrimitiveTopology(),
-                    pipeline.pushConstantSize(),
-                    pipeline.getSortKey());
+                    pipeline.pushConstantSize());
         }
 
         private static ShaderDefines defines(ShaderDefines defines) {

@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import incari.client.render.AnimatedSprites;
-import incari.client.render.TerrainVertexFormat;
+import incari.client.startup.DeferredModels;
 import incari.mesher.Bytes;
 import incari.mesher.MeshJobs;
 import incari.mesher.MeshResult;
@@ -23,6 +23,8 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -30,6 +32,7 @@ import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -65,7 +68,15 @@ public final class Meshing {
     /** The section buffers' starting size when they only ever hold finished meshes (Incari's). */
     private static final int SMALL_SECTION_BUFFER = 64 * 1024;
 
-    private static volatile Mode mode = parseMode(System.getProperty("incari.mesher", "vanilla"));
+    /**
+     * Whether Incari's mesher can mesh for this game. It writes 26.4's faces and quad tables
+     * ({@code incari.mesher.Faces}); {@code smokeMesher} compares it with the game's compiler on real
+     * worlds (26.4-pre-3: 17,889 sections, none different). Off, the game's compiler draws every
+     * section ({@link Mode#VERIFY} still compares).
+     */
+    static final boolean MESHES_GAME_FORMAT = true;
+
+    private static volatile Mode mode = supported(parseMode(System.getProperty("incari.mesher", "vanilla")));
     private static volatile boolean useWorkers;
     private static volatile boolean fixedOrder;
 
@@ -85,13 +96,80 @@ public final class Meshing {
     private static volatile int tablesGeneration;
 
     private static volatile boolean failed;
-    private static boolean warnedUnsupported;
 
     private static @Nullable WorkerPool pool;
     private static boolean poolStarted;
     private static @Nullable MeshTables tablesSent;
     /** The current tables as the workers' message, encoded once (or read from the last start), until sent. */
     private static @Nullable ByteBuffer tablesMessage;
+
+    /** How long one slice of the title screen's table build runs: well inside a frame's leftover time. */
+    private static final long PREBUILD_SLICE_NANOS = 4_000_000L;
+
+    /** Tables being built ahead of the first world ({@link #prebuild}), or null. Guarded by the class. */
+    private static @Nullable Prebuild prebuild;
+    /** The inputs {@link #prebuild} last looked at, so it looks at each once. Game thread. */
+    private static @Nullable TableInputs prebuildChecked;
+
+    /** What the tables are built from: they don't read the block colours. */
+    @SuppressWarnings("ReferenceEquality") // a reload makes new model sets; identity is the test
+    private record TableInputs(
+            boolean ambientOcclusion,
+            boolean cutoutLeaves,
+            BlockStateModelSet models,
+            FluidStateModelSet fluids,
+            int generation) {
+
+        boolean same(boolean ao, boolean leaves, BlockStateModelSet m, FluidStateModelSet f, int g) {
+            return ambientOcclusion == ao && cutoutLeaves == leaves && models == m && fluids == f && generation == g;
+        }
+    }
+
+    /**
+     * Tables built a slice at a time on the title screen, as far as they go without a world's tags;
+     * the world finishes, encodes and keeps them.
+     */
+    private static final class Prebuild {
+        final TableInputs inputs;
+        final MeshTableExport.Build build;
+
+        @Nullable
+        MeshTables tables;
+
+        @Nullable
+        ByteBuffer message;
+
+        Prebuild(TableInputs inputs) {
+            this.inputs = inputs;
+            this.build = new MeshTableExport.Build(
+                    inputs.ambientOcclusion(), inputs.cutoutLeaves(), inputs.models(), inputs.fluids());
+        }
+
+        /**
+         * Works until {@code deadline} ({@link System#nanoTime}); whether the tables are built and
+         * encoded. Without a world it stops where the rest reads the world's tags.
+         */
+        boolean step(long deadline) {
+            if (message != null) {
+                return true;
+            }
+            MeshTables built = tables;
+            if (built == null) {
+                if (!build.step(deadline)) {
+                    return false;
+                }
+                built = build.tables();
+                tables = built;
+                if (System.nanoTime() >= deadline) {
+                    return false;
+                }
+            }
+            ByteBuffer encoded = message(built);
+            MeshTableCache.store(inputs.ambientOcclusion(), inputs.cutoutLeaves(), encoded);
+            message = encoded;
+            return true;
+        }
+    }
 
     /** One thread's meshing state: the snapshot, the mesher over the current tables, its output. */
     private static final class Local {
@@ -116,7 +194,8 @@ public final class Meshing {
      * Sets how sections are meshed, and whether in the platform's workers. Call before the game
      * starts: the section buffers are sized for the mode when they're made.
      */
-    public static void configure(Mode newMode, boolean workers) {
+    public static void configure(Mode wanted, boolean workers) {
+        Mode newMode = supported(wanted);
         mode = newMode;
         useWorkers = workers;
         LOGGER.info("Sections are meshed by {}{}", describe(newMode), workers ? ", in the platform's workers" : "");
@@ -159,6 +238,16 @@ public final class Meshing {
         };
     }
 
+    private static Mode supported(Mode wanted) {
+        // Verifying draws the game's own meshes, so it runs whatever the switch says: it's how the
+        // switch is earned.
+        if (wanted == Mode.INCARI && !MESHES_GAME_FORMAT) {
+            LOGGER.warn("Incari's mesher doesn't write this game's section format yet; using the game's compiler");
+            return Mode.VANILLA;
+        }
+        return wanted;
+    }
+
     private static Mode parseMode(String value) {
         try {
             return Mode.valueOf(value.toUpperCase(Locale.ROOT));
@@ -175,6 +264,101 @@ public final class Meshing {
      */
     public static int sectionBufferSize(int vanillaSize) {
         return mode == Mode.INCARI ? Math.min(vanillaSize, SMALL_SECTION_BUFFER) : vanillaSize;
+    }
+
+    /**
+     * Hook, each client tick: with no world yet (the title screen, the world list, creating one),
+     * builds the tables the first world will mesh with, a few milliseconds at a time in the game's
+     * background pool (on the page, in the time left after each frame). Not when the last start's
+     * kept tables will do ({@link MeshTableCache#holds}), or the last world's. It stops before the
+     * states' flags and skip rules, which read the block tags a world's data binds; the world
+     * finishes them ({@link #tablesFor}), with whatever else was left. 26.4-pre-3 at 4x CPU
+     * slowdown, the build was 2.8 s of creating the first world after each new build.
+     */
+    public static void prebuild(Minecraft minecraft) {
+        // Until the models are loaded the model manager's getters throw. On the page that's after
+        // the title screen: the models load in a second reload behind it (DeferredModels).
+        if (mode == Mode.VANILLA
+                || failed
+                || !minecraft.isGameLoadFinished()
+                || !DeferredModels.ready()
+                || minecraft.level != null
+                || minecraft.gui.overlay() != null) {
+            return;
+        }
+        boolean ao = minecraft.options.ambientOcclusion().get();
+        boolean leaves = minecraft.options.cutoutLeaves().get();
+        BlockStateModelSet models = minecraft.getModelManager().getBlockStateModelSet();
+        FluidStateModelSet fluids = minecraft.getModelManager().getFluidStateModelSet();
+        int generation = AnimatedSprites.generation();
+        TableInputs checked = prebuildChecked;
+        if (checked != null && checked.same(ao, leaves, models, fluids, generation)) {
+            return; // hot path: allocates nothing once the inputs are looked at
+        }
+        TableInputs inputs = new TableInputs(ao, leaves, models, fluids, generation);
+        prebuildChecked = inputs;
+        Prebuild started;
+        synchronized (Meshing.class) {
+            prebuild = null;
+            Settings last = tablesFor;
+            if (tables != null
+                    && last != null
+                    && tablesGeneration == generation
+                    && inputs.same(
+                            last.ambientOcclusion(), last.cutoutLeaves(), last.models(), last.fluids(), generation)) {
+                return;
+            }
+            if (MeshTableCache.holds(ao, leaves)) {
+                return;
+            }
+            try {
+                started = new Prebuild(inputs);
+            } catch (RuntimeException e) {
+                LOGGER.warn("Can't build the mesher tables ahead; the first world builds them", e);
+                return;
+            }
+            prebuild = started;
+        }
+        LOGGER.info("Building the mesher tables while there's no world");
+        Util.backgroundExecutor().execute(() -> prebuildSlice(started));
+    }
+
+    /** One slice of {@code build}, then the next queued behind the pool's other work. */
+    private static void prebuildSlice(Prebuild build) {
+        synchronized (Meshing.class) {
+            if (prebuild != build) {
+                return; // a world took it, or new inputs replaced it
+            }
+            try {
+                if (build.step(System.nanoTime() + PREBUILD_SLICE_NANOS)) {
+                    return;
+                }
+                if (build.build.waitingForWorld()) {
+                    LOGGER.info(
+                            "Mesher tables built ahead as far as they go without a world ({} ms)",
+                            build.build.workMillis());
+                    return;
+                }
+            } catch (RuntimeException e) {
+                LOGGER.warn("Can't build the mesher tables ahead; the first world builds them", e);
+                prebuild = null;
+                return;
+            }
+        }
+        Util.backgroundExecutor().execute(() -> prebuildSlice(build));
+    }
+
+    /** In {@link Mode#VERIFY}: tables built in slices must be the ones built whole, byte for byte. */
+    private static void checkPrebuild(Prebuild ahead) {
+        TableInputs in = ahead.inputs;
+        ByteBuffer whole =
+                message(MeshTableExport.build(in.ambientOcclusion(), in.cutoutLeaves(), in.models(), in.fluids()));
+        ByteBuffer sliced = Objects.requireNonNull(ahead.message);
+        if (whole.equals(sliced)) {
+            LOGGER.info("Mesher tables built ahead match the tables built whole ({} KB)", whole.remaining() / 1024);
+        } else {
+            LOGGER.error("Mesher tables built ahead differ from the tables built whole");
+        }
     }
 
     /** Hook: a section compiler was made with these models and settings. */
@@ -202,27 +386,21 @@ public final class Meshing {
             VertexSorting sorting,
             SectionBufferBuilderPack buffers) {
         Mode current = mode;
-        boolean compact = TerrainVertexFormat.compact();
-        if (current == Mode.VANILLA || (failed && !compact)) {
+        if (current == Mode.VANILLA || failed) {
             return compiler.compile(section, region, sorting, buffers);
         }
         Settings s = settings;
         MeshTables t = tablesFor(compiler);
         if (t == null || s == null) {
-            // The game's compiler can't write the compact format: without tables there's no mesh.
-            return compact ? new SectionCompiler.Results() : compiler.compile(section, region, sorting, buffers);
+            return compiler.compile(section, region, sorting, buffers);
         }
         Local local = LOCAL.get();
         List<BlockEntity> blockEntities = new ArrayList<>();
-        int format = compact ? Snapshot.FORMAT_COMPACT : Snapshot.FORMAT_VANILLA;
-        boolean supported = local.builder.fill(
-                local.snapshot, t, s.colors(), s.fluids(), region, section, camera, format, blockEntities);
-        if (!supported && !compact) {
+        boolean supported =
+                local.builder.fill(local.snapshot, t, s.colors(), s.fluids(), region, section, camera, blockEntities);
+        if (!supported) {
+            // Blocks the tables can't describe: the game's compiler meshes the section.
             return compiler.compile(section, region, sorting, buffers);
-        }
-        if (!supported && !warnedUnsupported) {
-            warnedUnsupported = true;
-            LOGGER.warn("Section {} holds blocks Incari's mesher can't describe; they're left out", section);
         }
         local.snapshot.fixedOrder = fixedOrder && current == Mode.INCARI;
         if (local.builder.empty) {
@@ -430,6 +608,9 @@ public final class Meshing {
             return t;
         }
         synchronized (Meshing.class) {
+            // A world is here: what the title screen was building is this world's or nobody's.
+            Prebuild ahead = prebuild;
+            prebuild = null;
             if (tablesFor != s && !failed && t != null && sameInputs(tablesFor, s)) {
                 // A new compiler over the same models: a level change (a dimension, a server
                 // switch). Rebuilding would stall every section for seconds with a player's pack,
@@ -440,8 +621,19 @@ public final class Meshing {
                 try {
                     // Read first: if the atlas is rebuilt while the tables are, they're the older ones.
                     int generation = AnimatedSprites.generation();
-                    MeshTableCache.Kept kept = MeshTableCache.load(s.ambientOcclusion(), s.cutoutLeaves());
-                    if (kept != null) {
+                    MeshTableCache.Kept kept;
+                    if (ahead != null
+                            && ahead.inputs.same(
+                                    s.ambientOcclusion(), s.cutoutLeaves(), s.models(), s.fluids(), generation)) {
+                        // Built on the title screen as far as it went: the rest now, tags and all.
+                        ahead.build.worldReady();
+                        ahead.step(Long.MAX_VALUE);
+                        tablesMessage = ahead.message;
+                        tables = ahead.tables;
+                        if (mode == Mode.VERIFY) {
+                            checkPrebuild(ahead);
+                        }
+                    } else if ((kept = MeshTableCache.load(s.ambientOcclusion(), s.cutoutLeaves())) != null) {
                         MeshTableExport.checkArithmetic();
                         tablesMessage = kept.message();
                         tables = kept.tables();

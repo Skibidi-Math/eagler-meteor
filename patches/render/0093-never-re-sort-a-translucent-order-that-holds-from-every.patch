@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 4 Oct 2026 15:11:14 -0400
+Subject: [PATCH] render: Never re-sort a translucent order that holds from
+ every camera
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java b/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
+index 04c01ef7d87720fbbf218ff719cb1c9c91e7116a..a342831e88c71d7c2de568b70960f6d0e5484c1d 100644
+--- a/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
++++ b/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
+@@ -287,2 +287,5 @@
+         public void resortTransparency() {
++            // Incari start: a translucent order that holds from every camera is never sorted again
++            if (incari.client.render.terrain.SectionDraws.keepsOrder(this.getSectionMesh())) return;
++            // Incari end
+             if (this.getSectionMesh() instanceof CompiledSectionMesh mesh) {

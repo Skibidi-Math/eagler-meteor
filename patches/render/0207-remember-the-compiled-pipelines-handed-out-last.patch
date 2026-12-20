@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 08:05:19 -0500
+Subject: [PATCH] render: Remember the compiled pipelines handed out last
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/com/mojang/blaze3d/pipeline/PipelineCache.java b/src/main/java/com/mojang/blaze3d/pipeline/PipelineCache.java
+index 0cd957c56960f5f635268aa8e45e3d3b38dd195b..c70fad57378b6d08976d19b9648385e77d150aab 100644
+--- a/src/main/java/com/mojang/blaze3d/pipeline/PipelineCache.java
++++ b/src/main/java/com/mojang/blaze3d/pipeline/PipelineCache.java
+@@ -24,3 +24,5 @@
+     public @Nullable CompiledRenderPipeline get(final RenderPipeline pipeline, final RenderPassLayout.Subpass subpass) {
+-        return this.get(new PipelineCache.Key(pipeline, subpass));
++        // Incari start: the pipelines handed out last, without a key made and hashed per draw
++        return incari.client.render.CompiledPipelines.get(this, pipeline, subpass);
++        // Incari end
+     }
+@@ -43,2 +45,5 @@
+     public void clear() {
++        // Incari start: the memo forgets the pipelines closed here
++        incari.client.render.CompiledPipelines.forget(this);
++        // Incari end
+         this.cache.values().forEach(UncheckedAutoCloseable::close);

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 12:03:07 -0400
+Subject: [PATCH] gui: The title screen in the client's look
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/TitleScreen.java b/src/main/java/net/minecraft/client/gui/screens/TitleScreen.java
+index dc3aeb368e1f5240a820e64aca63efb67ae62e70..dd288f252b5f60def6c1b045edc2134d4c6e3f05 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/TitleScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/TitleScreen.java
+@@ -109,2 +109,5 @@
+     protected void init() {
++        // Incari start: the title screen in the client's look
++        if (incari.client.look.TitleLook.init(this, this::addRenderableWidget)) return;
++        // Incari end
+         if (this.splash == null) {
+@@ -307,2 +310,10 @@
+     public void extractRenderState(final GuiGraphicsExtractor graphics) {
++        // Incari start: the title screen in the client's look
++        if (incari.client.look.TitleLook.active(this)) {
++            incari.client.look.TitleLook.extractBehind(this, graphics);
++            super.extractRenderState(graphics);
++            incari.client.look.TitleLook.extractFront(this, graphics);
++            return;
++        }
++        // Incari end
+         if (this.fadeInStart == 0L && this.fading) {

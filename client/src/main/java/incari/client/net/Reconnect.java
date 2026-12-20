@@ -102,9 +102,9 @@ public final class Reconnect {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             update();
-            super.extractContents(graphics, mouseX, mouseY, a);
+            super.extractContents(graphics);
         }
 
         private void update() {

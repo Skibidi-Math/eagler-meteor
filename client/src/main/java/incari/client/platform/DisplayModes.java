@@ -10,12 +10,7 @@ public final class DisplayModes {
 
     public static VideoMode toVideoMode(DisplayMode mode) {
         return new VideoMode(
-                mode.width(),
-                mode.height(),
-                mode.redBits(),
-                mode.greenBits(),
-                mode.blueBits(),
-                Math.round(mode.refreshRate()));
+                mode.width(), mode.height(), mode.redBits(), mode.greenBits(), mode.blueBits(), mode.refreshRate());
     }
 
     public static DisplayMode toPlatform(VideoMode mode) {

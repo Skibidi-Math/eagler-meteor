@@ -17,7 +17,7 @@ name: Deploy game
 
 on:
   push:
-    branches: [main]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -43,15 +43,12 @@ jobs:
         with:
           node-version: 26
       # The compile's peak doesn't fit the runner's 16 GB of RAM; a swapfile on the scratch
-      # disk (/mnt, tens of GB free) backs the rest. The image's own swapfiles stay put.
-      # TeaVM's intermediates are big, so reclaim the preinstalled toolchains first: a prior
-      # run died mid-compile with no logs at all, which is what a runner that filled its
-      # disk looks like from the outside.
+      # disk (/mnt, tens of GB free) backs the rest. The image ships active swapfiles
+      # (/swapfile and /mnt/swapfile), so a fresh filename is the only safe target -
+      # reusing one of those hits "Text file busy".
       - name: Reclaim disk and add swap for the 20 GB TeaVM heap
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/share/swift /usr/local/share/boost
-          # The image ships active swapfiles (/swapfile and /mnt/swapfile), so a fresh
-          # filename is the only safe target - reusing one of those hits "Text file busy".
           SWAPDEV=/mnt/teavm-swap.img
           sudo fallocate -l 16G "$SWAPDEV" || sudo dd if=/dev/zero of="$SWAPDEV" bs=1M count=16384 status=none
           sudo chmod 600 "$SWAPDEV"

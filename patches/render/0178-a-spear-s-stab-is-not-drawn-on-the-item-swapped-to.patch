@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Thu, 15 Oct 2026 21:10:59 -0400
+Subject: [PATCH] render: A spear's stab is not drawn on the item swapped to
+
+A swing outlives the item that started it, and a new one cannot replace
+it in its first half, so throwing a pearl just after a stab drew the
+stab on the pearl.
+
+diff --git a/src/main/java/net/minecraft/world/entity/LivingEntity.java b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+index 690b1d3d660128c12a993b40ccd9b21b9374967f..98d6bd07b33ddac769be47132df5e2219a72faa2 100644
+--- a/src/main/java/net/minecraft/world/entity/LivingEntity.java
++++ b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+@@ -3368,3 +3368,5 @@
+     public LivingEntity.@Nullable SwingDescription getCurrentSwing() {
+-        return this.swingState.currentSwing;
++        // Incari start: a spear's stab isn't drawn on the item swapped to
++        return incari.client.render.entity.HeldSwings.drawn(this, this.swingState.currentSwing);
++        // Incari end
+     }

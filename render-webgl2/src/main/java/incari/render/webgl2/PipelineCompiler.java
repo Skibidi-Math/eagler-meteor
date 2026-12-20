@@ -1,24 +1,32 @@
 package incari.render.webgl2;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.PolygonMode;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
 import incari.render.webgl2.shaders.ShaderManifest;
 import incari.render.webgl2.shaders.ShaderStageKey;
 import incari.render.webgl2.shaders.SourceHash;
 import incari.render.webgl2.shaders.TranslatedStage;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.ints.IntLists;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -31,6 +39,12 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>A pipeline WebGL2 can't run yet still compiles: to a pipeline that skips its draws. The game
  * refuses to load at all if a required pipeline fails, and the title screen doesn't need clouds.
+ *
+ * <p>Programs ({@link GlProgram}) start compiling here, when the game compiles its pipelines, and
+ * are shared by every pipeline with the same sources and uniforms. Nothing waits for a link until
+ * a draw needs it, except under {@code ?shaders=eager} and for Incari's instanced copies, which
+ * must know now whether they link. With KHR_parallel_shader_compile, {@link #finishCompleted}
+ * finishes the ones the browser is done with between frames, so the first draw doesn't wait.
  */
 final class PipelineCompiler {
 
@@ -41,6 +55,9 @@ final class PipelineCompiler {
     private final ShaderManifest manifest;
     private final boolean eager;
     private final Set<String> warnedSources = new HashSet<>();
+    private final Map<GlProgram.Key, GlProgram> programs = new HashMap<>();
+    /** Programs started but not finished, oldest first. */
+    private final ArrayDeque<GlProgram> unfinished = new ArrayDeque<>();
 
     PipelineCompiler(WebGl2Device device, ShaderManifest manifest, boolean eager) {
         this.device = device;
@@ -48,33 +65,55 @@ final class PipelineCompiler {
         this.eager = eager;
     }
 
-    CompletableFuture<CompiledRenderPipeline.Pending> compile(RenderPipeline pipeline, ShaderSource source) {
+    CompiledRenderPipeline.Pending compile(
+            RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source) {
         WebGl2Pipeline backend = backendPipeline(pipeline, source);
         if (eager || instanced(pipeline)) {
-            backend.link();
+            backend.finish();
         }
         if (instanced(pipeline) && backend.failed()) {
             // Incari's own copy: no pipeline at all, so the game's model renderer sees it
             // can't draw instanced and draws those models its own way, instead of skipping them.
             backend.close();
-            return CompletableFuture.completedFuture(CompiledRenderPipeline.Pending.NULL);
+            return CompiledRenderPipeline.Pending.NULL;
         }
-        List<BindGroupLayout.UniformDescription> uniforms =
+        // The game binds uniforms by the index it finds by name; here that's each uniform's place
+        // in the pipeline's bind groups, which is also its binding point or texture unit
+        // (WebGl2Pipeline). The game works these out from SPIR-V reflection, which the browser
+        // hasn't got, so every declared uniform is listed, used by the shaders or not.
+        List<BindGroupLayout.UniformDescription> declared =
                 BindGroupLayout.flattenUniforms(pipeline.getBindGroupLayouts());
-        Object2IntMap<String> indices = new Object2IntArrayMap<>(uniforms.size());
-        for (int i = 0; i < uniforms.size(); i++) {
-            indices.put(uniforms.get(i).name(), i);
+        Object2IntMap<String> indices = new Object2IntArrayMap<>(declared.size());
+        List<CompiledRenderPipeline.CreateInfo.Uniform> uniforms = new ArrayList<>(declared.size());
+        TranslatedStage fragment = stage(pipeline, ShaderType.FRAGMENT, source);
+        for (int i = 0; i < declared.size(); i++) {
+            BindGroupLayout.UniformDescription uniform = declared.get(i);
+            indices.put(uniform.name(), i);
+            // Only fragment shaders read input attachments; the build noted each one's index.
+            int inputAttachment = uniform.type() == UniformType.INPUT_ATTACHMENT && fragment != null
+                    ? fragment.inputAttachmentIndex(uniform.name())
+                    : -1;
+            uniforms.add(new CompiledRenderPipeline.CreateInfo.Uniform(
+                    uniform.name(), inputAttachment, i, uniform.type(), uniform.gpuFormat()));
+        }
+        IntList slots = new IntArrayList();
+        List<@Nullable VertexFormat> formats = pipeline.getVertexFormatBindings();
+        for (int i = 0; i < formats.size(); i++) {
+            if (formats.get(i) != null) {
+                slots.add(i);
+            }
         }
         CompiledRenderPipeline compiled = new FrontendRenderPipeline(
                 pipeline.getLocation().toString(),
                 backend,
-                pipeline.getVertexFormatBindings(),
+                IntLists.unmodifiable(slots),
                 Object2IntMaps.unmodifiable(indices),
-                uniforms,
+                List.copyOf(uniforms),
                 pipeline.getColorTargetStates(),
-                pipeline.wantsDepthTexture(),
-                pipeline.pushConstantSize());
-        return CompletableFuture.completedFuture(() -> compiled);
+                pipeline.getDepthStencilState() != null,
+                pipeline.pushConstantSize(),
+                subpass);
+        return () -> compiled;
     }
 
     private WebGl2Pipeline backendPipeline(RenderPipeline pipeline, ShaderSource source) {
@@ -111,14 +150,6 @@ final class PipelineCompiler {
                 return WebGl2Pipeline.unsupported(device, pipeline, "instanced models: " + e.getMessage());
             }
         }
-        if (readsCompactTerrain(pipeline)) {
-            // Incari's compact terrain vertex: the shader decodes it into the inputs it had.
-            try {
-                vertex = CompactTerrainRewrite.rewrite(vertex);
-            } catch (IllegalArgumentException e) {
-                return WebGl2Pipeline.unsupported(device, pipeline, "compact terrain vertices: " + e.getMessage());
-            }
-        }
         try {
             List<VertexLayout.Binding> layout =
                     VertexLayout.of(pipeline.getVertexFormatBindings(), vertex.attributes());
@@ -129,22 +160,82 @@ final class PipelineCompiler {
                             ? VertexLayout.drawRows(layout, vertex.attributes())
                             : null;
             if (rows != null) {
+                String rewritten = null;
                 try {
-                    return WebGl2Pipeline.withDrawRows(
-                            device,
-                            pipeline,
-                            vertex,
-                            fragment,
-                            rows,
-                            DrawIdRewrite.rewrite(vertex.glsl(), rows.inputs()));
+                    rewritten = DrawIdRewrite.rewrite(vertex.glsl(), rows.inputs());
                 } catch (IllegalArgumentException e) {
                     WebGl.warn("[Incari] " + pipeline.getLocation() + " draws without multi-draw: " + e.getMessage());
                 }
+                if (rewritten != null) {
+                    return WebGl2Pipeline.withDrawRows(
+                            device, this, pipeline, program(pipeline, vertex, rewritten, fragment, true), rows);
+                }
             }
-            return WebGl2Pipeline.of(device, pipeline, vertex, fragment, layout);
+            return WebGl2Pipeline.of(
+                    device, this, pipeline, program(pipeline, vertex, vertex.glsl(), fragment, false), layout);
         } catch (VertexLayout.MismatchException e) {
             return WebGl2Pipeline.unsupported(
                     device, pipeline, e.getMessage() == null ? "vertex layout" : e.getMessage());
+        }
+    }
+
+    /**
+     * The program for these sources and the pipeline's uniforms: the one already started for
+     * another pipeline (another subpass of this one, mostly), or a new one, started now.
+     */
+    private GlProgram program(
+            RenderPipeline pipeline,
+            TranslatedStage vertex,
+            String vertexGlsl,
+            TranslatedStage fragment,
+            boolean drawRows) {
+        GlProgram.Key key = new GlProgram.Key(
+                vertexGlsl,
+                fragment.glsl(),
+                List.copyOf(BindGroupLayout.flattenUniforms(pipeline.getBindGroupLayouts())),
+                drawRows);
+        GlProgram program = programs.get(key);
+        if (program == null) {
+            program = new GlProgram(device, key, vertex.key(), fragment.key());
+            program.start();
+            programs.put(key, program);
+            unfinished.add(program);
+        }
+        program.retain();
+        return program;
+    }
+
+    /** A pipeline closed; its program goes once no pipeline uses it. */
+    void release(GlProgram program) {
+        if (program.release()) {
+            programs.remove(program.key());
+            unfinished.remove(program);
+        }
+    }
+
+    /**
+     * Finishes up to {@code most} programs the browser has finished linking, without waiting for
+     * any; called between frames. Only with KHR_parallel_shader_compile: without it, asking whether
+     * a link is done waits for it.
+     */
+    void finishCompleted(int most) {
+        if (!device.parallelShaderCompile()) {
+            return;
+        }
+        int done = 0;
+        while (done < most && !unfinished.isEmpty()) {
+            GlProgram next = unfinished.peekFirst();
+            if (next.finished()) {
+                unfinished.pollFirst();
+                continue;
+            }
+            if (!next.completed()) {
+                // Links finish roughly in the order they started; the rest can wait for a later frame.
+                return;
+            }
+            unfinished.pollFirst();
+            next.finish(next.stages());
+            done++;
         }
     }
 
@@ -171,13 +262,6 @@ final class PipelineCompiler {
         flags.remove(EntityInstanceRewrite.FLAG);
         flags.remove(ParticleInstanceRewrite.FLAG);
         return new ShaderDefines(defines.values(), flags);
-    }
-
-    /** Whether the pipeline's vertices are Incari's compact terrain vertices (its first binding says). */
-    private static boolean readsCompactTerrain(RenderPipeline pipeline) {
-        List<@Nullable VertexFormat> formats = pipeline.getVertexFormatBindings();
-        VertexFormat first = formats.isEmpty() ? null : formats.getFirst();
-        return first != null && first.contains(CompactTerrainRewrite.POSITION_LIGHT);
     }
 
     private @Nullable TranslatedStage stage(RenderPipeline pipeline, ShaderType type, ShaderSource source) {

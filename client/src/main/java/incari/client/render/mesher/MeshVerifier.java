@@ -21,12 +21,14 @@ import org.slf4j.LoggerFactory;
 /**
  * Checks Incari's mesher against the game's section compiler: with {@code
  * -Dincari.mesher=verify} on the desktop, every section is meshed both ways and the two compared
- * byte for byte, in the game's own vertex format: every layer's vertices in order, the translucent
- * layer's sorted indices, the visibility set, the block entities. Differences are logged with the
- * vertex and block they're at; the game draws its own mesh either way.
+ * byte for byte, in the game's own format (26.4's faces, then the table of quads they show): every
+ * layer's faces in order, its table entry by entry, the translucent layer's sorted indices, the
+ * visibility set, the block entities. The bytes the game leaves as they were are skipped.
+ * Differences are logged with the face and block they're at; the game draws its own mesh either
+ * way.
  *
- * <p>Incari's mesher writes the solid and cutout quads grouped by facing (ADR 0030), so the game's
- * quads of those layers are grouped the same way, by the same rule, before they're compared, and the
+ * <p>Incari's mesher writes the solid and cutout faces grouped by facing (ADR 0030), so the game's
+ * faces of those layers are grouped the same way, by the same rule, before they're compared, and the
  * runs' lengths are compared too.
  */
 final class MeshVerifier {
@@ -64,16 +66,27 @@ final class MeshVerifier {
             if (mesh == null || ours == 0) {
                 continue;
             }
-            int size = layer.vertexFormat().getVertexSize();
-            ByteBuffer expected = mesh.vertexBuffer().order(ByteOrder.LITTLE_ENDIAN);
+            int faces = theirs / 4;
+            int faceSize = MeshResult.faceBytes();
+            int quadSize = MeshResult.quadBytes();
+            ByteBuffer buffer = mesh.vertexBuffer().order(ByteOrder.LITTLE_ENDIAN);
+            ByteBuffer table = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN);
+            table.position(buffer.position() + faces * faceSize);
+            int quads = table.remaining() / quadSize;
+            int ourQuads = incari.quadCount(Layers.index(layer));
+            if (quads != ourQuads) {
+                problems.append(String.format(
+                        Locale.ROOT, "%n  %s: %d distinct quads, the game has %d", layer.label(), ourQuads, quads));
+            }
+            ByteBuffer expected = buffer;
             if (!layer.translucent()) {
                 int[] runs = new int[Facings.COUNT];
-                expected = groupedByFacing(expected, theirs, size, runs);
+                expected = groupedByFacing(buffer, table, faces, runs);
                 for (int run = 0; run < Facings.COUNT; run++) {
                     if (runs[run] != incari.facingRun(Layers.index(layer), run)) {
                         problems.append(String.format(
                                 Locale.ROOT,
-                                "%n  %s: %d quads facing %d, the game has %d",
+                                "%n  %s: %d faces facing %d, the game has %d",
                                 layer.label(),
                                 incari.facingRun(Layers.index(layer), run),
                                 Facings.facingOfRun(run),
@@ -81,21 +94,40 @@ final class MeshVerifier {
                     }
                 }
             }
-            byte[] actual = incari.vertexBytes(Layers.index(layer));
-            int vertices = Math.min(ours, theirs);
+            ByteBuffer actual =
+                    ByteBuffer.wrap(incari.vertexBytes(Layers.index(layer))).order(ByteOrder.LITTLE_ENDIAN);
+            ByteBuffer ourTable =
+                    ByteBuffer.wrap(incari.quadTableBytes(Layers.index(layer))).order(ByteOrder.LITTLE_ENDIAN);
             int shown = 0;
-            for (int v = 0; v < vertices && shown < 3; v++) {
-                if (!sameVertex(expected, actual, v * size, size)) {
+            for (int f = 0; f < Math.min(ours, theirs) / 4 && shown < 3; f++) {
+                if (!sameBytes(expected, expected.position() + f * faceSize, actual, f * faceSize, FACE_KEPT)) {
                     problems.append(String.format(
                             Locale.ROOT,
-                            "%n  %s vertex %d (quad %d): ours %s, the game's %s%s",
+                            "%n  %s face %d: ours %s, the game's %s%s",
                             layer.label(),
-                            v,
-                            v / 4,
-                            describe(ByteBuffer.wrap(actual).order(ByteOrder.LITTLE_ENDIAN), v * size),
-                            describe(expected, v * size),
-                            blockAt(section, region, expected, v * size)));
+                            f,
+                            describeFace(actual, f * faceSize),
+                            describeFace(expected, expected.position() + f * faceSize),
+                            blockAt(section, region, expected, expected.position() + f * faceSize)));
                     shown++;
+                }
+            }
+            for (int q = 0; q < Math.min(quads, ourQuads) && shown < 3; q++) {
+                int at = table.position() + q * quadSize;
+                for (int corner = 0; corner < 4; corner++) {
+                    int c = corner * quadSize / 4;
+                    if (!sameBytes(table, at + c, ourTable, q * quadSize + c, CORNER_KEPT)) {
+                        problems.append(String.format(
+                                Locale.ROOT,
+                                "%n  %s quad %d corner %d: ours %s, the game's %s",
+                                layer.label(),
+                                q,
+                                corner,
+                                describeCorner(ourTable, q * quadSize + c),
+                                describeCorner(table, at + c)));
+                        shown++;
+                        break;
+                    }
                 }
             }
             if (layer == ChunkSectionLayer.TRANSLUCENT) {
@@ -162,74 +194,94 @@ final class MeshVerifier {
         }
     }
 
-    /**
-     * A copy of the game's vertices (from {@code vertices}' position) with its quads grouped by
-     * facing as Incari's mesher groups them, counting each run into {@code runs}.
-     */
-    private static ByteBuffer groupedByFacing(ByteBuffer vertices, int vertexCount, int size, int[] runs) {
-        int quads = vertexCount / 4;
-        int quadBytes = size * 4;
-        int base = vertices.position();
-        int[] facing = new int[quads];
-        for (int q = 0; q < quads; q++) {
-            int at = base + q * quadBytes;
-            facing[q] = Facings.runOf(Facings.of(
-                    vertices.getFloat(at),
-                    vertices.getFloat(at + 4),
-                    vertices.getFloat(at + 8),
-                    vertices.getFloat(at + size),
-                    vertices.getFloat(at + size + 4),
-                    vertices.getFloat(at + size + 8),
-                    vertices.getFloat(at + 2 * size),
-                    vertices.getFloat(at + 2 * size + 4),
-                    vertices.getFloat(at + 2 * size + 8),
-                    vertices.getFloat(at + 3 * size),
-                    vertices.getFloat(at + 3 * size + 4),
-                    vertices.getFloat(at + 3 * size + 8)));
-            runs[facing[q]]++;
-        }
-        int[] next = new int[Facings.COUNT];
-        for (int run = 1; run < Facings.COUNT; run++) {
-            next[run] = next[run - 1] + runs[run - 1];
-        }
-        ByteBuffer grouped = ByteBuffer.allocate(quads * quadBytes).order(ByteOrder.LITTLE_ENDIAN);
-        for (int q = 0; q < quads; q++) {
-            grouped.put(next[facing[q]]++ * quadBytes, vertices, base + q * quadBytes, quadBytes);
-        }
-        return grouped;
-    }
+    /** The bytes of a face the game writes: all but byte 4 and the last eight. */
+    private static final int FACE_KEPT = 0x00FFFFEF;
 
-    private static boolean sameVertex(ByteBuffer expected, byte[] actual, int at, int size) {
-        for (int i = 0; i < size; i++) {
-            if (expected.get(expected.position() + at + i) != actual[at + i]) {
+    /** The bytes of a quad's corner the game writes: its position and texture coordinates. */
+    private static final int CORNER_KEPT = 0x000FFFFF;
+
+    /** Whether the bytes {@code kept} marks (bit i, byte i) are the same in both. */
+    private static boolean sameBytes(ByteBuffer a, int atA, ByteBuffer b, int atB, int kept) {
+        for (int i = 0; i < 32; i++) {
+            if ((kept & 1 << i) != 0 && a.get(atA + i) != b.get(atB + i)) {
                 return false;
             }
         }
         return true;
     }
 
-    /** A game-format vertex: position, color, texture coordinates, light. */
-    private static String describe(ByteBuffer buffer, int at) {
-        int base = buffer.position() + at;
+    /**
+     * A copy of the game's faces (from {@code faces}' position) grouped by facing as Incari's mesher
+     * groups them, by the facing of the quad each shows, counting each run into {@code runs}.
+     */
+    private static ByteBuffer groupedByFacing(ByteBuffer faces, ByteBuffer table, int count, int[] runs) {
+        int faceSize = MeshResult.faceBytes();
+        int quadSize = MeshResult.quadBytes();
+        int corner = quadSize / 4;
+        int base = faces.position();
+        int[] facing = new int[count];
+        for (int f = 0; f < count; f++) {
+            int quad = table.position() + faces.getInt(base + f * faceSize + 20) * quadSize;
+            facing[f] = Facings.runOf(Facings.of(
+                    table.getFloat(quad),
+                    table.getFloat(quad + 4),
+                    table.getFloat(quad + 8),
+                    table.getFloat(quad + corner),
+                    table.getFloat(quad + corner + 4),
+                    table.getFloat(quad + corner + 8),
+                    table.getFloat(quad + 2 * corner),
+                    table.getFloat(quad + 2 * corner + 4),
+                    table.getFloat(quad + 2 * corner + 8),
+                    table.getFloat(quad + 3 * corner),
+                    table.getFloat(quad + 3 * corner + 4),
+                    table.getFloat(quad + 3 * corner + 8)));
+            runs[facing[f]]++;
+        }
+        int[] next = new int[Facings.COUNT];
+        for (int run = 1; run < Facings.COUNT; run++) {
+            next[run] = next[run - 1] + runs[run - 1];
+        }
+        ByteBuffer grouped = ByteBuffer.allocate(count * faceSize).order(ByteOrder.LITTLE_ENDIAN);
+        for (int f = 0; f < count; f++) {
+            grouped.put(next[facing[f]]++ * faceSize, faces, base + f * faceSize, faceSize);
+        }
+        return grouped;
+    }
+
+    /** A face: its block's offset (packed), color, corners' brightness and light, quad. */
+    private static String describeFace(ByteBuffer buffer, int at) {
         return String.format(
                 Locale.ROOT,
-                "(%.5f %.5f %.5f #%08x %.6f %.6f light %d/%d)",
-                buffer.getFloat(base),
-                buffer.getFloat(base + 4),
-                buffer.getFloat(base + 8),
-                buffer.getInt(base + 12),
-                buffer.getFloat(base + 16),
-                buffer.getFloat(base + 20),
-                buffer.getShort(base + 24) & 0xFFFF,
-                buffer.getShort(base + 26) & 0xFFFF);
+                "(at %d %d %d rgb #%02x%02x%02x brightness #%08x light #%016x quad %d)",
+                buffer.get(at) & 0xFF,
+                buffer.get(at + 1) & 0xFF,
+                buffer.get(at + 2) & 0xFF,
+                buffer.get(at + 5) & 0xFF,
+                buffer.get(at + 6) & 0xFF,
+                buffer.get(at + 7) & 0xFF,
+                buffer.getInt(at + 8),
+                buffer.getLong(at + 12),
+                buffer.getInt(at + 20));
+    }
+
+    /** A quad's corner: position and texture coordinates. */
+    private static String describeCorner(ByteBuffer buffer, int at) {
+        return String.format(
+                Locale.ROOT,
+                "(%.5f %.5f %.5f uv %.6f %.6f)",
+                buffer.getFloat(at),
+                buffer.getFloat(at + 4),
+                buffer.getFloat(at + 8),
+                buffer.getFloat(at + 12),
+                buffer.getFloat(at + 16));
     }
 
     private static String blockAt(SectionPos section, RenderSectionRegion region, ByteBuffer buffer, int at) {
-        int base = buffer.position() + at;
-        BlockPos pos = BlockPos.containing(
-                section.minBlockX() + buffer.getFloat(base) - 0.001,
-                section.minBlockY() + buffer.getFloat(base + 4) - 0.001,
-                section.minBlockZ() + buffer.getFloat(base + 8) - 0.001);
+        // The block's offset in fifteenths, plus 7; a model's own offset is at most a quarter.
+        BlockPos pos = new BlockPos(
+                section.minBlockX() + Math.round(((buffer.get(at) & 0xFF) - 7) / 15.0F),
+                section.minBlockY() + Math.round(((buffer.get(at + 1) & 0xFF) - 7) / 15.0F),
+                section.minBlockZ() + Math.round(((buffer.get(at + 2) & 0xFF) - 7) / 15.0F));
         return " near " + pos.toShortString() + " " + region.getBlockState(pos);
     }
 }

@@ -22,11 +22,11 @@ final class ModelsOverlay extends Overlay {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         Screen screen = minecraft.gui.screen();
         if (screen != null) {
             // No pointer: nothing under the overlay is hovered.
-            screen.extractRenderStateWithTooltipAndSubtitles(graphics, -1, -1, a);
+            graphics.extractWithoutMouse(() -> screen.extractRenderStateWithTooltipAndSubtitles(graphics));
         }
         graphics.nextStratum();
         graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0xA0000000);

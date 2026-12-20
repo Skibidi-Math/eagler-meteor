@@ -7,6 +7,7 @@ import incari.client.render.SectionLayers;
 import incari.client.render.mesher.Layers;
 import incari.mesher.Facings;
 import incari.mesher.MeshTables;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
@@ -45,7 +46,11 @@ public final class SectionDraws {
 
     final boolean[] present = new boolean[MeshTables.LAYER_COUNT];
     final @Nullable GpuBuffer[] vertexBuffers = new GpuBuffer[MeshTables.LAYER_COUNT];
-    final int[] baseVertex = new int[MeshTables.LAYER_COUNT];
+    /** Where the layer's faces start in its heap, in texels of the terrain's texel format. */
+    final int[] faceStart = new int[MeshTables.LAYER_COUNT];
+    /** Where the layer's table of distinct quads starts, after its faces, in texels. */
+    final int[] quadTableStart = new int[MeshTables.LAYER_COUNT];
+
     final @Nullable GpuBuffer[] indexBuffers = new GpuBuffer[MeshTables.LAYER_COUNT];
     final @Nullable IndexType[] indexTypes = new IndexType[MeshTables.LAYER_COUNT];
     final int[] firstIndex = new int[MeshTables.LAYER_COUNT];
@@ -98,6 +103,7 @@ public final class SectionDraws {
             return;
         }
         stale = false;
+        int texelBytes = BindGroupLayouts.TERRAIN_VERTEX_TEXEL_FORMAT.blockSize();
         for (ChunkSectionLayer layer : SectionLayers.all()) {
             int i = Layers.index(layer);
             SectionMesh.SectionDraw draw = mesh.getSectionDraw(layer);
@@ -109,9 +115,12 @@ public final class SectionDraws {
                 indexTypes[i] = null;
                 continue;
             }
-            int vertexSize = layer.vertexFormat().getVertexSize();
+            // As the game's draw list reckons them: a layer's faces, then its quad table.
+            long faces = Long.divideUnsigned(draw.indexCount(), 6L);
+            long quadTableOffset = slice.vertexBufferOffset() + faces * layer.vertexBufferFaceSize();
             vertexBuffers[i] = slice.vertexBuffer();
-            baseVertex[i] = (int) (slice.vertexBufferOffset() / vertexSize);
+            faceStart[i] = (int) Long.divideUnsigned(slice.vertexBufferOffset(), texelBytes);
+            quadTableStart[i] = (int) Long.divideUnsigned(quadTableOffset, texelBytes);
             indexCount[i] = draw.indexCount();
             if (draw.hasCustomIndexBuffer()) {
                 IndexType type = draw.indexType();

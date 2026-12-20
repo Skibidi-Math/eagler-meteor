@@ -32,13 +32,4 @@ public interface SettingVisitor<R> {
 
     /** A square of cells, each on or off. */
     R visit(GridSetting setting);
-
-    /**
-     * A line of text, used as the player typed it. Added for the Meteor port; a visitor that
-     * doesn't handle it yet fails when it reaches one, so the gap is loud rather than silent.
-     */
-    default R visit(StringSetting setting) {
-        throw new UnsupportedOperationException(
-                "This visitor does not handle " + setting.id() + " (a StringSetting) yet");
-    }
 }

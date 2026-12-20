@@ -10,7 +10,7 @@ it. Top priority: performance on typical crappy school Chromebooks.
 
 - **Patch-only:** the game is downloaded and decompiled into `work/` (git-ignored); the repo holds
   Incari's code and `patches/` (ADR 0001).
-- **Target:** Minecraft 26.3 (unobfuscated, Java 25).
+- **Target:** Minecraft 26.4 (unobfuscated, Java 25).
 - **Compiler:** TeaVM 0.17.0, WebAssembly GC, two builds: Fast (JSPI) and Compatible (coroutines)
   (ADR 0036). Vineflower 1.12.0 decompiles. Both pinned exactly.
 - **Graphics:** WebGL2 under Mojang's `GpuDevice` API, shaders translated at build time.
@@ -106,4 +106,5 @@ Write short: the point first, plain words, tables and lists over paragraphs, eac
 ## Commits
 
 Subjects are `<area>: <summary>`; sign-offs (`git commit -s`) are welcome but not required.
-Renderer, networking, patch and licensing changes need a human reviewer (`.github/CODEOWNERS`).
+Renderer, networking,
+patch and licensing changes need a human reviewer (`.github/CODEOWNERS`).

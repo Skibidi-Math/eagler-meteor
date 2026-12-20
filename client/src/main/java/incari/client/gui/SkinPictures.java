@@ -42,7 +42,7 @@ public final class SkinPictures {
             GpuTextureView view = Minecraft.getInstance()
                     .getTextureManager()
                     .getTexture(state.texture())
-                    .getTextureView();
+                    .textureView();
             int scaleNow = Minecraft.getInstance().getWindow().getGuiScale();
             int widthNow = state.x1() - state.x0();
             int heightNow = state.y1() - state.y0();

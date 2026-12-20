@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 10:29:25 -0500
+Subject: [PATCH] online: Make no signaling client while Mojang's services are
+ off
+
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index 7130b669710a6d490fa3bc3d99acada0981ab71c..75f74042c19cc2a0f94071047bd3bc219f804aa3 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -767,3 +767,5 @@
+             );
+-        if (this.offlineDeveloperMode) {
++        // Incari start: no signaling client where Mojang's services are off (the browser)
++        if (this.offlineDeveloperMode || !incari.client.platform.OnlineServices.isMojangAvailable()) {
++        // Incari end
+             this.signalingClient = null;

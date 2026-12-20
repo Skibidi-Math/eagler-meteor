@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 13:35:51 -0400
+Subject: [PATCH] platform: Let the entry point load the native libraries
+
+
+diff --git a/src/main/java/net/minecraft/client/main/Main.java b/src/main/java/net/minecraft/client/main/Main.java
+index 5f9ca7509005db28c4318567d4f83c7616475fa6..913f7d6dd9a2c355cef308b048dad4d9c3f35222 100644
+--- a/src/main/java/net/minecraft/client/main/Main.java
++++ b/src/main/java/net/minecraft/client/main/Main.java
+@@ -125,3 +125,5 @@
+         try {
+-            NativeLibrariesBootstrap.loadLibraries();
++            // Incari start: the entry point loads native libraries (desktop has them, a page doesn't)
++            incari.client.platform.PlatformLifecycle.loadNativeLibraries();
++            // Incari end
+         } catch (Throwable t) {

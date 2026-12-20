@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 22:39:00 -0400
+Subject: [PATCH] modules: Let a module show other weather and time on the
+ client
+
+Weather Changer (ADR 0053): the client level's rain and thunder, the snow that falls and the day clock's time as a module shows them; the server's own untouched.
+
+diff --git a/src/main/java/net/minecraft/client/ClientClockManager.java b/src/main/java/net/minecraft/client/ClientClockManager.java
+index f2b1eb3ee1002df516f5c389ac7eef51d82653ec..901e84448700ec1c172d0c07ca19f38db852e069 100644
+--- a/src/main/java/net/minecraft/client/ClientClockManager.java
++++ b/src/main/java/net/minecraft/client/ClientClockManager.java
+@@ -48,3 +48,5 @@
+         public long totalTicks() {
+-            return this.totalTicks;
++            // Incari start: a module may hold the time of day on the client (Weather Changer)
++            return incari.client.modules.ModuleSky.clockTicks(this, this.totalTicks);
++            // Incari end
+         }
+@@ -53,3 +55,5 @@
+         public float partialTick() {
+-            return this.partialTick;
++            // Incari start
++            return incari.client.modules.ModuleSky.clockPartialTick(this, this.partialTick);
++            // Incari end
+         }
+diff --git a/src/main/java/net/minecraft/client/renderer/WeatherEffectRenderer.java b/src/main/java/net/minecraft/client/renderer/WeatherEffectRenderer.java
+index fe8693671aa6a9051e959f67751e5241e748ecac..2a6a1cca7137fecb476d3e1b492baa0a72ab08c5 100644
+--- a/src/main/java/net/minecraft/client/renderer/WeatherEffectRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/WeatherEffectRenderer.java
+@@ -84,3 +84,5 @@
+                     if (y1 - y0 != 0) {
+-                        Biome.Precipitation precipitation = level.getPrecipitationAt(mutablePos.set(x, cameraBlockY, z));
++                        // Incari start: a module may show snow wherever it falls (Weather Changer)
++                        Biome.Precipitation precipitation = incari.client.modules.ModuleSky.precipitation(level.getPrecipitationAt(mutablePos.set(x, cameraBlockY, z)));
++                        // Incari end
+                         if (precipitation != Biome.Precipitation.NONE) {
+diff --git a/src/main/java/net/minecraft/world/level/Level.java b/src/main/java/net/minecraft/world/level/Level.java
+index 44db7a67dd1722c74e90d19e3348f15eccc79cdb..c86e5e2890a191c467fe0c58bcf3572e74457a3f 100644
+--- a/src/main/java/net/minecraft/world/level/Level.java
++++ b/src/main/java/net/minecraft/world/level/Level.java
+@@ -925,3 +925,5 @@
+     public float getThunderLevel(final float a) {
+-        return Mth.lerp(a, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(a);
++        // Incari start: a module may show other weather on the client (Weather Changer)
++        return incari.client.modules.ModuleSky.thunder(this, Mth.lerp(a, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(a));
++        // Incari end
+     }
+@@ -935,3 +937,5 @@
+     public float getRainLevel(final float a) {
+-        return Mth.lerp(a, this.oRainLevel, this.rainLevel);
++        // Incari start: a module may show other weather on the client (Weather Changer)
++        return incari.client.modules.ModuleSky.rain(this, Mth.lerp(a, this.oRainLevel, this.rainLevel));
++        // Incari end
+     }

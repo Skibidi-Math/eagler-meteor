@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Mon, 12 Oct 2026 22:54:48 -0400
+Subject: [PATCH] singleplayer: Say a world in a worker is shared through a
+ relay, not on a port
+
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java b/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
+index e95c21bece4c76b04a155e184485d4ef57b292eb..30d04cb3b0866aa13071d89e277eaf7d4f14f0cd 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/WorldOptionsScreen.java
+@@ -611,2 +611,5 @@
+                 : Component.translatable("menu.multiplayerOptions.publish.started.online");
++            // Incari start: a world in a worker is shared through a relay, not on a port (ADR 0062)
++            if (incari.client.singleplayer.WorkerWorlds.publishedMessage() != null) message = incari.client.singleplayer.WorkerWorlds.publishedMessage();
++            // Incari end
+             this.sendPublishMessage(message);

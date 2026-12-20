@@ -128,7 +128,12 @@ public final class ReplayModule extends Module {
         settings()
                 .action("open", "Saved replays", "Open", () -> replay().openReplays())
                 .describedAs("Lists your replays, to watch, download or delete.");
-        menuButton("replays", "Replays", "replay", () -> replay().openReplays());
+        menuButton(
+                "replays",
+                "Replays",
+                "Lists your replays, to watch, download or delete.",
+                "replay",
+                () -> replay().openReplays());
         servers.onChange(this::applyRecording);
         singleplayer.onChange(this::applyRecording);
         limit.onChange(this::applyLimit);

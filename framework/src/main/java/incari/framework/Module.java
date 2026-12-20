@@ -242,14 +242,14 @@ public abstract class Module {
     }
 
     /**
-     * Puts a button on the title screen and the pause menu while the module is on. Call from the
-     * constructor.
+     * Puts a tile in Incari Settings while the module is on. Call from the constructor.
      */
-    protected final MenuButton menuButton(String buttonId, String label, String icon, Runnable action) {
+    protected final MenuButton menuButton(
+            String buttonId, String label, String description, String icon, Runnable action) {
         if (system != null) {
             throw new IllegalStateException(id + ": add menu buttons in the constructor");
         }
-        MenuButton button = new MenuButton(Ids.require(buttonId), label, icon, action);
+        MenuButton button = new MenuButton(Ids.require(buttonId), label, description, icon, action);
         menuButtons.add(button);
         return button;
     }

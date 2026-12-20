@@ -6,11 +6,11 @@ fn incari_oldanimations_tick(game: &mut crate::game::Game<'_>) {
         return;
     }
     let on = c::settings(m::ID, |s| s.bool("block-hit")).unwrap_or(false);
-    let playing = game.native_playing();
+    let playing = game.playing();
     let attack = on
         && playing
         && game
-            .native_mapping("key.attack")
-            .is_some_and(|(down, _)| down);
+            .mapping("key.attack")
+            .is_ok_and(|mapping| mapping.is_some_and(|m| m.down));
     m::with(|b| b.tick(on, playing, attack));
 }

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -73,15 +74,15 @@ class LibraryTest {
             streaming.add(channel);
         }
         assertThat(streaming).hasSize(5);
-        assertThat(library.getChannelDebugString()).isEqualTo("Sounds: 0/25 + 5/5");
+        assertThat(channels(library)).isEqualTo("0/25 static + 5/5 streaming");
 
         // The static pool is untouched by a full streaming pool.
         Channel single = library.acquireChannel(Library.Pool.STATIC);
         assertThat(single).isNotNull();
-        assertThat(library.getChannelDebugString()).isEqualTo("Sounds: 1/25 + 5/5");
+        assertThat(channels(library)).isEqualTo("1/25 static + 5/5 streaming");
 
         library.releaseChannel(streaming.getFirst());
-        assertThat(library.getChannelDebugString()).isEqualTo("Sounds: 1/25 + 4/5");
+        assertThat(channels(library)).isEqualTo("1/25 static + 4/5 streaming");
         assertThat(audio.opened.getFirst().openSources()).isEqualTo(5);
         assertThatThrownBy(() -> library.releaseChannel(streaming.getFirst()))
                 .isInstanceOf(IllegalStateException.class);
@@ -125,5 +126,11 @@ class LibraryTest {
         library.getListener().reset();
         assertThat(target.position).containsExactly(0, 0, 0);
         assertThat(target.orientation).containsExactly(0, 0, -1, 0, 1, 0);
+    }
+
+    private static String channels(Library library) {
+        DebugFact fact = new DebugFact();
+        library.getChannelDebugString(fact);
+        return fact.result().getString(Integer.MAX_VALUE);
     }
 }

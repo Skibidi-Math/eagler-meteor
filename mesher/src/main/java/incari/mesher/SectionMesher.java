@@ -6,13 +6,17 @@ import java.util.Arrays;
  * Meshes one section from a {@link Snapshot}: every block's model quads, culled against its
  * neighbors and lit (smoothly or flat, as the game would), its fluid's surfaces, the section's
  * visibility across its faces, and the translucent layer sorted back to front. What it writes is
- * what the game's own section compiler writes for the same blocks, vertex for vertex, in the same
- * order ({@code incari.client.render.mesher.MeshVerifier} checks that on the desktop).
+ * what the game's own section compiler writes for the same blocks in 26.4's format ({@link Faces}),
+ * face for face, with the same table of quads ({@code incari.client.render.mesher.MeshVerifier}
+ * checks that on the desktop); only the solid and cutout faces come grouped by facing.
  *
  * <p>Worker-side, no game objects. One instance per thread; it keeps its scratch space between
  * meshes, so after the first few a mesh allocates nothing. Hot path throughout.
  */
 public final class SectionMesher {
+
+    /** The direction finished quads are told apart by in the quad table: none of the six. */
+    private static final int BAKED_DIRECTION = 6;
 
     private final MeshTables t;
     private final GameMath.Random random = new GameMath.Random();
@@ -28,13 +32,11 @@ public final class SectionMesher {
     /** Per snapshot position: its entry in the snapshot's dynamic-shape list, or -1. */
     private final int[] dynamicEntry = new int[Snapshot.VOLUME];
 
-    /** The quad being written to each layer: its corners so far, x y z each (ADR 0030). */
-    private final float[][] corners = new float[MeshTables.LAYER_COUNT][12];
-    /** Per layer, each quad's facing as written ({@link Facings}). */
+    /** Per layer, each face's facing as written ({@link Facings}). */
     private final byte[][] quadFacings = {new byte[1024], new byte[256], new byte[256]};
     /** Each translucent quad's plane across its facing's axis, for a {@link FixedOrder}. */
     private float[] translucentPlanes = new float[256];
-    /** A layer's vertices while they're regrouped by facing. */
+    /** A layer's faces while they're regrouped by facing. */
     private byte[] regroup = new byte[16 * 1024];
 
     private final int[] runStart = new int[Facings.COUNT];
@@ -43,12 +45,13 @@ public final class SectionMesher {
     private final int[] vertexLight = new int[4];
     private final int[] step = new int[6];
 
+    /** A quad made for a face (a fluid's, a baked one's): its corners and texture coordinates. */
+    private final float[] freshPositions = new float[12];
+
+    private final float[] freshUvs = new float[8];
+
     private Snapshot s = new Snapshot();
     private MeshResult out = new MeshResult();
-    private int format;
-    private float firstX;
-    private float firstY;
-    private float firstZ;
 
     public SectionMesher(MeshTables tables) {
         t = tables;
@@ -75,9 +78,10 @@ public final class SectionMesher {
     public boolean mesh(Snapshot snapshot, MeshResult result) {
         s = snapshot;
         out = result;
-        format = snapshot.vertexFormat;
         result.clear();
-        result.vertexSize = VertexFormats.size(format);
+        for (Faces.QuadTable table : result.quads) {
+            table.clear(t.quadInfo.length);
+        }
         boolean supported = true;
         prepareLookups();
         try {
@@ -220,65 +224,121 @@ public final class SectionMesher {
     }
 
     /**
-     * Writes a vertex; quads are four in a row. Notes each quad's facing from its corners (for
-     * {@link #groupByFacing} and {@link FixedOrder}), and a translucent quad's center as the game
-     * does: halfway between its first and third vertex.
+     * Writes a face showing quad {@code index} of the layer's table, whose corners (relative to its
+     * block) are {@code positions} from {@code p}. Notes its facing (for {@link #groupByFacing} and
+     * {@link FixedOrder}), and a translucent face's center as the game reckons it when it sorts:
+     * halfway between the first and third corners, each moved by the block's offset as the face
+     * keeps it.
+     *
+     * @param brightness the corners' brightness, a byte each from corner 0 up
      */
-    void vertex(int layer, float x, float y, float z, int color, float u, float v, int light) {
-        VertexFormats.put(format, out.vertices[layer], x, y, z, color, u, v, light);
-        int count = out.vertexCounts[layer]++;
-        float[] quad = corners[layer];
-        int corner = (count & 3) * 3;
-        quad[corner] = x;
-        quad[corner + 1] = y;
-        quad[corner + 2] = z;
-        if ((count & 3) == 3) {
-            int index = count >> 2;
-            byte[] facings = quadFacings[layer];
-            if (index == facings.length) {
-                facings = Arrays.copyOf(facings, facings.length * 2);
-                quadFacings[layer] = facings;
-            }
-            int facing = Facings.of(
-                    quad[0], quad[1], quad[2], quad[3], quad[4], quad[5], quad[6], quad[7], quad[8], quad[9], quad[10],
-                    quad[11]);
-            facings[index] = (byte) facing;
-            if (layer == MeshTables.LAYER_TRANSLUCENT) {
-                if (index == translucentPlanes.length) {
-                    translucentPlanes = Arrays.copyOf(translucentPlanes, translucentPlanes.length * 2);
-                }
-                // Down and up lie across y, north and south across z, west and east across x.
-                int axis = facing >> 1;
-                translucentPlanes[index] = axis == 0 ? quad[1] : axis == 1 ? quad[2] : quad[0];
-            }
+    private void face(
+            int layer,
+            float x,
+            float y,
+            float z,
+            float[] positions,
+            int p,
+            int index,
+            int color,
+            int brightness,
+            int light0,
+            int light1,
+            int light2,
+            int light3) {
+        Faces.putFace(out.vertices[layer], x, y, z, color, brightness, light0, light1, light2, light3, index);
+        int quad = out.vertexCounts[layer] >> 2;
+        out.vertexCounts[layer] += 4;
+        byte[] facings = quadFacings[layer];
+        if (quad == facings.length) {
+            facings = Arrays.copyOf(facings, facings.length * 2);
+            quadFacings[layer] = facings;
         }
+        int facing = Facings.of(
+                positions[p],
+                positions[p + 1],
+                positions[p + 2],
+                positions[p + 3],
+                positions[p + 4],
+                positions[p + 5],
+                positions[p + 6],
+                positions[p + 7],
+                positions[p + 8],
+                positions[p + 9],
+                positions[p + 10],
+                positions[p + 11]);
+        facings[quad] = (byte) facing;
         if (layer == MeshTables.LAYER_TRANSLUCENT) {
-            if ((count & 3) == 0) {
-                firstX = x;
-                firstY = y;
-                firstZ = z;
-            } else if ((count & 3) == 2) {
-                out.addCentroid((firstX + x) / 2.0F, (firstY + y) / 2.0F, (firstZ + z) / 2.0F);
+            float fx = Faces.unpackPosition(Faces.packPosition(x));
+            float fy = Faces.unpackPosition(Faces.packPosition(y));
+            float fz = Faces.unpackPosition(Faces.packPosition(z));
+            float x0 = positions[p] + fx;
+            float y0 = positions[p + 1] + fy;
+            float z0 = positions[p + 2] + fz;
+            if (quad == translucentPlanes.length) {
+                translucentPlanes = Arrays.copyOf(translucentPlanes, translucentPlanes.length * 2);
             }
+            // Down and up lie across y, north and south across z, west and east across x.
+            int axis = facing >> 1;
+            translucentPlanes[quad] = axis == 0 ? y0 : axis == 1 ? z0 : x0;
+            float x2 = positions[p + 6] + fx;
+            float y2 = positions[p + 7] + fy;
+            float z2 = positions[p + 8] + fz;
+            out.addCentroid((x0 + x2) / 2.0F, (y0 + y2) / 2.0F, (z0 + z2) / 2.0F);
         }
     }
 
-    /** Writes the snapshot's finished quads (block entities drawn as part of it) as they are. */
+    /**
+     * Writes a face of a quad made for it (a fluid's), which the layer's table holds once however
+     * many faces show it.
+     *
+     * @param positions the corners relative to the block at x y z, x y z each
+     * @param uvs the corners' texture coordinates, u v each
+     * @param direction the quad's direction, which tells equal quads apart too
+     */
+    void freshFace(
+            int layer,
+            float x,
+            float y,
+            float z,
+            float[] positions,
+            float[] uvs,
+            int direction,
+            int color,
+            int brightness,
+            int light) {
+        int index = out.quads[layer].value(positions, uvs, 0, direction);
+        face(layer, x, y, z, positions, 0, index, color, brightness, light, light, light, light);
+    }
+
+    /**
+     * Writes the snapshot's finished quads (block entities drawn as part of it) as they are: at the
+     * section's corner, their colors' gray as each corner's brightness.
+     */
     private void bakedQuads() {
         for (int q = 0; q < s.bakedCount; q++) {
             int light = s.bakedLight[q];
+            System.arraycopy(s.bakedPositions, q * 12, freshPositions, 0, 12);
+            System.arraycopy(s.bakedUvs, q * 8, freshUvs, 0, 8);
+            int brightness = 0;
             for (int v = 0; v < 4; v++) {
-                int p = q * 12 + v * 3;
-                vertex(
-                        MeshTables.LAYER_CUTOUT,
-                        s.bakedPositions[p],
-                        s.bakedPositions[p + 1],
-                        s.bakedPositions[p + 2],
-                        s.bakedColors[q * 4 + v],
-                        s.bakedUvs[q * 8 + v * 2],
-                        s.bakedUvs[q * 8 + v * 2 + 1],
-                        light);
+                brightness |= (s.bakedColors[q * 4 + v] >> 16 & 0xFF) << (8 * v);
             }
+            int index = out.quads[MeshTables.LAYER_CUTOUT].value(freshPositions, freshUvs, 0, BAKED_DIRECTION);
+            face(
+                    MeshTables.LAYER_CUTOUT,
+                    0.0F,
+                    0.0F,
+                    0.0F,
+                    freshPositions,
+                    0,
+                    index,
+                    -1,
+                    brightness,
+                    light,
+                    light,
+                    light,
+                    light);
         }
     }
 
@@ -288,8 +348,8 @@ public final class SectionMesher {
     }
 
     /**
-     * Rewrites a layer's quads grouped by facing, in {@link Facings#runOf}'s order, each group in the
-     * order its quads were written, and counts each run (ADR 0030).
+     * Rewrites a layer's faces grouped by facing, in {@link Facings#runOf}'s order, each group in the
+     * order its faces were written, and counts each run (ADR 0030). The quad table stays as it is.
      */
     private void groupByFacing(int layer) {
         int quads = out.vertexCounts[layer] >> 2;
@@ -310,7 +370,7 @@ public final class SectionMesher {
         if (ordered) {
             return;
         }
-        int quadBytes = out.vertexSize * 4;
+        int quadBytes = Faces.FACE_BYTES;
         int total = quads * quadBytes;
         if (regroup.length < total) {
             regroup = new byte[Math.max(total, regroup.length * 2)];
@@ -513,28 +573,30 @@ public final class SectionMesher {
                 vertexColor[v] = gray;
             }
         }
+        // Since 26.4 the tint is the face's one color, and the lighting its corners' brightness.
         int tintIndex = Quads.tintIndex(info);
-        if (tintIndex != -1) {
-            int tint = modelTint(blockIndex, tintIndex);
-            for (int v = 0; v < 4; v++) {
-                vertexColor[v] = multiply(vertexColor[v], tint);
-            }
-        }
+        int color = tintIndex == -1 ? -1 : modelTint(blockIndex, tintIndex);
         int layer = solidLayer ? MeshTables.LAYER_SOLID : Quads.layer(info);
         int emission = Quads.lightEmission(info);
-        float[] positions = t.quadPositions;
-        float[] uvs = t.quadUvs;
-        for (int v = 0; v < 4; v++) {
-            vertex(
-                    layer,
-                    positions[q * 12 + v * 3] + bx,
-                    positions[q * 12 + v * 3 + 1] + by,
-                    positions[q * 12 + v * 3 + 2] + bz,
-                    vertexColor[v],
-                    uvs[q * 8 + v * 2],
-                    uvs[q * 8 + v * 2 + 1],
-                    AmbientOcclusion.withEmission(vertexLight[v], emission));
-        }
+        int tableIndex = out.quads[layer].model(q, t.quadPositions, t.quadUvs);
+        int corners = (vertexColor[0] & 0xFF)
+                | (vertexColor[1] & 0xFF) << 8
+                | (vertexColor[2] & 0xFF) << 16
+                | (vertexColor[3] & 0xFF) << 24;
+        face(
+                layer,
+                bx,
+                by,
+                bz,
+                t.quadPositions,
+                q * 12,
+                tableIndex,
+                color,
+                corners,
+                AmbientOcclusion.withEmission(vertexLight[0], emission),
+                AmbientOcclusion.withEmission(vertexLight[1], emission),
+                AmbientOcclusion.withEmission(vertexLight[2], emission),
+                AmbientOcclusion.withEmission(vertexLight[3], emission));
     }
 
     /** The game's smooth lighting of one quad: {@link #vertexColor} and {@link #vertexLight}. */
@@ -671,20 +733,5 @@ public final class SectionMesher {
 
     private static int clampChannel(int value) {
         return value < 0 ? 0 : Math.min(value, 255);
-    }
-
-    /** Multiplies two ARGB colors channel by channel; -1 (opaque white) leaves the other as it is. */
-    static int multiply(int a, int b) {
-        if (a == -1) {
-            return b;
-        }
-        if (b == -1) {
-            return a;
-        }
-        int alpha = (a >>> 24) * (b >>> 24) / 255;
-        int red = (a >> 16 & 0xFF) * (b >> 16 & 0xFF) / 255;
-        int green = (a >> 8 & 0xFF) * (b >> 8 & 0xFF) / 255;
-        int blue = (a & 0xFF) * (b & 0xFF) / 255;
-        return (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF);
     }
 }

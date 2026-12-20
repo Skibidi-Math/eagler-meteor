@@ -1,7 +1,7 @@
 package incari.render.webgl2;
 
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import incari.render.webgl2.shaders.TranslatedStage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,7 +56,8 @@ final class VertexLayout {
 
     /**
      * How {@code bindings}' per-instance inputs fit in a row, or null if there are none or they
-     * don't: they must all come from one slot, in 32-bit components, within a row's 16 bytes.
+     * don't: they must all come from one slot, in 32-bit components, within a row's 32 bytes and
+     * none across two of its {@code ivec4}s.
      */
     static @Nullable DrawRowLayout drawRows(List<Binding> bindings, List<TranslatedStage.Attribute> inputs) {
         Map<Integer, String> names = new HashMap<>();
@@ -87,7 +88,7 @@ final class VertexLayout {
                     || (slot >= 0 && binding.slot() != slot)
                     || binding.stride() > DrawIdRewrite.ROW_BYTES
                     || binding.offset() % 4 != 0
-                    || binding.offset() + 4 * format.size() > DrawIdRewrite.ROW_BYTES) {
+                    || !DrawIdRewrite.fits(binding.offset() / 4, format.size())) {
                 return null;
             }
             slot = binding.slot();

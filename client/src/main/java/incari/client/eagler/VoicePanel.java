@@ -80,7 +80,9 @@ final class VoicePanel extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         targets.clear();
         // Beside the menu's card, never over it: where the full panel doesn't fit, a small one that
         // opens the voice settings.
@@ -323,9 +325,7 @@ final class VoicePanel extends AbstractWidget {
         }
         for (Target target : List.copyOf(targets)) {
             if (target.contains(event.x(), event.y())) {
-                Minecraft.getInstance()
-                        .getSoundManager()
-                        .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 target.action.run();
                 return true;
             }

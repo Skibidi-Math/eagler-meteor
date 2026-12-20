@@ -1,6 +1,6 @@
 # Updating Minecraft
 
-How to move the tree to a new release (26.3 → 26.4). Do the steps in order on their own branch.
+How to move the tree to a new release (for example 26.3 → 26.4). Do the steps in order on their own branch.
 Each has a check that fails loudly when it's missed.
 
 ## 1. Before you start
@@ -13,7 +13,7 @@ Read the new version's JSON from Mojang's manifest, without changing anything:
 | `libraries` | New libraries need a `tools/survey/rules.txt` rule; LWJGL, Guava and Gson pins must move (step 4) |
 | Netty's version | The browser build links its own Netty (`gradle/libs.versions.toml`). Run the `EventLoopProbe` after any bump |
 | ViaVersion and ViaBackwards | A release that knows the new protocol has to exist before servers on it can be joined |
-| Horizon (`incari.properties`) | The Rust build uses the same `minecraft.version`. Its pinned commit must support the new release |
+| Horizon (`incari.properties`) | The Rust build uses `minecraft.version`, or `horizon.minecraft.*` while Horizon is behind. Drop those once its pinned commit supports the new release |
 
 ## 2. Pin the new version
 
@@ -34,8 +34,11 @@ code reads `IncariBuild.MINECRAFT_VERSION` or the game's `SharedConstants`, and
   changed, and prints the `git diff --no-index` between the two decompiled versions. Bring each
   replacement in line, then `./incari classes --stamp`. `./incari rebuild --check` fails until you do.
 - **Gone classes:** a `classes.txt` line for a class that no longer exists stops `apply` with its name.
-- **Decompile fixes** (`patches/decompile/`) are the most likely to break. They change no behaviour, so
-  redo them from the compile errors rather than merging old hunks.
+- **Decompile fixes** (`patches/decompile/`) are the most likely to break. Redo the type fixes from the
+  compile errors rather than merging old hunks. Some fix code that compiles but runs wrong, so for
+  each rejected hunk of those, look for the same pattern in the new tree: a loop whose exit
+  Vineflower printed as an empty `;` branch (an endless loop), and a float constant added to an int
+  where the bytecode adds a double (`javap -c` shows `ldc2_w`).
 
 Then `./incari rebuild` and check `tools/ci/check-patch-budget.sh`.
 

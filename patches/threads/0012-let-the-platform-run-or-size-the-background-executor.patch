@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 11:06:21 -0400
+Subject: [PATCH] threads: Let the platform run or size the background executor
+
+
+diff --git a/src/main/java/net/minecraft/util/Util.java b/src/main/java/net/minecraft/util/Util.java
+index 2b4328ef890f63faf1853695db9a9e0d81eecb52..d96d8b1a4c9bebf59708830ac6934e4fca7b14db 100644
+--- a/src/main/java/net/minecraft/util/Util.java
++++ b/src/main/java/net/minecraft/util/Util.java
+@@ -195,3 +195,9 @@
+     private static TracingExecutor makeExecutor(final String name) {
+-        int threads = maxAllowedExecutorThreads();
++        // Incari start: the platform runs the pool itself (the browser: between frames), or decides how many threads it has (0 runs tasks inline)
++        ExecutorService platformPool = incari.client.platform.ClientPlatform.get().threads().backgroundExecutor(name);
++        if (platformPool != null) {
++            return new TracingExecutor(platformPool);
++        }
++        int threads = incari.client.platform.ClientPlatform.get().threads().backgroundThreads(maxAllowedExecutorThreads());
++        // Incari end
+         ExecutorService executor;

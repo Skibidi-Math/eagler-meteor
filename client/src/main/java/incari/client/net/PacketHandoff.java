@@ -9,6 +9,7 @@ import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 
@@ -65,7 +66,8 @@ public final class PacketHandoff {
         }
         // The handler's own call, which throws RejectedExecutionException once the game stops, as there.
         PacketProcessor processor = Minecraft.getInstance().packetProcessor();
-        processor.scheduleIfPossible(listener, (Packet) packet);
+        // Only the client's own listeners are handed off, and every one of them is a common one.
+        processor.scheduleIfPossible((ClientCommonPacketListener) listener, (Packet) packet);
         return true;
     }
 

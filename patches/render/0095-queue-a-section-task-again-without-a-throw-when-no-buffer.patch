@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 4 Oct 2026 16:05:48 -0400
+Subject: [PATCH] render: Queue a section task again without a throw when no
+ buffer pack is free
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java b/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
+index a342831e88c71d7c2de568b70960f6d0e5484c1d..d4c49e1d21a0c9da0878dfa332f3d0ca085c19e0 100644
+--- a/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
++++ b/src/main/java/net/minecraft/client/renderer/chunk/SectionRenderDispatcher.java
+@@ -111,3 +111,6 @@
+                 try {
+-                    SectionBufferBuilderPack buffer = Objects.requireNonNull(this.bufferPool.acquire());
++                    // Incari start: no free buffer pack: queued again without throwing for it, as the catch below does
++                    SectionBufferBuilderPack buffer = this.bufferPool.acquire();
++                    if (buffer == null) { this.queue.add(task); return; }
++                    // Incari end
+                     switch (task.runTask(buffer)) {

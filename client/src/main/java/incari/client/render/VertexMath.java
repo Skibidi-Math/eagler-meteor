@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.util.ARGB;
 import org.joml.Math;
 import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
@@ -52,7 +53,7 @@ public final class VertexMath {
         int lightEmission = quad.materialInfo().lightEmission();
         for (int vertex = 0; vertex < 4; vertex++) {
             long packedUv = quad.packedUV(vertex);
-            int color = instance.getColor(vertex);
+            int color = ARGB.scaleRGB(instance.getColor(), instance.getBrightness(vertex));
             int light = instance.getLightCoordsWithEmission(vertex, lightEmission);
             Vector3f position = matrix.transformPosition(quad.position(vertex), POSITION);
             builder.addVertex(

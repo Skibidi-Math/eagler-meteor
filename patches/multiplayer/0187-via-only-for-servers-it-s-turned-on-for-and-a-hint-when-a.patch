@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 4 Nov 2026 21:30:16 -0500
+Subject: [PATCH] multiplayer: Via only for servers it's turned on for, and a
+ hint when a version is refused
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/gui/screens/DisconnectedScreen.java b/src/main/java/net/minecraft/client/gui/screens/DisconnectedScreen.java
+index ed78adea68fdc5111e43d12f1acd60eb9f92d484..853196c80929298d23b20d0ecd561ff8fe8cf138 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/DisconnectedScreen.java
++++ b/src/main/java/net/minecraft/client/gui/screens/DisconnectedScreen.java
+@@ -48,3 +48,5 @@
+         this.layout.addChild(new StringWidget(this.title, this.font));
+-        this.layout.addChild(new MultiLineTextWidget(this.details.reason(), this.font).setMaxWidth(this.width - 50).setCentered(true));
++        // Incari start: a version refusal with Via off says how to turn it on
++        this.layout.addChild(new MultiLineTextWidget(incari.client.net.ViaHint.reason(this.details.reason()), this.font).setMaxWidth(this.width - 50).setCentered(true));
++        // Incari end
+         this.layout.defaultCellSetting().padding(2);
+diff --git a/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java b/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
+index 689770288d0769eb96617c93ca6af0a2d7d1eae1..66c64daf085a6c9cde3c68d2f902282046deb9ca 100644
+--- a/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
++++ b/src/main/java/net/minecraft/client/gui/screens/multiplayer/ServerSelectionList.java
+@@ -305,4 +305,4 @@
+                                                 .setState(
+-                                                    // Incari start: servers Via can translate for are compatible
+-                                                    incari.client.net.ServerVersions.isCompatible(this.serverData.protocol)
++                                                    // Incari start: servers Via can translate for are compatible, with Via on
++                                                    incari.client.net.ServerVersions.isCompatible(this.serverData)
+                                                     // Incari end
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ServerData.java b/src/main/java/net/minecraft/client/multiplayer/ServerData.java
+index bceacab5c70758d97bb2c764c4c4014b98a238bc..ae8890fb3810d12bd638860941d25b5a31656d8a 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ServerData.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ServerData.java
+@@ -35,4 +35,4 @@
+     private ServerData.State state = ServerData.State.INITIAL;
+-    // Incari start: the version the player chose for this server (Via), saved with it
+-    public int incariVersion = incari.client.net.ServerVersions.AUTO;
++    // Incari start: the version the player chose for this server (Via, off by default), saved with it
++    public int incariVersion = incari.client.net.ServerVersions.OFF;
+     // Incari end

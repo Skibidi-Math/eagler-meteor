@@ -3,8 +3,8 @@ package incari.render.webgl2;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import incari.render.webgl2.shaders.TranslatedStage;
 import java.util.Arrays;
 import java.util.List;
@@ -62,26 +62,29 @@ class VertexLayoutTest {
 
     @Test
     void terrainsInstanceDataFitsARow() throws Exception {
-        // The game's CHUNK_DATA_INSTANCED, read by its multi-draw terrain pipelines.
+        // The game's CHUNK_DATA_INSTANCED, read by its multi-draw terrain pipelines: 24 bytes in 26.4.
         VertexFormat chunkData = VertexFormat.builder(1)
                 .addAttribute("ChunkPosition", GpuFormat.RGB32_SINT)
                 .addAttribute("ChunkVisibility", GpuFormat.R32_FLOAT)
+                .addAttribute("BufferStartOffsets", GpuFormat.RG32_SINT)
                 .build();
         List<TranslatedStage.Attribute> inputs = List.of(
                 attribute("Position", 0),
                 new TranslatedStage.Attribute("ChunkPosition", 4, true),
-                attribute("ChunkVisibility", 5));
+                attribute("ChunkVisibility", 5),
+                new TranslatedStage.Attribute("BufferStartOffsets", 6, true));
         List<VertexLayout.Binding> bindings = VertexLayout.of(Arrays.asList(POSITION_COLOR, chunkData), inputs);
 
         VertexLayout.DrawRowLayout rows = VertexLayout.drawRows(bindings, inputs);
 
         assertThat(rows).isNotNull();
         assertThat(rows.slot()).isEqualTo(1);
-        assertThat(rows.stride()).isEqualTo(16);
+        assertThat(rows.stride()).isEqualTo(24);
         assertThat(rows.inputs())
                 .containsExactly(
                         new DrawIdRewrite.Input("ChunkPosition", 0, DrawIdRewrite.Kind.INT),
-                        new DrawIdRewrite.Input("ChunkVisibility", 3, DrawIdRewrite.Kind.FLOAT));
+                        new DrawIdRewrite.Input("ChunkVisibility", 3, DrawIdRewrite.Kind.FLOAT),
+                        new DrawIdRewrite.Input("BufferStartOffsets", 4, DrawIdRewrite.Kind.INT));
         assertThat(rows.attributes()).extracting(VertexLayout.Binding::location).containsExactly(0);
     }
 

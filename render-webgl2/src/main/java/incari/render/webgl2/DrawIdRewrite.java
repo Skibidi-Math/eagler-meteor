@@ -20,11 +20,21 @@ final class DrawIdRewrite {
     /** The uniform block holding one row per sub-draw. */
     static final String BLOCK = "IncariDrawRows";
 
-    /** Rows in the block: 1024 rows of 16 bytes is WebGL2's smallest allowed maximum block size. */
-    static final int ROWS = 1024;
+    /**
+     * Rows in the block: 512 rows of 32 bytes is 16 KiB, WebGL2's smallest allowed maximum block
+     * size.
+     */
+    static final int ROWS = 512;
 
     /** Bytes per row: one {@code ivec4}. */
-    static final int ROW_BYTES = 16;
+    static final int ROW_BYTES = 32;
+
+    /**
+     * The {@code ivec4}s a row is declared as. Two, since 26.4's section entry
+     * ({@code CHUNK_DATA_INSTANCED}: origin, fade, where its faces start) takes 24 bytes; with a
+     * row of one, no 26.4 terrain draw could share a multi-draw.
+     */
+    static final int VECTORS = ROW_BYTES / 16;
 
     /**
      * One per-instance input.
@@ -65,10 +75,13 @@ final class DrawIdRewrite {
             }
             String type = declaration.group(1);
             int components = components(type);
-            if (input.word() < 0 || input.word() + components > 4) {
+            if (!fits(input.word(), components)) {
                 throw new IllegalArgumentException(input.name() + " doesn't fit in a row");
             }
-            String words = "incari_draw_rows[gl_DrawID]." + "xyzw".substring(input.word(), input.word() + components);
+            int vector = input.word() / 4;
+            int first = input.word() % 4;
+            String row = vector == 0 ? "gl_DrawID * " + VECTORS : "gl_DrawID * " + VECTORS + " + " + vector;
+            String words = "incari_draw_rows[" + row + "]." + "xyzw".substring(first, first + components);
             String value =
                     switch (input.kind()) {
                         case INT -> words;
@@ -80,12 +93,20 @@ final class DrawIdRewrite {
         }
         // The extension and the block go straight after the version line, before anything reads them.
         String header = "#extension GL_ANGLE_multi_draw : require\n" + "layout(std140) uniform " + BLOCK
-                + "\n{\n    highp ivec4 incari_draw_rows[" + ROWS + "];\n};\n";
+                + "\n{\n    highp ivec4 incari_draw_rows[" + ROWS * VECTORS + "];\n};\n";
         Matcher again = VERSION.matcher(result);
         if (!again.find()) {
             throw new IllegalStateException("Lost the version line");
         }
         return result.substring(0, again.end()) + header + result.substring(again.end());
+    }
+
+    /**
+     * Whether {@code components} words from word {@code word} fit in a row, within one of its
+     * {@code ivec4}s.
+     */
+    static boolean fits(int word, int components) {
+        return word >= 0 && word + components <= ROW_BYTES / 4 && word % 4 + components <= 4;
     }
 
     /** Components of a scalar or vector type SPIRV-Cross declares an input as. */

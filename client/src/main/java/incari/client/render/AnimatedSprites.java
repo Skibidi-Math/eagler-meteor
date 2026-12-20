@@ -6,8 +6,8 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import incari.client.render.mesher.MeshTableCache;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -220,7 +220,7 @@ public final class AnimatedSprites {
         for (int level = 0; level < mipViews.length; level++) {
             try (RenderPass pass = RenderSystem.getDevice()
                     .createCommandEncoder()
-                    .createRenderPass(() -> label, mipViews[level], Optional.empty())) {
+                    .createRenderPass(() -> label, RenderPassLayouts.COLOR_ONLY, mipViews[level])) {
                 RenderSystem.bindDefaultUniforms(pass);
                 for (int id = 0; id < draw.length; id++) {
                     if (draw[id]) {

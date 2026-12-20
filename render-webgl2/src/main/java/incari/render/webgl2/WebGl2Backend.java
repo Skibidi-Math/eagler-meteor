@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.device.GpuBackend;
 import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.frontend.FrontendGpuDevice;
+import incari.client.render.PipelineCompilingBackend;
 import incari.render.webgl2.shaders.ShaderManifest;
 import org.jspecify.annotations.Nullable;
 import org.teavm.jso.webgl.WebGL2RenderingContext;
@@ -95,13 +96,17 @@ public final class WebGl2Backend implements GpuBackend {
     }
 
     @Override
-    public GpuDevice createDevice(GpuDebugOptions debugOptions) throws BackendCreationException {
+    public GpuDevice createDevice(String applicationName, int applicationVersion, GpuDebugOptions debugOptions)
+            throws BackendCreationException {
         WebGL2RenderingContext gl = WebGl.context(canvasId);
         if (gl == null) {
             throw new BackendCreationException(
                     "The browser didn't make a WebGL2 context (is hardware acceleration off?)",
                     BackendCreationException.Reason.OPENGL_MISSING);
         }
-        return new FrontendGpuDevice(new WebGl2Device(gl, shaders, eagerShaders, multiDraw));
+        WebGl2Device device = new WebGl2Device(gl, shaders, eagerShaders, multiDraw);
+        // The game's pipeline builder would compile GLSL with shaderc, which the browser hasn't got.
+        PipelineCompilingBackend.install(device);
+        return new FrontendGpuDevice(device, debugOptions);
     }
 }

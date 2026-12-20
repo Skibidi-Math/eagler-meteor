@@ -31,6 +31,30 @@ class EsslRewritesTest {
     }
 
     @Test
+    void texelBuffersPassedToFunctionsAreReadTheSameWay() {
+        String glsl = """
+                #version 300 es
+                uniform highp usamplerBuffer TerrainVertexBuffer;
+                uvec4 decode(highp usamplerBuffer vertexBuffer, int start)
+                {
+                    return texelFetch(vertexBuffer, start + 1);
+                }
+                void main()
+                {
+                    uvec4 a = decode(TerrainVertexBuffer, 4);
+                }
+                """;
+
+        String rewritten = EsslRewrites.texelBuffers(glsl, List.of("TerrainVertexBuffer"));
+
+        assertThat(rewritten)
+                .doesNotContain("samplerBuffer")
+                .contains("uvec4 decode(highp usampler2D vertexBuffer, int start)")
+                .contains("texelFetch(vertexBuffer, incari_texel_TerrainVertexBuffer(start + 1), 0)")
+                .contains("decode(TerrainVertexBuffer, 4)");
+    }
+
+    @Test
     void shadersWithoutTexelBuffersAreUntouched() {
         String glsl = "#version 300 es\nvoid main()\n{\n}\n";
         assertThat(EsslRewrites.texelBuffers(glsl, List.of())).isSameAs(glsl);

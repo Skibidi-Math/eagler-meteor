@@ -12,9 +12,9 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -160,8 +160,9 @@ public final class MotionBlur {
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         encoder.copyTextureToTexture(screenTexture, keptTexture, 0, 0, 0, 0, 0, main.width, main.height);
-        try (RenderPass pass = encoder.createRenderPass(() -> "Incari motion blur", screen, Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(IncariPipelines.MOTION_BLUR));
+        try (RenderPass pass =
+                encoder.createRenderPass(() -> "Incari motion blur", RenderPassLayouts.COLOR_ONLY, screen)) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(IncariPipelines.MOTION_BLUR, pass.activeSubpass()));
             pass.setUniform(
                     "InSampler", keptView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform(

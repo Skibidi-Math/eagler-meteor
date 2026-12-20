@@ -1,16 +1,17 @@
 package incari.client.particle;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -19,13 +20,13 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
-import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -192,28 +193,31 @@ public final class ParticleInstancing {
      * @return false if the game draws it
      */
     public static boolean draw(
-            StagedVertexBuffer.Draw draw, RenderPass renderPass, RenderPipeline pipeline, AbstractTexture texture) {
+            StagedVertexBuffer.Draw draw,
+            RenderPass renderPass,
+            @Nullable RenderPipeline pipeline,
+            TextureHandle texture) {
         Batch batch = BATCHES.get(draw);
         if (batch == null) {
             return false;
         }
         GpuBuffer floats = floatBuffer;
         GpuBuffer ints = intBuffer;
-        RenderPipeline copy = copyOf(pipeline);
+        RenderPipeline copy = pipeline == null ? null : copyOf(pipeline);
         if (batch.count == 0 || floats == null || ints == null || copy == null) {
             // Taken but nothing to draw (or, never expected, no copy: take checked them all).
             return true;
         }
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(copy));
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(copy, renderPass.activeSubpass()));
         renderPass.setVertexBuffer(0, floats.slice(batch.floatsOffset, (long) batch.count * FLOATS.getVertexSize()));
         renderPass.setVertexBuffer(1, ints.slice(batch.intsOffset, (long) batch.count * INTS.getVertexSize()));
         renderPass.setIndexBuffer(indices.getBuffer(), indices.type());
-        renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+        renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
         renderPass.drawIndexed(6, batch.count, 0, 0, 0);
         if (!announced) {
             announced = true;
-            LOGGER.info("Particles are drawn instanced (first: {} with {})", batch.count, pipeline.getLocation());
+            LOGGER.info("Particles are drawn instanced (first: {} with {})", batch.count, copy.getLocation());
         }
         return true;
     }
@@ -224,25 +228,24 @@ public final class ParticleInstancing {
         used = 0;
     }
 
-    /** Whether every pipeline the layer may draw with has a compiled instanced copy. */
+    /**
+     * Whether the layer's pipeline has a compiled instanced copy. Not with improved transparency:
+     * since 26.4 its stages are subpasses of one pass, which the copies aren't checked against.
+     */
     private static boolean drawable(SingleQuadParticle.Layer layer) {
-        if (!compiled(layer.pipeline())) {
+        if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
             return false;
         }
-        OitPipelineSet oit = layer.oitPipelineSet();
-        if (oit != null) {
-            for (OitStage stage : OitStage.values()) {
-                if (!compiled(oit.getPipeline(stage))) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        RenderPipeline pipeline = layer.pipelineProvider().apply(null);
+        return pipeline != null && compiled(pipeline);
     }
+
+    /** Where particles draw outside improved transparency: the world's color and depth. */
+    private static final RenderPassLayout.Subpass WORLD = RenderPassLayouts.COLOR_DEPTH.subpass(0);
 
     private static boolean compiled(RenderPipeline pipeline) {
         RenderPipeline copy = copyOf(pipeline);
-        return copy != null && RenderSystem.getCompiledPipelineNullable(copy) != null;
+        return copy != null && RenderSystem.getCompiledPipelineNullable(copy, WORLD) != null;
     }
 
     /** The instanced copy of a particle pipeline, or null if it isn't one (the particle shader, its vertex format, quads). */
@@ -252,7 +255,7 @@ public final class ParticleInstancing {
         }
         RenderPipeline copy = eligible(pipeline) ? new Instanced(pipeline) : null;
         COPIES.put(pipeline, copy);
-        if (copy != null && RenderSystem.getCompiledPipelineNullable(copy) == null) {
+        if (copy != null && RenderSystem.getCompiledPipelineNullable(copy, WORLD) == null) {
             LOGGER.warn(
                     "Particles drawn with {} go the game's way: the backend has no instanced pipeline for it",
                     pipeline.getLocation());
@@ -310,8 +313,7 @@ public final class ParticleInstancing {
                     pipeline.isCull(),
                     new VertexFormat[] {FLOATS, INTS},
                     pipeline.getPrimitiveTopology(),
-                    pipeline.pushConstantSize(),
-                    pipeline.getSortKey());
+                    pipeline.pushConstantSize());
         }
 
         private static ShaderDefines defines(ShaderDefines defines) {

@@ -27,6 +27,14 @@ public final class PlatformInputHooks {
         window.platformWindow().setRelativeMouseMode(grabbed);
     }
 
+    /**
+     * {@code MouseHandler.onInputTypeChanged}: hides the cursor while the player steers with the
+     * keyboard, and shows it again for the mouse.
+     */
+    public static void setCursorVisible(Window window, boolean visible) {
+        window.platformWindow().setCursorVisible(visible);
+    }
+
     /** A key's label in the player's keyboard layout, or null if the platform has none. */
     public static @Nullable String keyName(int scancode) {
         return ClientPlatform.get().input().keyName(scancode);

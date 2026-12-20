@@ -243,7 +243,7 @@ final class ModuleListScreen extends Screen {
                     && (needle.isEmpty()
                             || module.name().toLowerCase(Locale.ROOT).contains(needle)
                             || module.description().toLowerCase(Locale.ROOT).contains(needle));
-            card.visible = matches;
+            card.setVisible(matches);
             if (matches) {
                 int column = shown % columns;
                 int row = shown / columns;
@@ -276,7 +276,7 @@ final class ModuleListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // The sidebar's mark, and the line between it and the grid.
         Logo.draw(graphics, panelX + 11, panelY + 11, 12, 1);
         int letterX = panelX + 29;
@@ -285,12 +285,12 @@ final class ModuleListScreen extends Screen {
             letterX += font.width(letter) + 2;
         }
         graphics.fill(panelX + SIDEBAR, panelY + 8, panelX + SIDEBAR + 1, panelY + panelHeight - 8, 0x1AFFFFFF);
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
 
         graphics.enableScissor(gridX - 6, gridY, gridX + gridWidth + 6, gridY + gridHeight);
         for (Card card : cards) {
-            if (card.visible && card.getBottom() > gridY && card.getY() < gridY + gridHeight) {
-                card.extractRenderState(graphics, mouseX, mouseY, a);
+            if (card.isVisible() && card.getBottom() > gridY && card.getY() < gridY + gridHeight) {
+                card.extractRenderState(graphics);
             }
         }
         graphics.disableScissor();
@@ -387,9 +387,9 @@ final class ModuleListScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean on = chosen.getAsBoolean();
-            if (on || isHoveredOrFocused()) {
+            if (on || isHighlighted()) {
                 RoundRects.fill(
                         graphics,
                         getX(),
@@ -471,9 +471,11 @@ final class ModuleListScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             boolean on = module.isEnabled();
-            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(), on, 1.0F);
+            Panels.card(graphics, getX(), getY(), getWidth(), getHeight(), isHighlighted(), on, 1.0F);
             // Laid out again when a theme's font has just loaded.
             wrap(font);
             graphics.text(font, title, getX() + 8, getY() + 8, Theme.TEXT, false);

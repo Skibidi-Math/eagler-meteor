@@ -3,7 +3,7 @@ package incari.client.render;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Objects;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
@@ -46,6 +46,14 @@ public final class GlyphQuads {
     private static boolean textFormat(BufferBuilder builder) {
         VertexFormat format = builder.incariFormat();
         return format == LIT || format == SEE_THROUGH;
+    }
+
+    /**
+     * {@code consumer} as the builder to write a world text vertex into whole ({@code incariVertex}),
+     * or null if it must be written the game's way.
+     */
+    static @Nullable BufferBuilder textBuilder(VertexConsumer consumer) {
+        return enabled && consumer instanceof BufferBuilder builder && textFormat(builder) ? builder : null;
     }
 
     /**

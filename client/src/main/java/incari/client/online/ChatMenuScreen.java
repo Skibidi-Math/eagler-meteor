@@ -849,7 +849,9 @@ public final class ChatMenuScreen extends Screen {
     // ---------------------------------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         buildRows();
         // The sidebar's shade and the lines between the parts.
         RoundRects.fill(graphics, px + 1, py + 1, side - 1, ph - 2, Theme.PANEL_RADIUS, SIDEBAR_SHADE);
@@ -869,7 +871,7 @@ public final class ChatMenuScreen extends Screen {
                 case SETTINGS -> drawSettings(graphics);
             }
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
         if (!status.isEmpty() && System.currentTimeMillis() < statusUntil) {
             int textWidth = font.width(status);
             int x = mainX + (mainWidth - textWidth) / 2;
@@ -1401,8 +1403,8 @@ public final class ChatMenuScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            boolean hot = isHoveredOrFocused();
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            boolean hot = isHighlighted();
             if (hot) {
                 RoundRects.fill(graphics, getX(), getY(), SIZE, SIZE, SIZE / 2, Theme.BUTTON_HOT);
             }

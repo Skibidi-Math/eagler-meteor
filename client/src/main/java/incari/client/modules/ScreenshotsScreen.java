@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import incari.client.platform.ClientPlatform;
+import incari.client.render.ImageTexture;
 import incari.client.ui.Panels;
 import incari.client.ui.RoundRects;
 import incari.client.ui.Theme;
@@ -24,14 +25,13 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -307,7 +307,9 @@ final class ScreenshotsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         made = 0;
         Shot shot = viewing;
         if (shot != null) {
@@ -319,7 +321,7 @@ final class ScreenshotsScreen extends Screen {
         if (note != null) {
             Ui.caption(graphics, this.font, Component.literal(note), this.width / 2, this.height - bottom - 10);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     private void extractGrid(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -432,7 +434,7 @@ final class ScreenshotsScreen extends Screen {
         int drawWidth = Math.max(1, Math.round(texWidth * scale));
         int drawHeight = Math.max(1, Math.round(texHeight * scale));
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 x + (w - drawWidth) / 2,
                 y + (h - drawHeight) / 2,
@@ -483,7 +485,7 @@ final class ScreenshotsScreen extends Screen {
             }
             Identifier id = Identifier.fromNamespaceAndPath(
                     "incari", "screenshot_thumb/" + Integer.toHexString(System.identityHashCode(shot)));
-            minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Screenshot thumbnail", small));
+            new ImageTexture(() -> "Screenshot thumbnail", small).register(id);
             shot.thumb = id;
             shot.thumbWidth = width;
             shot.thumbHeight = height;
@@ -507,7 +509,7 @@ final class ScreenshotsScreen extends Screen {
         try (InputStream in = Files.newInputStream(shot.path)) {
             NativeImage image = NativeImage.read(in);
             Identifier id = Identifier.fromNamespaceAndPath("incari", "screenshot_full");
-            minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Screenshot", image));
+            new ImageTexture(() -> "Screenshot", image).register(id);
             full = id;
             fullWidth = image.getWidth();
             fullHeight = image.getHeight();
@@ -520,7 +522,7 @@ final class ScreenshotsScreen extends Screen {
     private void releaseFull() {
         Identifier id = full;
         if (id != null) {
-            minecraft.getTextureManager().release(id);
+            ImageTexture.release(id);
             full = null;
         }
     }
@@ -529,7 +531,7 @@ final class ScreenshotsScreen extends Screen {
         for (Shot shot : shots) {
             Identifier id = shot.thumb;
             if (id != null) {
-                minecraft.getTextureManager().release(id);
+                ImageTexture.release(id);
                 shot.thumb = null;
             }
         }
@@ -699,7 +701,7 @@ final class ScreenshotsScreen extends Screen {
         }
         Identifier thumb = shot.thumb;
         if (thumb != null) {
-            minecraft.getTextureManager().release(thumb);
+            ImageTexture.release(thumb);
         }
         shots.remove(shot);
         releaseFull();

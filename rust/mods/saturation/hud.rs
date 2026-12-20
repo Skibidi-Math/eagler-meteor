@@ -1,6 +1,6 @@
 // Saturation's outlines over the food row, in the module's colour.
 fn incari_saturation_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {

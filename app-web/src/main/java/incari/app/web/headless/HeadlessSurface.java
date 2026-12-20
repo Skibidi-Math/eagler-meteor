@@ -17,6 +17,11 @@ final class HeadlessSurface implements GpuSurface {
     private GpuSurface.@Nullable Configuration configuration;
 
     @Override
+    public boolean isDXGI() {
+        return false;
+    }
+
+    @Override
     public void configure(GpuSurface.Configuration config) {
         configuration = config;
     }

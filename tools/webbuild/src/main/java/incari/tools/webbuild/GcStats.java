@@ -32,6 +32,13 @@ record GcStats(int count, double totalMillis, double maxMillis) {
      */
     static final String DETAIL_CATEGORY = "disabled-by-default-v8.gc";
 
+    /**
+     * The browser's own work around a collection (--gc-trace): Blink's and Oilpan's collector
+     * events, and the main thread's tasks, kept in the raw trace beside the timeline.
+     */
+    static final List<String> EMBEDDER_CATEGORIES =
+            List.of("blink_gc", "disabled-by-default-blink_gc", "cppgc", "disabled-by-default-cppgc", "toplevel");
+
     static GcStats of(List<JsonObject> events) {
         Set<String> mainThreads = mainThreads(events);
         int count = 0;

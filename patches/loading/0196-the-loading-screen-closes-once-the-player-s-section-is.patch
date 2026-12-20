@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 13:30:53 -0500
+Subject: [PATCH] loading: The loading screen closes once the player's section
+ is uploaded, not into its fade
+
+Signed-off-by: bedrock3359 <181285672+nobuildersnotools@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+index 5dae323aebd1bf3a965caaa9d8ca953a6028a063..0ab8fed1162ece773ded1443481825ceedf92c79 100644
+--- a/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/LevelRenderer.java
+@@ -313,2 +313,5 @@
+             long chunkFadeDuration = Util.toMillis(this.optionsRenderState.chunkSectionFadeInTime);
++            // Incari start: the loading screen closes once the player's section is uploaded, not a third into its fade (server switches wait 0.25 s less)
++            chunkFadeDuration = 0L;
++            // Incari end
+             if (this.isSectionCompiledAndVisible(this.levelRenderState.cameraRenderState.blockPos, chunkFadeDuration)) {

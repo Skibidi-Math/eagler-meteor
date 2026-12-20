@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 18:59:48 -0400
+Subject: [PATCH] modules: Let modules see a spear's stab
+
+A piercing weapon's attack returned before the attack hook, so Hit & Kill
+Effects and Reach Display never saw it.
+
+diff --git a/src/main/java/net/minecraft/client/Minecraft.java b/src/main/java/net/minecraft/client/Minecraft.java
+index d4828dcd2924fd799ebe4c4395e3ef356e1f99ae..8d59aafb1885ec54a86e72051f0da9ac225ece6f 100644
+--- a/src/main/java/net/minecraft/client/Minecraft.java
++++ b/src/main/java/net/minecraft/client/Minecraft.java
+@@ -1729,2 +1729,5 @@
+                     this.gameMode.piercingAttack(attackAnimation, piercingWeapon);
++                    // Incari start: modules see a spear's stab too (Hit & Kill Effects, Reach Display)
++                    incari.client.modules.ModuleInput.stabbed(this.player, this.hitResult);
++                    // Incari end
+                     return true;

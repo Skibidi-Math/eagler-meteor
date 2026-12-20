@@ -341,6 +341,9 @@ final class WebSocketNetwork implements PlatformNetwork {
     @JSBody(params = "ws", script = "try { ws.close(1000); } catch (e) {}")
     private static native void close(JSObject ws);
 
+    @JSBody(script = "return String(window.location.protocol);")
+    private static native String pageProtocol();
+
     @JSBody(params = "ws", script = "return ws.__incariQueue.length;")
     private static native int queued(JSObject ws);
 
@@ -386,9 +389,6 @@ final class WebSocketNetwork implements PlatformNetwork {
 
     @JSBody(script = "return performance.now();")
     private static native double now();
-
-    @JSBody(script = "return String(window.location.protocol);")
-    private static native String pageProtocol();
 
     @JSBody(
             params = {"ws", "count"},

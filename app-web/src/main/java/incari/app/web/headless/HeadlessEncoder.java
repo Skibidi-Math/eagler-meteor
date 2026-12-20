@@ -1,6 +1,5 @@
 package incari.app.web.headless;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.buffers.TransientMemory;
@@ -33,7 +32,7 @@ final class HeadlessEncoder implements CommandEncoder {
 
     @Override
     public RenderPass createRenderPass(RenderPassDescriptor descriptor) {
-        return new HeadlessRenderPass();
+        return new HeadlessRenderPass(descriptor.layout());
     }
 
     @Override
@@ -44,16 +43,7 @@ final class HeadlessEncoder implements CommandEncoder {
             GpuTexture colorTexture, Vector4fc clearColor, GpuTexture depthTexture, double clearDepth) {}
 
     @Override
-    public void clearColorAndDepthTextures(
-            GpuTexture colorTexture,
-            Vector4fc clearColor,
-            GpuTexture depthTexture,
-            double clearDepth,
-            int regionX,
-            int regionY,
-            int regionWidth,
-            int regionHeight,
-            int mipLevel) {}
+    public void clearStencilTexture(GpuTexture depthTexture, byte clearStencil) {}
 
     @Override
     public void clearDepthTexture(GpuTexture depthTexture, double clearDepth) {}
@@ -71,13 +61,6 @@ final class HeadlessEncoder implements CommandEncoder {
             writeToBuffer(target, from.data());
         }
     }
-
-    @Override
-    public void writeToTexture(GpuTexture destination, NativeImage source) {}
-
-    @Override
-    public void writeToTexture(
-            GpuTexture destination, NativeImage source, int mipLevel, int depthOrLayer, int destX, int destY) {}
 
     @Override
     public void writeToTexture(
@@ -106,24 +89,11 @@ final class HeadlessEncoder implements CommandEncoder {
             int arrayLayer) {}
 
     @Override
-    public void copyTextureToBuffer(
-            GpuTexture source, GpuBuffer destination, long offset, Runnable callback, int mipLevel) {
-        callback.run();
-    }
+    public void copyTextureToBuffer(GpuTexture source, GpuBuffer destination, long offset, int mipLevel) {}
 
     @Override
     public void copyTextureToBuffer(
-            GpuTexture source,
-            GpuBuffer destination,
-            long offset,
-            Runnable callback,
-            int mipLevel,
-            int x,
-            int y,
-            int width,
-            int height) {
-        callback.run();
-    }
+            GpuTexture source, GpuBuffer destination, long offset, int mipLevel, int x, int y, int width, int height) {}
 
     @Override
     public void copyTextureToTexture(

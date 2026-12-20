@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sun, 4 Oct 2026 16:09:25 -0400
+Subject: [PATCH] render: Accessors to read a section copy's blocks in bulk
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/chunk/RenderSectionRegion.java b/src/main/java/net/minecraft/client/renderer/chunk/RenderSectionRegion.java
+index cca0c5e25e38003f1ba0d00f154aebb0c89034c0..0cdb2562a818ffc8c4ca8386932ac20859a047d6 100644
+--- a/src/main/java/net/minecraft/client/renderer/chunk/RenderSectionRegion.java
++++ b/src/main/java/net/minecraft/client/renderer/chunk/RenderSectionRegion.java
+@@ -74,2 +74,6 @@
+ 
++    // Incari start: a section's copy, for reading its blocks in bulk
++    public SectionCopy incariSection(final int sectionX, final int sectionY, final int sectionZ) { return this.getSection(sectionX, sectionY, sectionZ); }
++    // Incari end
++
+     @Override
+diff --git a/src/main/java/net/minecraft/client/renderer/chunk/SectionCopy.java b/src/main/java/net/minecraft/client/renderer/chunk/SectionCopy.java
+index ed464e3c4c36207ec7fd3c894cda1791b1ac0dd3..28b69b06e135f38700fc42bbb3acebc01fc2f0af 100644
+--- a/src/main/java/net/minecraft/client/renderer/chunk/SectionCopy.java
++++ b/src/main/java/net/minecraft/client/renderer/chunk/SectionCopy.java
+@@ -40,2 +40,6 @@
+ 
++    // Incari start: the copied blocks, for reading them in bulk (null: all air)
++    public @Nullable PalettedContainer<BlockState> incariStates() { return this.section; }
++    // Incari end
++
+     public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {

@@ -1,6 +1,6 @@
 // The keys on the glass, where the player placed them, lit while held (the Java module's Keys).
 fn incari_keystrokes_hud(
-    game: &mut crate::game::Game<'_>,
+    game: &crate::game::Game<'_>,
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
@@ -17,13 +17,18 @@ fn incari_keystrokes_hud(
         return;
     };
     let layout = m::layout(shown);
-    let (left, right) = game.native_clicks();
-    // Each shown key's state and name, read before drawing: native_mapping needs the game mutably.
-    // It makes the name each call (Horizon's helper), a few short strings a frame.
+    // The clicks per second, as `frame.rs` read them this frame (reading them needs the game
+    // mutably).
+    let (left, right) = m::clicks();
+    // Each shown key's state and name, read before drawing. It makes the name each call (Horizon's
+    // helper), a few short strings a frame.
     let mut keys: [(bool, String); m::MAX_CELLS] = Default::default();
     for cell in layout.cells() {
-        if let Some((down, name)) = game.native_mapping(m::MAPPINGS[cell.key]) {
-            keys[cell.key] = (down, m::short_name(&name).unwrap_or(name));
+        if let Ok(Some(mapping)) = game.mapping(m::MAPPINGS[cell.key]) {
+            // In the game's words ("Left Button"): a mouse button's label comes as its key.
+            let name = mapping.label.plain();
+            let name = game.translate(&name).unwrap_or(name);
+            keys[cell.key] = (mapping.down, m::short_name(&name).unwrap_or(name));
         }
     }
     c::element(game, batch, m::ID, m::ELEMENT, |canvas| {

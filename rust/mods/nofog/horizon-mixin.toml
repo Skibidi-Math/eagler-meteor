@@ -1,5 +1,5 @@
 # Incari's No Fog (features/nofog) for the Rust build (ADR 0068, 0069). Hooks by name only
-# (native-hooks.json). Its module is the client's (rust/mods/incari), shown in the module menu.
+# (Horizon's hook catalog). Its module is the client's (rust/mods/incari), shown in the module menu.
 [mod]
 id = "incari_nofog"
 version = "0.1.0"

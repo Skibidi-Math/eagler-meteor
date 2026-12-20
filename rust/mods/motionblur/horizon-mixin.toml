@@ -1,8 +1,9 @@
-# Incari's Motion Blur (features/motionblur) for the Rust build (ADR 0068, 0069). Hooks by name
-# only (native-hooks.json). Its settings are the client's (rust/mods/incari), shown in the module
-# menu. The frame's picture is the renderer's (horizon-client-render), which can't reach the game:
-# the game's frame hook hands the strength to `runtime.rs`, a public module of the renderer's
-# `gfx::native_render`, and the world_drawn hook smears the world by its depth (`gpu.rs`).
+# Incari's Motion Blur (features/motionblur) for the Rust build (ADR 0068, 0069). Hooks by name only
+# (Horizon's hook catalog). Its settings are the client's (rust/mods/incari), shown in the module
+# menu. The frame's picture is Horizon's mod renderer's (horizon-mod-render), which the game can't
+# reach, nor it the game: the game's hooks hand the strength and camera to `runtime.rs`, a public
+# module of horizon-client-render (which both depend on), and the world_drawn hook, in
+# horizon-mod-render, smears the world by its depth (`gpu.rs`).
 [mod]
 id = "incari_motionblur"
 version = "0.1.0"
@@ -10,21 +11,21 @@ priority = 100
 
 [[module]]
 id = "runtime"
-file = "crates/horizon-client-render/src/gfx/native_render.rs"
+file = "crates/horizon-client-render/src/lib.rs"
 name = "incari_motionblur"
 source = "runtime.rs"
 visibility = "pub"
 
 [[module]]
 id = "gpu"
-file = "crates/horizon-client-render/src/gfx/native_render.rs"
+file = "crates/horizon-mod-render/src/render.rs"
 name = "incari_motionblur_gpu"
 source = "gpu.rs"
 
 [[injection]]
 id = "frame"
-hook = "frame"
-hook_version = 1
+hook = "render_frame_pre"
+hook_version = 2
 kind = "HEAD"
 helper = "frame.rs"
 bindings = [
@@ -39,7 +40,7 @@ hook_version = 1
 kind = "HEAD"
 helper = "needs.rs"
 bindings = [
-  { name = "needs", ty = "&mut crate::gfx::native_render::RenderNeeds", value = "&mut *needs" },
+  { name = "needs", ty = "&mut crate::render::RenderNeeds", value = "&mut *needs" },
 ]
 
 [[injection]]
@@ -51,12 +52,12 @@ hook_version = 1
 kind = "HEAD"
 helper = "world.rs"
 bindings = [
-  { name = "world", ty = "&mut crate::gfx::native_render::WorldDrawn<'_>", value = "&mut *world" },
+  { name = "world", ty = "&mut crate::render::WorldDrawn<'_>", value = "&mut *world" },
 ]
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"

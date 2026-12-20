@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Sat, 10 Oct 2026 11:39:31 -0400
+Subject: [PATCH] gui: The Normal GUI preset's menu blur
+
+Signed-off-by: incari-client <335801235+incari-client@users.noreply.github.com>
+
+diff --git a/src/main/java/net/minecraft/client/Options.java b/src/main/java/net/minecraft/client/Options.java
+index bdf209fbbef50859b505a3d8b0786a43dbfb4666..08a8e2afc27fc584f3bc78fb86a0c9dc220e7113 100644
+--- a/src/main/java/net/minecraft/client/Options.java
++++ b/src/main/java/net/minecraft/client/Options.java
+@@ -2059,3 +2059,5 @@
+         optionsState.ambientOcclusion = this.ambientOcclusion().get();
+-        optionsState.menuBackgroundBlurriness = this.getMenuBackgroundBlurriness();
++        // Incari start: the Normal GUI preset frosts menus even where the graphics preset turns the blur off
++        optionsState.menuBackgroundBlurriness = incari.client.ui.Look.blurRadius(this.getMenuBackgroundBlurriness());
++        // Incari end
+         optionsState.panoramaSpeed = this.panoramaSpeed().get();

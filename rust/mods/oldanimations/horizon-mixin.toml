@@ -1,6 +1,6 @@
-# Incari's 1.7 Animations (features/oldanimations) for the Rust build (ADR 0068, 0069).
-# Hooks by name where Horizon has stamped the hook point (native-hooks.json), by function where
-# it's still pending. Its settings are the client's (rust/mods/incari): the module menu shows them.
+# Incari's 1.7 Animations (features/oldanimations) for the Rust build (ADR 0068, 0069). Hooks by
+# name where Horizon's catalog has the hook point, by function for the fork's own. Its settings are
+# the client's (rust/mods/incari): the module menu shows them.
 [mod]
 id = "incari_oldanimations"
 version = "0.1.0"
@@ -14,7 +14,7 @@ source = "runtime.rs"
 
 [[injection]]
 id = "tick"
-hook = "tick"
+hook = "client_tick_post"
 hook_version = 1
 kind = "HEAD"
 helper = "tick.rs"
@@ -34,10 +34,8 @@ bindings = [
 
 [[injection]]
 id = "pose"
-# Horizon's hand_pose hook point is still a pending fragment
-# (tools/native-hook-fragments/incari_client_hooks.json), so this targets its function. Make it
-# `hook = "hand_pose"` and `hook_version = 1` once Horizon stamps it.
-target = "horizon_client::game::native_hooks::Game<'_>::native_hand_pose"
+# hand_pose is the fork's own hook point, not in Horizon's catalog: targeted by function.
+target = "horizon_client::game::native_hooks::hand_pose::Game<'_>::native_hand_pose"
 kind = "HEAD"
 helper = "pose.rs"
 bindings = [

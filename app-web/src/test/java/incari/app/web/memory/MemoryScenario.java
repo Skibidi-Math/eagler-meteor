@@ -6,10 +6,9 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,7 +26,7 @@ import org.lwjgl.system.MemoryUtil;
  * The game's own off-heap memory users, run through whatever {@code MemoryUtil} the class loader
  * binds: LWJGL's on the desktop, web-classlib's stand-in in the browser build or under
  * {@link SubstitutingClassLoader}. Vertices through {@code BufferBuilder}'s fast and generic paths,
- * sorted index buffers, {@code ByteBufferBuilder}'s growth and compaction, {@code NativeImage}
+ * {@code ByteBufferBuilder}'s growth and compaction, {@code NativeImage}
  * pixels and PNG decoding, a uniform block on the {@code MemoryStack}, and {@code MemoryUtil}
  * directly. Each result is the bytes the game would hand the GPU, by name.
  *
@@ -57,11 +56,13 @@ public final class MemoryScenario implements Supplier<Map<String, byte[]>> {
         return out;
     }
 
-    /** The entity fast path, then the quads sorted back to front, as translucent geometry is. */
+    /**
+     * The entity fast path. Since 26.4 the game sorts only terrain's quads ({@code sortQuads}
+     * decodes section faces), so there are no sorted entity indices to compare.
+     */
     private void entityQuads(Map<String, byte[]> out) {
         // Small, so the builder grows (reallocates) several times.
-        try (ByteBufferBuilder vertices = new ByteBufferBuilder(64);
-                ByteBufferBuilder indices = new ByteBufferBuilder(16)) {
+        try (ByteBufferBuilder vertices = new ByteBufferBuilder(64)) {
             BufferBuilder builder = new BufferBuilder(vertices, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
             for (int i = 0; i < 4 * 700; i++) {
                 builder.addVertex(
@@ -79,9 +80,6 @@ public final class MemoryScenario implements Supplier<Map<String, byte[]>> {
             }
             try (MeshData mesh = builder.buildOrThrow()) {
                 out.put("entity.vertices", vertexBytes(mesh.vertexBuffer(), DefaultVertexFormat.ENTITY));
-                mesh.sortQuads(indices, VertexSorting.byDistance(3.0F, -2.0F, 5.0F));
-                ByteBuffer sorted = mesh.indexBuffer();
-                out.put("entity.indices", bytes(sorted == null ? ByteBuffer.allocate(0) : sorted));
             }
         }
     }

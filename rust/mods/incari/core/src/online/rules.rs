@@ -86,8 +86,7 @@ pub fn username_problem(username: &str) -> Option<String> {
     None
 }
 
-/// What's wrong with `candidate` as `username`'s account's password, in the player's language, or
-/// None if it's fine.
+/// What's wrong with `password` for `username`'s account, in the player's language, or None if it's fine.
 pub fn password_problem(candidate: &str, username: &str) -> Option<String> {
     let n = java_len(candidate);
     if n < MIN_PASSWORD {

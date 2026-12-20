@@ -60,8 +60,16 @@ impl Bytes for MapFiles {
 
 /// zlib at its fastest level, as the Java client deflates the map's regions.
 const ZLIB: Zlib = Zlib {
-    deflate: |bytes| miniz_oxide::deflate::compress_to_vec_zlib(bytes, 1),
-    inflate: |bytes| miniz_oxide::inflate::decompress_to_vec_zlib(bytes).ok(),
+    deflate: |bytes| {
+        use std::io::Write;
+        let mut out = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        out.write_all(bytes).and_then(|()| out.finish()).unwrap_or_default()
+    },
+    inflate: |bytes| {
+        use std::io::Read;
+        let mut out = Vec::new();
+        flate2::read::ZlibDecoder::new(bytes).read_to_end(&mut out).ok().map(|_| out)
+    },
 };
 
 #[derive(Default)]
@@ -142,7 +150,7 @@ pub(super) fn frame(game: &mut super::Game<'_>) {
 
 /// The module's keys, while playing.
 pub(super) fn key(game: &mut super::Game<'_>, name: &str, pressed: bool) {
-    if !pressed || !game.native_playing() {
+    if !pressed || !game.playing() {
         return;
     }
     let Some((new, list)) = c::settings(m::ID, |s| (s.key("new"), s.key("list"))) else {
@@ -173,11 +181,10 @@ pub(super) fn key(game: &mut super::Game<'_>, name: &str, pressed: bool) {
 }
 
 /// The waypoints over the world. Hot path: once a frame, nothing allocated once warm.
-pub(super) fn hud(game: &mut super::Game<'_>, batch: &mut horizon_client::hud::HudBatch) {
+pub(super) fn hud(game: &super::Game<'_>, batch: &mut horizon_client::hud::HudBatch) {
     let Some(look) = c::settings(m::ID, Look::of) else {
         return;
     };
-    let game: &super::Game<'_> = game;
     let project = |at: [f64; 3]| game.native_project(at);
     // Planned client helper: draws with the client's painter over the HUD, at the screen's origin.
     c::overlay(game, batch, |p, screen| {

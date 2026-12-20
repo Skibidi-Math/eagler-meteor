@@ -10,14 +10,16 @@ import incari.client.online.IncariOnline;
 import incari.client.profiler.Profiling;
 import incari.client.recorder.ScreenRecorder;
 import incari.client.render.mesher.ChestBaking;
+import incari.client.render.mesher.Meshing;
 import incari.client.singleplayer.QuickWorlds;
 import net.minecraft.client.Minecraft;
 
 /**
  * What Incari does once a client tick, from one hook in {@code Minecraft.tick} (after the GUI's
  * tick, before key bindings): the legacy behaviour layer follows the server's version, voice
- * chat runs, the profiler overlay's key is read, the benchmark's quick worlds are made and left, and
- * the Incari account's connection runs, the modules tick (their keybinds, then their listeners), and replays record and play. The first tick also puts on the client's
+ * chat runs, the profiler overlay's key is read, the mesher's tables are built ahead of the first world, the benchmark's quick
+ * worlds are made and left, the Incari account's connection runs, the modules tick (their keybinds, then their listeners), and
+ * replays record and play. The first tick also puts on the client's
  * look. Game thread.
  */
 public final class IncariTicks {
@@ -36,6 +38,8 @@ public final class IncariTicks {
         Profiling.tick();
         ScreenRecorder.tick(minecraft);
         ChestBaking.tick(minecraft.level);
+        // Before any world: the mesher's tables, a slice at a time while the title screen is idle.
+        Meshing.prebuild(minecraft);
         QuickWorlds.tick(minecraft);
         // Before the modules: they read who's an Incari player (ADR 0058).
         IncariOnline.tick(minecraft);

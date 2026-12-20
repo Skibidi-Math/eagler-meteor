@@ -2,13 +2,12 @@ package incari.client.ui;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import incari.client.ui.UiAtlas.Region;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
@@ -347,7 +346,7 @@ public final class RoundRects {
             int v1,
             int argb) {
         graphics.incariSubmit(new BlitRenderState(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 region.texture,
                 pose,
                 x0,
@@ -611,8 +610,8 @@ public final class RoundRects {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.GUI_TEXTURED;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXTURED;
         }
 
         @Override
@@ -683,8 +682,8 @@ public final class RoundRects {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.GUI_TEXTURED;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXTURED;
         }
 
         @Override

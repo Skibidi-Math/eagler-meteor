@@ -25,6 +25,12 @@ final class VanillaLogin {
     static final int STRICT_ERRORS_UNTIL = 767;
     /** 26.2: Login Success ends with a session id. */
     static final int SESSION_ID = 776;
+    /**
+     * 26.4: Login Success ends with the connection options the client switches on as it acknowledges
+     * (encryption, compression). Without the byte the game can't decode the packet, and no Eagler
+     * server could be joined.
+     */
+    static final int CONNECTION_OPTIONS = 778;
 
     /** Clientbound login packet ids, the same in every version. */
     static final int LOGIN_DISCONNECT_ID = 0x00;
@@ -65,6 +71,10 @@ final class VanillaLogin {
             UUID session = UUID.randomUUID();
             out.writeLong(session.getMostSignificantBits());
             out.writeLong(session.getLeastSignificantBits());
+        }
+        if (protocol >= CONNECTION_OPTIONS) {
+            // None: the proxy's WebSocket carries the packets uncompressed and in the clear.
+            out.writeByte(0);
         }
         return out;
     }

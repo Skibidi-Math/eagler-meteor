@@ -44,6 +44,12 @@ final class EaglerConnection {
     /** 1.20.2: the client acknowledges its login before configuration. */
     private static final int LOGIN_ACKNOWLEDGED = 764;
 
+    /**
+     * 26.4: Set Compression only announces the threshold; both sides compress once the client has
+     * acknowledged the login, so Login Finished still comes uncompressed.
+     */
+    private static final int COMPRESSION_AFTER_ACKNOWLEDGED = 778;
+
     private enum State {
         AWAITING_VERSION,
         AWAITING_LOGIN,
@@ -65,6 +71,8 @@ final class EaglerConnection {
     private @Nullable Channel tcp;
     /** The server's compression threshold once it turns compression on; -1 while it's off. */
     private int compression = -1;
+    /** 26.4: the threshold announced, applied once the login is acknowledged; -1 for none. */
+    private int pendingCompression = -1;
 
     EaglerConnection(Channel webSocket, InetSocketAddress target, int id, Consumer<String> log) {
         this.webSocket = webSocket;
@@ -214,6 +222,10 @@ final class EaglerConnection {
                     ByteBuf acknowledged = webSocket.alloc().buffer(1);
                     Packets.writeVarInt(acknowledged, 0x03);
                     toServer(acknowledged);
+                    if (pendingCompression >= 0) {
+                        compression = pendingCompression;
+                        pendingCompression = -1;
+                    }
                 }
                 ByteBuf out = webSocket.alloc().buffer(1);
                 out.writeByte(SERVER_FINISH_LOGIN);
@@ -317,7 +329,14 @@ final class EaglerConnection {
                     loggedIn(Packets.readString(packet), uuid);
                 }
                 // Set Compression: the link to the server is compressed from here; the client's isn't.
-                case 0x03 -> compression = Packets.readVarInt(packet);
+                case 0x03 -> {
+                    int threshold = Packets.readVarInt(packet);
+                    if (protocol >= COMPRESSION_AFTER_ACKNOWLEDGED) {
+                        pendingCompression = threshold;
+                    } else {
+                        compression = threshold;
+                    }
+                }
                 default -> error("The server sent login packet " + id + ", which the bridge doesn't handle");
             }
         }

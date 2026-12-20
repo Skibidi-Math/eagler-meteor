@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Wed, 7 Oct 2026 00:32:59 -0400
+Subject: [PATCH] render: A world whose server runs in a worker gets its icon
+ through the page
+
+
+diff --git a/src/main/java/net/minecraft/client/renderer/GameRenderer.java b/src/main/java/net/minecraft/client/renderer/GameRenderer.java
+index c4681f0f9327cb6cbedd9c735d9dd0ec0a0697f8..6f8e39e2e9cb73add567ce6897fea7b36b102670 100644
+--- a/src/main/java/net/minecraft/client/renderer/GameRenderer.java
++++ b/src/main/java/net/minecraft/client/renderer/GameRenderer.java
+@@ -566,2 +566,5 @@
+                 IntegratedServer server = this.minecraft.getSingleplayerServer();
++                // Incari start: a world whose server runs in a worker gets its icon through the page (ADR 0039)
++                if (server == null) incari.client.singleplayer.WorkerWorlds.iconFile().ifPresent(this::takeAutoScreenshot);
++                // Incari end
+                 if (server != null && !server.isStopped()) {

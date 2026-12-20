@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 29 Sep 2026 18:53:34 -0400
+Subject: [PATCH] movement: Stop slow movement as 1.8 does on 1.8 servers
+
+
+diff --git a/src/main/java/net/minecraft/world/entity/LivingEntity.java b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+index 231dfd1074c135d7ebfc52ca7ab0b09a4f45634f..690b1d3d660128c12a993b40ccd9b21b9374967f 100644
+--- a/src/main/java/net/minecraft/world/entity/LivingEntity.java
++++ b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+@@ -3100,2 +3100,5 @@
+ 
++        // Incari start: 1.8's cut-off for slow movement, on 1.8 servers
++        if (incari.client.legacy.LegacyMovement.cutsLikeOld(this)) { Vec3 cut = incari.client.legacy.LegacyMovement.cut(movement); dx = cut.x; dy = cut.y; dz = cut.z; }
++        // Incari end
+         this.setDeltaMovement(dx, dy, dz);

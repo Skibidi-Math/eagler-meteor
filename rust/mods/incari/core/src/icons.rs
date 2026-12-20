@@ -265,7 +265,7 @@ impl Icon {
         }
     }
 
-    /// The menu icon a module's title-screen button names (MenuIcons.of).
+    /// The icon a module's menu button names (MenuIcons.of).
     pub fn named(name: &str) -> Option<Self> {
         Some(match name {
             "cube" => Icon::Cube,

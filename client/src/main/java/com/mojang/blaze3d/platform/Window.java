@@ -78,17 +78,6 @@ public final class Window implements AutoCloseable {
     private boolean quitShortcuts;
     private CursorType currentCursor = CursorType.DEFAULT;
 
-    public Window(
-            final WindowEventHandler handler,
-            final DisplayData startup,
-            final @Nullable String savedFullscreenMode,
-            final boolean wantExclusive,
-            final String windowTitle,
-            final MonitorManager monitors,
-            final GpuBackend gpuBackend) {
-        this(handler, startup, savedFullscreenMode, wantExclusive, windowTitle, monitors, gpuBackend, 0);
-    }
-
     /**
      * @param sizeLimit the largest the window may be in either dimension, or 0 for no limit
      */
@@ -162,6 +151,27 @@ public final class Window implements AutoCloseable {
         return mode == null ? null : DisplayModes.toVideoMode(mode);
     }
 
+    /**
+     * The game shows its window once start-up has drawn into it. The platform's window is already
+     * on screen (a page's canvas always is), so this only brings the mode and size up to date.
+     */
+    public void show() {
+        this.updateFullscreenIfChanged();
+        this.refreshFramebufferSize();
+    }
+
+    /** Whether the window system is Wayland, from the platform's description ("SDL on Linux (wayland)"). */
+    public boolean isWayland() {
+        return getPlatform().contains("(wayland)");
+    }
+
+    /**
+     * The game asks for an extra column in borderless fullscreen where Windows needs it to keep the
+     * window from going exclusive. The platform already decides that itself ({@code unusedWidth}),
+     * so there's nothing to change here.
+     */
+    public void setNeedsBorderlessFullscreenPadding(final boolean needsPadding) {}
+
     public boolean shouldClose() {
         return this.shouldClose;
     }
@@ -195,6 +205,7 @@ public final class Window implements AutoCloseable {
     }
 
     void onDisplayChanged() {
+        Minecraft.getInstance().mouseHandler.refreshMouseState();
         this.eventHandler.framebufferSizeChanged();
     }
 
@@ -215,9 +226,7 @@ public final class Window implements AutoCloseable {
             this.restoreHeight = Math.max(newHeight, MIN_WINDOW_HEIGHT);
         }
         // Keep the pointer lock centred in the new size.
-        if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
-            InputConstants.grabMouse(this, this.getScreenWidth() / 2.0, this.getScreenHeight() / 2.0);
-        }
+        Minecraft.getInstance().mouseHandler.refreshMouseState();
     }
 
     void onFramebufferResized(final int pixelWidth, final int pixelHeight) {

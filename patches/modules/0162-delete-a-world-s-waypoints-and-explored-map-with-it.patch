@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: incari-client <335801235+incari-client@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 18:48:35 -0400
+Subject: [PATCH] modules: Delete a world's waypoints and explored map with it
+
+Incari keeps them by the world's folder name, which a new world can take
+again.
+
+diff --git a/src/main/java/net/minecraft/world/level/storage/LevelStorageSource.java b/src/main/java/net/minecraft/world/level/storage/LevelStorageSource.java
+index 722c16759c71baddee045da1519b04c78f09fa10..900b7dd31f30d2edb98b05be3a93cae0582eac90 100644
+--- a/src/main/java/net/minecraft/world/level/storage/LevelStorageSource.java
++++ b/src/main/java/net/minecraft/world/level/storage/LevelStorageSource.java
+@@ -655,2 +655,5 @@
+             }
++            // Incari start: the world's waypoints and explored map go with it
++            incari.client.modules.IncariModules.worldDeleted(this.levelId);
++            // Incari end
+         }

@@ -19,8 +19,8 @@ import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
@@ -300,7 +300,7 @@ public final class ModuleHud implements WorldOverlay {
     @Override
     public void effect(EffectView effect, int x, int y) {
         if (effect instanceof ModuleGame.Effect view) {
-            graphics().blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(view.effect()), x, y, 18, 18);
+            graphics().blitSprite(GuiPipeline.TEXTURED, Hud.getMobEffectSprite(view.effect()), x, y, 18, 18);
         }
     }
 

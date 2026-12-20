@@ -7,10 +7,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   // run/ holds local game and server directories (test servers, their plugins): never Incari code.
   // tools/onlinedev/peer.mjs is a development script for the online service, never shipped.
-  // worker/index.js is the Cloudflare preview Worker: standalone deploy glue outside the
-  // TypeScript project (wrangler parses it at deploy time; the strict TypeScript rules here
-  // assume the repo's tsconfig and can't type Workers' globals).
-  { ignores: ["work/", "run/", "dist/", "**/build/", "node_modules/", "eslint.config.js", "tools/onlinedev/", "worker/"] },
+  { ignores: ["work/", "run/", "dist/", "**/build/", "node_modules/", "eslint.config.js", "tools/onlinedev/"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

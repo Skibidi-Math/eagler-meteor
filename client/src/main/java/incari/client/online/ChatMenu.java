@@ -120,9 +120,9 @@ public final class ChatMenu {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
-            boolean hot = isHoveredOrFocused();
+            boolean hot = isHighlighted();
             RoundRects.fill(graphics, getX(), getY(), getWidth(), HEIGHT, HEIGHT / 2, hot ? 0xCC2A3542 : 0x99161C24);
             Icons.CHAT.draw(graphics, getX() + 5, getY() + 3, 8, hot ? Theme.ACCENT : Theme.TEXT);
             graphics.text(font, getMessage(), getX() + 17, getY() + 3, Theme.TEXT, false);
