@@ -38,6 +38,8 @@ every module exists, fidelity deepens as adapter hooks land. Generated from the 
   - attributeswap: whether a target is actively blocking, their effects, attributes and fall state are not exposed (hook P-17), so only the shield-breaker check.
   - autoarmor: armor points and toughness live in the item's attribute modifiers, which the slot view does not expose (hook P-31's data-component access), so.
   - autoweb: no render overlay, target priority is nearest-only, and the owner/vehicle checks Meteor layers on top are dropped.
+  - offhand: the explosion half of Meteor's damage prediction reads incoming explosion packets (docs/meteor/PATCHES.md, P-25), so only falls are predicted, from the fall distance; the elytra toggle waits on the gliding flag read (P-17); and Meteor asks AutoTotem whether it locked the offhand before a swap, which the port's no-cross-module rule can't reach.
+  - selfanvil: the anvil is clicked against a solid neighbour, since the packet-place path (docs/meteor/PATCHES.md, P-26) isn't taken; and Meteor's cancel of the anvil screen needs a screen-open event the framework doesn't fire yet.
 
 ## Movement (28)
 
@@ -101,9 +103,12 @@ every module exists, fidelity deepens as adapter hooks land. Generated from the 
   - itemphysics: the physics. Meteor cancels the item entity's flat billboard draw and re-renders each item's model standing on its edge, lowered, rotated at random.
   - popchams: Meteor renders the player's whole model as a wireframe ghost (its fake-player renderer) and keys ghosts by UUID from the raw entity-event packet.
   - freecam: the camera never leaves the player's eyes.
+  - wallhack: the ghosts draw over a radius around you at the chosen opacity, while Meteor gives the client's own section meshes the opacity and covers the render distance (docs/meteor/PATCHES.md, P-34); the occlude-chunks toggle rides the same meshes and waits with it.
 
 Incari already ships upstream equivalents of FreeLook, Fullbright, NoRender, Zoom, Waypoints,
-WeatherChanger, BlockOutline (Meteor's BlockSelection) — the menu lists those instead.
+WeatherChanger, BlockSelection (as BlockOutline), Meteor's Keyboard HUD (as Keystrokes), its
+Armor HUD (as Armor Potion View) and its Map HUD (closest stand-in: Minimap, which draws the
+world around you rather than a held map) — the menu lists those instead.
 
 
 ## Player (31) + infrastructure (1)
@@ -185,14 +190,14 @@ WeatherChanger, BlockOutline (Meteor's BlockSelection) — the menu lists those 
 
 | Family | Shipped | FULL | PARTIAL |
 | --- | --- | --- | --- |
-| Combat | 30 | 5 | 25 |
+| Combat | 32 | 5 | 27 |
 | Movement | 28 | 3 | 25 |
-| Render | 28 | 0 | 28 |
+| Render | 29 | 0 | 29 |
 | Player | 32 | 14 | 18 |
 | World | 24 | 6 | 18 |
 | Misc | 15 | 10 | 5 |
 | HUD | 12 | 10 | 2 |
-| **Total** | **169** | **48** | **121** |
+| **Total** | **172** | **48** | **124** |
 
 Update this file whenever an adapter hook lands (the waiting modules are listed in PATCHES.md)
 or when a module's fidelity changes: rerun `python3 scripts/gen_port_status.py`.

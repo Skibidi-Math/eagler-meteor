@@ -334,6 +334,9 @@ include(":features:freecam")
 include(":features:popchams")
 
 // Meteor port modules (docs/meteor/).
+include(":features:wallhack")
+
+// Meteor port modules (docs/meteor/).
 include(":features:itemphysics")
 
 // Meteor port modules (docs/meteor/).
@@ -497,6 +500,12 @@ include(":features:airjump")
 
 // Meteor port modules (docs/meteor/).
 include(":features:autoweb")
+
+// Meteor port modules (docs/meteor/).
+include(":features:offhand")
+
+// Meteor port modules (docs/meteor/).
+include(":features:selfanvil")
 
 // Meteor port modules (docs/meteor/).
 include(":features:autoarmor")

@@ -452,6 +452,9 @@ dependencies {
     implementation(project(":features:popchams"))
 
     // Meteor port modules (docs/meteor/).
+    implementation(project(":features:wallhack"))
+
+    // Meteor port modules (docs/meteor/).
     implementation(project(":features:itemphysics"))
 
     // Meteor port modules (docs/meteor/).
@@ -615,6 +618,12 @@ dependencies {
 
     // Meteor port modules (docs/meteor/).
     implementation(project(":features:autoweb"))
+
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:offhand"))
+
+    // Meteor port modules (docs/meteor/).
+    implementation(project(":features:selfanvil"))
 
     // Meteor port modules (docs/meteor/).
     implementation(project(":features:autoarmor"))

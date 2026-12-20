@@ -4,7 +4,7 @@
 //
 // What a visitor gets:
 // - / serves the full game once GitHub Pages has it, proxied from the deployment that
-//   .github/workflows/pages.yml builds on every push to main (TeaVM's release compile wants a
+//   .github/workflows/deploy-game.yml builds on every push to main (TeaVM's release compile wants a
 //   20 GB heap — AGENTS.md — so it runs on GitHub Actions, never on Cloudflare's 8 GB machines).
 // - /about serves the committed landing page from ./site.
 //
