@@ -91,6 +91,7 @@ import meteorport.features.autowalk.AutoWalk;
 import meteorport.features.autowasp.AutoWasp;
 import meteorport.features.autoweapon.AutoWeapon;
 import meteorport.features.autoweb.AutoWeb;
+import meteorport.features.offhand.Offhand;
 import meteorport.features.betterbeacons.BetterBeacons;
 import meteorport.features.betterchat.BetterChat;
 import meteorport.features.bettertab.BetterTab;
@@ -188,6 +189,7 @@ import meteorport.features.rotation.Rotation;
 import meteorport.features.safewalk.SafeWalk;
 import meteorport.features.scaffold.Scaffold;
 import meteorport.features.selftrap.SelfTrap;
+import meteorport.features.selfanvil.SelfAnvil;
 import meteorport.features.selfweb.SelfWeb;
 import meteorport.features.serverspoof.ServerSpoof;
 import meteorport.features.slippy.Slippy;
@@ -213,6 +215,7 @@ import meteorport.features.tunnelesp.TunnelESP;
 import meteorport.features.veinminer.VeinMiner;
 import meteorport.features.velocity.Velocity;
 import meteorport.features.voidesp.VoidESP;
+import meteorport.features.wallhack.WallHack;
 import meteorport.features.xray.Xray;
 
 final class Features {
@@ -291,6 +294,8 @@ final class Features {
                 new AttributeSwap(),
                 new AutoArmor(),
                 new AutoWeb(),
+                new Offhand(),
+                new SelfAnvil(),
                 new AirJump(),
                 new Anchor(),
                 new AntiVoid(),
@@ -347,6 +352,7 @@ final class Features {
                 new ItemPhysics(),
                 new PopChams(),
                 new Freecam(),
+                new WallHack(),
                 new AirPlace(),
                 new AntiAFK(),
                 new AntiHunger(),

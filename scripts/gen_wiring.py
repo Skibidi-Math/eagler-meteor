@@ -52,6 +52,8 @@ MODULES = [
     ("attributeswap", "AttributeSwap", "COMBAT", "Swaps your gear to the strongest set for the fight."),
     ("autoarmor", "AutoArmor", "COMBAT", "Equips your best armor pieces."),
     ("autoweb", "AutoWeb", "COMBAT", "Places cobwebs at targets' feet."),
+    ("offhand", "Offhand", "COMBAT", "Allows you to hold specified items in your offhand."),
+    ("selfanvil", "SelfAnvil", "COMBAT", "Automatically places an anvil on you to prevent other players from going into your hole."),
     # --- Movement (Meteor's systems/modules/movement) ---
     ("airjump", "AirJump", "MOVEMENT", "Lets you jump in mid-air."),
     ("anchor", "Anchor", "MOVEMENT", "Stops your motion when you stop moving."),
@@ -110,6 +112,7 @@ MODULES = [
     ("itemphysics", "ItemPhysics", "RENDER", "Drops items that tumble like physics objects."),
     ("popchams", "PopChams", "RENDER", "Draws a burst where totems pop."),
     ("freecam", "Freecam", "RENDER", "Lets your camera leave your body."),
+    ("wallhack", "WallHack", "RENDER", "Makes blocks translucent."),
     # --- Player (Meteor's systems/modules/player) ---
     ("airplace", "AirPlace", "PLAYER", "Lets you place blocks in the air."),
     ("antiafk", "AntiAFK", "PLAYER", "Moves you slightly so the server never idles you."),
