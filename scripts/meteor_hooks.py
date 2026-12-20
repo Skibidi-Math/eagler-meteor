@@ -64,6 +64,26 @@ def install(name, rel, pattern, lines, capture_group=None, template=None):
     return "installed"
 
 
+# The patches already carry the hooks main has baked (setup applies them), possibly in an
+# earlier form. Strip every Meteor block in the hooked files first, so the install below is
+# the only hook form in the tree and the rebuild regenerates one clean meteor patch.
+print("Clearing any earlier hook forms:")
+for rel in (
+    "net/minecraft/client/multiplayer/ClientPacketListener.java",
+    "net/minecraft/client/multiplayer/chat/ChatListener.java",
+    "net/minecraft/network/Connection.java",
+    "net/minecraft/world/entity/LivingEntity.java",
+    "net/minecraft/client/multiplayer/MultiPlayerGameMode.java",
+):
+    path = os.path.join(TREE, rel)
+    if not os.path.exists(path):
+        continue
+    text = read(path)
+    cleared = re.sub(r"[ \t]*// Meteor start:.*?// Meteor end\n?", "", text, flags=re.S)
+    if cleared != text:
+        write(path, cleared)
+        print("  [OK]   cleared old blocks in", rel)
+
 print("Installing Meteor port hooks:")
 
 results = {}
@@ -121,10 +141,7 @@ results["packet-send"] = install(
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):
     text = read(path)
-    if "MeteorGameViews.packetReceive" in text:
-        print("  [SKIP] packet-receive: already installed")
-        results["packet-receive"] = "already"
-    elif "genericsFtw(packet, packetListener);" in text:
+    if "genericsFtw(packet, packetListener);" in text:
         text = text.replace(
             "genericsFtw(packet, packetListener);",
             "// Meteor start: modules see incoming packets.\n"
