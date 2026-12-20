@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: meteor-hooks-bot <actions@github.com>
+Date: Sun, 20 Dec 2026 19:48:31 +0000
+Subject: [PATCH] meteor: fire the port's event channels (chat, packets, move,
+ knockback, break)
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+index 0a790cb68cc52fb0b8c244b0a53a3cf2cea88266..402d599302e5c23430b7d6ce50f2079e02e74303 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+@@ -570,2 +570,7 @@
+     public void handleSetEntityMotion(final ClientboundSetEntityMotionPacket packet) {
++        // Meteor start: modules can cancel knockback.
++        if (incari.client.modules.MeteorGameViews.knockbackMotion(packet)) {
++            return;
++        }
++        // Meteor end
+         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+@@ -2616,2 +2621,8 @@
+     public void sendChat(final String content) {
++        // Meteor start: modules see and change outgoing chat (the . commands).
++        if (incari.client.modules.MeteorGameViews.chatGate()) {
++            incari.client.modules.MeteorGameViews.chatSend(content);
++            return;
++        }
++        // Meteor end
+         Instant timeStamp = Instant.now();
+diff --git a/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java b/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
+index 64f286896ea3c76340589a6c3141426853df6576..77352f3ff1c1a191ce3c5c48b93433be7124f28c 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
++++ b/src/main/java/net/minecraft/client/multiplayer/MultiPlayerGameMode.java
+@@ -230,2 +230,7 @@
+     public boolean continueDestroyBlock(final BlockPos pos, final Direction direction) {
++        // Meteor start: modules can cancel the break.
++        if (incari.client.modules.MeteorGameViews.blockBreak(pos)) {
++            return false;
++        }
++        // Meteor end
+         this.ensureHasSentCarriedItem();
+diff --git a/src/main/java/net/minecraft/client/multiplayer/chat/ChatListener.java b/src/main/java/net/minecraft/client/multiplayer/chat/ChatListener.java
+index 416d50f42a4d2620a51ddde45f4ae3556120f8e8..d741dd5a796db150e599b6e93af3c52e988b44c3 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/chat/ChatListener.java
++++ b/src/main/java/net/minecraft/client/multiplayer/chat/ChatListener.java
+@@ -215,2 +215,7 @@
+     public void handleSystemMessage(final Component message, final boolean remote) {
++        // Meteor start: modules see incoming chat.
++        if (incari.client.modules.MeteorGameViews.chatReceive(message.getString())) {
++            return;
++        }
++        // Meteor end
+         UUID guessedUUID = this.guessChatUUID(message);
+diff --git a/src/main/java/net/minecraft/network/Connection.java b/src/main/java/net/minecraft/network/Connection.java
+index 063c77925bd5924f527e60560c8787076a7dd5ad..5fe91af2b2fafeb1cb816d2ae46c8413170b0be6 100644
+--- a/src/main/java/net/minecraft/network/Connection.java
++++ b/src/main/java/net/minecraft/network/Connection.java
+@@ -166,3 +166,8 @@
+                     // Incari end
+-                    genericsFtw(packet, packetListener);
++                    // Meteor start: modules see incoming packets.
++        if (incari.client.modules.MeteorGameViews.packetReceive(packet)) {
++            return;
++        }
++        // Meteor end
++        genericsFtw(packet, packetListener);
+                 } catch (RunningOnDifferentThreadException var5) {
+@@ -289,2 +294,7 @@
+     public void send(final Packet<?> packet, final @Nullable ChannelFutureListener listener) {
++        // Meteor start: modules see outgoing packets.
++        if (incari.client.modules.MeteorGameViews.packetSend(packet)) {
++            return;
++        }
++        // Meteor end
+         this.send(packet, listener, true);
+diff --git a/src/main/java/net/minecraft/world/entity/LivingEntity.java b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+index e46a9c446b0519c4089802ff285df51e2edc5450..8eb8713145d43b5f2d1d182d8ec4cd75b90b7900 100644
+--- a/src/main/java/net/minecraft/world/entity/LivingEntity.java
++++ b/src/main/java/net/minecraft/world/entity/LivingEntity.java
+@@ -2456,2 +2456,7 @@
+     public void travel(final Vec3 input) {
++        // Meteor start: modules drive the local player's step.
++        if (incari.client.modules.MeteorGameViews.move(this)) {
++            return;
++        }
++        // Meteor end
+         if (this.shouldTravelInFluid(this.level().getFluidState(this.blockPosition()))) {
