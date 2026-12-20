@@ -26,9 +26,7 @@ import meteorport.util.Rotations;
  */
 public final class SelfAnvil extends MeteorModule {
 
-    private static final String[] ANVILS = {
-        "minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"
-    };
+    private static final String[] ANVILS = {"minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"};
 
     private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting turnOff =
@@ -105,7 +103,8 @@ public final class SelfAnvil extends MeteorModule {
         int[][] candidates = {{x, y - 1, z}, {x, y, z - 1}, {x, y, z + 1}, {x - 1, y, z}, {x + 1, y, z}};
         String[] faces = {"up", "south", "north", "east", "west"};
         for (int i = 0; i < candidates.length; i++) {
-            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2]).isSolid()) {
+            if (!world.block(candidates[i][0], candidates[i][1], candidates[i][2])
+                    .isSolid()) {
                 continue;
             }
             int saved = InvUtils.selectItem(this, self, anvilId);
