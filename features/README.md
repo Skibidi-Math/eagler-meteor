@@ -160,6 +160,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Notebot](notebot/README.md) | Misc | Plays songs on note blocks. | Not yet |
 | [Notifier](notifier/README.md) | Misc | Tells you when things happen. | Not yet |
 | [Nuker](nuker/README.md) | World | Breaks every block around you. | Not yet |
+| [Offhand](offhand/README.md) | Combat | Allows you to hold specified items in your offhand. | Not yet |
 | [Old Textures](oldtextures/README.md) | Visual | Programmer Art on and off | Ported |
 | [Packet Canceller](packetcanceller/README.md) | Misc | Drops the packets you choose. | Not yet |
 | [Packet Logger](packetlogger/README.md) | Misc | Logs the packets you choose. | Not yet |
@@ -181,6 +182,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Saturation](saturation/README.md) | HUD | Saturation shown on the hunger bar | Ported |
 | [Scaffold](scaffold/README.md) | Movement | Places blocks under you as you walk. | Not yet |
 | [Schematics](schematics/README.md) | Utility | Ghost blocks of a schematic to build by | Ported |
+| [Self Anvil](selfanvil/README.md) | Combat | Places an anvil on you to keep players out of your hole. | Not yet |
 | [selftrap](selftrap/README.md) | Combat | Traps yourself in blocks. | Not yet |
 | [selfweb](selfweb/README.md) | Combat | Places a cobweb at your feet. | Not yet |
 | [Server Spoof](serverspoof/README.md) | Misc | Spoofs what the server learns about your client. | Not yet |
@@ -212,6 +214,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Vein Miner](veinminer/README.md) | World | Breaks whole veins of ore for you. | Not yet |
 | [Velocity](velocity/README.md) | Combat | Controls how much knockback pushes you. | Not yet |
 | [voidesp](voidesp/README.md) | Visual | Draws boxes under holes that drop into the void. | Not yet |
+| [Wall Hack](wallhack/README.md) | Visual | Makes the blocks you choose translucent. | Not yet |
 | [Waypoints](waypoints/README.md) | Utility | Marked places over the world | Ported |
 | [Weather Changer](weatherchanger/README.md) | Visual | Your own weather and time of day | Ported |
 | [Xray](xray/README.md) | Visual | Shows ores through the world. | Not yet |

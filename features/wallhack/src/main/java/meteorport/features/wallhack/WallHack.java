@@ -37,6 +37,7 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
     private final IntSetting radius = settings()
             .integer("radius", "Radius", 16, 128, 48)
             .describedAs("How far around you the ghosts reach (Meteor's are unbounded).");
+    @SuppressWarnings("UnusedVariable") // rides the section-mesh hook, P-34
     private final BooleanSetting occludeChunks =
             settings().bool("occlude-chunks", "Occlude chunks", false)
                     .describedAs("Whether caves occlude underground (waits on the section-mesh hook).");
@@ -96,14 +97,15 @@ public final class WallHack extends MeteorModule implements BlockGhosts {
 
     /** Whether the block id is one of the toggled occluders. */
     private boolean isTarget(String id) {
-        return stone.get() && id.equals("minecraft:stone")
-                || deepslate.get() && (id.equals("minecraft:deepslate") || id.equals("minecraft:cobbled_deepslate"))
-                || dirt.get() && id.equals("minecraft:dirt")
-                || grass.get() && id.equals("minecraft:grass_block")
-                || sand.get() && id.equals("minecraft:sand")
-                || gravel.get() && id.equals("minecraft:gravel")
-                || netherrack.get() && id.equals("minecraft:netherrack")
-                || endStone.get() && id.equals("minecraft:end_stone");
+        return (stone.get() && id.equals("minecraft:stone"))
+                || (deepslate.get()
+                        && (id.equals("minecraft:deepslate") || id.equals("minecraft:cobbled_deepslate")))
+                || (dirt.get() && id.equals("minecraft:dirt"))
+                || (grass.get() && id.equals("minecraft:grass_block"))
+                || (sand.get() && id.equals("minecraft:sand"))
+                || (gravel.get() && id.equals("minecraft:gravel"))
+                || (netherrack.get() && id.equals("minecraft:netherrack"))
+                || (endStone.get() && id.equals("minecraft:end_stone"));
     }
 
     private void onWorld(WorldCanvas canvas) {
