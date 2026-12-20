@@ -213,6 +213,7 @@ import meteorport.features.veinminer.VeinMiner;
 import meteorport.features.velocity.Velocity;
 import meteorport.features.voidesp.VoidESP;
 import meteorport.features.wallhack.WallHack;
+import meteorport.features.xray.Xray;
 
 /**
  * Every feature module in the build, in the order the module menu lists them within a category. A
