@@ -74,10 +74,7 @@ public final class Offhand extends MeteorModule {
             "minecraft:netherite_axe");
 
     /** What a usable main hand is: right-clicking these means the click, not a swing. */
-    private static final Set<String> USABLE = Set.of(
-            "minecraft:bow",
-            "minecraft:trident",
-            "minecraft:crossbow");
+    private static final Set<String> USABLE = Set.of("minecraft:bow", "minecraft:trident", "minecraft:crossbow");
 
     private final ChoiceSetting<Item> item =
             settings().choice("item", "Item", Item.values(), Item.Crystal, value -> value.label);
@@ -104,13 +101,16 @@ public final class Offhand extends MeteorModule {
     private final IntSetting minHealth = settings()
             .integer("min-health", "Min health", 0, 36, 10)
             .describedAs("Lock a totem below this much health.");
+
     @SuppressWarnings("UnusedVariable") // waits on the gliding flag read, P-17
     private final BooleanSetting elytra = settings()
             .bool("elytra", "Elytra", false)
             .describedAs("Always hold a totem while gliding (waits on the gliding flag read).");
+
     private final BooleanSetting falling = settings()
             .bool("falling", "Falling", false)
             .describedAs("Lock a totem when a fall from here could kill you.");
+
     @SuppressWarnings("UnusedVariable") // waits on the explosion packet read, P-25
     private final BooleanSetting explosion = settings()
             .bool("explosion", "Explosion", true)
@@ -118,6 +118,7 @@ public final class Offhand extends MeteorModule {
 
     /** Whether a right click is in flight: recomputed on every press, as Meteor does. */
     private boolean clicking;
+
     private boolean warned;
     private int ticks;
     private int totems;
@@ -187,9 +188,7 @@ public final class Offhand extends MeteorModule {
         SlotView offhand = self.slot(OFFHAND);
         if (!offhand.itemId().equals(wanted.id)) {
             if (ticks >= delay.get() && !locked) {
-                int from = hotbar.get()
-                        ? InvUtils.find(self, 0, 36, wanted.id)
-                        : InvUtils.find(self, 9, 36, wanted.id);
+                int from = hotbar.get() ? InvUtils.find(self, 0, 36, wanted.id) : InvUtils.find(self, 9, 36, wanted.id);
                 if (from < 0) {
                     if (!warned) {
                         warning("Chosen item not found.");
