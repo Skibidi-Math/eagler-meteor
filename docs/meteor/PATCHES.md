@@ -12,16 +12,18 @@ generates `patches/`. No decompiled code is ever committed.
 ## Status: the channels fire
 
 The first adapter round is in. `incari.client.modules.MeteorGameViews` implements the facade
-views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and
-`incari.client.modules.MeteorHooks` fires the channels from the vendor hooks. The hooks install
-with `scripts/meteor_hooks.py` (run once where the decompile exists — it edits `work/client`,
-commits, then `./incari rebuild` bakes `patches/`):
+views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
+from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
+`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`): the
+`.meteor-hooks.yml` workflow re-bakes them whenever the installer or the adapter changes — it
+runs `./incari setup`, installs with `scripts/meteor_hooks.py`, rebuilds, and lands the
+regenerated `patches/` through its own pull request (main takes changes only through PRs):
 
 | Hook (vendor file) | Fires | Notes |
 | --- | --- | --- |
-| `ClientPacketListener.sendChat` | `CHAT_SEND` | `.help` and every command; the adapter returns null to drop |
+| `ClientPacketListener.sendChat` | `CHAT_SEND` | the gate takes the message over: commands first, then the listeners, then the resend (a prefixed message never sends) |
 | `ChatListener.handleSystemMessage` | `CHAT_RECEIVE` | system messages |
-| `Connection.send` | `PACKET_SEND` | the single send chokepoint |
+| `Connection.send(Packet, listener)` | `PACKET_SEND` | the two-arg funnel, Meteor's mixin target |
 | `Connection` genericsFtw handoff | `PACKET_RECEIVE` | beside Incari's ADR 0033 hook |
 | `LivingEntity.travel` | `MOVE` | all entities pass; the adapter filters to the local player |
 | `ClientPacketListener.handleSetEntityMotion` | `KNOCKBACK` | motion-packet pushes only; explosions still bypass (P-next) |
