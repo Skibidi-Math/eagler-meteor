@@ -53,9 +53,11 @@ public final class ScreenshotDiff {
     /** The game time both worlds start the scenes at. */
     private static final long START_TICK = 40;
 
-    private static final Pattern GAME_TIME = Pattern.compile("(\\d+) tick");
+    /** Matches the RCON reply's game time: bounded, so a long digit run can't backtrack slowly. */
+    private static final Pattern GAME_TIME = Pattern.compile("(\\d{1,19}) tick");
 
-    private static final Pattern TICK_STEP = Pattern.compile("tick step (\\d+)");
+    /** As {@link #GAME_TIME}: bounded digits, against replies this harness itself composes. */
+    private static final Pattern TICK_STEP = Pattern.compile("tick step (\\d{1,19})");
 
     /** Ticks the frozen world runs for a player to join: chunks loaded, generated and lit. */
     private static final int JOIN_TICKS = 200;

@@ -11,6 +11,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
@@ -30,8 +31,9 @@ import org.lwjgl.sdl.SDLVideo;
  *   <li>{@code key <scancode> <keycode> <down|up>}: a key, as SDL reports it
  *   <li>{@code move <x> <y>} and {@code click <x> <y>}: the pointer, in fractions of the window
  *   <li>{@code type <text>}: text typed into whatever has the focus, as SDL's text input reports it
- *   <li>{@code shot <path>}: the main render target, as a PNG (what the window shows, before
- *       scaling); answers {@code ok <width> <height>}
+ *   <li>{@code shot}: the main render target, as base64 PNG bytes (what the window shows, before
+ *       scaling); answers {@code ok <width> <height> <base64>}. The agent touches no paths of the
+ *       harness's choosing: the PNG comes back over the socket and the harness writes its own file.
  * </ul>
  *
  * Every answer is one line, {@code ok ...} or {@code error <why>}. Off unless
@@ -106,7 +108,7 @@ public final class SceneAgent {
                 injector().text(String.join(" ", java.util.Arrays.copyOfRange(command, 1, command.length)));
                 yield "";
             }
-            case "shot" -> " " + shot(Path.of(command[1]));
+            case "shot" -> " " + shot();
             default -> throw new IllegalArgumentException("Unknown command " + command[0]);
         };
     }
@@ -118,27 +120,37 @@ public final class SceneAgent {
         return minecraft.gui.screen() == null ? "world" : "screen";
     }
 
-    private String shot(Path file) throws IOException {
-        Path parent = file.toAbsolutePath().getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-        CompletableFuture<String> written = new CompletableFuture<>();
-        onGameThread(() -> {
-            Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
-                try (NativeImage owned = image) {
-                    owned.writeToFile(file);
-                    written.complete(owned.getWidth() + " " + owned.getHeight());
-                } catch (IOException | RuntimeException e) {
-                    written.completeExceptionally(e);
-                }
-            });
-            return "";
-        });
+    /**
+     * The main render target as base64 PNG bytes. The path side stays on the harness: this agent
+     * writes only a temporary file of its own, so nothing that arrives on the socket can steer a
+     * write anywhere on the disk.
+     */
+    private String shot() throws IOException {
+        Path temp = Files.createTempFile("incari-shot", ".png");
         try {
-            return written.get(1, TimeUnit.MINUTES);
+            CompletableFuture<String> size = new CompletableFuture<>();
+            onGameThread(() -> {
+                Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
+                    try (NativeImage owned = image) {
+                        owned.writeToFile(temp);
+                        size.complete(owned.getWidth() + " " + owned.getHeight());
+                    } catch (IOException | RuntimeException e) {
+                        size.completeExceptionally(e);
+                    }
+                });
+                return "";
+            });
+            String dims = size.get(1, TimeUnit.MINUTES);
+            byte[] png = Files.readAllBytes(temp);
+            return dims + " " + Base64.getEncoder().encodeToString(png);
         } catch (Exception e) {
             throw new IOException("The screenshot wasn't written", e);
+        } finally {
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException ignored) {
+                // A leftover temporary file in the system's temp directory is harmless.
+            }
         }
     }
 
