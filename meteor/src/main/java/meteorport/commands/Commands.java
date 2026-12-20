@@ -280,7 +280,7 @@ public final class Commands {
                     if (binds.length() > 0) {
                         binds.append(", ");
                     }
-                    binds.append(module.id()).append("=").append(key.encode());
+                    binds.append(module.id()).append("=").append(key.get().encode());
                 }
             }
             context.info(binds.isEmpty() ? "No module has a key bound." : "Binds: " + binds);
