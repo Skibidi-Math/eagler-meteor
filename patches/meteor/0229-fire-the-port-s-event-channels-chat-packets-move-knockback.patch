@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: meteor-hooks-bot <actions@github.com>
+Date: Sun, 20 Dec 2026 20:57:45 +0000
+Subject: [PATCH] meteor: fire the port's event channels (chat, packets, move,
+ knockback, break)
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+index 402d599302e5c23430b7d6ce50f2079e02e74303..3dac68ba526837ca71454a36dae1ff4c8b4b511a 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+@@ -570,2 +570,3 @@
+     public void handleSetEntityMotion(final ClientboundSetEntityMotionPacket packet) {
++        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+         // Meteor start: modules can cancel knockback.
+@@ -575,3 +576,2 @@
+         // Meteor end
+-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+         Entity entity = this.level.getEntity(packet.id());
+diff --git a/src/main/java/net/minecraft/network/Connection.java b/src/main/java/net/minecraft/network/Connection.java
+index 5fe91af2b2fafeb1cb816d2ae46c8413170b0be6..2ca463ee629544b8ea70b7be8bfc5644532e6e8b 100644
+--- a/src/main/java/net/minecraft/network/Connection.java
++++ b/src/main/java/net/minecraft/network/Connection.java
+@@ -166,3 +166,3 @@
+                     // Incari end
+-                    // Meteor start: modules see incoming packets.
++        // Meteor start: modules see incoming packets.
+         if (incari.client.modules.MeteorGameViews.packetReceive(packet)) {
