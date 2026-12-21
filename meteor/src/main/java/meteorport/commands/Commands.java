@@ -330,11 +330,12 @@ public final class Commands {
             context.info("--- Commands (" + COMMANDS.size() + ") ---");
             context.info(names());
         }));
-        register(new Command(
-                "settings",
-                "settings <module> [setting] [value]",
-                "Views a module's settings, or changes one (Meteor's settings command).",
-                SettingsCommand::run),
+        register(
+                new Command(
+                        "settings",
+                        "settings <module> [setting] [value]",
+                        "Views a module's settings, or changes one (Meteor's settings command).",
+                        SettingsCommand::run),
                 "s");
         register(new Command("fov", "fov <1-180>", "Changes your field of view.", context -> {
             if (context.args().isEmpty()) {
@@ -356,28 +357,29 @@ public final class Commands {
             // Meteor's fov command is silent.
             game.setFov(fov);
         }));
-        register(new Command(
-                "gamemode",
-                "gamemode <survival|creative|adventure|spectator>",
-                "Changes your gamemode client-side (Meteor's gm command).",
-                context -> {
-                    if (context.args().isEmpty()) {
-                        context.error("Usage: .gamemode <survival|creative|adventure|spectator>");
-                        return;
-                    }
-                    meteorport.MeteorGame game = context.game();
-                    if (game == null) {
-                        context.error("No world is joined.");
-                        return;
-                    }
-                    String mode = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
-                    if (game.setGamemode(mode)) {
-                        // Meteor's gamemode command is silent.
-                    } else {
-                        context.error(
-                                "Unknown gamemode '" + mode + "'. The four: survival, creative, adventure, spectator.");
-                    }
-                }),
+        register(
+                new Command(
+                        "gamemode",
+                        "gamemode <survival|creative|adventure|spectator>",
+                        "Changes your gamemode client-side (Meteor's gm command).",
+                        context -> {
+                            if (context.args().isEmpty()) {
+                                context.error("Usage: .gamemode <survival|creative|adventure|spectator>");
+                                return;
+                            }
+                            meteorport.MeteorGame game = context.game();
+                            if (game == null) {
+                                context.error("No world is joined.");
+                                return;
+                            }
+                            String mode = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                            if (game.setGamemode(mode)) {
+                                // Meteor's gamemode command is silent.
+                            } else {
+                                context.error("Unknown gamemode '" + mode
+                                        + "'. The four: survival, creative, adventure, spectator.");
+                            }
+                        }),
                 "gm");
         register(new Command("say", "say <message>", "Sends the rest of the line as chat.", context -> {
             if (context.args().isEmpty()) {
@@ -459,92 +461,101 @@ public final class Commands {
             }
             self.setRotation(yaw, pitch);
         }));
-        register(new Command(
-                "waypoint",
-                "waypoint <list|add|delete|toggle> [name]",
-                "Manages the world's waypoints.",
-                context -> {
-                    if (context.args().isEmpty()) {
-                        context.error("Usage: .waypoint <list|add|delete|toggle> [name]");
-                        return;
-                    }
-                    incari.framework.waypoint.Waypoints store = context.system().waypoints();
-                    String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
-                    switch (action) {
-                        case "list" -> {
-                            var all = store.all();
-                            context.info("--- Waypoints (" + all.size() + ") ---");
-                            for (var waypoint : all) {
-                                context.info(
-                                        waypoint.name() + " (" + waypoint.x() + ", " + waypoint.y() + ", "
+        register(
+                new Command(
+                        "waypoint",
+                        "waypoint <list|add|delete|toggle> [name]",
+                        "Manages the world's waypoints.",
+                        context -> {
+                            if (context.args().isEmpty()) {
+                                context.error("Usage: .waypoint <list|add|delete|toggle> [name]");
+                                return;
+                            }
+                            incari.framework.waypoint.Waypoints store =
+                                    context.system().waypoints();
+                            String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                            switch (action) {
+                                case "list" -> {
+                                    var all = store.all();
+                                    context.info("--- Waypoints (" + all.size() + ") ---");
+                                    for (var waypoint : all) {
+                                        context.info(waypoint.name() + " (" + waypoint.x() + ", " + waypoint.y() + ", "
                                                 + waypoint.z() + ")" + (waypoint.isVisible() ? "" : " (hidden)"));
+                                    }
+                                }
+                                case "add" -> {
+                                    meteorport.MeteorGame game = context.game();
+                                    meteorport.game.SelfView self = game == null ? null : game.self();
+                                    meteorport.game.WorldView world = game == null ? null : game.worldView();
+                                    if (self == null || world == null || store.world() == null) {
+                                        context.error("No world is joined.");
+                                        return;
+                                    }
+                                    int x = (int) Math.floor(self.x());
+                                    int y = (int) Math.floor(self.y());
+                                    int z = (int) Math.floor(self.z());
+                                    String name = context.args().size() > 1
+                                            ? String.join(
+                                                    " ",
+                                                    context.args()
+                                                            .subList(
+                                                                    1,
+                                                                    context.args()
+                                                                            .size()))
+                                            : "Waypoint " + (store.all().size() + 1);
+                                    var waypoint = new incari.framework.waypoint.Waypoint(
+                                            name,
+                                            x,
+                                            y,
+                                            z,
+                                            world.dimension(),
+                                            incari.framework.waypoint.Waypoint.COLORS.get(
+                                                    store.all().size()
+                                                            % incari.framework.waypoint.Waypoint.COLORS.size()),
+                                            incari.framework.hud.Shape.CIRCLE);
+                                    store.add(waypoint);
+                                    context.info("Added waypoint " + waypoint.name() + ".");
+                                }
+                                case "delete" -> {
+                                    if (context.args().size() < 2) {
+                                        context.error("Usage: .waypoint delete <name>");
+                                        return;
+                                    }
+                                    String name = String.join(
+                                            " ",
+                                            context.args()
+                                                    .subList(1, context.args().size()));
+                                    incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
+                                    if (found == null) {
+                                        context.error("No waypoint called " + name + ".");
+                                        return;
+                                    }
+                                    store.delete(name);
+                                    context.info("Deleted waypoint " + found.name() + ".");
+                                }
+                                case "toggle" -> {
+                                    if (context.args().size() < 2) {
+                                        context.error("Usage: .waypoint toggle <name>");
+                                        return;
+                                    }
+                                    String name = String.join(
+                                            " ",
+                                            context.args()
+                                                    .subList(1, context.args().size()));
+                                    incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
+                                    if (found == null) {
+                                        context.error("No waypoint called " + name + ".");
+                                        return;
+                                    }
+                                    found.setVisible(!found.isVisible());
+                                    context.info(found.name() + (found.isVisible() ? " shown." : " hidden."));
+                                }
+                                default -> context.error("Unknown action '" + action + "'.");
                             }
-                        }
-                        case "add" -> {
-                            meteorport.MeteorGame game = context.game();
-                            meteorport.game.SelfView self = game == null ? null : game.self();
-                            meteorport.game.WorldView world = game == null ? null : game.worldView();
-                            if (self == null || world == null || store.world() == null) {
-                                context.error("No world is joined.");
-                                return;
-                            }
-                            int x = (int) Math.floor(self.x());
-                            int y = (int) Math.floor(self.y());
-                            int z = (int) Math.floor(self.z());
-                            String name = context.args().size() > 1
-                                    ? String.join(" ", context.args().subList(1, context.args().size()))
-                                    : "Waypoint " + (store.all().size() + 1);
-                            var waypoint = new incari.framework.waypoint.Waypoint(
-                                    name,
-                                    x,
-                                    y,
-                                    z,
-                                    world.dimension(),
-                                    incari.framework.waypoint.Waypoint.COLORS.get(
-                                            store.all().size()
-                                                    % incari.framework.waypoint.Waypoint.COLORS.size()),
-                                    incari.framework.hud.Shape.CIRCLE);
-                            store.add(waypoint);
-                            context.info("Added waypoint " + waypoint.name() + ".");
-                        }
-                        case "delete" -> {
-                            if (context.args().size() < 2) {
-                                context.error("Usage: .waypoint delete <name>");
-                                return;
-                            }
-                            String name = String.join(" ", context.args().subList(1, context.args().size()));
-                            incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
-                            if (found == null) {
-                                context.error("No waypoint called " + name + ".");
-                                return;
-                            }
-                            store.delete(name);
-                            context.info("Deleted waypoint " + found.name() + ".");
-                        }
-                        case "toggle" -> {
-                            if (context.args().size() < 2) {
-                                context.error("Usage: .waypoint toggle <name>");
-                                return;
-                            }
-                            String name = String.join(" ", context.args().subList(1, context.args().size()));
-                            incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
-                            if (found == null) {
-                                context.error("No waypoint called " + name + ".");
-                                return;
-                            }
-                            found.setVisible(!found.isVisible());
-                            context.info(
-                                    found.name() + (found.isVisible() ? " shown." : " hidden."));
-                        }
-                        default -> context.error("Unknown action '" + action + "'.");
-                    }
-                }),
+                        }),
                 "wp");
         register(new Command(
-                "profiles",
-                "profiles <list|load|create|delete> [name]",
-                "Manages the module profiles.",
-                context -> {
+                "profiles", "profiles <list|load|create|delete> [name]", "Manages the module profiles.", context -> {
                     if (context.args().isEmpty()) {
                         context.error("Usage: .profiles <list|load|create|delete> [name]");
                         return;
@@ -555,10 +566,7 @@ public final class Commands {
                             var names = context.system().profiles();
                             context.info("--- Profiles (" + names.size() + ") ---");
                             for (String name : names) {
-                                context.info(
-                                        name.equals(context.system().activeProfile())
-                                                ? name + " (active)"
-                                                : name);
+                                context.info(name.equals(context.system().activeProfile()) ? name + " (active)" : name);
                             }
                         }
                         case "load", "select" -> {
@@ -567,9 +575,10 @@ public final class Commands {
                                 return;
                             }
                             String name = context.args().get(1);
-                            context.info(context.system().switchProfile(name)
-                                    ? "Loaded profile " + name + "."
-                                    : "No profile called " + name + ".");
+                            context.info(
+                                    context.system().switchProfile(name)
+                                            ? "Loaded profile " + name + "."
+                                            : "No profile called " + name + ".");
                         }
                         case "create", "new", "save" -> {
                             if (context.args().size() < 2) {
@@ -577,9 +586,10 @@ public final class Commands {
                                 return;
                             }
                             String name = context.args().get(1);
-                            context.info(context.system().createProfile(name)
-                                    ? "Created profile " + name + "."
-                                    : "Couldn't create profile " + name + ".");
+                            context.info(
+                                    context.system().createProfile(name)
+                                            ? "Created profile " + name + "."
+                                            : "Couldn't create profile " + name + ".");
                         }
                         case "delete" -> {
                             if (context.args().size() < 2) {
@@ -587,9 +597,10 @@ public final class Commands {
                                 return;
                             }
                             String name = context.args().get(1);
-                            context.info(context.system().deleteProfile(name)
-                                    ? "Deleted profile " + name + "."
-                                    : "Couldn't delete profile " + name + ".");
+                            context.info(
+                                    context.system().deleteProfile(name)
+                                            ? "Deleted profile " + name + "."
+                                            : "Couldn't delete profile " + name + ".");
                         }
                         default -> context.error("Unknown action '" + action + "'.");
                     }
@@ -637,18 +648,14 @@ public final class Commands {
                     }
                 }));
         register(new Command(
-                "reset",
-                "reset <module|all> [setting]",
-                "Resets a module's settings to their defaults.",
-                context -> {
+                "reset", "reset <module|all> [setting]", "Resets a module's settings to their defaults.", context -> {
                     if (context.args().isEmpty()) {
                         context.error("Usage: .reset <module|all> [setting]");
                         return;
                     }
                     String arg = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
-                    String settingId = context.args().size() > 1
-                            ? context.args().get(1).toLowerCase(java.util.Locale.ROOT)
-                            : null;
+                    String settingId =
+                            context.args().size() > 1 ? context.args().get(1).toLowerCase(java.util.Locale.ROOT) : null;
                     if (arg.equals("all")) {
                         for (var module : context.system().modules()) {
                             for (var setting : module.settings()) {

@@ -186,9 +186,10 @@ public final class MeteorGameViews {
         minecraft.execute(() -> {
             Component line = Component.literal("")
                     .append(Component.literal("[" + source + "] ").withStyle(ChatFormatting.GRAY))
-                    .append(error
-                            ? Component.literal(message).withStyle(ChatFormatting.RED)
-                            : Component.literal(message));
+                    .append(
+                            error
+                                    ? Component.literal(message).withStyle(ChatFormatting.RED)
+                                    : Component.literal(message));
             LocalPlayer player = minecraft.player;
             if (player != null) {
                 player.sendSystemMessage(line);

@@ -1058,13 +1058,14 @@ final class ModuleGame implements Game, MeteorGame {
         if (mode == null) {
             return false;
         }
-        GameType type = switch (name.toLowerCase(java.util.Locale.ROOT)) {
-            case "survival", "s" -> GameType.SURVIVAL;
-            case "creative", "c" -> GameType.CREATIVE;
-            case "adventure", "a" -> GameType.ADVENTURE;
-            case "spectator", "sp" -> GameType.SPECTATOR;
-            default -> null;
-        };
+        GameType type =
+                switch (name.toLowerCase(java.util.Locale.ROOT)) {
+                    case "survival", "s" -> GameType.SURVIVAL;
+                    case "creative", "c" -> GameType.CREATIVE;
+                    case "adventure", "a" -> GameType.ADVENTURE;
+                    case "spectator", "sp" -> GameType.SPECTATOR;
+                    default -> null;
+                };
         if (type == null) {
             return false;
         }

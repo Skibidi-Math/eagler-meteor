@@ -182,8 +182,12 @@ public final class SettingsCommand {
                         return null;
                     }
                 }
-                return "'" + value + "' isn't one of: " + String.join(", ", s.values()
-                        .stream().map(SettingsCommand::choiceName).toList()) + ".";
+                return "'" + value + "' isn't one of: "
+                        + String.join(
+                                ", ",
+                                s.values().stream()
+                                        .map(SettingsCommand::choiceName)
+                                        .toList()) + ".";
             }
 
             @Override

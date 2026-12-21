@@ -26,8 +26,7 @@ public final class PacketCanceller extends MeteorModule {
             .describedAs("Comma-separated received-packet type names to cancel, e.g. ClientboundEntityEventPacket.");
     private final StringSetting c2s = settings()
             .add(new StringSetting("c2s-packets", "C2S packets", ""))
-            .describedAs(
-                    "Comma-separated sent-packet type names to cancel, e.g. ServerboundMovePlayerPacket$Pos.");
+            .describedAs("Comma-separated sent-packet type names to cancel, e.g. ServerboundMovePlayerPacket$Pos.");
 
     public PacketCanceller() {
         super("packetcanceller", "Packet Canceller", "Cancels certain packets.", MeteorCategory.MISC);
