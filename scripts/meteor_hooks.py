@@ -136,27 +136,37 @@ results["packet-send"] = install(
         "        // Meteor end"),
 )
 
-# PACKET_RECEIVE: right where a decoded packet hands off to the game's thread, the
-# shape Incari's own ADR 0033 hook sits beside.
+# PACKET_RECEIVE: before Incari's own ADR 0033 handoff, so a cancelled packet skips both
+# paths (the game-thread queue and the direct dispatch), and a pass-through lets the handoff
+# decide. The hook must not sit between the handoff's unbraced `if` and its statement: the
+# hook would become the if's body, and a queued packet would be dispatched immediately AND
+# again from the queue (the duplicate chat_type registry entry that killed the join).
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):
     text = read(path)
-    if "genericsFtw(packet, packetListener);" in text:
-        text = text.replace(
-            "genericsFtw(packet, packetListener);",
-            "// Meteor start: modules see incoming packets.\n"
-            "        if (incari.client.modules.MeteorGameViews.packetReceive(packet)) {\n"
-            "            return;\n"
-            "        }\n"
-            "        // Meteor end\n"
-            "        genericsFtw(packet, packetListener);",
-            1,
-        )
+    anchor = (
+        "            if (packetListener.shouldHandleMessage(packet)) {\n"
+        "                try {\n"
+        "                    // Incari start: a packet its handler only hands to the game's thread is queued without the round trip (ADR 0033)\n"
+    )
+    block = (
+        "            if (packetListener.shouldHandleMessage(packet)) {\n"
+        "                try {\n"
+        "                    // Meteor start: modules see incoming packets; the cancel covers the\n"
+        "                    // queued handoff below and the direct dispatch alike.\n"
+        "                    if (incari.client.modules.MeteorGameViews.packetReceive(packet)) {\n"
+        "                        return;\n"
+        "                    }\n"
+        "                    // Meteor end\n"
+        "                    // Incari start: a packet its handler only hands to the game's thread is queued without the round trip (ADR 0033)\n"
+    )
+    if anchor in text:
+        text = text.replace(anchor, block, 1)
         write(path, text)
         print("  [OK]   packet-receive: installed in net/minecraft/network/Connection.java")
         results["packet-receive"] = "installed"
     else:
-        print("  [FAIL] packet-receive: genericsFtw anchor not found")
+        print("  [FAIL] packet-receive: the handoff anchor not found")
         results["packet-receive"] = "failed"
 else:
     results["packet-receive"] = "failed"
