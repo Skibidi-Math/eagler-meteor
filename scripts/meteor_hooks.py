@@ -141,7 +141,8 @@ results["packet-send"] = install(
 # decide. The hook must not sit between the handoff's unbraced `if` and its statement: the
 # hook would become the if's body, and a queued packet would be dispatched immediately AND
 # again from the queue (the duplicate chat_type registry entry that killed the join). patches/
-# budget.properties now allows 230 patch files (PR #44), so this regeneration lands this time.
+# budget.properties is at 232 now (PRs #44 and #49), so every regeneration, the receive hook
+# fix and the exception-catch hook alike, lands.
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):
     text = read(path)
