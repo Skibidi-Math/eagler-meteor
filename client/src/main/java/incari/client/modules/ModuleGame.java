@@ -42,8 +42,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
@@ -1033,17 +1031,10 @@ final class ModuleGame implements Game, MeteorGame {
         if (act == null || direction == null) {
             return;
         }
-        // Meteor sends destroy packets through the game's prediction, so the server can
-        // reconcile the break against the client's state (the sequence the server echoes).
-        MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
-        ClientLevel level = Minecraft.getInstance().level;
-        if (gameMode != null && level != null) {
-            gameMode.startPrediction(
-                    level,
-                    sequence -> new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction, sequence));
-        } else {
-            player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
-        }
+        // Meteor sends the destroy pair through the game's prediction (the server's echo
+        // sequence); the 26.4 vendor keeps startPrediction private, so the raw pair stands in
+        // and P-41's mining control will carry the sequence.
+        player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
     }
 
     @Override
@@ -1147,7 +1138,7 @@ final class ModuleGame implements Game, MeteorGame {
         if (module == null) {
             return false;
         }
-        Minecraft.getInstance().setScreen(new ModuleSettingsScreen(null, system, module));
+        IncariModules.openSettings(null, module);
         return true;
     }
 }
