@@ -45,9 +45,13 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.repository.Pack;
@@ -986,8 +990,56 @@ final class ModuleGame implements Game, MeteorGame {
     }
 
     @Override
+    public void chatLine(String source, String message, boolean error) {
+        MeteorGameViews.chatLine(source, message, error);
+    }
+
+    @Override
     public void sendChat(String message) {
         MeteorGameViews.sendChat(message);
+    }
+
+    @Override
+    public void sendChatSilently(String message) {
+        MeteorGameViews.sendChatSilently(message);
+    }
+
+    @Override
+    public void sendPlayerAction(String action, int x, int y, int z, String face) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        ServerboundPlayerActionPacket.Action act =
+                switch (action) {
+                    case "start" -> ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK;
+                    case "abort" -> ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK;
+                    case "stop" -> ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK;
+                    default -> null;
+                };
+        Direction direction =
+                switch (face) {
+                    case "down" -> Direction.DOWN;
+                    case "up" -> Direction.UP;
+                    case "north" -> Direction.NORTH;
+                    case "south" -> Direction.SOUTH;
+                    case "west" -> Direction.WEST;
+                    case "east" -> Direction.EAST;
+                    default -> null;
+                };
+        if (act == null || direction == null) {
+            return;
+        }
+        player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
+    }
+
+    @Override
+    public void sendCarriedItem(int slot) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || slot < 0 || slot > 8) {
+            return;
+        }
+        player.connection.send(new ServerboundSetCarriedItemPacket(slot));
     }
 
     @Override

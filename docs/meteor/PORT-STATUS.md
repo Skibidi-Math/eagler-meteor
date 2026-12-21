@@ -158,7 +158,7 @@ world around you rather than a held map) — the menu lists those instead.
   - liquidfiller: the fluid state read stops at isLiquid(), so flowing liquid counts as a source and gets filled too (harmless in vanilla, one extra block spent).
   - noghostblocks: the place side. There's no place-block event in the port yet, so optimistic placements can still leave ghosts until the hook lands (docs/meteor/.
   - nuker: the mining half. Meteor sends the destroy sequence itself (legit or packet mode) and zeroes the game's breaking cooldown; the port marks targets.
-  - packetmine: the packets. Meteor sends the start/stop destroy sequence itself (with optional abort spam to hide the progress) and switches to the best tool when.
+  - packetmine: the break-speed math. The module sends Meteor's destroy sequence (start+stop per target, abort spam, the silent carried-item switch) over the game's own packet; progress is counted at bare-hand speed because the item's destroy-speed attributes need P-31's data-component read, and the game's own mining can't be cancelled (no StartBreakingBlockEvent hook yet).
   - spawnproofer: the light level. Meteor reads the block's sky and block light and skips anything already bright enough; the port has no light read, so it proofings.
   - stashfinder: persistence (Meteor saves the stash list to a JSON file; the port keeps it in memory for the session, the browser's storage writes are.
   - veinminer: the trigger and the mining. Meteor starts the vein from the real StartBreakingBlock event and mines each block through the game's break sequence.
@@ -166,15 +166,16 @@ world around you rather than a held map) — the menu lists those instead.
 ## Misc (15)
 
 - FULL: 
-  antipacketkick(AntiPacketKick), autoreconnect(AutoReconnect), betterbeacons(BetterBeacons),
+  autoreconnect(AutoReconnect), betterbeacons(BetterBeacons),
   bookbot(BookBot), discordpresence(DiscordPresence), notebot(Notebot),
   packetcanceller(PacketCanceller), serverspoof(ServerSpoof), soundblocker(SoundBlocker), spam(Spam)
 - PARTIAL:
+  - antipacketkick: everything except the settings. Meteor's four mechanisms (the decode-exception swallow, the compression-limit lift, the unlimited-NBT read, the bundle-limit lift) live in mixins over the connection (P-46); the port's events only see packets that decoded fine.
   - betterchat: fancy chat (small-caps glyphs need a glyph rewrite in the chat renderer, not just a string swap), player heads and hover/click events (the chat line.
   - inventorytweaks: container screens (steal/dump, chest sorting) need the container hook (P-27); xcarry, anti-drop and auto-drop are click/scroll interceptors.
   - messageaura: the greeting lands on the next tick after arrival rather than the arrival instant, and the ignore-friends toggle reads the port's friend system.
   - notifier: pearl tracking and the packet-driven totem pops of other players (the entity-event packet isn't decoded, docs/meteor/PATCHES.md P-42); the sounds.
-  - packetlogger: file logging (the browser's file storage belongs to the framework's config layer, not modules) and packet data dumps (PacketEvent's body is opaque.
+  - packetlogger: file logging (the browser's file storage belongs to the framework's config layer, not modules); the chat lines, counts and sorted disable summary match Meteor.
 
 ## HUD (12)
 
@@ -195,7 +196,7 @@ world around you rather than a held map) — the menu lists those instead.
 | Render | 29 | 0 | 29 |
 | Player | 32 | 14 | 18 |
 | World | 24 | 6 | 18 |
-| Misc | 15 | 10 | 5 |
+| Misc | 15 | 9 | 6 |
 | HUD | 12 | 10 | 2 |
 | **Total** | **172** | **48** | **124** |
 
@@ -209,8 +210,10 @@ Ranked by how much of a Meteor session each unlocks. Hooks cite PATCHES.md.
 1. PacketMine's core: the destroy packets themselves (P-41 mining control) and its missing
    settings (render group, shape mode, colors, multi-target list).
 2. Packet field access so AntiHunger/NoFall/Criticals packet modes read and write (P-42, P-09).
-3. The remaining 30 commands of Meteor's 39 (`.settings`, `.profiles`, `.binds` lists raw codes
-   until the client's key names are exposed to the port).
+3. The remaining 21 commands of Meteor's 39 (the port ships 18: help, toggle, modules, bind,
+   binds, friends, commands, settings, fov, gamemode, say, disconnect, rotation, waypoint,
+   profiles, drop, reset and the gate itself; `.binds` still lists raw key codes until the
+   client's key names are exposed to the port).
 4. The GUI: tabbed panels and Levenshtein search over titles+aliases like Meteor's.
 5. Bundle packets: unwrap ClientboundBundlePacket in packetReceive, per sub-packet.
 6. Friends persistence + online-name validation.

@@ -130,6 +130,28 @@ public final class MeteorGameViews {
         }
     }
 
+    /**
+     * Sends a chat message past the gate and the port's listeners entirely (the say command,
+     * Meteor's raw {@code ServerboundChatPacket}): a "."-prefixed message goes out as chat, and
+     * no {@code CHAT_SEND} fires.
+     */
+    public static void sendChatSilently(String message) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        if (message.startsWith("/")) {
+            player.connection.sendCommand(message.substring(1));
+            return;
+        }
+        chatPassthrough = true;
+        try {
+            player.connection.sendChat(message);
+        } finally {
+            chatPassthrough = false;
+        }
+    }
+
     /** While true, packets going out skip the port's send listeners (a silent flush). */
     private static boolean sendingSilently;
 
@@ -155,11 +177,18 @@ public final class MeteorGameViews {
     private static final SystemToast.SystemToastId FEEDBACK = new SystemToast.SystemToastId();
 
     public static void chatLine(String source, String message) {
+        chatLine(source, message, false);
+    }
+
+    /** The error variant: the message in red, Meteor's {@code ChatUtils.error}. */
+    public static void chatLine(String source, String message, boolean error) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> {
             Component line = Component.literal("")
                     .append(Component.literal("[" + source + "] ").withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal(message));
+                    .append(error
+                            ? Component.literal(message).withStyle(ChatFormatting.RED)
+                            : Component.literal(message));
             LocalPlayer player = minecraft.player;
             if (player != null) {
                 player.sendSystemMessage(line);
@@ -496,6 +525,11 @@ public final class MeteorGameViews {
         @Override
         public boolean sneaking() {
             return player().isShiftKeyDown();
+        }
+
+        @Override
+        public boolean usingItem() {
+            return player().isUsingItem();
         }
 
         @Override

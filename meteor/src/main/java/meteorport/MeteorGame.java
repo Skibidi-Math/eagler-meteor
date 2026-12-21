@@ -45,8 +45,37 @@ public interface MeteorGame extends Game {
      */
     void chatLine(String source, String message);
 
+    /**
+     * The same line as an error: the message in red, Meteor's {@code ChatUtils.error}. The two-arg
+     * form stays for listeners that don't care about severity.
+     */
+    default void chatLine(String source, String message, boolean error) {
+        chatLine(source, message);
+    }
+
     /** Sends a chat message or command, exactly as the player typed it. */
     void sendChat(String message);
+
+    /**
+     * Sends a chat message past the port's own gate and listeners (the say command, Meteor's raw
+     * {@code ServerboundChatPacket}): the message goes out verbatim, even when it starts with the
+     * command prefix, and no {@code CHAT_SEND} fires.
+     */
+    void sendChatSilently(String message);
+
+    /**
+     * Sends the game's own player-action packet, the mine sequence (PacketMine, Meteor's
+     * {@code ServerboundPlayerActionPacket}): {@code action} is {@code start}, {@code abort} or
+     * {@code stop}; {@code face} is one of {@code down}, {@code up}, {@code north}, {@code south},
+     * {@code west}, {@code east}.
+     */
+    void sendPlayerAction(String action, int x, int y, int z, String face);
+
+    /**
+     * Tells the server the selected hotbar slot changed without moving the client's own slot
+     * (PacketMine's silent tool switch, Meteor's {@code ServerboundSetCarriedItemPacket}).
+     */
+    void sendCarriedItem(int slot);
 
     /**
      * Sets the game's field of view, 1 to 180 (the FOV command, Meteor's {@code fov}). Returns

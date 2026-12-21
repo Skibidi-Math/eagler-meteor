@@ -6,23 +6,37 @@ Mirrors Meteor's `CommandHost` (src/main/java/meteordevelopment/meteorclient/sys
 
 ## What it does
 
-The port's command entry point, always on: every message the player sends goes through
-`Commands.dispatch`, the ones starting with the prefix (`.`) run a command and never reach the
-server, and the rest pass through as plain chat. The dispatcher's built-in commands are
-registered once when the host enables: `.help [command]`, `.toggle <module>`, `.modules`,
-`.bind <module> <key>`, and `.friends <add|remove|list|clear> [name]`. Feedback lands as corner
-messages under the Commands title.
+The port's command entry point, always on. The vendor hook (patches/meteor/0228, in
+`ClientPacketListener.sendChat`) routes every outgoing message through
+`MeteorGameViews.chatSend`: a message starting with the prefix (`.`) runs its command and is
+never sent or fired as a `CHAT_SEND` event (Meteor: a prefixed message is not a
+SendMessageEvent); everything else goes out untouched. The CHAT_SEND listener here is the
+fallback path and the re-entrancy guard in `Commands.dispatch` keeps a command from running
+twice.
+
+The dispatcher's commands, registered once when the host enables: `.help [command]`,
+`.toggle <module> [on|off]` (`.t`), `.modules` (`.features`), `.bind <module> <key>`,
+`.binds`, `.friends <add|remove|list|clear> [name]`, `.commands`, `.settings <module>
+[setting] [value]` (`.s`), `.fov <1-180>`, `.gamemode <mode>` (`.gm`), `.say <message>`,
+`.disconnect` (`.dc`), `.rotation <yaw> <pitch>`, `.waypoint <list|add|delete|toggle> [name]`
+(`.wp`), `.profiles <list|load|create|delete> [name]`, `.drop
+<hand|offhand|hotbar|inventory|armor|all>`, `.reset <module|all> [setting]`. Feedback lands in
+the chat HUD as grey `[Meteor]` lines (errors in red), Meteor's channel.
 
 ## Port status: FULL
 
-Works end to end through the chat-send event, the dispatcher and the port's context: argument
+Works end to end through the vendor gate, the dispatcher and the port's context: argument
 parsing from a simple whitespace split, guarded game access (commands that need a world say so
-rather than crash), and the module system for toggles and binds. No gaps known; the host costs
-one prefix check per sent message.
+rather than crash), and the module system for toggles, binds, profiles and waypoints. Known
+gaps against Meteor: no brigadier (flat usage lines instead of argument trees), and no chat
+suggestions while typing a command (docs/meteor/PORT-STATUS.md, the parity backlog).
 
 ## Testing
 
 On your own server: type `.help` in chat — the command list answers locally and nothing reaches
-the server. Try `.toggle killaura`, `.modules`, `.bind killaura B`, `.friends add Steve`,
-`.friends list` and `.friends remove Steve`. Send a plain message and confirm it still goes
-through, and confirm an unknown command (`.nope`) errors locally.
+the server. Try `.toggle killaura`, `.toggle killaura off`, `.modules`, `.bind killaura B`,
+`.friends add Steve`, `.friends list` and `.friends remove Steve`, `.settings speedmine`,
+`.settings speedmine range 6`, `.waypoint add home`, `.waypoint list`, `.profiles`, `.say hi`,
+and confirm an unknown command (`.nope`) errors locally in red. Send a plain message and
+confirm it still goes through, and `.say .help` sends the literal text `.help` to the server
+instead of running the command.
