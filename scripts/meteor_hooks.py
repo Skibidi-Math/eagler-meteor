@@ -140,7 +140,8 @@ results["packet-send"] = install(
 # paths (the game-thread queue and the direct dispatch), and a pass-through lets the handoff
 # decide. The hook must not sit between the handoff's unbraced `if` and its statement: the
 # hook would become the if's body, and a queued packet would be dispatched immediately AND
-# again from the queue (the duplicate chat_type registry entry that killed the join).
+# again from the queue (the duplicate chat_type registry entry that killed the join). patches/
+# budget.properties now allows 230 patch files (PR #44), so this regeneration lands this time.
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):
     text = read(path)
