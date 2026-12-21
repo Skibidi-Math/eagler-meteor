@@ -474,7 +474,7 @@ public final class PacketMine extends MeteorModule {
         return 0;
     }
 
-    private boolean isShovelly(String id) {
+    private static boolean isShovelly(String id) {
         for (String wanted : SHOVEL_IDS) {
             if (id.equals(wanted)) {
                 return true;
