@@ -32,8 +32,10 @@ jobs:
         run: ./incari setup
       - name: The game's assets
         run: ./incari assets
+      - name: A virtual display for SDL
+        run: sudo apt-get install -y --no-install-recommends xvfb
       - name: The scripted session
-        run: ./gradlew :app-desktop:smokeTest --console=plain
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :app-desktop:smokeTest --console=plain
       - name: The report and screenshots
         if: always()
         run: |
