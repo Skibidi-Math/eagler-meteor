@@ -87,6 +87,12 @@ public final class CommandHost extends MeteorModule {
 
     private void show(String message) {
         Game game = system().game();
-        game.showMessage("Commands", message);
+        // The gate's channel: the same grey [Meteor] line the dispatcher prints, so a command
+        // reports identically whichever path armed first.
+        if (game instanceof meteorport.MeteorGame portGame) {
+            portGame.chatLine("Meteor", message);
+        } else {
+            game.showMessage("Meteor", message);
+        }
     }
 }

@@ -4,31 +4,34 @@ import incari.framework.event.Events;
 import incari.framework.event.PacketEvent;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.StringSetting;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
+import meteorport.util.TypeList;
 
 /**
  * Packet Logger: logs the packets you name, in either direction.
  *
- * <p>Meteor logs matching packets to chat or a file with timestamps, per-type counts and a
- * summary on disable. The port matches by class-name fragment (comma-separated names checked
- * against {@code PacketEvent.typeName()}) and reports through the chat HUD by default with an
- * optional HH:mm:ss.SSS timestamp; per-type counts are kept in a small table and the summary is
- * printed when the module turns off.
+ * <p>Meteor logs matching packets with a timestamp, the direction and the per-type count, and
+ * prints a count summary sorted by count when it turns off. The port matches by exact type name
+ * ({@code PacketEvent.typeName()}, comma-separated, the canceller's matching) and prints the
+ * same lines in the chat HUD: {@code [HH:mm:ss.SSS] <- S2C TypeName (#3)} received and
+ * {@code [HH:mm:ss.SSS] -> C2S TypeName (#1)} sent, with {@code show-packet-data} appending the
+ * packet's own toString (the packet is opaque to the port, but Java can still print it).
  *
  * <p>Known gaps against Meteor 1:1: file logging (the browser's file storage belongs to the
- * framework's config layer, not modules) and packet data dumps ({@code PacketEvent}'s body is
- * opaque; a payload printer would be adapter-side). Type lists are edited in the settings
- * screen (StringSetting renders there).
+ * framework's config layer, not modules). With chat off the port logs nothing, as Meteor does
+ * with both channels off.
  */
 public final class PacketLogger extends MeteorModule {
 
-    private static final int MAX_TYPES = 64;
-
     private final StringSetting s2c = settings()
             .add(new StringSetting("s2c-packets", "S2C packets", ""))
-            .describedAs("Comma-separated received-packet type names to log (empty = nothing).");
+            .describedAs("Comma-separated received-packet type names to log, e.g. ClientboundEntityEventPacket.");
     private final StringSetting c2s = settings()
             .add(new StringSetting("c2s-packets", "C2S packets", ""))
             .describedAs("Comma-separated sent-packet type names to log.");
@@ -37,13 +40,15 @@ public final class PacketLogger extends MeteorModule {
             .bool("log-to-chat", "Log to chat", true)
             .describedAs("Prints every matched packet as a chat line, Meteor's channel.");
     private final BooleanSetting showCount = settings().bool("show-count", "Show count", true);
+    private final BooleanSetting showPacketData = settings()
+            .bool("show-packet-data", "Show packet data", false)
+            .describedAs("Appends the packet's own text after the type name.");
     private final BooleanSetting showSummary = settings()
             .bool("show-summary", "Show summary", true)
             .describedAs("Prints the per-type counts when the module turns off.");
 
-    private final String[] types = new String[MAX_TYPES];
-    private final int[] counts = new int[MAX_TYPES];
-    private int typeCount;
+    /** Insertion-ordered counts, Meteor's per-type table. */
+    private final Map<String, Integer> counts = new LinkedHashMap<>();
 
     public PacketLogger() {
         super("packetlogger", "Packet Logger", "Logs certain packets.", MeteorCategory.MISC);
@@ -52,108 +57,73 @@ public final class PacketLogger extends MeteorModule {
     }
 
     private void onReceive(PacketEvent packet) {
-        if (matches(s2c.get(), packet.typeName())) {
-            log(packet.typeName(), "S2C");
+        if (TypeList.has(s2c.get(), packet.typeName())) {
+            log(packet, "<- S2C");
         }
     }
 
     private void onSend(PacketEvent packet) {
-        if (matches(c2s.get(), packet.typeName())) {
-            log(packet.typeName(), "C2S");
+        if (TypeList.has(c2s.get(), packet.typeName())) {
+            log(packet, "-> C2S");
         }
     }
 
-    private void log(String typeName, String direction) {
-        int index = indexOf(typeName);
-        if (index < 0 && typeCount < MAX_TYPES) {
-            index = typeCount++;
-            types[index] = typeName;
-            counts[index] = 0;
-        }
-        if (index >= 0) {
-            counts[index]++;
-        }
+    private void log(PacketEvent packet, String direction) {
+        String typeName = packet.typeName();
+        counts.merge(typeName, 1, Integer::sum);
         MeteorGame game = meteor();
-        if (game == null) {
-            return;
+        if (game == null || !logToChat.get()) {
+            return; // with chat off there is no channel: counts still accumulate for the summary
         }
-        StringBuilder message = new StringBuilder(direction).append(' ').append(typeName);
-        if (showCount.get() && index >= 0) {
-            message.append(" x").append(counts[index]);
-        }
+        StringBuilder message = new StringBuilder();
         if (showTimestamp.get()) {
-            // Meteor stamps HH:mm:ss.SSS; java.time's formatter needs reflection the browser's
-            // closed world can't see, so the digits are built by hand.
-            java.time.LocalTime now = java.time.LocalTime.now(java.time.ZoneId.systemDefault());
-            message.append(" (")
-                    .append(now.getHour() < 10 ? "0" : "")
-                    .append(now.getHour())
-                    .append(":")
-                    .append(now.getMinute() < 10 ? "0" : "")
-                    .append(now.getMinute())
-                    .append(":")
-                    .append(now.getSecond() < 10 ? "0" : "")
-                    .append(now.getSecond())
-                    .append(".")
-                    .append(String.format(java.util.Locale.ROOT, "%03d", now.getNano() / 1_000_000))
-                    .append(")");
+            message.append('[').append(timestamp()).append("] ");
         }
-        if (logToChat.get()) {
-            game.chatLine(name(), message.toString());
-        } else {
-            game.showMessage(name(), message.toString());
+        message.append(direction).append(' ').append(typeName);
+        if (showCount.get()) {
+            message.append(" (#").append(counts.get(typeName)).append(')');
         }
+        if (showPacketData.get()) {
+            message.append("\n  Data: ").append(packet.raw());
+        }
+        game.chatLine(name(), message.toString());
     }
 
-    private int indexOf(String typeName) {
-        for (int i = 0; i < typeCount; i++) {
-            if (types[i].equals(typeName)) {
-                return i;
-            }
-        }
-        return -1;
+    /** The HH:mm:ss.SSS stamp, built by hand: the browser's closed world has no date formatter. */
+    private static String timestamp() {
+        java.time.LocalTime now = java.time.LocalTime.now(java.time.ZoneId.systemDefault());
+        return two(now.getHour())
+                + ":"
+                + two(now.getMinute())
+                + ":"
+                + two(now.getSecond())
+                + "."
+                + String.format(java.util.Locale.ROOT, "%03d", now.getNano() / 1_000_000);
     }
 
-    /** Whether the type name contains any comma-separated fragment of the list. */
-    static boolean matches(String list, String typeName) {
-        if (list.isEmpty() || typeName.isEmpty()) {
-            return false;
-        }
-        int start = 0;
-        while (start <= list.length()) {
-            int comma = list.indexOf(',', start);
-            String fragment = comma < 0 ? list.substring(start) : list.substring(start, comma);
-            fragment = fragment.trim();
-            if (!fragment.isEmpty() && typeName.contains(fragment)) {
-                return true;
-            }
-            if (comma < 0) {
-                break;
-            }
-            start = comma + 1;
-        }
-        return false;
+    private static String two(int value) {
+        return value < 10 ? "0" + value : String.valueOf(value);
     }
 
     @Override
     protected void onDisable() {
         MeteorGame game = meteor();
-        if (game == null || !showSummary.get() || typeCount == 0) {
-            typeCount = 0;
+        if (game == null || !showSummary.get() || counts.isEmpty()) {
+            counts.clear();
             return;
         }
-        StringBuilder summary = new StringBuilder();
-        for (int i = 0; i < typeCount; i++) {
-            summary.append(types[i]).append(": ").append(counts[i]);
-            if (i < typeCount - 1) {
-                summary.append(", ");
-            }
+        // Meteor's summary: a header, the total, then one line per type, most counted first.
+        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(counts.entrySet());
+        sorted.sort((a, b) -> b.getValue() - a.getValue());
+        int total = 0;
+        for (Map.Entry<String, Integer> entry : sorted) {
+            total += entry.getValue();
         }
-        if (logToChat.get()) {
-            game.chatLine(name(), summary.toString());
-        } else {
-            game.showMessage(name(), summary.toString());
+        game.chatLine(name(), "--- SUMMARY ---");
+        game.chatLine(name(), "Final packet counts (total " + total + "):");
+        for (Map.Entry<String, Integer> entry : sorted) {
+            game.chatLine(name(), entry.getKey() + ": " + entry.getValue());
         }
-        typeCount = 0;
+        counts.clear();
     }
 }

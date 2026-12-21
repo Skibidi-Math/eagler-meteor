@@ -56,6 +56,9 @@ public interface SelfView {
 
     boolean sneaking();
 
+    /** Whether the player is actively using an item (eating, drawing a bow, blocking). */
+    boolean usingItem();
+
     boolean dead();
 
     boolean touchingWater();

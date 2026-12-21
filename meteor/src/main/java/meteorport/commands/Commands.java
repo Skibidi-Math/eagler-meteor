@@ -17,6 +17,14 @@ public final class Commands {
     public static final String PREFIX = ".";
 
     private static final List<Command> COMMANDS = new ArrayList<>();
+    /** Alias -> a command's primary name (Meteor's commands carry short aliases, s for settings). */
+    private static final java.util.Map<String, String> ALIASES = new java.util.HashMap<>();
+    /**
+     * While true, a dispatch is already running: a command that sends chat (say, and any module
+     * path that fires {@code CHAT_SEND} with a prefixed message) must not re-enter and run a
+     * second command, Meteor parses the prefix once per message.
+     */
+    private static boolean dispatching;
 
     private Commands() {}
 
@@ -31,17 +39,30 @@ public final class Commands {
         COMMANDS.add(command);
     }
 
+    /** Registers {@code command} and answers {@code aliases} with it, as Meteor's commands do. */
+    public static void register(Command command, String... aliases) {
+        register(command);
+        for (String alias : aliases) {
+            ALIASES.put(alias.toLowerCase(java.util.Locale.ROOT), command.name());
+        }
+    }
+
     /** Every registered command, in registration order. */
     public static List<Command> all() {
         return new ArrayList<>(COMMANDS);
     }
 
     /**
-     * The command for {@code name}, or null.
+     * The command for {@code name}, or null. An alias answers with its command.
      */
     public static @Nullable Command get(String name) {
+        String wanted = name.toLowerCase(java.util.Locale.ROOT);
+        String aliased = ALIASES.get(wanted);
+        if (aliased != null) {
+            wanted = aliased;
+        }
         for (Command command : COMMANDS) {
-            if (command.name().equals(name)) {
+            if (command.name().equals(wanted)) {
                 return command;
             }
         }
@@ -84,7 +105,7 @@ public final class Commands {
 
             @Override
             public void error(String text) {
-                feedback(system, text);
+                feedbackError(system, text);
             }
 
             @Override
@@ -105,6 +126,15 @@ public final class Commands {
         }
     }
 
+    /** The same line as an error, Meteor's red {@code ChatUtils.error}. */
+    private static void feedbackError(ModuleSystem system, String message) {
+        if (system.game() instanceof meteorport.MeteorGame portGame) {
+            portGame.chatLine("Meteor", message, true);
+        } else if (system.game() != null) {
+            system.game().showMessage("Meteor", message);
+        }
+    }
+
     /**
      * Parses {@code message} and runs the command it names.
      *
@@ -113,29 +143,32 @@ public final class Commands {
      */
     @SuppressWarnings("StringSplitter")
     public static boolean dispatch(String message, Command.Context context) {
-        if (!message.startsWith(PREFIX)) {
+        if (!message.startsWith(PREFIX) || dispatching) {
             return false;
         }
         String body = message.substring(PREFIX.length()).trim();
         if (body.isEmpty()) {
-            context.info("Commands: " + names());
+            context.info("Commands (" + COMMANDS.size() + "): " + names());
             return true;
         }
         String[] parts = java.util.regex.Pattern.compile("\\s+").split(body.trim());
         String name = parts[0].toLowerCase(java.util.Locale.ROOT);
         Command command = get(name);
         if (command == null) {
-            context.error("Unknown command '" + name + "'. Commands: " + names());
+            context.error("Command with name " + name + " doesn't exist (type " + PREFIX + "commands for the list).");
             return true;
         }
         List<String> args = new ArrayList<>();
         for (int i = 1; i < parts.length; i++) {
             args.add(parts[i]);
         }
+        dispatching = true;
         try {
             command.run(new ParsedContext(context, args));
         } catch (RuntimeException e) {
             context.error("Command '" + name + "' failed: " + e.getMessage());
+        } finally {
+            dispatching = false;
         }
         return true;
     }
@@ -155,7 +188,7 @@ public final class Commands {
     public static void registerBuiltins() {
         register(new Command("help", "help [command]", "Lists commands, or one command's usage.", context -> {
             if (context.args().isEmpty()) {
-                context.info("Commands: " + names());
+                context.info("Commands (" + COMMANDS.size() + "): " + names());
                 return;
             }
             Command command = get(context.args().get(0).toLowerCase(java.util.Locale.ROOT));
@@ -165,29 +198,63 @@ public final class Commands {
             }
             context.info(command.usage() + " - " + command.description());
         }));
-        register(new Command("toggle", "toggle <module>", "Turns a module on or off.", context -> {
-            if (context.args().isEmpty()) {
-                context.error("Usage: .toggle <module>");
-                return;
-            }
-            var module = context.system().module(context.args().get(0).toLowerCase(java.util.Locale.ROOT));
-            if (module == null) {
-                context.error("No module called '" + context.args().get(0) + "'.");
-                return;
-            }
-            module.toggle();
-            context.info(module.name() + " turned " + (module.isEnabled() ? "on" : "off") + ".");
-        }));
-        register(new Command("modules", "modules", "Lists every module.", context -> {
-            StringBuilder names = new StringBuilder();
-            for (var module : context.system().modules()) {
-                if (names.length() > 0) {
-                    names.append(", ");
-                }
-                names.append(module.id());
-            }
-            context.info("Modules: " + names);
-        }));
+        register(
+                new Command("toggle", "toggle <module> [on|off]", "Toggles a module.", context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .toggle <module> [on|off]");
+                        return;
+                    }
+                    String arg = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    if (arg.equals("all")) {
+                        // Meteor's .toggle all on|off: every module one way.
+                        boolean on = context.args().size() < 2
+                                || !context.args().get(1).equalsIgnoreCase("off");
+                        for (var module : context.system().modules()) {
+                            if (!module.isAlwaysOn()) {
+                                module.setEnabled(on);
+                            }
+                        }
+                        context.info("All modules toggled " + (on ? "on" : "off") + ".");
+                        return;
+                    }
+                    var module = context.system().module(arg);
+                    if (module == null) {
+                        context.error("Module with name " + arg + " doesn't exist.");
+                        return;
+                    }
+                    Boolean force = context.args().size() > 1
+                            ? switch (context.args().get(1).toLowerCase(java.util.Locale.ROOT)) {
+                                case "on", "true", "1" -> true;
+                                case "off", "false", "0" -> false;
+                                default -> null;
+                            }
+                            : null;
+                    if (force != null) {
+                        module.setEnabled(force);
+                    } else {
+                        module.toggle();
+                    }
+                    context.info("Toggled " + module.name() + " " + (module.isEnabled() ? "on" : "off") + ".");
+                }),
+                "t");
+        register(
+                new Command("modules", "modules", "Lists every module.", context -> {
+                    int count = 0;
+                    StringBuilder names = new StringBuilder();
+                    for (var module : context.system().modules()) {
+                        if (module.isAlwaysOn()) {
+                            continue;
+                        }
+                        if (names.length() > 0) {
+                            names.append(", ");
+                        }
+                        names.append(module.id());
+                        count++;
+                    }
+                    context.info("--- Modules (" + count + ") ---");
+                    context.info(names.toString());
+                }),
+                "features");
         register(new Command(
                 "bind",
                 "bind <module> <key>",
@@ -231,7 +298,9 @@ public final class Commands {
                                 return;
                             }
                             context.info(
-                                    FriendSystem.add(context.args().get(1)) ? "Friend added." : "Already a friend.");
+                                    FriendSystem.add(context.args().get(1))
+                                            ? "Added " + context.args().get(1) + " to friends."
+                                            : context.args().get(1) + " is already your friend.");
                         }
                         case "remove" -> {
                             if (context.args().size() < 2) {
@@ -239,9 +308,17 @@ public final class Commands {
                                 return;
                             }
                             context.info(
-                                    FriendSystem.remove(context.args().get(1)) ? "Friend removed." : "Not a friend.");
+                                    FriendSystem.remove(context.args().get(1))
+                                            ? "Removed " + context.args().get(1) + " from friends."
+                                            : context.args().get(1) + " isn't your friend.");
                         }
-                        case "list" -> context.info("Friends: " + String.join(", ", FriendSystem.all()));
+                        case "list" -> {
+                            var all = FriendSystem.all();
+                            context.info("--- Friends (" + all.size() + ") ---");
+                            for (String friend : all) {
+                                context.info(friend);
+                            }
+                        }
                         case "clear" -> {
                             FriendSystem.clear();
                             context.info("Friends cleared.");
@@ -249,8 +326,61 @@ public final class Commands {
                         default -> context.error("Unknown action '" + action + "'.");
                     }
                 }));
-        register(new Command(
-                "commands", "commands", "Lists every command.", context -> context.info("Commands: " + names())));
+        register(new Command("commands", "commands", "Lists every command.", context -> {
+            context.info("--- Commands (" + COMMANDS.size() + ") ---");
+            context.info(names());
+        }));
+        register(
+                new Command(
+                        "settings",
+                        "settings <module> [setting] [value]",
+                        "Views a module's settings, or changes one (Meteor's settings command).",
+                        SettingsCommand::run),
+                "s");
+        register(new Command("fov", "fov <1-180>", "Changes your field of view.", context -> {
+            if (context.args().isEmpty()) {
+                context.error("Usage: .fov <1-180>");
+                return;
+            }
+            int fov;
+            try {
+                fov = Integer.parseInt(context.args().get(0).trim());
+            } catch (NumberFormatException e) {
+                context.error("'" + context.args().get(0) + "' isn't a whole number.");
+                return;
+            }
+            meteorport.MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            // Meteor's fov command is silent.
+            game.setFov(fov);
+        }));
+        register(
+                new Command(
+                        "gamemode",
+                        "gamemode <survival|creative|adventure|spectator>",
+                        "Changes your gamemode client-side (Meteor's gm command).",
+                        context -> {
+                            if (context.args().isEmpty()) {
+                                context.error("Usage: .gamemode <survival|creative|adventure|spectator>");
+                                return;
+                            }
+                            meteorport.MeteorGame game = context.game();
+                            if (game == null) {
+                                context.error("No world is joined.");
+                                return;
+                            }
+                            String mode = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                            if (game.setGamemode(mode)) {
+                                // Meteor's gamemode command is silent.
+                            } else {
+                                context.error("Unknown gamemode '" + mode
+                                        + "'. The four: survival, creative, adventure, spectator.");
+                            }
+                        }),
+                "gm");
         register(new Command("say", "say <message>", "Sends the rest of the line as chat.", context -> {
             if (context.args().isEmpty()) {
                 context.error("Usage: .say <message>");
@@ -261,16 +391,20 @@ public final class Commands {
                 context.error("No world is joined.");
                 return;
             }
-            game.sendChat(String.join(" ", context.args()));
+            // Meteor sends the raw packet: the text goes out verbatim, even when it starts with
+            // the command prefix, and no send event fires.
+            game.sendChatSilently(String.join(" ", context.args()));
         }));
-        register(new Command("disconnect", "disconnect", "Leaves the server right now.", context -> {
-            meteorport.MeteorGame game = context.game();
-            if (game == null) {
-                context.error("No world is joined.");
-                return;
-            }
-            game.disconnect("Disconnected by " + PREFIX + "disconnect");
-        }));
+        register(
+                new Command("disconnect", "disconnect", "Leaves the server right now.", context -> {
+                    meteorport.MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    game.disconnect("Disconnected by user.");
+                }),
+                "dc");
         register(new Command("binds", "binds", "Lists every module with a key bound.", context -> {
             StringBuilder binds = new StringBuilder();
             for (var module : context.system().modules()) {
@@ -285,6 +419,283 @@ public final class Commands {
             }
             context.info(binds.isEmpty() ? "No module has a key bound." : "Binds: " + binds);
         }));
+        register(new Command("rotation", "rotation <yaw> <pitch>", "Sets your view's angles.", context -> {
+            meteorport.MeteorGame game = context.game();
+            meteorport.game.SelfView self = game == null ? null : game.self();
+            if (self == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            if (context.args().isEmpty()) {
+                context.info("Yaw " + self.yaw() + ", pitch " + self.pitch() + ".");
+                return;
+            }
+            float yaw;
+            float pitch;
+            if (context.args().size() == 1) {
+                // A compass word: north 0, east 90, south 180, west 270, up -90, down 90.
+                yaw = switch (context.args().get(0).toLowerCase(java.util.Locale.ROOT)) {
+                    case "north" -> 0f;
+                    case "east" -> 90f;
+                    case "south" -> 180f;
+                    case "west" -> 270f;
+                    default -> Float.NaN;
+                };
+                pitch = switch (context.args().get(0).toLowerCase(java.util.Locale.ROOT)) {
+                    case "up" -> -90f;
+                    case "down" -> 90f;
+                    default -> 0f;
+                };
+                if (Float.isNaN(yaw)) {
+                    context.error("Unknown direction or missing pitch.");
+                    return;
+                }
+            } else {
+                try {
+                    yaw = Float.parseFloat(context.args().get(0));
+                    pitch = Float.parseFloat(context.args().get(1));
+                } catch (NumberFormatException e) {
+                    context.error("Angles are numbers: yaw 0-360, pitch -90 to 90.");
+                    return;
+                }
+            }
+            self.setRotation(yaw, pitch);
+        }));
+        register(
+                new Command(
+                        "waypoint",
+                        "waypoint <list|add|delete|toggle> [name]",
+                        "Manages the world's waypoints.",
+                        context -> {
+                            if (context.args().isEmpty()) {
+                                context.error("Usage: .waypoint <list|add|delete|toggle> [name]");
+                                return;
+                            }
+                            incari.framework.waypoint.Waypoints store =
+                                    context.system().waypoints();
+                            String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                            switch (action) {
+                                case "list" -> {
+                                    var all = store.all();
+                                    context.info("--- Waypoints (" + all.size() + ") ---");
+                                    for (var waypoint : all) {
+                                        context.info(waypoint.name() + " (" + waypoint.x() + ", " + waypoint.y() + ", "
+                                                + waypoint.z() + ")" + (waypoint.isVisible() ? "" : " (hidden)"));
+                                    }
+                                }
+                                case "add" -> {
+                                    meteorport.MeteorGame game = context.game();
+                                    meteorport.game.SelfView self = game == null ? null : game.self();
+                                    meteorport.game.WorldView world = game == null ? null : game.worldView();
+                                    if (self == null || world == null || store.world() == null) {
+                                        context.error("No world is joined.");
+                                        return;
+                                    }
+                                    int x = (int) Math.floor(self.x());
+                                    int y = (int) Math.floor(self.y());
+                                    int z = (int) Math.floor(self.z());
+                                    String name = context.args().size() > 1
+                                            ? String.join(
+                                                    " ",
+                                                    context.args()
+                                                            .subList(
+                                                                    1,
+                                                                    context.args()
+                                                                            .size()))
+                                            : "Waypoint " + (store.all().size() + 1);
+                                    var waypoint = new incari.framework.waypoint.Waypoint(
+                                            name,
+                                            x,
+                                            y,
+                                            z,
+                                            world.dimension(),
+                                            incari.framework.waypoint.Waypoint.COLORS.get(
+                                                    store.all().size()
+                                                            % incari.framework.waypoint.Waypoint.COLORS.size()),
+                                            incari.framework.hud.Shape.CIRCLE);
+                                    store.add(waypoint);
+                                    context.info("Added waypoint " + waypoint.name() + ".");
+                                }
+                                case "delete" -> {
+                                    if (context.args().size() < 2) {
+                                        context.error("Usage: .waypoint delete <name>");
+                                        return;
+                                    }
+                                    String name = String.join(
+                                            " ",
+                                            context.args()
+                                                    .subList(1, context.args().size()));
+                                    incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
+                                    if (found == null) {
+                                        context.error("No waypoint called " + name + ".");
+                                        return;
+                                    }
+                                    store.delete(name);
+                                    context.info("Deleted waypoint " + found.name() + ".");
+                                }
+                                case "toggle" -> {
+                                    if (context.args().size() < 2) {
+                                        context.error("Usage: .waypoint toggle <name>");
+                                        return;
+                                    }
+                                    String name = String.join(
+                                            " ",
+                                            context.args()
+                                                    .subList(1, context.args().size()));
+                                    incari.framework.waypoint.Waypoint found = findWaypoint(store, name);
+                                    if (found == null) {
+                                        context.error("No waypoint called " + name + ".");
+                                        return;
+                                    }
+                                    found.setVisible(!found.isVisible());
+                                    context.info(found.name() + (found.isVisible() ? " shown." : " hidden."));
+                                }
+                                default -> context.error("Unknown action '" + action + "'.");
+                            }
+                        }),
+                "wp");
+        register(new Command(
+                "profiles", "profiles <list|load|create|delete> [name]", "Manages the module profiles.", context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .profiles <list|load|create|delete> [name]");
+                        return;
+                    }
+                    String action = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    switch (action) {
+                        case "list" -> {
+                            var names = context.system().profiles();
+                            context.info("--- Profiles (" + names.size() + ") ---");
+                            for (String name : names) {
+                                context.info(name.equals(context.system().activeProfile()) ? name + " (active)" : name);
+                            }
+                        }
+                        case "load", "select" -> {
+                            if (context.args().size() < 2) {
+                                context.error("Usage: .profiles load <name>");
+                                return;
+                            }
+                            String name = context.args().get(1);
+                            context.info(
+                                    context.system().switchProfile(name)
+                                            ? "Loaded profile " + name + "."
+                                            : "No profile called " + name + ".");
+                        }
+                        case "create", "new", "save" -> {
+                            if (context.args().size() < 2) {
+                                context.error("Usage: .profiles create <name>");
+                                return;
+                            }
+                            String name = context.args().get(1);
+                            context.info(
+                                    context.system().createProfile(name)
+                                            ? "Created profile " + name + "."
+                                            : "Couldn't create profile " + name + ".");
+                        }
+                        case "delete" -> {
+                            if (context.args().size() < 2) {
+                                context.error("Usage: .profiles delete <name>");
+                                return;
+                            }
+                            String name = context.args().get(1);
+                            context.info(
+                                    context.system().deleteProfile(name)
+                                            ? "Deleted profile " + name + "."
+                                            : "Couldn't delete profile " + name + ".");
+                        }
+                        default -> context.error("Unknown action '" + action + "'.");
+                    }
+                }));
+        register(new Command(
+                "drop",
+                "drop <hand|offhand|hotbar|inventory|armor|all>",
+                "Drops items from your inventory.",
+                context -> {
+                    meteorport.MeteorGame game = context.game();
+                    meteorport.game.SelfView self = game == null ? null : game.self();
+                    if (self == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .drop <hand|offhand|hotbar|inventory|armor|all>");
+                        return;
+                    }
+                    String what = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    switch (what) {
+                        case "hand" -> self.dropSlot(self.selectedSlot(), true);
+                        case "offhand" -> self.dropSlot(40, true);
+                        case "hotbar" -> {
+                            for (int i = 0; i < 9; i++) {
+                                self.dropSlot(i, true);
+                            }
+                        }
+                        case "inventory" -> {
+                            for (int i = 9; i < 36; i++) {
+                                self.dropSlot(i, true);
+                            }
+                        }
+                        case "armor" -> {
+                            for (int i = 36; i < 40; i++) {
+                                self.dropSlot(i, true);
+                            }
+                        }
+                        case "all" -> {
+                            for (int i = 0; i < 41; i++) {
+                                self.dropSlot(i, true);
+                            }
+                        }
+                        default -> context.error("Unknown slot '" + what + "'.");
+                    }
+                }));
+        register(new Command(
+                "reset", "reset <module|all> [setting]", "Resets a module's settings to their defaults.", context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .reset <module|all> [setting]");
+                        return;
+                    }
+                    String arg = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    String settingId =
+                            context.args().size() > 1 ? context.args().get(1).toLowerCase(java.util.Locale.ROOT) : null;
+                    if (arg.equals("all")) {
+                        for (var module : context.system().modules()) {
+                            for (var setting : module.settings()) {
+                                setting.reset();
+                            }
+                        }
+                        context.info("Every module's settings are back to their defaults.");
+                        return;
+                    }
+                    var module = context.system().module(arg);
+                    if (module == null) {
+                        context.error("Module with name " + arg + " doesn't exist.");
+                        return;
+                    }
+                    if (settingId == null) {
+                        for (var setting : module.settings()) {
+                            setting.reset();
+                        }
+                        context.info(module.name() + "'s settings are back to their defaults.");
+                        return;
+                    }
+                    var setting = module.settings().get(settingId);
+                    if (setting == null) {
+                        context.error("No setting called " + settingId + " on " + module.name() + ".");
+                        return;
+                    }
+                    setting.reset();
+                    context.info(module.name() + "'s " + setting.id() + " is back to its default.");
+                }));
+    }
+
+    /** The waypoint called {@code name}, or null. */
+    private static incari.framework.waypoint.Waypoint findWaypoint(
+            incari.framework.waypoint.Waypoints store, String name) {
+        for (incari.framework.waypoint.Waypoint waypoint : store.all()) {
+            if (waypoint.name().equals(name)) {
+                return waypoint;
+            }
+        }
+        return null;
     }
 
     /** One parsed call. */
