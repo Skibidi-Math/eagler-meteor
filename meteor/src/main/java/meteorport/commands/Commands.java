@@ -17,6 +17,8 @@ public final class Commands {
     public static final String PREFIX = ".";
 
     private static final List<Command> COMMANDS = new ArrayList<>();
+    /** Alias -> a command's primary name (Meteor's commands carry short aliases, s for settings). */
+    private static final java.util.Map<String, String> ALIASES = new java.util.HashMap<>();
 
     private Commands() {}
 
@@ -31,17 +33,30 @@ public final class Commands {
         COMMANDS.add(command);
     }
 
+    /** Registers {@code command} and answers {@code aliases} with it, as Meteor's commands do. */
+    public static void register(Command command, String... aliases) {
+        register(command);
+        for (String alias : aliases) {
+            ALIASES.put(alias.toLowerCase(java.util.Locale.ROOT), command.name());
+        }
+    }
+
     /** Every registered command, in registration order. */
     public static List<Command> all() {
         return new ArrayList<>(COMMANDS);
     }
 
     /**
-     * The command for {@code name}, or null.
+     * The command for {@code name}, or null. An alias answers with its command.
      */
     public static @Nullable Command get(String name) {
+        String wanted = name.toLowerCase(java.util.Locale.ROOT);
+        String aliased = ALIASES.get(wanted);
+        if (aliased != null) {
+            wanted = aliased;
+        }
         for (Command command : COMMANDS) {
-            if (command.name().equals(name)) {
+            if (command.name().equals(wanted)) {
                 return command;
             }
         }
@@ -251,6 +266,56 @@ public final class Commands {
                 }));
         register(new Command(
                 "commands", "commands", "Lists every command.", context -> context.info("Commands: " + names())));
+        register(new Command(
+                "settings",
+                "settings <module> [setting] [value]",
+                "Views a module's settings, or changes one (Meteor's settings command).",
+                SettingsCommand::run),
+                "s");
+        register(new Command("fov", "fov <1-180>", "Changes your field of view.", context -> {
+            if (context.args().isEmpty()) {
+                context.error("Usage: .fov <1-180>");
+                return;
+            }
+            int fov;
+            try {
+                fov = Integer.parseInt(context.args().get(0).trim());
+            } catch (NumberFormatException e) {
+                context.error("'" + context.args().get(0) + "' isn't a whole number.");
+                return;
+            }
+            meteorport.MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            context.info(game.setFov(fov)
+                    ? "Field of view set to " + fov + "."
+                    : "The field of view is 1 to 180.");
+        }));
+        register(new Command(
+                "gamemode",
+                "gamemode <survival|creative|adventure|spectator>",
+                "Changes your gamemode client-side (Meteor's gm command).",
+                context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .gamemode <survival|creative|adventure|spectator>");
+                        return;
+                    }
+                    meteorport.MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    String mode = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    if (game.setGamemode(mode)) {
+                        context.info("Gamemode changed to " + mode + " (client-side).");
+                    } else {
+                        context.error(
+                                "Unknown gamemode '" + mode + "'. The four: survival, creative, adventure, spectator.");
+                    }
+                }),
+                "gm");
         register(new Command("say", "say <message>", "Sends the rest of the line as chat.", context -> {
             if (context.args().isEmpty()) {
                 context.error("Usage: .say <message>");

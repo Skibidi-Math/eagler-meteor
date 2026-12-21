@@ -48,6 +48,19 @@ public interface MeteorGame extends Game {
     /** Sends a chat message or command, exactly as the player typed it. */
     void sendChat(String message);
 
+    /**
+     * Sets the game's field of view, 1 to 180 (the FOV command, Meteor's {@code fov}). Returns
+     * whether the game accepted it (false before the options exist).
+     */
+    boolean setFov(int fov);
+
+    /**
+     * Changes the local player's gamemode client-side (the gamemode command, Meteor's
+     * {@code gm}): survival, creative, adventure or spectator. Returns whether the name was one
+     * of the four and the game's mode exists.
+     */
+    boolean setGamemode(String name);
+
     /** Leaves the server or world right now (Auto Log). */
     void disconnect(String reason);
 

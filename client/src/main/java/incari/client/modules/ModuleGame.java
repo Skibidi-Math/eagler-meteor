@@ -63,6 +63,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
@@ -987,6 +988,36 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public void sendChat(String message) {
         MeteorGameViews.sendChat(message);
+    }
+
+    @Override
+    public boolean setFov(int fov) {
+        Options options = Minecraft.getInstance().options;
+        if (options == null || fov < 1 || fov > 180) {
+            return false;
+        }
+        options.fov().set(fov);
+        return true;
+    }
+
+    @Override
+    public boolean setGamemode(String name) {
+        var mode = Minecraft.getInstance().gameMode;
+        if (mode == null) {
+            return false;
+        }
+        GameType type = switch (name.toLowerCase(java.util.Locale.ROOT)) {
+            case "survival", "s" -> GameType.SURVIVAL;
+            case "creative", "c" -> GameType.CREATIVE;
+            case "adventure", "a" -> GameType.ADVENTURE;
+            case "spectator", "sp" -> GameType.SPECTATOR;
+            default -> null;
+        };
+        if (type == null) {
+            return false;
+        }
+        mode.setLocalMode(type);
+        return true;
     }
 
     @Override
