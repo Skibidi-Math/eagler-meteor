@@ -107,4 +107,22 @@ class WorldImportTest {
                 .isInstanceOf(IOException.class);
         assertThat(temp.resolve("outside.txt")).doesNotExist();
     }
+
+    @Test
+    void aLinkInsideTheSavesCannotRedirectAWrite() throws IOException {
+        Path outside = temp.resolve("outside");
+        Files.createDirectories(outside);
+        Path saves = temp.resolve("saves");
+        Files.createDirectories(saves);
+        Files.createSymbolicLink(saves.resolve("Island"), outside.toAbsolutePath());
+        Path zip = temp.resolve("Island.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+            out.putNextEntry(new ZipEntry("level.dat"));
+            out.write("island".getBytes(StandardCharsets.UTF_8));
+            out.closeEntry();
+        }
+
+        assertThatThrownBy(() -> WorldImport.importOne(zip, saves)).isInstanceOf(IOException.class);
+        assertThat(outside.resolve("level.dat")).doesNotExist();
+    }
 }

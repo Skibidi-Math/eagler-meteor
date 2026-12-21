@@ -131,7 +131,12 @@ public final class WorldImport {
 
     /** Writes the zip's entries under {@code prefix} into {@code target}, refusing any outside it. */
     private static void extract(Path zip, String prefix, Path target) throws IOException {
+        Files.createDirectories(target.getParent());
         Path root = target.toAbsolutePath().normalize();
+        // The real root resolves only the target's parent: if the world folder itself is a
+        // symlink, the link must not become the root everything is allowed to live under.
+        Path realRoot =
+                target.getParent().toRealPath().resolve(target.getFileName().toString());
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
                 String name = entry.getName().replace('\\', '/');
@@ -148,6 +153,16 @@ public final class WorldImport {
                     Path parent = out.getParent();
                     if (parent != null) {
                         Files.createDirectories(parent);
+                    }
+                    // Real-path containment: the lexical check above can't see a symlink that
+                    // an earlier import (or anything else) left inside the world folder, so
+                    // the resolved parents, and an existing file itself, must sit under the
+                    // real root too before anything is written.
+                    if (!parent.toRealPath().startsWith(realRoot)) {
+                        throw new IOException("A zip entry points outside its world: " + entry.getName());
+                    }
+                    if (Files.exists(out) && !out.toRealPath().startsWith(realRoot)) {
+                        throw new IOException("A zip entry points outside its world: " + entry.getName());
                     }
                     Files.write(out, in.readAllBytes());
                 }
