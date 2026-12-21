@@ -33,7 +33,7 @@ jobs:
       - name: The game's assets
         run: ./incari assets
       - name: A virtual display for SDL
-        run: sudo apt-get install -y --no-install-recommends xvfb
+        run: sudo apt-get install -y --no-install-recommends xvfb libgl1 libglx-mesa0 libgl1-mesa-dri mesa-utils
       - name: The scripted session
         run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :app-desktop:smokeTest --console=plain
       - name: The report and screenshots
