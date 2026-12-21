@@ -30,6 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Fresh clone to patched tree
         run: ./incari setup
+      - name: The game's assets
+        run: ./incari assets
       - name: The scripted session
         run: ./gradlew :app-desktop:smokeTest --console=plain
       - name: The report and screenshots
