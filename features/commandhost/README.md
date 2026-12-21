@@ -18,18 +18,21 @@ The dispatcher's commands, registered once when the host enables: `.help [comman
 `.toggle <module> [on|off]` (`.t`), `.modules` (`.features`), `.bind <module> <key>`,
 `.binds`, `.friends <add|remove|list|clear> [name]`, `.commands`, `.settings <module>
 [setting] [value]` (`.s`), `.fov <1-180>`, `.gamemode <mode>` (`.gm`), `.say <message>`,
-`.disconnect` (`.dc`), `.rotation <yaw> <pitch>`, `.waypoint <list|add|delete|toggle> [name]`
-(`.wp`), `.profiles <list|load|create|delete> [name]`, `.drop
-<hand|offhand|hotbar|inventory|armor|all>`, `.reset <module|all> [setting]`. Feedback lands in
-the chat HUD as grey `[Meteor]` lines (errors in red), Meteor's channel.
+`.disconnect [reason]` (`.dc`), `.rotation <set|add> <direction|pitch> [yaw]`,
+`.waypoint <list|add|delete|toggle> [name]` (`.wp`), `.profiles
+<list|load|create|delete> [name]`, `.drop <hand|offhand|hotbar|inventory|armor|all>`,
+`.reset <module|all> [setting]`, `.vclip <blocks>`, `.hclip <blocks>`, `.dismount`,
+`.give <item> [amount]`, `.wasp`, `.server`. Feedback lands in the chat HUD as grey
+`[Meteor]` lines (errors in red), Meteor's channel.
 
 ## Port status: FULL
 
 Works end to end through the vendor gate, the dispatcher and the port's context: argument
 parsing from a simple whitespace split, guarded game access (commands that need a world say so
 rather than crash), and the module system for toggles, binds, profiles and waypoints. Known
-gaps against Meteor: no brigadier (flat usage lines instead of argument trees), and no chat
-suggestions while typing a command (docs/meteor/PORT-STATUS.md, the parity backlog).
+gaps against Meteor: no brigadier (flat usage lines instead of argument trees), no chat
+suggestions while typing a command, and no Starscript in `.say`
+(docs/meteor/PORT-STATUS.md, the parity backlog).
 
 ## Testing
 

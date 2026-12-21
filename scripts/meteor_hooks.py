@@ -172,6 +172,22 @@ if os.path.exists(path):
 else:
     results["packet-receive"] = "failed"
 
+# EXCEPTION_CATCH: the head of the connection's exceptionCaught, Anti Packet Kick's hook.
+# Swallowing here keeps the connection alive where the game's own handler would disconnect;
+# the adapter decides, and passes timeouts and the encoder's skip exception through.
+results["exception-catch"] = install(
+    "exception-catch",
+    "net/minecraft/network/Connection.java",
+    r"void exceptionCaught\(\s*(?:final )?ChannelHandlerContext \w+,\s*(?:final )?Throwable (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: Anti Packet Kick swallows the connection's exceptions.\n"
+        "        if (incari.client.modules.MeteorGameViews.exceptionCaught({0})) {{\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
 # MOVE: the physics step's start, where Meteor's PlayerMoveEvent fires. All entities
 # travel; the adapter filters to the local player.
 results["move"] = install(

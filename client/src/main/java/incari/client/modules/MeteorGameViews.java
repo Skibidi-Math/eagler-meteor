@@ -42,6 +42,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The port's facade views ({@link MeteorGame}, docs/meteor/PATCHES.md) over the client's own
@@ -51,6 +53,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MeteorGameViews {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MeteorGameViews.class);
     private static final Self SELF = new Self();
     private static final World WORLD = new World();
     private static final List<EntityView> ENTITIES = new ArrayList<>();
@@ -298,6 +301,28 @@ public final class MeteorGameViews {
         return system.events().firePacketReceive(PacketCarrier.RECEIVE.reset(packet));
     }
 
+    /**
+     * Hook ({@code Connection.exceptionCaught}): true swallows the throwable so the connection
+     * lives on — Anti Packet Kick. Meteor's pass-through list stands: timeouts and the encoder's
+     * skip exception are the connection dying for real, and are never swallowed.
+     */
+    public static boolean exceptionCaught(Throwable throwable) {
+        String name = throwable.getClass().getName();
+        if (name.endsWith("TimeoutException") || name.endsWith("SkipPacketEncoderException")) {
+            return false;
+        }
+        ModuleSystem system = IncariModules.current();
+        if (!(system != null
+                && system.module("antipacketkick") instanceof meteorport.features.antipacketkick.AntiPacketKick anti
+                && anti.catchingExceptions())) {
+            return false;
+        }
+        if (anti.loggingExceptions()) {
+            LOGGER.error("Caught exception: ", throwable);
+        }
+        return true;
+    }
+
     /** Hook ({@code LivingEntity.travel}, local player only): true cancels this tick's movement. */
     public static boolean move(Object entity) {
         ModuleSystem system = IncariModules.current();
@@ -460,6 +485,11 @@ public final class MeteorGameViews {
         public void setY(double y) {
             Vec3 motion = player().getDeltaMovement();
             player().setDeltaMovement(new Vec3(motion.x, y, motion.z));
+        }
+
+        @Override
+        public void teleport(double x, double y, double z) {
+            player().setPos(x, y, z);
         }
 
         @Override

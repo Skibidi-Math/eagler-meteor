@@ -95,4 +95,23 @@ public interface MeteorGame extends Game {
 
     /** The current frame's partial tick, 0 to 1, for smoothing renders. */
     float tickDelta();
+
+    /** Sends the dismount command to the server (the dismount command). */
+    void dismount();
+
+    /**
+     * Puts an item in your hand, the game's creative give (the give command): the server takes
+     * it only in creative mode. {@code itemId} carries or omits the {@code minecraft:} prefix.
+     * Returns whether the item exists and the game could give it.
+     */
+    boolean giveCreative(String itemId, int count);
+
+    /** The joined server's address, or {@code ""} in single-player (the server command). */
+    String serverInfo();
+
+    /**
+     * Opens a module's settings screen (the settings command's no-value form). Returns whether a
+     * module of that id exists.
+     */
+    boolean openModuleSettings(String moduleId);
 }

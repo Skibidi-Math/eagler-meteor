@@ -52,6 +52,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.repository.Pack;
@@ -1030,6 +1031,9 @@ final class ModuleGame implements Game, MeteorGame {
         if (act == null || direction == null) {
             return;
         }
+        // Meteor sends the destroy pair through the game's prediction (the server's echo
+        // sequence); the 26.4 vendor keeps startPrediction private, so the raw pair stands in
+        // and P-41's mining control will carry the sequence.
         player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
     }
 
@@ -1081,5 +1085,60 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public float tickDelta() {
         return MeteorGameViews.tickDelta();
+    }
+
+    @Override
+    public void dismount() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        // The shift path: the game's own input packet carries the sneak flag the server
+        // dismounts on, the same path as pressing shift while riding.
+        player.setShiftKeyDown(true);
+        Minecraft.getInstance().execute(() -> {
+            LocalPlayer self = Minecraft.getInstance().player;
+            if (self != null) {
+                self.setShiftKeyDown(false);
+            }
+        });
+    }
+
+    @Override
+    public boolean giveCreative(String itemId, int count) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || count < 1) {
+            return false;
+        }
+        String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
+        var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+        if (item.isEmpty()) {
+            return false;
+        }
+        // The creative-mode give packet, the game's own path for picking an item into the hand;
+        // the server only honours it in creative.
+        player.connection.send(new ServerboundSetCreativeModeSlotPacket(
+                player.getInventory().getSelectedSlot(), new ItemStack(item.get(), count)));
+        return true;
+    }
+
+    @Override
+    public String serverInfo() {
+        ServerData data = Minecraft.getInstance().getCurrentServer();
+        return data == null ? "" : data.ip;
+    }
+
+    @Override
+    public boolean openModuleSettings(String moduleId) {
+        var system = IncariModules.current();
+        if (system == null) {
+            return false;
+        }
+        incari.framework.Module module = system.module(moduleId);
+        if (module == null) {
+            return false;
+        }
+        IncariModules.openSettings(null, module);
+        return true;
     }
 }
