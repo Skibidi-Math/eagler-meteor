@@ -1,0 +1,60 @@
+# Uploads the patched vendor sources of the classes the singleplayer registry failure walks
+# through (a duplicate chat_type key during configuration finish), so the duplicate
+# registration can be read instead of guessed. The tree is never committed; the files leave
+# as workflow artifacts, decompiled Mojang code for the diagnosis only.
+name: Vendor sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["smoke-diag"]
+    paths: [".github/workflows/vendor-sources.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    name: Upload the patched sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Fresh clone to patched tree
+        run: ./incari setup
+      - name: Where chat_type is registered
+        run: |
+          grep -rn "chat_type" work/client/src/main/java --include="*.java" | head -30
+      - name: Gather the configuration and registry classes
+        run: |
+          mkdir -p vendor-out
+          for f in \
+            net/minecraft/client/multiplayer/ClientPacketListener.java \
+            net/minecraft/network/Connection.java \
+            net/minecraft/network/chat/ChatListener.java \
+            net/minecraft/server/RegistryLayer.java ; do
+            if [ -f "work/client/src/main/java/$f" ]; then
+              mkdir -p "vendor-out/$(dirname "$f")"
+              cp "work/client/src/main/java/$f" "vendor-out/$f"
+            fi
+          done
+          # The registry collector and loader, wherever 26.4.1 put them.
+          find work/client/src/main/java -name "RegistryDataCollector.java" -exec cp --parents {} vendor-out/ \; || true
+          find work/client/src/main/java -name "RegistryDataLoader.java" -exec cp --parents {} vendor-out/ \; || true
+          find work/client/src/main/java -name "MappedRegistry.java" -exec cp --parents {} vendor-out/ \; || true
+          find work/client/src/main/java -name "PatchableRegistryAccess.java" -exec cp --parents {} vendor-out/ \; || true
+          find work/client/src/main/java -name "ConfigurationState.java" -exec cp --parents {} vendor-out/ \; || true
+          find work/client/src/main/java -name "RegistrySynchronization.java" -exec cp --parents {} vendor-out/ \; || true
+          grep -rn "chat_type" work/client/src/main/java --include="*.java" > vendor-out/chat_type_grep.txt || true
+          ls -R vendor-out | head -40
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-sources
+          path: vendor-out/
+          retention-days: 3
