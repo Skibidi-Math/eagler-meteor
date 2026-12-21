@@ -312,7 +312,8 @@ public final class MeteorGameViews {
             return false;
         }
         ModuleSystem system = IncariModules.current();
-        if (!(system != null && system.module("antipacketkick") instanceof meteorport.features.antipacketkick.AntiPacketKick anti
+        if (!(system != null
+                && system.module("antipacketkick") instanceof meteorport.features.antipacketkick.AntiPacketKick anti
                 && anti.catchingExceptions())) {
             return false;
         }

@@ -90,18 +90,18 @@ public final class PacketMine extends MeteorModule {
     private final BooleanSetting obscureBreakingProgress = settings()
             .bool("obscure-breaking-progress", "Obscure breaking progress", false)
             .describedAs("Spams the abort packet while mining, so the server shows no break animation.");
-    private final BooleanSetting render = settings()
-            .bool("render", "Render", true).describedAs("Draws the box on the mined block.");
-    private final ChoiceSetting<ShapeMode> shapeMode = settings()
-            .choice("shape-mode", "Shape mode", ShapeMode.values(), ShapeMode.BOTH, ShapeMode::label);
-    private final ColorSetting readySideColor = settings()
-            .add(new ColorSetting("ready-side-color", "Ready side color", 0x00CC000A, true));
-    private final ColorSetting readyLineColor = settings()
-            .add(new ColorSetting("ready-line-color", "Ready line color", 0x00CC00FF, true));
-    private final ColorSetting sideColor = settings()
-            .add(new ColorSetting("side-color", "Side color", 0xCC00000A, true));
-    private final ColorSetting lineColor = settings()
-            .add(new ColorSetting("line-color", "Line color", 0xCC0000FF, true));
+    private final BooleanSetting render =
+            settings().bool("render", "Render", true).describedAs("Draws the box on the mined block.");
+    private final ChoiceSetting<ShapeMode> shapeMode =
+            settings().choice("shape-mode", "Shape mode", ShapeMode.values(), ShapeMode.BOTH, ShapeMode::label);
+    private final ColorSetting readySideColor =
+            settings().add(new ColorSetting("ready-side-color", "Ready side color", 0x00CC000A, true));
+    private final ColorSetting readyLineColor =
+            settings().add(new ColorSetting("ready-line-color", "Ready line color", 0x00CC00FF, true));
+    private final ColorSetting sideColor =
+            settings().add(new ColorSetting("side-color", "Side color", 0xCC00000A, true));
+    private final ColorSetting lineColor =
+            settings().add(new ColorSetting("line-color", "Line color", 0xCC0000FF, true));
 
     /** One clicked block: position, the face the click met, and the mining state. */
     private static final class Target {

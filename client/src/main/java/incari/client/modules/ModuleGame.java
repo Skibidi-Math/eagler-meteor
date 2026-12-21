@@ -53,8 +53,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.repository.Pack;
@@ -1038,7 +1038,8 @@ final class ModuleGame implements Game, MeteorGame {
         MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
         if (gameMode != null) {
             gameMode.startPrediction(
-                    player.level(), sequence -> new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction, sequence));
+                    player.level(),
+                    sequence -> new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction, sequence));
         } else {
             player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
         }

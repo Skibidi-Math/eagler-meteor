@@ -404,8 +404,8 @@ public final class Commands {
                         context.error("No world is joined.");
                         return;
                     }
-                    game.disconnect(context.args().isEmpty() ? "Disconnected by user."
-                            : String.join(" ", context.args()));
+                    game.disconnect(
+                            context.args().isEmpty() ? "Disconnected by user." : String.join(" ", context.args()));
                 }),
                 "dc");
         register(new Command("binds", "binds", "Lists every module with a key bound.", context -> {
@@ -453,26 +453,30 @@ public final class Commands {
                     String first = context.args().get(1).toLowerCase(java.util.Locale.ROOT);
                     if (mode.equals("set")) {
                         // A compass word: north 0, east 90, south 180, west 270, up -90, down 90.
-                        float wordYaw = switch (first) {
-                            case "north" -> 0f;
-                            case "east" -> 90f;
-                            case "south" -> 180f;
-                            case "west" -> 270f;
-                            default -> Float.NaN;
-                        };
+                        float wordYaw =
+                                switch (first) {
+                                    case "north" -> 0f;
+                                    case "east" -> 90f;
+                                    case "south" -> 180f;
+                                    case "west" -> 270f;
+                                    default -> Float.NaN;
+                                };
                         if (!Float.isNaN(wordYaw)) {
-                            float wordPitch = switch (first) {
-                                case "up" -> -90f;
-                                case "down" -> 90f;
-                                default -> 0f;
-                            };
+                            float wordPitch =
+                                    switch (first) {
+                                        case "up" -> -90f;
+                                        case "down" -> 90f;
+                                        default -> 0f;
+                                    };
                             self.setRotation(wrapDegrees(wordYaw), wordPitch);
                             return;
                         }
                     }
                     try {
                         pitch = Float.parseFloat(first);
-                        yaw = context.args().size() > 2 ? Float.parseFloat(context.args().get(2)) : self.yaw();
+                        yaw = context.args().size() > 2
+                                ? Float.parseFloat(context.args().get(2))
+                                : self.yaw();
                     } catch (NumberFormatException e) {
                         context.error("Angles are numbers: yaw any, pitch -90 to 90.");
                         return;
@@ -714,11 +718,26 @@ public final class Commands {
                     setting.reset();
                     context.info(module.name() + "'s " + setting.id() + " is back to its default.");
                 }));
+        register(new Command("vclip", "vclip <blocks>", "Moves you up or down through blocks.", context -> {
+            meteorport.MeteorGame game = context.game();
+            meteorport.game.SelfView self = game == null ? null : game.self();
+            if (self == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            double blocks;
+            try {
+                blocks = Double.parseDouble(
+                        context.args().isEmpty() ? "" : context.args().get(0));
+            } catch (NumberFormatException e) {
+                context.error("Blocks is a number, up or down (negative for down).");
+                return;
+            }
+            self.teleport(self.x(), self.y() + blocks, self.z());
+            context.info("Clipped " + (blocks >= 0 ? "up" : "down") + " " + Math.abs(blocks) + ".");
+        }));
         register(new Command(
-                "vclip",
-                "vclip <blocks>",
-                "Moves you up or down through blocks.",
-                context -> {
+                "hclip", "hclip <blocks>", "Moves you horizontally, along the direction you face.", context -> {
                     meteorport.MeteorGame game = context.game();
                     meteorport.game.SelfView self = game == null ? null : game.self();
                     if (self == null) {
@@ -727,37 +746,15 @@ public final class Commands {
                     }
                     double blocks;
                     try {
-                        blocks = Double.parseDouble(context.args().isEmpty() ? "" : context.args().get(0));
-                    } catch (NumberFormatException e) {
-                        context.error("Blocks is a number, up or down (negative for down).");
-                        return;
-                    }
-                    self.teleport(self.x(), self.y() + blocks, self.z());
-                    context.info("Clipped " + (blocks >= 0 ? "up" : "down") + " " + Math.abs(blocks) + ".");
-                }));
-        register(new Command(
-                "hclip",
-                "hclip <blocks>",
-                "Moves you horizontally, along the direction you face.",
-                context -> {
-                    meteorport.MeteorGame game = context.game();
-                    meteorport.game.SelfView self = game == null ? null : game.self();
-                    if (self == null) {
-                        context.error("No world is joined.");
-                        return;
-                    }
-                    double blocks;
-                    try {
-                        blocks = Double.parseDouble(context.args().isEmpty() ? "" : context.args().get(0));
+                        blocks = Double.parseDouble(
+                                context.args().isEmpty() ? "" : context.args().get(0));
                     } catch (NumberFormatException e) {
                         context.error("Blocks is a number, forward or back (negative for back).");
                         return;
                     }
                     double radians = Math.toRadians(self.yaw());
                     self.teleport(
-                            self.x() - Math.sin(radians) * blocks,
-                            self.y(),
-                            self.z() + Math.cos(radians) * blocks);
+                            self.x() - Math.sin(radians) * blocks, self.y(), self.z() + Math.cos(radians) * blocks);
                     context.info("Clipped " + Math.abs(blocks) + (blocks >= 0 ? " forward." : " back."));
                 }));
         register(new Command("dismount", "dismount", "Dismounts what you're riding.", context -> {
@@ -809,9 +806,10 @@ public final class Commands {
                 return;
             }
             String address = game.serverInfo();
-            context.info(address.isEmpty()
-                    ? "Single-player."
-                    : address + " (" + self.gameMode() + ", " + self.ping() + " ms)");
+            context.info(
+                    address.isEmpty()
+                            ? "Single-player."
+                            : address + " (" + self.gameMode() + ", " + self.ping() + " ms)");
         }));
     }
 
