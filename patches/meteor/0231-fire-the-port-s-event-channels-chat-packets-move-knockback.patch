@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: meteor-hooks-bot <actions@github.com>
+Date: Mon, 21 Dec 2026 21:43:35 +0000
+Subject: [PATCH] meteor: fire the port's event channels (chat, packets, move,
+ knockback, break)
+
+
+diff --git a/src/main/java/net/minecraft/network/Connection.java b/src/main/java/net/minecraft/network/Connection.java
+index 5b13c78352317198f6f79ea45346eb9bfba8024a..f6bd502496f838ba1731e7217662e0c93a1bdc8d 100644
+--- a/src/main/java/net/minecraft/network/Connection.java
++++ b/src/main/java/net/minecraft/network/Connection.java
+@@ -108,2 +108,7 @@
+     public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
++        // Meteor start: Anti Packet Kick swallows the connection's exceptions.
++        if (incari.client.modules.MeteorGameViews.exceptionCaught(cause)) {
++            return;
++        }
++        // Meteor end
+         if (cause instanceof SkipPacketException) {
