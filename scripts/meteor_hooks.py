@@ -243,14 +243,23 @@ if not installed:
     sys.exit(0)
 
 subprocess.run(["git", "add", "-A"], cwd=os.path.join(ROOT, "work/client"), check=True)
-subprocess.run(
-    ["git", "commit", "-m",
-     "meteor: fire the port's event channels (chat, packets, move, knockback, break)"],
+# The installed hooks may be byte-identical to what the tree already has (the patches carry
+# them), and a commit with nothing staged exits 1: that's a no-op, not a failure.
+staged = subprocess.run(
+    ["git", "diff", "--cached", "--quiet"],
     cwd=os.path.join(ROOT, "work/client"),
-    check=True,
-)
-print("\nCommitted to work/client. Now bake it into patches/:")
-print("    ./incari rebuild")
-print("Then commit the regenerated patches/ in the repo and rebuild:")
-print("    ./gradlew :app-web:teavm -Pteavm.release")
+).returncode
+if staged == 0:
+    print("\nThe installed hooks match the tree: nothing to commit.")
+else:
+    subprocess.run(
+        ["git", "commit", "-m",
+         "meteor: fire the port's event channels (chat, packets, move, knockback, break)"],
+        cwd=os.path.join(ROOT, "work/client"),
+        check=True,
+    )
+    print("\nCommitted to work/client. Now bake it into patches/:")
+    print("    ./incari rebuild")
+    print("Then commit the regenerated patches/ in the repo and rebuild:")
+    print("    ./gradlew :app-web:teavm -Pteavm.release")
 sys.exit(0)
