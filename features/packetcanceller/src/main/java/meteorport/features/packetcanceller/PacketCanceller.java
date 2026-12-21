@@ -12,12 +12,12 @@ import meteorport.util.TypeList;
  *
  * <p>Meteor keeps two packet-type sets and cancels matching packets before they're sent or
  * applied — a packet is cancelled when its registry type is in the set, exactly. The port's
- * packets are identified by their class name ({@code PacketEvent.typeName()}, e.g.
- * {@code ServerboundMovePlayerPacket$Pos}), so the two list settings are comma-separated type
- * names and a packet is cancelled when its type name <em>equals</em> one of them, Meteor's
- * exact-type matching. The full name goes in ({@code ServerboundMovePlayerPacket$Pos}), because
- * a bare {@code Pos} wouldn't say which packet family; {@code ServerboundMovePlayerPacket$Pos}
- * cancels only that one move kind, not {@code PosRot} or {@code Full}.
+ * packets are identified by their class name ({@code PacketEvent.typeName()}), so the two list
+ * settings are comma-separated names and a packet is cancelled when its type name
+ * <em>contains</em> one of them (the {@link meteorport.util.TypeList} fragment match): a
+ * fragment names a whole family ({@code ServerboundMovePlayerPacket} covers {@code Pos},
+ * {@code PosRot} and {@code Full} at once), while the full name
+ * ({@code ServerboundMovePlayerPacket$Pos}) narrows to that one kind, Meteor's exact type.
  */
 public final class PacketCanceller extends MeteorModule {
 

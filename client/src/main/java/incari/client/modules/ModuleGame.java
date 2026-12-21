@@ -42,6 +42,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
@@ -51,6 +52,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -1030,7 +1033,15 @@ final class ModuleGame implements Game, MeteorGame {
         if (act == null || direction == null) {
             return;
         }
-        player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
+        // Meteor sends destroy packets through the game's prediction, so the server can
+        // reconcile the break against the client's state (the sequence the server echoes).
+        MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
+        if (gameMode != null) {
+            gameMode.startPrediction(
+                    player.level(), sequence -> new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction, sequence));
+        } else {
+            player.connection.send(new ServerboundPlayerActionPacket(act, new BlockPos(x, y, z), direction));
+        }
     }
 
     @Override
@@ -1081,5 +1092,54 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public float tickDelta() {
         return MeteorGameViews.tickDelta();
+    }
+
+    @Override
+    public void dismount() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        // The game's own dismount command; the server ends the ride and answers with the position.
+        player.connection.send(new ServerboundPlayerCommandPacket(
+                player.getId(), ServerboundPlayerCommandPacket.Action.REQUEST_DISMOUNT, 0));
+    }
+
+    @Override
+    public boolean giveCreative(String itemId, int count) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || count < 1 || count > ItemStack.MAX_STACK_SIZE) {
+            return false;
+        }
+        String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
+        var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+        if (item.isEmpty()) {
+            return false;
+        }
+        // The creative-mode give packet, the game's own path for picking an item into the hand;
+        // the server only honours it in creative.
+        player.connection.send(new ServerboundSetCreativeModeSlotPacket(
+                player.getInventory().getSelectedSlot(), new ItemStack(item.get(), count)));
+        return true;
+    }
+
+    @Override
+    public String serverInfo() {
+        ServerData data = Minecraft.getInstance().getCurrentServer();
+        return data == null ? "" : data.ip;
+    }
+
+    @Override
+    public boolean openModuleSettings(String moduleId) {
+        var system = IncariModules.current();
+        if (system == null) {
+            return false;
+        }
+        Module module = system.module(moduleId);
+        if (module == null) {
+            return false;
+        }
+        Minecraft.getInstance().setScreen(new ModuleSettingsScreen(null, system, module));
+        return true;
     }
 }

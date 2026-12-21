@@ -1,22 +1,24 @@
 package meteorport.util;
 
 /**
- * A comma-separated list of packet type names, matched exactly. The port's packets are
+ * A comma-separated list of packet type names, matched by fragment. The port's packets are
  * identified by their class name ({@code PacketEvent.typeName()}, e.g.
- * {@code ServerboundMovePlayerPacket$Pos}), and Meteor's packet modules match a packet's
- * registry type against a set — exact equality. A listed entry must be the packet's full type
- * name, because a bare {@code Pos} wouldn't say which move kind it cancels.
+ * {@code net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos}), and an entry
+ * matches when the type name <em>contains</em> it. A fragment names a whole family:
+ * {@code ServerboundMovePlayerPacket} covers its {@code Pos}, {@code PosRot} and {@code Full}
+ * kinds at once; the full name ({@code ServerboundMovePlayerPacket$Pos}) still narrows to one
+ * kind, the way Meteor's exact registry-type set does with its per-kind ids.
  */
 public final class TypeList {
 
     private TypeList() {}
 
-    /** Whether {@code typeName} equals any comma-separated entry of {@code list}. */
+    /** Whether {@code typeName} contains any comma-separated entry of {@code list}. */
     public static boolean has(String list, String typeName) {
         return at(list, typeName) >= 0;
     }
 
-    /** The offset of {@code typeName} in the comma-separated {@code list}, or -1. */
+    /** The offset of the first matching entry in the comma-separated {@code list}, or -1. */
     public static int at(String list, String typeName) {
         if (list == null || list.isEmpty() || typeName == null || typeName.isEmpty()) {
             return -1;
@@ -27,7 +29,8 @@ public final class TypeList {
             int comma = list.indexOf(',', start);
             String entry = comma < 0 ? list.substring(start) : list.substring(start, comma);
             entry = entry.trim();
-            if (entry.equals(typeName)) {
+            // An empty entry (a stray comma) matches nothing: contains("") would match all.
+            if (!entry.isEmpty() && typeName.contains(entry)) {
                 return start;
             }
             if (comma < 0) {

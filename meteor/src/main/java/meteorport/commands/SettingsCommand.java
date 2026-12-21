@@ -44,6 +44,12 @@ public final class SettingsCommand {
             return;
         }
         if (args.size() == 1) {
+            // Meteor's no-value form opens the module's settings screen; the text list answers
+            // only where no screen can open (no world, the menu's chat-less shell).
+            meteorport.MeteorGame game = context.game();
+            if (game != null && game.openModuleSettings(module.id())) {
+                return;
+            }
             context.info(module.name() + "'s settings:");
             for (Setting<?> setting : module.settings()) {
                 if (setting.isVisible()) {

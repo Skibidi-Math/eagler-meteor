@@ -4,6 +4,8 @@ import incari.framework.event.ClickListener;
 import incari.framework.event.Events;
 import incari.framework.hud.WorldCanvas;
 import incari.framework.setting.BooleanSetting;
+import incari.framework.setting.ChoiceSetting;
+import incari.framework.setting.ColorSetting;
 import incari.framework.setting.IntSetting;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -22,23 +24,41 @@ import meteorport.util.Rotations;
  * Packet Mine: mines blocks by sending the destroy packets themselves, no mining animation.
  *
  * <p>Meteor's shape, on the port's events: every left-click on a block adds a target with the
- * face you clicked (the oldest mines first), and the module sends the START and STOP destroy
- * packets for it once the delay has passed (Meteor's {@code ServerboundPlayerActionPacket} pair,
- * the game's own packet). While mining, {@code obscure-breaking-progress} spams the abort packet
- * every tick to hide the server's progress, and {@code auto-switch} tells the server the hotbar
- * slot changed to the best tool family on the bar — the packet only, the client's own selection
- * stays (Meteor's silent switch) — then resyncs the real slot once the block is ready. The box
- * draws red while the block is worked and green when the module counts it ready.
+ * face you clicked (the oldest mines first), and the module turns the server's view first, then
+ * sends the START and STOP destroy packets for it once the delay has passed (Meteor's
+ * {@code ServerboundPlayerActionPacket} pair through the game's prediction sequence). While
+ * mining, {@code obscure-breaking-progress} spams the abort packet every tick to hide the
+ * server's progress, and {@code auto-switch} tells the server the hotbar slot changed to the
+ * fastest tool on the bar — the packet only, the client's own selection stays (Meteor's silent
+ * switch) — then resyncs the real slot once the block is ready. The box draws the module's red
+ * while the block is worked and its green when the module counts it ready.
  *
- * <p>Known gaps against Meteor 1:1: the break-speed math. Meteor's progress is the real break
- * delta of the best tool times the ticks spent ({@code BlockUtils.getBreakDelta}); the port
- * reads only the block's hardness (the item's destroy-speed attributes are PATCHES.md, P-31's
- * data-component read), so readiness is counted at bare-hand speed and blocks slower than that
- * stay "working" longer than Meteor would say. The click also can't cancel the game's own
- * mining the way Meteor's StartBreakingBlockEvent does; the game may swing at the block while
- * the packets work.
+ * <p>The progress math is Meteor's: the block's per-tick break delta for the best tool on the
+ * hotbar ({@code BlockUtils.getBreakDelta}) times the ticks spent. The tool's speed comes from
+ * its id's tier (wood 2, stone 4, iron 6, diamond 8, netherite 9, gold 12) when its family
+ * matches the block, bare-hand speed 1 otherwise, over hardness × 30 harvestable or × 100 not.
+ * The harvest check approximates Meteor's correct-tool tags with a small per-block tier table:
+ * the item's real attribute components are still PATCHES.md P-31.
  */
 public final class PacketMine extends MeteorModule {
+
+    /** Where the box draws: Meteor's lines/sides/both shape modes. */
+    public enum ShapeMode {
+        BOTH("Both"),
+        SIDES("Sides"),
+        LINES("Lines");
+
+        private final String label;
+
+        ShapeMode(String label) {
+            this.label = label;
+        }
+
+        /** What the settings screen calls it. */
+        public String label() {
+            return label;
+        }
+    }
 
     private static final String[] SHOVEL_IDS = {
         "minecraft:dirt",
@@ -70,6 +90,18 @@ public final class PacketMine extends MeteorModule {
     private final BooleanSetting obscureBreakingProgress = settings()
             .bool("obscure-breaking-progress", "Obscure breaking progress", false)
             .describedAs("Spams the abort packet while mining, so the server shows no break animation.");
+    private final BooleanSetting render = settings()
+            .bool("render", "Render", true).describedAs("Draws the box on the mined block.");
+    private final ChoiceSetting<ShapeMode> shapeMode = settings()
+            .choice("shape-mode", "Shape mode", ShapeMode.values(), ShapeMode.BOTH, ShapeMode::label);
+    private final ColorSetting readySideColor = settings()
+            .add(new ColorSetting("ready-side-color", "Ready side color", 0x00CC000A, true));
+    private final ColorSetting readyLineColor = settings()
+            .add(new ColorSetting("ready-line-color", "Ready line color", 0x00CC00FF, true));
+    private final ColorSetting sideColor = settings()
+            .add(new ColorSetting("side-color", "Side color", 0xCC00000A, true));
+    private final ColorSetting lineColor = settings()
+            .add(new ColorSetting("line-color", "Line color", 0xCC0000FF, true));
 
     /** One clicked block: position, the face the click met, and the mining state. */
     private static final class Target {
@@ -82,6 +114,7 @@ public final class PacketMine extends MeteorModule {
         final float hardness;
         int timer;
         boolean mining;
+        boolean turned;
         long startedAt;
 
         Target(int x, int y, int z, String face, String blockId, float hardness, int delay) {
@@ -95,16 +128,10 @@ public final class PacketMine extends MeteorModule {
         }
 
         /** Meteor's progress: the per-tick break delta times the ticks spent mining. */
-        double progress(long now) {
-            if (!mining) {
+        double progress(long now, double perTick) {
+            if (!mining || hardness < 0) {
                 return 0;
             }
-            if (hardness < 0) {
-                return 0;
-            }
-            // Bare-hand speed (the item's speed attributes need P-31): one unit per tick over
-            // the game's 30 divisor for a harvestable block.
-            double perTick = hardness <= 0 ? 1.0 : 1.0 / (hardness * 30.0);
             return perTick * ((now - startedAt) + 1);
         }
     }
@@ -149,10 +176,20 @@ public final class PacketMine extends MeteorModule {
     }
 
     private void onWorldRender(WorldCanvas canvas) {
+        if (!render.get() || targets.isEmpty()) {
+            return;
+        }
+        SelfView self = null;
+        MeteorGame game = meteor();
+        if (game != null) {
+            self = game.self();
+        }
         for (Target target : targets) {
-            boolean ready = target.progress(tickCount) >= 1;
-            int side = ready ? RenderUtils.withAlpha(0x00CC00, 30) : RenderUtils.withAlpha(0xCC0000, 30);
-            int line = ready ? RenderUtils.withAlpha(0x00CC00, 255) : RenderUtils.withAlpha(0xCC0000, 255);
+            boolean ready = self != null && target.mining && target.progress(tickCount, perTick(self, target)) >= 1;
+            boolean sides = shapeMode.get() != ShapeMode.LINES;
+            boolean lines = shapeMode.get() != ShapeMode.SIDES;
+            int side = sides ? (ready ? readySideColor.get() : sideColor.get()) : 0;
+            int line = lines ? (ready ? readyLineColor.get() : lineColor.get()) : 0;
             RenderUtils.box(canvas, target.x, target.y, target.z, target.x + 1, target.y + 1, target.z + 1, side, line);
         }
     }
@@ -171,12 +208,14 @@ public final class PacketMine extends MeteorModule {
         tickCount++;
 
         // A click this tick adds its block, Meteor's onStartBreakingBlock: one target per press,
-        // no duplicates, oldest mines first.
+        // no duplicates, oldest mines first. Meteor resets the silent switch per click.
         if (acquire) {
             acquire = false;
             Target clicked = acquireTarget(self, world);
             if (clicked != null && !isMining(clicked.x, clicked.y, clicked.z)) {
                 targets.addLast(clicked);
+                swapped = false;
+                shouldUpdateSlot = false;
             }
         }
 
@@ -191,9 +230,10 @@ public final class PacketMine extends MeteorModule {
 
         if (!targets.isEmpty()) {
             Target first = targets.getFirst();
+            double perTick = perTick(self, first);
             mine(game, self, first);
 
-            if (first.progress(tickCount) >= 1
+            if (first.progress(tickCount, perTick) >= 1
                     && !swapped
                     && autoSwitch.get()
                     && (!self.usingItem() || !notOnUse.get())) {
@@ -224,7 +264,9 @@ public final class PacketMine extends MeteorModule {
             Target target = it.next();
             BlockStateView state = world.block(target.x, target.y, target.z);
             boolean broken = state.isAir() || !state.id().equals(target.blockId);
-            boolean timeout = target.progress(tickCount) > 2 && tickCount - target.startedAt > 50;
+            boolean timeout = target.mining
+                    && target.progress(tickCount, perTick(self, target)) > 2
+                    && tickCount - target.startedAt > 50;
             // Meteor measures eye-to-face-point reach; the port's range read is the raycast, so
             // the face point stands in: 6 blocks is past the game's interaction range.
             double dx = self.x() - (target.x + 0.5);
@@ -237,12 +279,16 @@ public final class PacketMine extends MeteorModule {
         }
     }
 
-    /** Meteor's mine(): turn, wait out the delay, send the destroy pair once, then abort spam. */
+    /** Meteor's mine(): turn first, wait out the delay, send the destroy pair once, abort spam. */
     private void mine(MeteorGame game, SelfView self, Target target) {
-        if (rotate.get()) {
+        if (rotate.get() && !target.turned) {
+            // Meteor sends the destroy pair from the rotation-complete callback; the port's
+            // queue rides the next movement packet, so the pair goes out the tick after.
             Rotations.Rotation aim =
                     Rotations.to(self.x(), self.eyeY(), self.z(), target.x + 0.5, target.y + 0.5, target.z + 0.5);
             Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
+            target.turned = true;
+            return;
         }
         if (target.timer <= 0) {
             if (!target.mining) {
@@ -259,12 +305,61 @@ public final class PacketMine extends MeteorModule {
         }
     }
 
-    /** The hotbar slot of the best tool family for the block, or -1 to keep the held item. */
+    /**
+     * The block's per-tick break delta for the best tool on the hotbar, Meteor's
+     * {@code BlockUtils.getBreakDelta(bestToolSlot, state)}: the tool's speed over hardness × 30
+     * when the block drops (or needs no tool), hardness × 100 when it doesn't.
+     */
+    private double perTick(SelfView self, Target target) {
+        if (target.hardness < 0) {
+            return 0; // unbreakable (bedrock, end portal frame)
+        }
+        if (target.hardness == 0) {
+            return 1; // instant mine
+        }
+        String family = blockFamily(target.blockId);
+        int slot = fastestTool(self, target.blockId);
+        double speed = 1;
+        boolean canHarvest = !"pickaxe".equals(family);
+        if (slot >= 0) {
+            String toolId = self.slot(slot).itemId();
+            speed = toolSpeed(toolId);
+            canHarvest = canHarvest(family, target.blockId, toolId);
+        }
+        double divisor = target.hardness * (canHarvest ? 30.0 : 100.0);
+        return speed / divisor;
+    }
+
+    /** The hotbar slot of the fastest tool family for the block, or -1 to keep the held item. */
     private int fastestTool(SelfView self, String blockId) {
-        String suffix;
+        String family = blockFamily(blockId);
+        if (family.isEmpty()) {
+            return -1; // hoe or hand blocks: no family to pick
+        }
+        int best = -1;
+        double bestSpeed = 0;
+        for (int i = 0; i < 9; i++) {
+            String id = self.slot(i).itemId();
+            if (id.endsWith("_" + family) || (family.equals("shovel") && id.endsWith("_spade"))) {
+                double speed = toolSpeed(id);
+                if (speed > bestSpeed) {
+                    bestSpeed = speed;
+                    best = i;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Which tool family the block wants, by id: Meteor reads the block's own tool tag
+     * (needs the vendor tree), so the id stands in — the same families the mineable tags cover.
+     */
+    private static String blockFamily(String blockId) {
         if (isShovelly(blockId)) {
-            suffix = "_shovel";
-        } else if (blockId.endsWith("_log")
+            return "shovel";
+        }
+        if (blockId.endsWith("_log")
                 || blockId.endsWith("_planks")
                 || blockId.endsWith("_wood")
                 || blockId.endsWith("_stem")
@@ -273,8 +368,9 @@ public final class PacketMine extends MeteorModule {
                 || blockId.contains("door")
                 || blockId.contains("sign")
                 || blockId.contains("chest")) {
-            suffix = "_axe";
-        } else if (blockId.endsWith("_ore")
+            return "axe";
+        }
+        if (blockId.endsWith("_ore")
                 || blockId.contains("deepslate")
                 || blockId.contains("stone")
                 || blockId.contains("cobblestone")
@@ -283,20 +379,99 @@ public final class PacketMine extends MeteorModule {
                 || blockId.contains("mineral")
                 || blockId.contains("quartz")
                 || blockId.contains("brick")
-                || blockId.contains("concrete")) {
-            suffix = "_pickaxe";
-        } else {
-            return -1; // hoe or hand blocks: no family to pick
+                || blockId.contains("concrete")
+                || blockId.contains("iron")
+                || blockId.contains("anvil")
+                || blockId.contains("rail")) {
+            return "pickaxe";
         }
-        int best = -1;
-        for (int i = 0; i < 9; i++) {
-            String id = self.slot(i).itemId();
-            if (id.endsWith(suffix)) {
-                best = i;
-                break;
-            }
+        if (blockId.contains("leaves")
+                || blockId.contains("sponge")
+                || blockId.contains("hay")
+                || blockId.contains("target")
+                || blockId.contains("shroomlight")
+                || blockId.contains("netherrack")
+                || blockId.contains("dripstone")) {
+            return "hoe";
         }
-        return best;
+        return "";
+    }
+
+    /** The item id's tier speed: Meteor reads it from the item's attributes (P-31 stands in). */
+    private static double toolSpeed(String itemId) {
+        if (itemId.contains("_netherite_")) {
+            return 9;
+        }
+        if (itemId.contains("_diamond_")) {
+            return 8;
+        }
+        if (itemId.contains("_iron_")) {
+            return 6;
+        }
+        if (itemId.contains("_stone_")) {
+            return 4;
+        }
+        if (itemId.contains("_golden_") || itemId.contains("_gold_")) {
+            return 12;
+        }
+        if (itemId.contains("_wooden_") || itemId.contains("_wood_")) {
+            return 2;
+        }
+        return 1;
+    }
+
+    /**
+     * Whether the block drops with the held tool: an approximation of Meteor's
+     * requires-correct-tool tags, by the block's lowest harvest tier (wood 0, stone 1, iron 2,
+     * diamond 3, netherite 4).
+     */
+    private static boolean canHarvest(String family, String blockId, String itemId) {
+        if (!"pickaxe".equals(family)) {
+            return true; // shovel, axe and hoe blocks drop bare-handed
+        }
+        double tier = tierOf(itemId);
+        return tier >= minTier(blockId);
+    }
+
+    /** The tool id's harvest tier, the same scale as {@link #minTier}. */
+    private static double tierOf(String itemId) {
+        if (itemId.contains("_netherite_")) {
+            return 4;
+        }
+        if (itemId.contains("_diamond_")) {
+            return 3;
+        }
+        if (itemId.contains("_iron_")) {
+            return 2;
+        }
+        if (itemId.contains("_stone_")) {
+            return 1;
+        }
+        return 0; // wooden, golden and bare hand
+    }
+
+    /** The block's lowest harvest tier, the vanilla requires-correct-tool shortlist. */
+    private static double minTier(String blockId) {
+        if (blockId.contains("ancient_debris")) {
+            return 4;
+        }
+        if (blockId.contains("obsidian")) {
+            return 3;
+        }
+        if (blockId.contains("emerald_ore")
+                || blockId.contains("diamond_ore")
+                || blockId.contains("gold_ore")
+                || blockId.contains("redstone_ore")
+                || blockId.contains("deepslate")) {
+            return 2;
+        }
+        if (blockId.contains("iron_ore")
+                || blockId.contains("copper_ore")
+                || blockId.contains("lapis_ore")
+                || blockId.contains("coal_ore")) {
+            return 1;
+        }
+        return 0;
     }
 
     private boolean isShovelly(String id) {

@@ -17,9 +17,9 @@ import meteorport.util.TypeList;
  * Packet Logger: logs the packets you name, in either direction.
  *
  * <p>Meteor logs matching packets with a timestamp, the direction and the per-type count, and
- * prints a count summary sorted by count when it turns off. The port matches by exact type name
- * ({@code PacketEvent.typeName()}, comma-separated, the canceller's matching) and prints the
- * same lines in the chat HUD: {@code [HH:mm:ss.SSS] <- S2C TypeName (#3)} received and
+ * prints a count summary sorted by count when it turns off. The port matches by type-name
+ * fragment ({@code PacketEvent.typeName()} contains an entry, the canceller's matching) and
+ * prints the same lines in the chat HUD: {@code [HH:mm:ss.SSS] <- S2C TypeName (#3)} received and
  * {@code [HH:mm:ss.SSS] -> C2S TypeName (#1)} sent, with {@code show-packet-data} appending the
  * packet's own toString (the packet is opaque to the port, but Java can still print it).
  *
@@ -70,11 +70,11 @@ public final class PacketLogger extends MeteorModule {
 
     private void log(PacketEvent packet, String direction) {
         String typeName = packet.typeName();
-        counts.merge(typeName, 1, Integer::sum);
         MeteorGame game = meteor();
         if (game == null || !logToChat.get()) {
-            return; // with chat off there is no channel: counts still accumulate for the summary
+            return; // no channel is on: Meteor returns before counting, so nothing accrues
         }
+        counts.merge(typeName, 1, Integer::sum);
         StringBuilder message = new StringBuilder();
         if (showTimestamp.get()) {
             message.append('[').append(timestamp()).append("] ");
@@ -122,7 +122,7 @@ public final class PacketLogger extends MeteorModule {
         game.chatLine(name(), "--- SUMMARY ---");
         game.chatLine(name(), "Final packet counts (total " + total + "):");
         for (Map.Entry<String, Integer> entry : sorted) {
-            game.chatLine(name(), entry.getKey() + ": " + entry.getValue());
+            game.chatLine(name(), "  " + entry.getKey() + ": " + entry.getValue());
         }
         counts.clear();
     }

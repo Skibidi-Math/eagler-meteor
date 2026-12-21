@@ -354,8 +354,10 @@ public final class Commands {
                 context.error("No world is joined.");
                 return;
             }
-            // Meteor's fov command is silent.
-            game.setFov(fov);
+            // Meteor's fov command is silent; a value it can't set errors instead.
+            if (!game.setFov(fov)) {
+                context.error("FOV is 1-180, not " + fov + ".");
+            }
         }));
         register(
                 new Command(
@@ -396,13 +398,14 @@ public final class Commands {
             game.sendChatSilently(String.join(" ", context.args()));
         }));
         register(
-                new Command("disconnect", "disconnect", "Leaves the server right now.", context -> {
+                new Command("disconnect", "disconnect [reason]", "Leaves the server right now.", context -> {
                     meteorport.MeteorGame game = context.game();
                     if (game == null) {
                         context.error("No world is joined.");
                         return;
                     }
-                    game.disconnect("Disconnected by user.");
+                    game.disconnect(context.args().isEmpty() ? "Disconnected by user."
+                            : String.join(" ", context.args()));
                 }),
                 "dc");
         register(new Command("binds", "binds", "Lists every module with a key bound.", context -> {
@@ -419,48 +422,70 @@ public final class Commands {
             }
             context.info(binds.isEmpty() ? "No module has a key bound." : "Binds: " + binds);
         }));
-        register(new Command("rotation", "rotation <yaw> <pitch>", "Sets your view's angles.", context -> {
-            meteorport.MeteorGame game = context.game();
-            meteorport.game.SelfView self = game == null ? null : game.self();
-            if (self == null) {
-                context.error("No world is joined.");
-                return;
-            }
-            if (context.args().isEmpty()) {
-                context.info("Yaw " + self.yaw() + ", pitch " + self.pitch() + ".");
-                return;
-            }
-            float yaw;
-            float pitch;
-            if (context.args().size() == 1) {
-                // A compass word: north 0, east 90, south 180, west 270, up -90, down 90.
-                yaw = switch (context.args().get(0).toLowerCase(java.util.Locale.ROOT)) {
-                    case "north" -> 0f;
-                    case "east" -> 90f;
-                    case "south" -> 180f;
-                    case "west" -> 270f;
-                    default -> Float.NaN;
-                };
-                pitch = switch (context.args().get(0).toLowerCase(java.util.Locale.ROOT)) {
-                    case "up" -> -90f;
-                    case "down" -> 90f;
-                    default -> 0f;
-                };
-                if (Float.isNaN(yaw)) {
-                    context.error("Unknown direction or missing pitch.");
-                    return;
-                }
-            } else {
-                try {
-                    yaw = Float.parseFloat(context.args().get(0));
-                    pitch = Float.parseFloat(context.args().get(1));
-                } catch (NumberFormatException e) {
-                    context.error("Angles are numbers: yaw 0-360, pitch -90 to 90.");
-                    return;
-                }
-            }
-            self.setRotation(yaw, pitch);
-        }));
+        register(new Command(
+                "rotation",
+                "rotation [set <direction>] [set|add <pitch> [yaw]]",
+                "Sets or shifts your view's angles, Meteor's rotation command.",
+                context -> {
+                    meteorport.MeteorGame game = context.game();
+                    meteorport.game.SelfView self = game == null ? null : game.self();
+                    if (self == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    // Meteor: no args prints the angles; set takes a compass word or pitch
+                    // (then yaw); add shifts pitch (then yaw). Pitch comes first, as in Meteor.
+                    if (context.args().isEmpty()) {
+                        context.info("Yaw " + self.yaw() + ", pitch " + self.pitch() + ".");
+                        return;
+                    }
+                    String mode = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    if (!mode.equals("set") && !mode.equals("add")) {
+                        context.error("Usage: .rotation <set|add> <direction|pitch> [yaw]");
+                        return;
+                    }
+                    if (context.args().size() < 2) {
+                        context.error("Usage: .rotation " + mode + " <direction|pitch> [yaw]");
+                        return;
+                    }
+                    float pitch;
+                    float yaw;
+                    String first = context.args().get(1).toLowerCase(java.util.Locale.ROOT);
+                    if (mode.equals("set")) {
+                        // A compass word: north 0, east 90, south 180, west 270, up -90, down 90.
+                        float wordYaw = switch (first) {
+                            case "north" -> 0f;
+                            case "east" -> 90f;
+                            case "south" -> 180f;
+                            case "west" -> 270f;
+                            default -> Float.NaN;
+                        };
+                        if (!Float.isNaN(wordYaw)) {
+                            float wordPitch = switch (first) {
+                                case "up" -> -90f;
+                                case "down" -> 90f;
+                                default -> 0f;
+                            };
+                            self.setRotation(wrapDegrees(wordYaw), wordPitch);
+                            return;
+                        }
+                    }
+                    try {
+                        pitch = Float.parseFloat(first);
+                        yaw = context.args().size() > 2 ? Float.parseFloat(context.args().get(2)) : self.yaw();
+                    } catch (NumberFormatException e) {
+                        context.error("Angles are numbers: yaw any, pitch -90 to 90.");
+                        return;
+                    }
+                    pitch = Math.max(-90f, Math.min(90f, pitch));
+                    if (mode.equals("add")) {
+                        yaw = wrapDegrees(self.yaw() + yaw);
+                        pitch = Math.max(-90f, Math.min(90f, self.pitch() + pitch));
+                    } else {
+                        yaw = wrapDegrees(yaw);
+                    }
+                    self.setRotation(yaw, pitch);
+                }));
         register(
                 new Command(
                         "waypoint",
@@ -620,6 +645,10 @@ public final class Commands {
                         context.error("Usage: .drop <hand|offhand|hotbar|inventory|armor|all>");
                         return;
                     }
+                    if (self.gameMode().equals("spectator")) {
+                        context.error("Can't drop items while in spectator.");
+                        return;
+                    }
                     String what = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
                     switch (what) {
                         case "hand" -> self.dropSlot(self.selectedSlot(), true);
@@ -685,6 +714,117 @@ public final class Commands {
                     setting.reset();
                     context.info(module.name() + "'s " + setting.id() + " is back to its default.");
                 }));
+        register(new Command(
+                "vclip",
+                "vclip <blocks>",
+                "Moves you up or down through blocks.",
+                context -> {
+                    meteorport.MeteorGame game = context.game();
+                    meteorport.game.SelfView self = game == null ? null : game.self();
+                    if (self == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    double blocks;
+                    try {
+                        blocks = Double.parseDouble(context.args().isEmpty() ? "" : context.args().get(0));
+                    } catch (NumberFormatException e) {
+                        context.error("Blocks is a number, up or down (negative for down).");
+                        return;
+                    }
+                    self.teleport(self.x(), self.y() + blocks, self.z());
+                    context.info("Clipped " + (blocks >= 0 ? "up" : "down") + " " + Math.abs(blocks) + ".");
+                }));
+        register(new Command(
+                "hclip",
+                "hclip <blocks>",
+                "Moves you horizontally, along the direction you face.",
+                context -> {
+                    meteorport.MeteorGame game = context.game();
+                    meteorport.game.SelfView self = game == null ? null : game.self();
+                    if (self == null) {
+                        context.error("No world is joined.");
+                        return;
+                    }
+                    double blocks;
+                    try {
+                        blocks = Double.parseDouble(context.args().isEmpty() ? "" : context.args().get(0));
+                    } catch (NumberFormatException e) {
+                        context.error("Blocks is a number, forward or back (negative for back).");
+                        return;
+                    }
+                    double radians = Math.toRadians(self.yaw());
+                    self.teleport(
+                            self.x() - Math.sin(radians) * blocks,
+                            self.y(),
+                            self.z() + Math.cos(radians) * blocks);
+                    context.info("Clipped " + Math.abs(blocks) + (blocks >= 0 ? " forward." : " back."));
+                }));
+        register(new Command("dismount", "dismount", "Dismounts what you're riding.", context -> {
+            meteorport.MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            game.dismount();
+        }));
+        register(new Command("give", "give <item> [amount]", "Puts an item in your hand, creative only.", context -> {
+            meteorport.MeteorGame game = context.game();
+            meteorport.game.SelfView self = game == null ? null : game.self();
+            if (self == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            if (context.args().isEmpty()) {
+                context.error("Usage: .give <item> [amount]");
+                return;
+            }
+            int amount = 1;
+            if (context.args().size() > 1) {
+                try {
+                    amount = Integer.parseInt(context.args().get(1));
+                } catch (NumberFormatException e) {
+                    context.error("Amount is a whole number.");
+                    return;
+                }
+            }
+            if (!game.giveCreative(context.args().get(0), amount)) {
+                context.error("No item called " + context.args().get(0) + ".");
+            }
+        }));
+        register(new Command("wasp", "wasp", "Toggles the elytra-boost module, Meteor's wasp module.", context -> {
+            var module = context.system().module("autowasp");
+            if (module == null) {
+                context.error("The wasp module isn't in this build.");
+                return;
+            }
+            module.toggle();
+            context.info("Wasp toggled " + (module.isEnabled() ? "on" : "off") + ".");
+        }));
+        register(new Command("server", "server", "What server you're on.", context -> {
+            meteorport.MeteorGame game = context.game();
+            meteorport.game.SelfView self = game == null ? null : game.self();
+            if (self == null) {
+                context.error("No world is joined.");
+                return;
+            }
+            String address = game.serverInfo();
+            context.info(address.isEmpty()
+                    ? "Single-player."
+                    : address + " (" + self.gameMode() + ", " + self.ping() + " ms)");
+        }));
+    }
+
+    /** Meteor's Mth.wrapDegrees: an angle wrapped to -180..180. */
+    private static float wrapDegrees(float degrees) {
+        float wrapped = degrees % 360.0f;
+        if (wrapped >= 180.0f) {
+            wrapped -= 360.0f;
+        }
+        if (wrapped < -180.0f) {
+            wrapped += 360.0f;
+        }
+        return wrapped;
     }
 
     /** The waypoint called {@code name}, or null. */

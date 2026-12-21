@@ -83,7 +83,7 @@ snapshots from the client entity list, `MeteorGame.sendPacket/sendChat/disconnec
 | P-43 | Status effect read/write incl. ids (NoStatusEffects, PotionSaver, SpeedMine haste) | `MobEffectInstanceMixin`, `MobEffectInstanceAccessor` |
 | P-44 | Session username + skin layer control (NameProtect) | `AbstractClientPlayerAccessor` skin/session |
 | P-45 | Portal screen handling (Portals) | `LocalPlayerMixin` portal ticks |
-| P-46 | Packet size/decode information (AntiPacketKick) | `CompressionDecoderMixin`, `ConnectionMixin` |
+| P-46 | Compression/bundle limits (AntiPacketKick's oversized-packet half) | `CompressionDecoderMixin` (the `ConnectionMixin.exceptionCaught` half is live: the exception-catch hook) |
 | P-47 | Player-info reads: ping, armor rows (Nametags rows, LogoutSpots tags) | `PlayerInfoMixin`, `PlayerTabOverlayMixin` |
 | P-48 | Place-block event (NoGhostBlocks' placing half) | Meteor's PlaceBlockEvent path |
 

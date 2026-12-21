@@ -25,6 +25,9 @@ public interface SelfView {
     /** Keeps the horizontal motion and sets the vertical (Jesus, NoFall). */
     void setY(double y);
 
+    /** Moves the player to a position (vclip, hclip): the next movement packet carries it. */
+    void teleport(double x, double y, double z);
+
     /** Adds to the motion (Criticals' hop, Speed's burst). */
     void addVel(double x, double y, double z);
 

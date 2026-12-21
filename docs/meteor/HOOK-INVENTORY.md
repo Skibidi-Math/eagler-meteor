@@ -25,7 +25,7 @@ adapter hook listed in PATCHES.md is still to be written.
 | `AbstractContainerScreenMixin`, `SlotMixin`, `CreativeSlotMixin`, screen accessors | `SelfView.slot/swapSlots/dropSlot` (live), container screens P-27 |
 | `AbstractSignEditScreenAccessor`, `BookEditScreenMixin`, `BookViewScreenMixin` | AutoSign P-21, BookBot P-27 |
 | `ConnectScreenMixin`, `JoinMultiplayerScreenMixin`, `DisconnectedScreenMixin` | AutoReconnect P-22 |
-| `CompressionDecoderMixin`, `AddressCheckMixin`, `FriendlyByteBufMixin` | AntiPacketKick P-46, ServerSpoof P-24 |
+| `CompressionDecoderMixin`, `AddressCheckMixin`, `FriendlyByteBufMixin` | AntiPacketKick's compression half P-46, ServerSpoof P-24 |
 | `ArmorStandRendererMixin`, `EntityHitboxDebugRendererMixin` | Incari's Hitboxes feature (already shipped upstream) |
 | `Baritone/indigo/lithium/metallum/sodium` integration mixins | out of scope for this port (Baritone is its own project) |
 
