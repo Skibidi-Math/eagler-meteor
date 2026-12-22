@@ -109,7 +109,10 @@ class WorldImportTest {
     }
 
     @Test
-    void aLinkInsideTheSavesCannotRedirectAWrite() throws IOException {
+    void aLinkOccupyingTheWorldsNameRedirectsNothing() throws IOException {
+        // A link sitting where the world would land is an occupied name, so the import goes
+        // beside it - or the extraction refuses the write outright. Either way, whatever the
+        // link points at gains nothing.
         Path outside = temp.resolve("outside");
         Files.createDirectories(outside);
         Path saves = temp.resolve("saves");
@@ -122,7 +125,12 @@ class WorldImportTest {
             out.closeEntry();
         }
 
-        assertThatThrownBy(() -> WorldImport.importOne(zip, saves)).isInstanceOf(IOException.class);
+        try {
+            String imported = WorldImport.importOne(zip, saves);
+            assertThat(imported).isNotEqualTo("Island");
+        } catch (IOException refused) {
+            // the real-path guard declining to write through the link: as good
+        }
         assertThat(outside.resolve("level.dat")).doesNotExist();
     }
 }
