@@ -17,7 +17,7 @@ Existing files are never overwritten (except Features.java, which is regenerated
 import os
 import sys
 
-ROOT = "/home/z/my-project/work/incari-client"
+ROOT = os.environ.get("INCARI_ROOT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 # (id, ClassName, category, description)
 MODULES = [
@@ -61,7 +61,7 @@ MODULES = [
     ("autojump", "AutoJump", "MOVEMENT", "Jumps for you while you walk."),
     ("autowalk", "AutoWalk", "MOVEMENT", "Walks forward for you."),
     ("autowasp", "AutoWasp", "MOVEMENT", "Boosts your elytra when it dips."),
-    ("blink", "Blink", "MOVEMENT", "Holds your packets and sends them at once later."),
+    ("blink", "Blink", "PACKET", "Holds your packets and sends them at once later."),
     ("clicktp", "ClickTP", "MOVEMENT", "Teleports to where you middle-click."),
     ("elytraboost", "ElytraBoost", "MOVEMENT", "Fires firework rockets as you fly."),
     ("entitycontrol", "EntityControl", "MOVEMENT", "Controls mounts better."),
@@ -165,13 +165,13 @@ MODULES = [
     ("liquidfiller", "LiquidFiller", "WORLD", "Fills nearby liquids with blocks."),
     ("noghostblocks", "NoGhostBlocks", "WORLD", "Removes blocks the server refused to break."),
     ("nuker", "Nuker", "WORLD", "Breaks every block around you."),
-    ("packetmine", "PacketMine", "WORLD", "Breaks a chosen block with packets."),
+    ("packetmine", "PacketMine", "PACKET", "Breaks a chosen block with packets."),
     ("spawnproofer", "SpawnProofer", "WORLD", "Lights up blocks where monsters can spawn."),
     ("stashfinder", "StashFinder", "WORLD", "Finds and remembers storage blocks."),
     ("timer", "Timer", "WORLD", "Speeds up or slows down the game's clock."),
     ("veinminer", "VeinMiner", "WORLD", "Breaks whole veins of ore for you."),
     # --- Misc (Meteor's systems/modules/misc) ---
-    ("antipacketkick", "AntiPacketKick", "MISC", "Stops huge packets from kicking you."),
+    ("antipacketkick", "AntiPacketKick", "PACKET", "Stops huge packets from kicking you."),
     ("autoreconnect", "AutoReconnect", "MISC", "Rejoins the server after a disconnect."),
     ("betterbeacons", "BetterBeacons", "MISC", "Shows beacons' effects without standing in them."),
     ("betterchat", "BetterChat", "MISC", "Makes chat read and filter better."),
@@ -181,8 +181,8 @@ MODULES = [
     ("messageaura", "MessageAura", "MISC", "Sends a message to everyone near you."),
     ("notebot", "Notebot", "MISC", "Plays songs on note blocks."),
     ("notifier", "Notifier", "MISC", "Tells you when things happen."),
-    ("packetcanceller", "PacketCanceller", "MISC", "Drops the packets you choose."),
-    ("packetlogger", "PacketLogger", "MISC", "Logs the packets you choose."),
+    ("packetcanceller", "PacketCanceller", "PACKET", "Drops the packets you choose."),
+    ("packetlogger", "PacketLogger", "PACKET", "Logs the packets you choose."),
     ("serverspoof", "ServerSpoof", "MISC", "Spoofs what the server learns about your client."),
     ("soundblocker", "SoundBlocker", "MISC", "Mutes the sounds you choose."),
     ("spam", "Spam", "MISC", "Sends messages over and over."),
@@ -201,6 +201,13 @@ MODULES = [
     ("texthud", "TextHud", "HUD", "Shows lines of text you write with live values."),
     # --- Port infrastructure ---
     ("commandhost", "CommandHost", "MISC", "Handles the port's chat commands."),
+    # --- Packet (the packet tools' own menu group: the mods' packet work) ---
+    ("firewall", "Firewall", "PACKET", "Rules for the packets you send: allow, drop, delay, log."),
+    ("clickslot", "ClickSlot", "PACKET", "Clicks one container slot over and over, with a delay."),
+    ("payall", "PayAll", "PACKET", "Scans the online players and pays each of them."),
+    ("dropall", "DropAll", "UTILITY", "Drops every item in your inventory, one slot at a time."),
+    ("tpscounter", "TPSCounter", "HUD", "Estimates the server's TPS on your HUD."),
+    ("autologin", "AutoLogin", "MISC", "Registers and logs you in on auth servers by itself."),
 ]
 
 CAT_TO_CLASS = {

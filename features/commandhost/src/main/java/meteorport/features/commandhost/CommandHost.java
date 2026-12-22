@@ -70,11 +70,22 @@ public final class CommandHost extends MeteorModule {
         super("commandhost", "Command Host", "Handles the port's chat commands.", MeteorCategory.MISC);
         alwaysOn();
         on(Events.CHAT_SEND, this::onChatSend);
+        on(Events.LEAVE, () -> meteorport.util.WaitQueue.clear());
+        tickEveryTick();
     }
 
     @Override
     protected void onEnable() {
         Commands.registerBuiltins();
+    }
+
+    @Override
+    protected void onTick() {
+        // The wait command's queue: one job per tick, in the order they were queued.
+        meteorport.MeteorGame game = meteor();
+        if (game != null) {
+            meteorport.util.WaitQueue.tick(game);
+        }
     }
 
     private void onChatSend(ChatEvent chat) {

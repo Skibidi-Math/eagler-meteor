@@ -607,3 +607,9 @@
 
 // Meteor port modules (docs/meteor/).
 :features:commandhost :meteor :framework
+:features:firewall :meteor :framework
+:features:clickslot :meteor :framework
+:features:payall :meteor :framework
+:features:dropall :meteor :framework
+:features:tpscounter :meteor :framework
+:features:autologin :meteor :framework

@@ -3,6 +3,7 @@ package incari.client.modules;
 import incari.framework.ModuleSystem;
 import incari.framework.event.Events;
 import incari.framework.event.PacketEvent;
+import incari.framework.event.SuggestionsEvent;
 import java.util.ArrayList;
 import java.util.List;
 import meteorport.MeteorGame;
@@ -22,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -323,6 +325,20 @@ public final class MeteorGameViews {
         return true;
     }
 
+    /** Hook ({@code ClientPacketListener.handleCommandSuggestions}): the server's completion answer. */
+    public static void suggestions(ClientboundCommandSuggestionsPacket packet) {
+        ModuleSystem system = IncariModules.current();
+        if (system == null || system.events().count(Events.SUGGESTIONS) == 0) {
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (ClientboundCommandSuggestionsPacket.Entry entry : packet.suggestions()) {
+            names.add(entry.text());
+        }
+        SuggestionsCarrier.INSTANCE.event.reset(packet.id(), names);
+        system.events().fireSuggestions(SuggestionsCarrier.INSTANCE.event);
+    }
+
     /** Hook ({@code LivingEntity.travel}, local player only): true cancels this tick's movement. */
     public static boolean move(Object entity) {
         ModuleSystem system = IncariModules.current();
@@ -413,6 +429,12 @@ public final class MeteorGameViews {
             event.reset(packet.getClass().getName(), packet);
             return event;
         }
+    }
+
+    /** One Suggestions answer the channel reuses each fire. */
+    private static final class SuggestionsCarrier {
+        static final SuggestionsCarrier INSTANCE = new SuggestionsCarrier();
+        final SuggestionsEvent event = new SuggestionsEvent();
     }
 
     /** One Knockback the channel reuses each fire. */

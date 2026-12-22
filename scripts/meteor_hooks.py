@@ -244,6 +244,19 @@ if os.path.exists(path):
 else:
     results["knockback"] = "failed"
 
+# SUGGESTIONS: the server's answer to a command-completion request, as it's applied
+# (the TabScan, the pay-all queue, the plugin scanner).
+results["suggestions"] = install(
+    "suggestions",
+    "net/minecraft/client/multiplayer/ClientPacketListener.java",
+    r"public void handleCommandSuggestions\(\s*(?:final )?ClientboundCommandSuggestionsPacket (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: modules see the server's command completions (the TabScan, the plugins scan).\n"
+        "        incari.client.modules.MeteorGameViews.suggestions({0});\n"
+        "        // Meteor end"),
+)
+
 # BLOCK_BREAK: the continue-destroy path, where the client actually breaks a block.
 results["block-break"] = install(
     "block-break",

@@ -51,7 +51,7 @@ public final class PacketLogger extends MeteorModule {
     private final Map<String, Integer> counts = new LinkedHashMap<>();
 
     public PacketLogger() {
-        super("packetlogger", "Packet Logger", "Logs certain packets.", MeteorCategory.MISC);
+        super("packetlogger", "Packet Logger", "Logs certain packets.", MeteorCategory.PACKET);
         on(Events.PACKET_RECEIVE, this::onReceive);
         on(Events.PACKET_SEND, this::onSend);
     }

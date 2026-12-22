@@ -19,6 +19,11 @@ public enum MeteorCategory {
     WORLD(Category.UTILITY),
     /** Meteor's Misc family, listed under Utility. */
     MISC(Category.UTILITY),
+    /**
+     * The packet tools: not a Meteor family, but the mods' own (DupersUnited's Glitcha/Exploit
+     * packet work, UI Utils' firewall and fabricate). The menu gives them their own Packet group.
+     */
+    PACKET(Category.PACKET),
     /** A HUD element module (Meteor's hud family), listed under HUD. */
     HUD(Category.HUD);
 

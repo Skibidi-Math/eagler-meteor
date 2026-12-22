@@ -143,7 +143,11 @@ public final class PacketMine extends MeteorModule {
     private long tickCount;
 
     public PacketMine() {
-        super("packetmine", "Packet Mine", "Sends packets to mine blocks without the animation.", MeteorCategory.WORLD);
+        super(
+                "packetmine",
+                "Packet Mine",
+                "Sends packets to mine blocks without the animation.",
+                MeteorCategory.PACKET);
         tickEveryTick();
         on(Events.WORLD, this::onWorldRender);
         on(Events.CLICK, (ClickListener) button -> {

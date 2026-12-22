@@ -46,7 +46,7 @@ public final class Blink extends MeteorModule {
     private record HeldPacket(String typeName, Object raw) {}
 
     public Blink() {
-        super("blink", "Blink", "Allows you to teleport while suspending motion updates.", MeteorCategory.MOVEMENT);
+        super("blink", "Blink", "Allows you to teleport while suspending motion updates.", MeteorCategory.PACKET);
         tickEveryTick();
         on(Events.PACKET_SEND, this::onPacketSend);
         on(Events.LEAVE, this::onLeave);

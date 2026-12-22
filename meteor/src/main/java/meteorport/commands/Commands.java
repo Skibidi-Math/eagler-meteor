@@ -3,6 +3,7 @@ package meteorport.commands;
 import incari.framework.ModuleSystem;
 import java.util.ArrayList;
 import java.util.List;
+import meteorport.MeteorGame;
 import meteorport.util.FriendSystem;
 import org.jspecify.annotations.Nullable;
 
@@ -811,6 +812,7 @@ public final class Commands {
                             ? "Single-player."
                             : address + " (" + self.gameMode() + ", " + self.ping() + " ms)");
         }));
+        registerBuiltinsPacketTools();
     }
 
     /** Meteor's Mth.wrapDegrees: an angle wrapped to -180..180. */
@@ -835,6 +837,231 @@ public final class Commands {
         }
         return null;
     }
+
+    /**
+     * The packet tools' commands (the packet tools round): stateless fabrications and client-side
+     * tricks that only need the game facade. The stateful ones - the firewall, the click slot, the
+     * pay queue - register from their own modules, which own their state.
+     */
+    private static void registerBuiltinsPacketTools() {
+        register(new Command(
+                "click",
+                "click <slot> [button] [action] [times]",
+                "Fabricates container clicks on the open menu (UI Utils' Fabricate Packet).",
+                context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .click <slot> [button] [action] [times]");
+                        return;
+                    }
+                    Integer slot = number(context.args().get(0));
+                    if (slot == null) {
+                        context.error("Slot must be a number.");
+                        return;
+                    }
+                    int button =
+                            context.args().size() > 1 && number(context.args().get(1)) != null
+                                    ? number(context.args().get(1))
+                                    : 0;
+                    String action = context.args().size() > 2 ? context.args().get(2) : "pickup";
+                    int times = context.args().size() > 3
+                                    && number(context.args().get(3)) != null
+                            ? Math.min(100, Math.max(1, number(context.args().get(3))))
+                            : 1;
+                    MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world joined.");
+                        return;
+                    }
+                    for (int i = 0; i < times; i++) {
+                        if (!game.sendClickSlot(-1, -1, slot, button, action)) {
+                            context.error("The menu refused slot " + slot + " or action '" + action + "'.");
+                            return;
+                        }
+                    }
+                    context.info("Sent " + times + " click packet(s): slot=" + slot + ", button=" + button + ", action="
+                            + action);
+                }));
+        register(new Command(
+                "button", "button <id> [times]", "Fabricates container button clicks on the open menu.", context -> {
+                    Integer id = context.args().isEmpty()
+                            ? null
+                            : number(context.args().get(0));
+                    if (id == null) {
+                        context.error("Usage: .button <id> [times]");
+                        return;
+                    }
+                    int times = context.args().size() > 1
+                                    && number(context.args().get(1)) != null
+                            ? Math.min(100, Math.max(1, number(context.args().get(1))))
+                            : 1;
+                    MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world joined.");
+                        return;
+                    }
+                    for (int i = 0; i < times; i++) {
+                        if (!game.sendButtonClick(id)) {
+                            context.error("No container menu is open.");
+                            return;
+                        }
+                    }
+                    context.info("Sent " + times + " button packet(s): id=" + id);
+                }));
+        register(new Command(
+                "desync", "desync", "Tells the server the container closed while you keep it open.", context -> {
+                    MeteorGame game = context.game();
+                    if (game == null || !game.desyncScreen()) {
+                        context.error("No container is open to desync from.");
+                        return;
+                    }
+                    context.info("Desynced screen.");
+                }));
+        register(new Command(
+                "savegui",
+                "savegui",
+                "Closes the GUI without the close packet, keeping the container live.",
+                context -> {
+                    MeteorGame game = context.game();
+                    if (game == null || !game.saveGui()) {
+                        context.error("No GUI found to save.");
+                        return;
+                    }
+                    context.info("Saved GUI.");
+                }));
+        register(new Command("restoregui", "restoregui", "Brings back the GUI the savegui command closed.", context -> {
+            MeteorGame game = context.game();
+            if (game == null || !game.restoreGui()) {
+                context.error("No saved GUI.");
+                return;
+            }
+            context.info("Restored GUI.");
+        }));
+        register(new Command("ghost", "ghost", "Removes the block you look at, client-side only.", context -> {
+            MeteorGame game = context.game();
+            if (game == null || !game.ghostDelete()) {
+                context.error("No block in reach to remove.");
+                return;
+            }
+            context.info("Placed a ghost: the server still has the block.");
+        }));
+        register(new Command(
+                "replace-block",
+                "replace-block <block>",
+                "Replaces the block you look at with another, client-side only.",
+                context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .replace-block <block id>");
+                        return;
+                    }
+                    MeteorGame game = context.game();
+                    if (game == null || !game.ghostReplace(context.args().get(0))) {
+                        context.error("No block in reach, or no block called '"
+                                + context.args().get(0) + "'.");
+                        return;
+                    }
+                    context.info("Replaced the block with " + context.args().get(0) + " (client-side).");
+                }));
+        register(new Command("restore-ghosts", "restore-ghosts", "Puts every ghost change back.", context -> {
+            MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world joined.");
+                return;
+            }
+            int restored = game.ghostRestore();
+            context.info(restored == 0 ? "No ghost blocks to restore." : "Restored " + restored + " ghost blocks.");
+        }));
+        register(new Command(
+                "kick",
+                "kick <pos|chat>",
+                "Sends something the server rejects: invalid positions, or a malformed chat line.",
+                context -> {
+                    if (context.args().isEmpty()) {
+                        context.error("Usage: .kick <pos|chat>");
+                        return;
+                    }
+                    MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world joined.");
+                        return;
+                    }
+                    String kind = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
+                    switch (kind) {
+                        case "pos" -> {
+                            if (!game.sendInvalidPosition()) {
+                                context.error("No connection.");
+                                return;
+                            }
+                            context.info("Sending invalid position packet...");
+                        }
+                        case "chat" -> {
+                            game.sendChatSilently("\u00a70\u00a71\u00a7");
+                            context.info("Sending malformed chat packet...");
+                        }
+                        default -> context.error("Unknown kind '" + kind + "'. Use pos or chat.");
+                    }
+                }));
+        register(new Command("quote", "quote", "Says one of the quotes DupersUnited ships with.", context -> {
+            MeteorGame game = context.game();
+            if (game == null) {
+                context.error("No world joined.");
+                return;
+            }
+            int pick = java.util.concurrent.ThreadLocalRandom.current().nextInt(QUOTES.length);
+            game.sendChatSilently(QUOTES[pick]);
+        }));
+        register(new Command(
+                "wait",
+                "wait <ms> [command]",
+                "Waits, then runs a command or says a line; jobs run one per tick in order.",
+                context -> {
+                    Integer ms = context.args().isEmpty()
+                            ? null
+                            : number(context.args().get(0));
+                    if (ms == null || ms < 1) {
+                        context.error("Usage: .wait <ms> [command]");
+                        return;
+                    }
+                    String rest = join(context.args(), 1);
+                    String feedback = meteorport.util.WaitQueue.enqueue(ms, rest.isEmpty() ? null : rest);
+                    if (feedback == null) {
+                        context.error("The wait didn't parse.");
+                        return;
+                    }
+                    context.info(feedback);
+                }));
+    }
+
+    /** The rest of the arguments from {@code from} on, joined with spaces. */
+    private static String join(List<String> args, int from) {
+        StringBuilder joined = new StringBuilder();
+        for (int i = from; i < args.size(); i++) {
+            if (joined.length() > 0) {
+                joined.append(' ');
+            }
+            joined.append(args.get(i));
+        }
+        return joined.toString();
+    }
+
+    /** The argument as a number, or null. */
+    private static @Nullable Integer number(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    /** The quotes the quote command picks from, DupersUnited's own list. */
+    private static final String[] QUOTES = {
+        "meow",
+        "discord.gg/dupes",
+        "we dupe n shi - blendy",
+        "real",
+        "glitcha on top",
+        "crosby needs feeding",
+        "the economy is a social construct",
+    };
 
     /** One parsed call. */
     private record ParsedContext(Command.Context base, List<String> args) implements Command.Context {

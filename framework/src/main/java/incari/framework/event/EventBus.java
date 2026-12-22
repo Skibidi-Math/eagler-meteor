@@ -406,4 +406,16 @@ public final class EventBus {
         }
         return blockBreak.isCancelled();
     }
+
+    /** Fires {@link Events#SUGGESTIONS}. */
+    public void fireSuggestions(SuggestionsEvent suggestions) {
+        Object[] list = lists[Events.SUGGESTIONS.index];
+        for (int i = 0; i < list.length; i += 2) {
+            try {
+                ((SuggestionsListener) list[i + 1]).onSuggestions(suggestions);
+            } catch (RuntimeException e) {
+                failures.failed(list[i], Events.SUGGESTIONS, e);
+            }
+        }
+    }
 }

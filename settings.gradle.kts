@@ -107,6 +107,12 @@ include(":meteor")
 
 // Meteor port modules (docs/meteor/).
 include(":features:commandhost")
+include(":features:firewall")
+include(":features:clickslot")
+include(":features:payall")
+include(":features:dropall")
+include(":features:tpscounter")
+include(":features:autologin")
 
 // Meteor port modules (docs/meteor/).
 include(":features:texthud")
