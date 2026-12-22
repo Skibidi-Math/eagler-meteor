@@ -2,7 +2,7 @@
 # Pinned exactly: patches are diffs against Vineflower's output, so a different
 # decompiler version means different vendor source and patches that no longer apply.
 vineflower = "1.12.0"
-teavm = "0.17.0"
+teavm = "0.17.1"
 # Must match the LWJGL version in Minecraft's version JSON: platform-desktop compiles against
 # these jars, and the game runs with Mojang's copies of the same version. Mojang's "-mojang" builds
 # hold the same classes as the upstream release named before the suffix.
