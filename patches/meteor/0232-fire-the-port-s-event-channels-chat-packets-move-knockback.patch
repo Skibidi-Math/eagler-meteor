@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: meteor-hooks-bot <actions@github.com>
+Date: Tue, 22 Dec 2026 20:32:22 +0000
+Subject: [PATCH] meteor: fire the port's event channels (chat, packets, move,
+ knockback, break)
+
+
+diff --git a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+index 3dac68ba526837ca71454a36dae1ff4c8b4b511a..10fabbdacb9d6b2cba3d6b2dc8f57f20bd4bc151 100644
+--- a/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
++++ b/src/main/java/net/minecraft/client/multiplayer/ClientPacketListener.java
+@@ -1662,2 +1662,5 @@
+         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
++        // Meteor start: modules see the server's command completions (the TabScan, the plugins scan).
++        incari.client.modules.MeteorGameViews.suggestions(packet);
++        // Meteor end
+         this.suggestionsProvider.completeCustomSuggestions(packet.id(), packet.toSuggestions());
