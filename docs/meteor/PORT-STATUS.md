@@ -211,10 +211,13 @@ Ranked by how much of a Meteor session each unlocks. Hooks cite PATCHES.md.
    prediction with its own break-delta math, but can't cancel the game's own swing, and the
    item's real attribute speeds (efficiency, haste) are still tier-table approximations.
 2. Packet field access so AntiHunger/NoFall/Criticals packet modes read and write (P-42, P-09).
-3. The remaining 15 commands of Meteor's 39 (the port ships 24: help, toggle, modules, bind,
+3. The remaining commands of Meteor's 39 (the port ships 34: help, toggle, modules, bind,
    binds, friends, commands, settings, fov, gamemode, say, disconnect, rotation, waypoint,
-   profiles, drop, reset, vclip, hclip, dismount, give, wasp, server and the gate itself;
-   `.binds` still lists raw key codes until the client's key names are exposed to the port).
+   profiles, drop, reset, vclip, hclip, dismount, give, wasp, server, click, button, desync,
+   savegui, restoregui, ghost, replace-block, restore-ghosts, kick, quote, wait - plus the
+   PayAll module's payall, scan and plugins and Firewall's firewall, registered from their
+   modules; `.binds` still lists raw key codes until the client's key names are exposed to the
+   port).
 4. The GUI: tabbed panels and Levenshtein search over titles+aliases like Meteor's.
 5. Bundle packets: unwrap ClientboundBundlePacket in packetReceive, per sub-packet.
 6. Friends persistence + online-name validation.
