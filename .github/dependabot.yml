@@ -1,0 +1,28 @@
+# Automated dependency updates, so CVE fixes arrive as PRs instead of being found by hand.
+# Gradle bumps run CI first: :via compiles against Mojang's pinned libraries, so a pin that
+# Minecraft's version JSON doesn't match fails the library-pins check and the PR can't merge
+# blind (see tools/ci/check-mojang-pins.sh). npm's dependencies are tooling only; the game's
+# runtime carries no node code.
+version: 2
+
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
