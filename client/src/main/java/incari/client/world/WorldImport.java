@@ -100,9 +100,10 @@ public final class WorldImport {
         if (prefix == null) {
             return null;
         }
-        String baseName = safeFolderName(prefix.isEmpty()
-                ? fileName.substring(0, fileName.length() - ".zip".length())
-                : prefix.substring(prefix.lastIndexOf('/', prefix.length() - 2) + 1, prefix.length() - 1));
+        String baseName = safeFolderName(
+                prefix.isEmpty()
+                        ? fileName.substring(0, fileName.length() - ".zip".length())
+                        : prefix.substring(prefix.lastIndexOf('/', prefix.length() - 2) + 1, prefix.length() - 1));
         Path target = newWorldFolder(saves, baseName);
         extract(file, prefix, target);
         return target.getFileName().toString();
@@ -119,7 +120,8 @@ public final class WorldImport {
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
                 String name = safeEntryName(entry.getName());
-                if (name == null || entry.isDirectory()
+                if (name == null
+                        || entry.isDirectory()
                         || !(name.equals(LEVEL_DAT) || name.endsWith("/" + LEVEL_DAT))) {
                     continue;
                 }
@@ -160,13 +162,7 @@ public final class WorldImport {
         StringBuilder clean = new StringBuilder(name.length());
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
-            if (Character.isLetterOrDigit(c)
-                    || c == ' '
-                    || c == '_'
-                    || c == '-'
-                    || c == '.'
-                    || c == '('
-                    || c == ')') {
+            if (Character.isLetterOrDigit(c) || c == ' ' || c == '_' || c == '-' || c == '.' || c == '(' || c == ')') {
                 clean.append(c);
             }
         }

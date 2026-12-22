@@ -41,9 +41,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
@@ -52,9 +51,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -72,14 +71,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -142,7 +142,7 @@ final class ModuleGame implements Game, MeteorGame {
     private static @Nullable AbstractContainerScreen<?> savedScreen;
 
     /** The container {@link #saveGui} kept live on the server, for {@link #restoreGui()}. */
-    private static @Nullable net.minecraft.world.inventory.AbstractContainerMenu savedMenu;
+    private static @Nullable AbstractContainerMenu savedMenu;
 
     @Override
     public @Nullable PlayerView player() {
@@ -1225,16 +1225,14 @@ final class ModuleGame implements Game, MeteorGame {
         if (player == null || player.containerMenu == null) {
             return false;
         }
-        player.connection.send(new ServerboundContainerButtonClickPacket(
-                player.containerMenu.containerId, buttonId));
+        player.connection.send(new ServerboundContainerButtonClickPacket(player.containerMenu.containerId, buttonId));
         return true;
     }
 
     @Override
     public boolean desyncScreen() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.containerMenu == null
-                || player.containerMenu == player.inventoryMenu) {
+        if (player == null || player.containerMenu == null || player.containerMenu == player.inventoryMenu) {
             return false;
         }
         player.connection.send(new ServerboundContainerClosePacket(player.containerMenu.containerId));
@@ -1245,7 +1243,7 @@ final class ModuleGame implements Game, MeteorGame {
     public boolean saveGui() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !(minecraft.screen instanceof AbstractContainerScreen<?> screen)) {
+        if (player == null || !(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             return false;
         }
         savedScreen = screen;
@@ -1254,7 +1252,7 @@ final class ModuleGame implements Game, MeteorGame {
         // currently points at, so point it at the inventory first - the saved container stays
         // live on the server while the screen goes away client-side.
         player.containerMenu = player.inventoryMenu;
-        minecraft.setScreen(null);
+        minecraft.gui.setScreen(null);
         return true;
     }
 
@@ -1266,7 +1264,7 @@ final class ModuleGame implements Game, MeteorGame {
             return false;
         }
         player.containerMenu = savedMenu;
-        minecraft.setScreen(savedScreen);
+        minecraft.gui.setScreen(savedScreen);
         savedScreen = null;
         savedMenu = null;
         return true;
@@ -1275,7 +1273,8 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public boolean ghostDelete() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !(minecraft.hitResult instanceof BlockHitResult hit)
+        if (minecraft.level == null
+                || !(minecraft.hitResult instanceof BlockHitResult hit)
                 || hit.getType() == HitResult.Type.MISS) {
             return false;
         }
@@ -1292,7 +1291,8 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public boolean ghostReplace(String blockId) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !(minecraft.hitResult instanceof BlockHitResult hit)
+        if (minecraft.level == null
+                || !(minecraft.hitResult instanceof BlockHitResult hit)
                 || hit.getType() == HitResult.Type.MISS) {
             return false;
         }
@@ -1332,17 +1332,22 @@ final class ModuleGame implements Game, MeteorGame {
             return false;
         }
         player.connection.send(new ServerboundMovePlayerPacket.PosRot(
-                Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-                player.getYRot(), player.getXRot(),
-                !player.onGround(), player.horizontalCollision));
+                Double.NaN,
+                Double.NEGATIVE_INFINITY,
+                Double.POSITIVE_INFINITY,
+                player.getYRot(),
+                player.getXRot(),
+                !player.onGround(),
+                player.horizontalCollision));
         return true;
     }
 
     /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */
     private static @Nullable BlockState blockState(String itemId) {
         String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
-        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id))
-                .map(Block::defaultBlockState)
+        return BuiltInRegistries.BLOCK
+                .getOptional(Identifier.parse(id))
+                .map(block -> block.defaultBlockState())
                 .orElse(null);
     }
 }
