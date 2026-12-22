@@ -100,9 +100,9 @@ public final class WorldImport {
         if (prefix == null) {
             return null;
         }
-        String baseName = prefix.isEmpty()
+        String baseName = safeFolderName(prefix.isEmpty()
                 ? fileName.substring(0, fileName.length() - ".zip".length())
-                : prefix.substring(prefix.lastIndexOf('/', prefix.length() - 2) + 1, prefix.length() - 1);
+                : prefix.substring(prefix.lastIndexOf('/', prefix.length() - 2) + 1, prefix.length() - 1));
         Path target = newWorldFolder(saves, baseName);
         extract(file, prefix, target);
         return target.getFileName().toString();
@@ -110,14 +110,17 @@ public final class WorldImport {
 
     /**
      * The path inside the zip of the shallowest folder with a {@code level.dat} ("" for the zip's
-     * root, else ending in "/"), or null if it holds no world.
+     * root, else ending in "/"), or null if it holds no world. Entries whose name carries
+     * traversal ({@code ..}), an absolute path or a NUL are ignored: they never pick the world
+     * folder's name and they never survive into {@link #extract}.
      */
     private static @Nullable String zipWorldPrefix(Path zip) throws IOException {
         String best = null;
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
-                String name = entry.getName().replace('\\', '/');
-                if (entry.isDirectory() || !(name.equals(LEVEL_DAT) || name.endsWith("/" + LEVEL_DAT))) {
+                String name = safeEntryName(entry.getName());
+                if (name == null || entry.isDirectory()
+                        || !(name.equals(LEVEL_DAT) || name.endsWith("/" + LEVEL_DAT))) {
                     continue;
                 }
                 String prefix = name.substring(0, name.length() - LEVEL_DAT.length());
@@ -127,6 +130,51 @@ public final class WorldImport {
             }
         }
         return best;
+    }
+
+    /**
+     * A zip entry's name with backslashes read as separators, or null when the name can't be
+     * placed safely: a {@code ..} segment, an absolute path or a NUL would move the write outside
+     * the world folder whatever the containment checks see, so the entry is refused at the source.
+     */
+    private static @Nullable String safeEntryName(String raw) {
+        String name = raw.replace('\\', '/');
+        if (name.indexOf('\0') >= 0 || name.startsWith("/")) {
+            return null;
+        }
+        for (String part : name.split("/", -1)) {
+            if (part.equals("..")) {
+                return null;
+            }
+        }
+        return name;
+    }
+
+    /**
+     * A folder name for {@code saves} derived from a zip's contents, with everything a folder
+     * name mustn't carry dropped: separators, dots runs, control and reserved characters. Worlds
+     * are named by their {@code level.dat}'s folder, but that name came out of an archive, so it
+     * is cleaned before it is ever resolved.
+     */
+    private static String safeFolderName(String name) {
+        StringBuilder clean = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (Character.isLetterOrDigit(c)
+                    || c == ' '
+                    || c == '_'
+                    || c == '-'
+                    || c == '.'
+                    || c == '('
+                    || c == ')') {
+                clean.append(c);
+            }
+        }
+        String cleanName = clean.toString().strip();
+        if (cleanName.isEmpty() || cleanName.chars().allMatch(c -> c == '.')) {
+            return "World";
+        }
+        return cleanName.length() > 64 ? cleanName.substring(0, 64).strip() : cleanName;
     }
 
     /** Writes the zip's entries under {@code prefix} into {@code target}, refusing any outside it. */
@@ -142,7 +190,10 @@ public final class WorldImport {
         Path realRoot = folder.toRealPath().resolve(target.getFileName().toString());
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
-                String name = entry.getName().replace('\\', '/');
+                String name = safeEntryName(entry.getName());
+                if (name == null) {
+                    throw new IOException("A zip entry name can't be placed safely: " + entry.getName());
+                }
                 if (!name.startsWith(prefix) || name.length() == prefix.length()) {
                     continue;
                 }
