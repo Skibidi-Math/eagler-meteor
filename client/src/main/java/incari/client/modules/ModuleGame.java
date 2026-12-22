@@ -52,7 +52,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.ServerboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -77,7 +77,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
@@ -1285,7 +1285,7 @@ final class ModuleGame implements Game, MeteorGame {
             return false;
         }
         GHOSTS.put(pos.immutable(), state);
-        minecraft.level.setBlock(pos, Block.AIR.defaultBlockState(), 11);
+        minecraft.level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
         return true;
     }
 

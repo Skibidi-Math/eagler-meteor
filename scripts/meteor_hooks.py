@@ -249,7 +249,7 @@ else:
 results["suggestions"] = install(
     "suggestions",
     "net/minecraft/client/multiplayer/ClientPacketListener.java",
-    r"public void handleCommandSuggestions\(ClientboundCommandSuggestionsPacket (\w+)\)",
+    r"public void handleCommandSuggestions\(\s*(?:final )?ClientboundCommandSuggestionsPacket (\w+)\)",
     None,
     template=(
         "        // Meteor start: modules see the server's command completions (the TabScan, the plugins scan).\n"

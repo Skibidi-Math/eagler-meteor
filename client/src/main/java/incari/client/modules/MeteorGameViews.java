@@ -332,7 +332,7 @@ public final class MeteorGameViews {
             return;
         }
         List<String> names = new ArrayList<>();
-        for (ClientboundCommandSuggestionsPacket.Entry entry : packet.entries()) {
+        for (ClientboundCommandSuggestionsPacket.Entry entry : packet.suggestions()) {
             names.add(entry.text());
         }
         SuggestionsCarrier.INSTANCE.event.reset(packet.id(), names);
