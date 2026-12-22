@@ -131,12 +131,15 @@ public final class WorldImport {
 
     /** Writes the zip's entries under {@code prefix} into {@code target}, refusing any outside it. */
     private static void extract(Path zip, String prefix, Path target) throws IOException {
-        Files.createDirectories(target.getParent());
+        Path folder = target.getParent();
+        if (folder == null) {
+            throw new IOException("The world folder has no parent: " + target);
+        }
+        Files.createDirectories(folder);
         Path root = target.toAbsolutePath().normalize();
         // The real root resolves only the target's parent: if the world folder itself is a
         // symlink, the link must not become the root everything is allowed to live under.
-        Path realRoot =
-                target.getParent().toRealPath().resolve(target.getFileName().toString());
+        Path realRoot = folder.toRealPath().resolve(target.getFileName().toString());
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
                 String name = entry.getName().replace('\\', '/');
@@ -151,9 +154,10 @@ public final class WorldImport {
                     Files.createDirectories(out);
                 } else if (!out.getFileName().toString().equals(SESSION_LOCK)) {
                     Path parent = out.getParent();
-                    if (parent != null) {
-                        Files.createDirectories(parent);
+                    if (parent == null) {
+                        throw new IOException("A zip entry has no parent: " + entry.getName());
                     }
+                    Files.createDirectories(parent);
                     // Real-path containment: the lexical check above can't see a symlink that
                     // an earlier import (or anything else) left inside the world folder, so
                     // the resolved parents, and an existing file itself, must sit under the
