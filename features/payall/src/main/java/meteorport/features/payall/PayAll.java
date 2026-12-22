@@ -45,7 +45,7 @@ public final class PayAll extends MeteorModule {
     public static final int SUGGESTION_CAP = 1000;
     /** How deep a prefix may split before the scan gives up on it. */
     public static final int MAX_SUBDIVISION_DEPTH = 3;
-    /** Requests left hanging this long are dropped so the scan can finish (PE's 100-tick probe window). */
+    /** Requests left hanging this long are dropped so the scan can finish even when an answer never comes. */
     static final long REQUEST_TIMEOUT_MS = 5_000;
     /** The command-probe id, out of the scan's range: UI Utils' and Pay Everyone's own. */
     public static final int PLUGIN_PROBE_ID = 99998;
@@ -95,7 +95,13 @@ public final class PayAll extends MeteorModule {
     private final Map<Integer, Prefix> outstanding = new HashMap<>();
     private final Map<Integer, Long> requestedAt = new HashMap<>();
     private int nextRequestId = SCAN_ID_BASE;
+    /** The names the scan found, in the case the server sent them. */
     private final Set<String> found = new LinkedHashSet<>();
+    /** The same names lowercased, the scan's dedupe. */
+    private final Set<String> seen = new HashSet<>();
+    /** The plugin probe's answers, the .plugins command's list. */
+    private final List<String> pluginResults = new ArrayList<>();
+
     private int capHits;
     private int subdivisions;
 
@@ -132,6 +138,11 @@ public final class PayAll extends MeteorModule {
 
     /** The .payall command: an amount starts (scanning first when needed), stop cancels. */
     private void onPayAllCommand(meteorport.commands.Command.Context context) {
+        if (!isEnabled()) {
+            // The engine runs on the module's tick: a command can't drive it from a module
+            // that's off, so the command turns the module on first, ClickSlot's way.
+            toggle();
+        }
         if (context.args().isEmpty()) {
             context.error("Usage: .payall <amount> | .payall stop");
             return;
@@ -156,13 +167,18 @@ public final class PayAll extends MeteorModule {
             context.error(error);
             return;
         }
-        if (!scanning() && !paying()) {
+        if (scanning()) {
+            context.info("The scan runs first; the payment starts when it's done.");
+        } else if (!paying()) {
             context.info("Starting PayAll process...");
         }
     }
 
     /** The .scan command: a lone scan, or stop to cancel one. */
     private void onScanCommand(meteorport.commands.Command.Context context) {
+        if (!isEnabled()) {
+            toggle();
+        }
         if (!context.args().isEmpty() && context.args().get(0).equalsIgnoreCase("stop")) {
             stopScan();
             return;
@@ -183,18 +199,25 @@ public final class PayAll extends MeteorModule {
             context.error("Not in a world.");
             return;
         }
+        if (paying()) {
+            context.error("Payall is still running; stop it first.");
+            return;
+        }
+        if (!isEnabled()) {
+            toggle();
+        }
         if (scanning()) {
             context.info("Already scanning.");
             return;
         }
         // The probe's answer reports through the scan listener: the found names, one line.
-        found.clear();
+        pluginResults.clear();
         scanListener = () -> {
-            java.util.List<String> names = scanned();
-            if (names.isEmpty()) {
+            if (pluginResults.isEmpty()) {
                 game.chatLine("Plugins", "Could not find any plugins.");
             } else {
-                game.chatLine("Plugins", "Found " + names.size() + ": " + String.join(", ", names));
+                game.chatLine(
+                        "Plugins", "Found " + pluginResults.size() + " plugins: " + String.join(", ", pluginResults));
             }
         };
         outstanding.put(PLUGIN_PROBE_ID, new Prefix("plugin-probe", 0));
@@ -234,6 +257,7 @@ public final class PayAll extends MeteorModule {
         outstanding.clear();
         requestedAt.clear();
         found.clear();
+        seen.clear();
         capHits = 0;
         subdivisions = 0;
         nextRequestId = SCAN_ID_BASE;
@@ -254,6 +278,8 @@ public final class PayAll extends MeteorModule {
             scanQueue.clear();
             outstanding.clear();
             requestedAt.clear();
+            found.clear();
+            seen.clear();
             info("Scan cancelled");
         }
     }
@@ -281,19 +307,28 @@ public final class PayAll extends MeteorModule {
         }
         requestedAt.remove(id);
         List<String> names = event.names();
-        int count = 0;
         if (names != null) {
+            if (prefix.text().equals("plugin-probe")) {
+                // The probe reports whatever the server offers, not only player-shaped names:
+                // DupersUnited's scanner takes any suggestion but yours.
+                String self = selfName();
+                for (String raw : names) {
+                    String name = cleanName(raw);
+                    if (!name.isEmpty() && !name.equalsIgnoreCase(self) && !pluginResults.contains(name)) {
+                        pluginResults.add(name);
+                    }
+                }
+                return;
+            }
             for (String raw : names) {
                 String name = cleanName(raw);
-                if (isValidPlayerName(name) && found.add(name.toLowerCase(Locale.ROOT))) {
-                    count++;
+                if (isValidPlayerName(name) && seen.add(name.toLowerCase(Locale.ROOT))) {
+                    found.add(name);
                 }
             }
         }
-        if (prefix.text().equals("plugin-probe")) {
-            return;
-        }
-        if (count >= SUGGESTION_CAP || (names != null && names.size() >= SUGGESTION_CAP)) {
+        // Pay Everyone's cap is exact: a full page of 1000 is a truncated one.
+        if (names != null && names.size() == SUGGESTION_CAP) {
             capHits++;
             if (prefix.depth() < MAX_SUBDIVISION_DEPTH) {
                 subdivisions++;
@@ -314,7 +349,8 @@ public final class PayAll extends MeteorModule {
             int id = nextRequestId++;
             outstanding.put(id, prefix);
             requestedAt.put(id, now);
-            String command = "/" + command() + " " + prefix.text();
+            String command =
+                    reverse.get() ? "/" + command() + " 1 " + prefix.text() : "/" + command() + " " + prefix.text();
             game.sendCommandSuggestion(id, command);
             nextPayAtMs = now + scanInterval.get();
         }
@@ -340,7 +376,6 @@ public final class PayAll extends MeteorModule {
         if (listener != null) {
             scanListener = null;
             listener.run();
-            return;
         }
         if (pendingPay != null) {
             String amountText = pendingPay;
@@ -387,7 +422,7 @@ public final class PayAll extends MeteorModule {
             pendingPay = amountText;
             return null;
         }
-        String selfName = selfName(game, self);
+        String selfName = selfName();
         List<String> players = new ArrayList<>();
         for (String name : found) {
             if (!name.equalsIgnoreCase(selfName)) {
@@ -576,7 +611,7 @@ public final class PayAll extends MeteorModule {
             if (!Double.isFinite(parsed)) {
                 return null;
             }
-            return Math.round(parsed * scale);
+            return (long) (parsed * scale);
         } catch (RuntimeException unreadable) {
             return null;
         }
@@ -608,11 +643,14 @@ public final class PayAll extends MeteorModule {
     }
 
     /** Yourself, as the entity list sees it: the player standing exactly where you are. */
-    static String selfName(MeteorGame game, SelfView self) {
+    private String selfName() {
+        MeteorGame game = meteor();
+        SelfView self = game == null ? null : game.self();
+        if (self == null) {
+            return "";
+        }
         for (EntityView entity : game.entities()) {
-            if (entity.isPlayer()
-                    && entity.distanceTo(self.x(), self.y(), self.z()) < 1.0
-                    && isValidPlayerName(entity.name())) {
+            if (entity.isPlayer() && entity.distanceTo(self.x(), self.y(), self.z()) < 1.0) {
                 return entity.name();
             }
         }

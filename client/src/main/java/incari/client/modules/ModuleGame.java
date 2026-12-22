@@ -1315,9 +1315,8 @@ final class ModuleGame implements Game, MeteorGame {
         }
         int restored = 0;
         for (Map.Entry<BlockPos, BlockState> ghost : GHOSTS.entrySet()) {
-            // The world may have moved on: only put back where nothing else took the place.
-            if (minecraft.level.getBlockState(ghost.getKey()).isAir()
-                    || minecraft.level.getBlockState(ghost.getKey()) != ghost.getValue()) {
+            // The mod restores unconditionally: whatever stands there now, the ghost goes back.
+            if (minecraft.level.getBlockState(ghost.getKey()) != ghost.getValue()) {
                 minecraft.level.setBlock(ghost.getKey(), ghost.getValue(), 11);
                 restored++;
             }

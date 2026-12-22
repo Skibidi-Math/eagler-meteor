@@ -24,8 +24,18 @@ class FirewallTest {
         Map<String, Action> table = Firewall.parse("all=drop, chat=allow");
         assertThat(Firewall.resolve(table, "net.minecraft.network.protocol.game.ServerboundChatPacket"))
                 .isEqualTo(Action.ALLOW);
+        // The shipped mod's quirk: an unnamed packet never falls to a wildcard DROP.
         assertThat(Firewall.resolve(table, "net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos"))
-                .isEqualTo(Action.DROP);
+                .isNull();
+    }
+
+    @Test
+    void wildcardDelayAndLogStillReachUnnamedPackets() {
+        Map<String, Action> table = Firewall.parse("all=delay, chat=log");
+        assertThat(Firewall.resolve(table, "net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos"))
+                .isEqualTo(Action.DELAY);
+        assertThat(Firewall.resolve(table, "net.minecraft.network.protocol.game.ServerboundChatPacket"))
+                .isEqualTo(Action.LOG);
     }
 
     @Test

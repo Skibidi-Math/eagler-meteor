@@ -114,7 +114,7 @@ public final class Firewall extends MeteorModule {
                 String packet = context.args().get(1).toLowerCase(java.util.Locale.ROOT);
                 table.put(packet, action);
                 setRules(table);
-                context.info("Rule added: " + packet + " -> " + action.name().toLowerCase(java.util.Locale.ROOT));
+                context.info("Rule added: " + packet + " -> " + action.name());
             }
             case "remove", "rm" -> {
                 if (context.args().size() < 2) {
@@ -137,8 +137,9 @@ public final class Firewall extends MeteorModule {
                 context.info("Active MCFW Rules:\n" + describe(table));
             }
             case "reset" -> {
+                int count = table.size();
                 setRules(new java.util.LinkedHashMap<>());
-                context.info("All MCFW rules have been cleared.");
+                context.info("All " + count + " MCFW rules have been cleared.");
             }
             case "release" -> {
                 int released = releaseAll();
@@ -264,12 +265,23 @@ public final class Firewall extends MeteorModule {
      * The rule a packet type falls under, MCFW's model: the rule whose key is the packet's own
      * name (its simple name without the {@code Serverbound} lead and {@code Packet} tail, nested
      * kinds after a dot, lowercased - {@link #shortName}) wins over the {@code all} wildcard, and
-     * {@code allow} is a match like any other. What nothing names passes when there is no
-     * wildcard.
+     * {@code allow} is a match like any other.
+     *
+     * <p>The shipped mod carries one quirk, kept 1:1: a packet with no rule of its own is never
+     * dropped by the {@code all} wildcard - MCFW's {@code handlePacket} nullifies a wildcard DROP
+     * when the packet's own lookup reads ALLOW, so {@code all=drop} alone passes everything and
+     * the wildcard drop only ever lands on kinds that have their own rule. The wildcard DELAY and
+     * LOG work on unnamed packets as you'd expect.
      */
     public static @Nullable Action resolve(Map<String, Action> table, String typeName) {
-        Action specific = table.get(shortName(typeName).toLowerCase(Locale.ROOT));
-        return specific != null ? specific : table.get("all");
+        String key = shortName(typeName).toLowerCase(Locale.ROOT);
+        Action specific = table.get(key);
+        Action type = specific != null ? specific : table.get("all");
+        // The shipped mod's guard: a packet without its own rule never falls to a wildcard DROP.
+        if (specific == null && type == Action.DROP) {
+            return null;
+        }
+        return type;
     }
 
     /**
