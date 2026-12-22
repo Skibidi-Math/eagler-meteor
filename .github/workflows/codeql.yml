@@ -69,6 +69,11 @@ jobs:
     - name: Set up Gradle
       if: matrix.language == 'java-kotlin'
       uses: gradle/actions/setup-gradle@v6
+      with:
+        # The extractor traces javac invocations; a restored build cache makes compileJava
+        # FROM-CACHE, no compiler runs, and the database finalizes empty ("this run didn't
+        # build any of it"). Caches stay off here: the analysis wants the real compile.
+        cache-disabled: true
 
     # Manual build for Java/Kotlin: decompile the pinned Mojang jar into work/ (git-ignored,
     # never cached or uploaded), then compile every module's sources - the patched game tree
@@ -79,7 +84,8 @@ jobs:
       if: matrix.language == 'java-kotlin'
       run: |
         ./incari setup
-        ./gradlew compileJava --console=plain
+        # --no-build-cache for the same reason: every compileJava must actually run javac.
+        ./gradlew compileJava --no-build-cache --console=plain
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
