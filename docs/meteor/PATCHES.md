@@ -11,7 +11,7 @@ generates `patches/`. No decompiled code is ever committed.
 
 ## Status: the channels fire
 
-The first adapter round is in. `incari.client.modules.MeteorGameViews` implements the facade
+The first adapter round is in; the hooks now number eight (the suggestions round added the last). `incari.client.modules.MeteorGameViews` implements the facade
 views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
 from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
 `patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`): the

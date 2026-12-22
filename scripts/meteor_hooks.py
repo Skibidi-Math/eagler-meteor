@@ -245,17 +245,43 @@ else:
     results["knockback"] = "failed"
 
 # SUGGESTIONS: the server's answer to a command-completion request, as it's applied
-# (the TabScan, the pay-all queue, the plugin scanner).
-results["suggestions"] = install(
-    "suggestions",
-    "net/minecraft/client/multiplayer/ClientPacketListener.java",
-    r"public void handleCommandSuggestions\(\s*(?:final )?ClientboundCommandSuggestionsPacket (\w+)\)",
-    None,
-    template=(
-        "        // Meteor start: modules see the server's command completions (the TabScan, the plugins scan).\n"
-        "        incari.client.modules.MeteorGameViews.suggestions({0});\n"
-        "        // Meteor end"),
-)
+# (the TabScan, the pay-all queue, the plugin scanner). Like knockback, the hook sits AFTER
+# the handler's thread handoff, not at the brace: the channel must fire on the game thread,
+# and a hook at the brace fires once on the packet thread and once again after the handoff.
+path = os.path.join(TREE, "net/minecraft/client/multiplayer/ClientPacketListener.java")
+if os.path.exists(path):
+    text = read(path)
+    if "MeteorGameViews.suggestions" in text:
+        print("  [SKIP] suggestions: already installed")
+        results["suggestions"] = "already"
+    else:
+        method = re.search(
+            r"public void handleCommandSuggestions\(\s*(?:final )?ClientboundCommandSuggestionsPacket (\w+)\) \{\n",
+            text)
+        if not method:
+            print("  [FAIL] suggestions: handleCommandSuggestions anchor not found")
+            results["suggestions"] = "failed"
+        else:
+            packet = method.group(1)
+            handoff = re.compile(
+                r"(PacketUtils\.ensureRunningOnSameThread\("
+                + packet
+                + r", this, this\.minecraft\.packetProcessor\(\)\);\n)")
+            placed = handoff.search(text, method.end())
+            if not placed:
+                print("  [FAIL] suggestions: the handler's thread handoff not found")
+                results["suggestions"] = "failed"
+            else:
+                block = (
+                    "        // Meteor start: modules see the server's command completions (the TabScan, the plugins scan).\n"
+                    "        incari.client.modules.MeteorGameViews.suggestions(" + packet + ");\n"
+                    "        // Meteor end\n")
+                text = text[: placed.end()] + block + text[placed.end() :]
+                write(path, text)
+                print("  [OK]   suggestions: installed after the handler's thread handoff")
+                results["suggestions"] = "installed"
+else:
+    results["suggestions"] = "failed"
 
 # BLOCK_BREAK: the continue-destroy path, where the client actually breaks a block.
 results["block-break"] = install(

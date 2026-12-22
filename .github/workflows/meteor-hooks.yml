@@ -54,6 +54,10 @@ jobs:
           echo "patch files carrying hooks: $count"
           test "$count" -ge 1
           grep -rh "Meteor start:" patches/ | sort -u
+          # A skipped install reads as success but bakes nothing, so the newest hook is
+          # required by name: an anchor mismatch fails here instead of silently passing.
+          grep -rq "MeteorGameViews.suggestions" patches/ \
+            || (echo "the suggestions hook didn't bake - an anchor mismatch" && exit 1)
       - name: Push the regenerated patches and merge them
         env:
           GH_TOKEN: ${{ github.token }}

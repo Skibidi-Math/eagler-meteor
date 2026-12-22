@@ -2,7 +2,7 @@
 
 Handles the port's chat commands.
 
-Mirrors Meteor's `CommandHost` (src/main/java/meteordevelopment/meteorclient/systems/modules/misc/CommandHost.java).
+Mirrors Meteor's command gate (the ClientPacketListenerMixin that intercepts sendChat before brigadier); the port wraps it in a module so the always-on listener has a toggleable home like Meteor's own shape.
 
 ## What it does
 

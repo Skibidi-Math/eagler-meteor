@@ -791,7 +791,7 @@ public final class Commands {
             }
         }));
         register(new Command("wasp", "wasp", "Toggles the elytra-boost module, Meteor's wasp module.", context -> {
-            var module = context.system().module("autowasp");
+            var module = context.system().module("auto-wasp");
             if (module == null) {
                 context.error("The wasp module isn't in this build.");
                 return;

@@ -25,8 +25,6 @@ public final class TPSCounter extends MeteorModule {
 
     /** The TPS a healthy server runs at: the game's tick rate. */
     static final double FULL_TPS = 20.0;
-    /** The tick rate's normal spacing, in milliseconds: 1000 / 20. */
-    static final long HEALTHY_GAP_MS = 50;
     /** A gap this long without any time packet reads as frozen (the mod's ten seconds). */
     static final long FROZEN_AFTER_MS = 10_000;
     /** How much of the estimate one arrival moves (the mod's 0.8 keep, 0.2 sample). */
@@ -35,9 +33,9 @@ public final class TPSCounter extends MeteorModule {
     private double tps = FULL_TPS;
     private long lastArrivalMs;
     private boolean hadArrival;
-    private boolean frozenShown;
     private String cachedText = "";
     private double cachedTps = -1;
+    private int cachedFrozenSeconds = -1;
 
     public TPSCounter() {
         super("tpscounter", "TPS Counter", "Estimates the server's TPS on your HUD.", MeteorCategory.HUD);
@@ -54,7 +52,9 @@ public final class TPSCounter extends MeteorModule {
         long now = System.currentTimeMillis();
         if (hadArrival) {
             long gap = Math.max(1, now - lastArrivalMs);
-            double instant = (double) HEALTHY_GAP_MS * FULL_TPS / gap;
+            // The mod's formula: a time packet covers twenty ticks, so a gap of gap ms says the
+            // server ran those twenty ticks in gap ms - instant TPS = 20000 / gap, clamped at 20.
+            double instant = 20_000.0 / gap;
             double sample = Math.min(FULL_TPS, instant);
             tps = Math.max(0.0, Math.min(FULL_TPS, tps * (1 - SAMPLE_WEIGHT) + sample * SAMPLE_WEIGHT));
         }
@@ -65,8 +65,8 @@ public final class TPSCounter extends MeteorModule {
     private void reset() {
         tps = FULL_TPS;
         hadArrival = false;
-        frozenShown = false;
         cachedTps = -1;
+        cachedFrozenSeconds = -1;
     }
 
     /** The estimate now, or a frozen read when the time packets went quiet. */
@@ -76,13 +76,14 @@ public final class TPSCounter extends MeteorModule {
             return null;
         }
         if (now - lastArrivalMs > FROZEN_AFTER_MS) {
-            if (!frozenShown) {
-                frozenShown = true;
-                cachedText = "Server TPS: FROZEN (" + String.format("%.1f", (now - lastArrivalMs) / 1000.0) + "s)";
+            int seconds = (int) ((now - lastArrivalMs) / 1000);
+            if (seconds != cachedFrozenSeconds) {
+                cachedFrozenSeconds = seconds;
+                cachedText = "Server TPS: FROZEN (" + String.format("%.1f", (double) seconds) + "s)";
             }
             return cachedText;
         }
-        frozenShown = false;
+        cachedFrozenSeconds = -1;
         if (tps != cachedTps) {
             cachedTps = tps;
             cachedText = "Server TPS: " + String.format("%.1f", tps);
@@ -119,7 +120,7 @@ public final class TPSCounter extends MeteorModule {
 
         @Override
         protected Tone tone() {
-            return frozenShown ? Tone.NEGATIVE : toneFor(tps);
+            return cachedFrozenSeconds >= 0 ? Tone.NEGATIVE : toneFor(tps);
         }
     }
 }

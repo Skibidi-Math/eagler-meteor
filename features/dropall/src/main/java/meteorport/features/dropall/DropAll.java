@@ -6,19 +6,19 @@ import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.SelfView;
-import meteorport.util.InvUtils;
 
 /**
  * DropAll: drops every item in your inventory, one slot at a time - DupersUnited's InvDrop.
  *
- * <p>Every {@code delay} milliseconds the next non-empty slot's whole stack goes on the ground,
- * the inventory menu's own throw (button 1), in the mod's order: the main inventory 0-35 first
- * ({@code Hotbar only} narrows to 0-8), then the armor rows and the offhand when their settings
- * say so. The last drop turns the module off.
+ * <p>Every {@code delay} milliseconds the next non-empty slot's whole stack goes on the ground
+ * as the mod's own THROW click on your inventory menu (button 1, the whole stack), skipping
+ * empty slots without spending the delay. The main inventory goes first ({@code Hotbar only}
+ * narrows to the hotbar's nine); when the walk ends, the armor rows and the offhand go in one
+ * tick when their settings say so, exactly the mod's ending, and the module turns itself off.
  */
 public final class DropAll extends MeteorModule {
 
-    /** The player inventory's slots the mod walks: 0-35 items, 36-39 armor, 40 offhand. */
+    /** The player inventory's slots the walk covers: 0-8 hotbar, 9-35 main, 36-39 armor, 40 offhand. */
     static final int MAIN_SLOTS = 36;
 
     static final int ARMOR_START = 36;
@@ -39,7 +39,6 @@ public final class DropAll extends MeteorModule {
 
     private int slot;
     private long nextDropAtMs;
-    private boolean done;
 
     public DropAll() {
         super("dropall", "Drop All", "Drops every item in your inventory, one slot at a time.", MeteorCategory.PLAYER);
@@ -50,7 +49,6 @@ public final class DropAll extends MeteorModule {
     protected void onEnable() {
         slot = 0;
         nextDropAtMs = 0;
-        done = false;
     }
 
     @Override
@@ -65,33 +63,48 @@ public final class DropAll extends MeteorModule {
         if (now < nextDropAtMs) {
             return;
         }
-        nextDropAtMs = now + delay.get();
         int end = hotbarOnly.get() ? 9 : MAIN_SLOTS;
+        // Empty slots cost nothing: the walk skips them until it finds a stack to drop.
+        while (slot < end && self.slot(slot).empty()) {
+            slot++;
+        }
         if (slot < end) {
-            if (!self.slot(slot).empty()) {
-                InvUtils.drop(self, slot, true);
-            }
+            throwSlot(game, slot);
             slot++;
+            nextDropAtMs = now + delay.get();
             return;
         }
-        if (dropArmour.get() && slot < ARMOR_END) {
-            if (!self.slot(slot).empty()) {
-                InvUtils.drop(self, slot, true);
+        // The ending is the mod's: the armor rows and the offhand all go in one tick.
+        if (!hotbarOnly.get() && dropArmour.get()) {
+            for (int armor = ARMOR_START; armor < ARMOR_END; armor++) {
+                if (!self.slot(armor).empty()) {
+                    throwSlot(game, armor);
+                }
             }
-            slot++;
-            return;
         }
-        if (dropOffhand.get() && slot == OFFHAND) {
-            if (!self.slot(OFFHAND).empty()) {
-                InvUtils.drop(self, OFFHAND, true);
-            }
-            slot++;
-            return;
+        if (dropOffhand.get() && !self.slot(OFFHAND).empty()) {
+            throwSlot(game, OFFHAND);
         }
-        if (!done) {
-            done = true;
-            toggle();
+        toggle();
+    }
+
+    /**
+     * The mod's drop: a THROW click with button 1 on the inventory menu's slot for the player
+     * slot, the whole stack on the ground. The menu's slot order differs from the inventory's:
+     * the hotbar sits at 36-44, the armor at 5-8, the offhand at 45.
+     */
+    private void throwSlot(MeteorGame game, int playerSlot) {
+        int menuSlot;
+        if (playerSlot < 9) {
+            menuSlot = 36 + playerSlot;
+        } else if (playerSlot < MAIN_SLOTS) {
+            menuSlot = playerSlot;
+        } else if (playerSlot < ARMOR_END) {
+            menuSlot = 5 + (playerSlot - ARMOR_START);
+        } else {
+            menuSlot = 45;
         }
+        game.sendClickSlot(-1, -1, menuSlot, 1, "throw");
     }
 
     /** The slot the walk is on, for the module list. */

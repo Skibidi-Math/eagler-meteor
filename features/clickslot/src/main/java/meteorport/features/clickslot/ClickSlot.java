@@ -42,8 +42,6 @@ public final class ClickSlot extends MeteorModule {
     private int clicksRemaining;
     private long nextClickAtMs;
     private int slot;
-    private int count;
-    private long delayMs;
 
     public ClickSlot() {
         super("clickslot", "ClickSlot", "Clicks one container slot over and over.", MeteorCategory.PACKET);
@@ -88,12 +86,9 @@ public final class ClickSlot extends MeteorModule {
 
     @Override
     protected void onEnable() {
-        slot = clampSlot(slotSetting.get(), DEFAULT_SLOT);
-        count = parseInt(countSetting.get(), DEFAULT_COUNT, 1, 10_000);
-        delayMs = parseInt(delaySetting.get(), DEFAULT_DELAY, 0, 10_000);
-        clicksRemaining = count;
+        clicksRemaining = parsedCount();
         nextClickAtMs = 0;
-        info("Clicking slot " + slot + " (x" + count + ")");
+        info("Clicking slot " + parsedSlot() + " (x" + clicksRemaining + ")");
     }
 
     @Override
@@ -104,18 +99,28 @@ public final class ClickSlot extends MeteorModule {
 
     @Override
     protected void onTick() {
+        MeteorGame game = meteor();
+        if (game == null) {
+            // No connection to click on: the mod disables in the same spot.
+            toggle();
+            return;
+        }
+        if (game.self() == null) {
+            // The world is still coming up: wait for it, like the mod does.
+            return;
+        }
+        // The settings are read every click, the mod's own shape: a setting edit mid-run
+        // applies without a re-enable, and only the slot is clamped.
+        slot = parsedSlot();
         if (clicksRemaining <= 0) {
-            if (loop.get()) {
+            int count = parsedCount();
+            if (loop.get() && count > 0) {
                 clicksRemaining = count;
             } else {
+                // A count of 0 reads as done: the mod's zero-count disables on its first tick.
                 toggle();
                 return;
             }
-        }
-        MeteorGame game = meteor();
-        if (game == null || game.self() == null) {
-            toggle();
-            return;
         }
         long now = System.currentTimeMillis();
         if (now < nextClickAtMs) {
@@ -127,7 +132,7 @@ public final class ClickSlot extends MeteorModule {
             return;
         }
         clicksRemaining--;
-        nextClickAtMs = now + delayMs;
+        nextClickAtMs = now + parsedDelay();
     }
 
     /** The slot setting read as a number and clamped into the container range, 0 when unreadable. */
@@ -148,6 +153,31 @@ public final class ClickSlot extends MeteorModule {
             }
         }
         return Math.min(max, Math.max(min, value));
+    }
+
+    /** The slot as the module reads it this click: clamped 0-90, 0 when unreadable. */
+    private int parsedSlot() {
+        return clampSlot(slotSetting.get(), DEFAULT_SLOT);
+    }
+
+    /** The count as the module reads it this run: unclamped like the mod's own parse, 1 when unreadable. */
+    private int parsedCount() {
+        String text = countSetting.get().trim();
+        try {
+            return Integer.parseInt(text);
+        } catch (RuntimeException unreadable) {
+            return Integer.parseInt(DEFAULT_COUNT);
+        }
+    }
+
+    /** The delay as the module reads it this click: unclamped milliseconds, 50 when unreadable. */
+    private long parsedDelay() {
+        String text = delaySetting.get().trim();
+        try {
+            return Long.parseLong(text);
+        } catch (RuntimeException unreadable) {
+            return Long.parseLong(DEFAULT_DELAY);
+        }
     }
 
     /** The slot the module clicks, for the module list. */

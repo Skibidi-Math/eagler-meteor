@@ -52,12 +52,12 @@ public final class CommandHost extends MeteorModule {
 
         @Override
         public void info(String message) {
-            show(message);
+            show(message, false);
         }
 
         @Override
         public void error(String message) {
-            show(message);
+            show(message, true);
         }
 
         @Override
@@ -96,12 +96,12 @@ public final class CommandHost extends MeteorModule {
         currentMessage = null;
     }
 
-    private void show(String message) {
+    private void show(String message, boolean error) {
         Game game = system().game();
-        // The gate's channel: the same grey [Meteor] line the dispatcher prints, so a command
-        // reports identically whichever path armed first.
+        // The gate's channel: the same grey [Meteor] line the dispatcher prints, red when the
+        // command failed, so a command reports identically whichever path armed first.
         if (game instanceof meteorport.MeteorGame portGame) {
-            portGame.chatLine("Meteor", message);
+            portGame.chatLine("Meteor", message, error);
         } else {
             game.showMessage("Meteor", message);
         }
