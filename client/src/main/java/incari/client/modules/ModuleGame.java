@@ -41,6 +41,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,6 +52,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
@@ -68,10 +74,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -123,6 +134,15 @@ final class ModuleGame implements Game, MeteorGame {
 
     /** Goes up every client tick ({@link #newTick}): a view refreshed since, at this frame's partial tick, is current. */
     private static int tick;
+
+    /** The client-side blocks the ghost tools removed or replaced, and what was there (the ghost command). */
+    private static final Map<BlockPos, BlockState> GHOSTS = new HashMap<>();
+
+    /** The screen and container {@link #saveGui} closed without a packet, for {@link #restoreGui()}. */
+    private static @Nullable AbstractContainerScreen<?> savedScreen;
+
+    /** The container {@link #saveGui} kept live on the server, for {@link #restoreGui()}. */
+    private static @Nullable net.minecraft.world.inventory.AbstractContainerMenu savedMenu;
 
     @Override
     public @Nullable PlayerView player() {
@@ -1140,5 +1160,190 @@ final class ModuleGame implements Game, MeteorGame {
         }
         IncariModules.openSettings(null, module);
         return true;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The packet tools' fabrications (docs/meteor/PATCHES.md, the packet tools round): one packet
+    // each, the way the named tool sends it, straight on the connection.
+    // ---------------------------------------------------------------------------------------------
+
+    @Override
+    public boolean sendCommandSuggestion(int id, String text) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || text == null) {
+            return false;
+        }
+        player.connection.send(new ServerboundCommandSuggestionPacket(id, text));
+        return true;
+    }
+
+    @Override
+    public boolean sendClickSlot(int syncId, int revision, int slot, int button, String action) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (minecraft.gameMode == null || player == null) {
+            return false;
+        }
+        var menu = player.containerMenu;
+        if (menu == null) {
+            return false;
+        }
+        // A named syncId must be the menu the game has open: a fabricated id against another
+        // container only desyncs the client's own bookkeeping, so the tools ask for the current
+        // menu with a negative one.
+        if (syncId >= 0 && syncId != menu.containerId) {
+            return false;
+        }
+        if (slot < 0 || slot >= menu.slots.size()) {
+            return false;
+        }
+        ContainerInput input =
+                switch (action == null ? "" : action.toLowerCase(Locale.ROOT)) {
+                    case "pickup" -> ContainerInput.PICKUP;
+                    case "quick_move" -> ContainerInput.QUICK_MOVE;
+                    case "swap" -> ContainerInput.SWAP;
+                    case "clone" -> ContainerInput.CLONE;
+                    case "throw" -> ContainerInput.THROW;
+                    case "quick_craft" -> ContainerInput.QUICK_CRAFT;
+                    case "pickup_all" -> ContainerInput.PICKUP_ALL;
+                    default -> null;
+                };
+        if (input == null) {
+            return false;
+        }
+        // The game's own click path: it sends the packet with the menu's live state id and the
+        // changed-slot map the server expects, exactly what a player's click produces. The
+        // revision argument rides along in the menu's state; a fabricated one would only be
+        // trusted by a server that never checked it anyway.
+        minecraft.gameMode.handleContainerInput(menu.containerId, slot, button, input, player);
+        return true;
+    }
+
+    @Override
+    public boolean sendButtonClick(int buttonId) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.containerMenu == null) {
+            return false;
+        }
+        player.connection.send(new ServerboundContainerButtonClickPacket(
+                player.containerMenu.containerId, buttonId));
+        return true;
+    }
+
+    @Override
+    public boolean desyncScreen() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.containerMenu == null
+                || player.containerMenu == player.inventoryMenu) {
+            return false;
+        }
+        player.connection.send(new ServerboundContainerClosePacket(player.containerMenu.containerId));
+        return true;
+    }
+
+    @Override
+    public boolean saveGui() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || !(minecraft.screen instanceof AbstractContainerScreen<?> screen)) {
+            return false;
+        }
+        savedScreen = screen;
+        savedMenu = player.containerMenu;
+        // Closing without the packet: the game's close path sends the close for the menu it
+        // currently points at, so point it at the inventory first - the saved container stays
+        // live on the server while the screen goes away client-side.
+        player.containerMenu = player.inventoryMenu;
+        minecraft.setScreen(null);
+        return true;
+    }
+
+    @Override
+    public boolean restoreGui() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || savedScreen == null || savedMenu == null) {
+            return false;
+        }
+        player.containerMenu = savedMenu;
+        minecraft.setScreen(savedScreen);
+        savedScreen = null;
+        savedMenu = null;
+        return true;
+    }
+
+    @Override
+    public boolean ghostDelete() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || !(minecraft.hitResult instanceof BlockHitResult hit)
+                || hit.getType() == HitResult.Type.MISS) {
+            return false;
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = minecraft.level.getBlockState(pos);
+        if (state.isAir()) {
+            return false;
+        }
+        GHOSTS.put(pos.immutable(), state);
+        minecraft.level.setBlock(pos, Block.AIR.defaultBlockState(), 11);
+        return true;
+    }
+
+    @Override
+    public boolean ghostReplace(String blockId) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || !(minecraft.hitResult instanceof BlockHitResult hit)
+                || hit.getType() == HitResult.Type.MISS) {
+            return false;
+        }
+        BlockState state = blockState(blockId);
+        if (state == null) {
+            return false;
+        }
+        BlockPos pos = hit.getBlockPos();
+        GHOSTS.put(pos.immutable(), minecraft.level.getBlockState(pos));
+        minecraft.level.setBlock(pos, state, 11);
+        return true;
+    }
+
+    @Override
+    public int ghostRestore() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || GHOSTS.isEmpty()) {
+            GHOSTS.clear();
+            return 0;
+        }
+        int restored = 0;
+        for (Map.Entry<BlockPos, BlockState> ghost : GHOSTS.entrySet()) {
+            // The world may have moved on: only put back where nothing else took the place.
+            if (minecraft.level.getBlockState(ghost.getKey()).isAir()
+                    || minecraft.level.getBlockState(ghost.getKey()) != ghost.getValue()) {
+                minecraft.level.setBlock(ghost.getKey(), ghost.getValue(), 11);
+                restored++;
+            }
+        }
+        GHOSTS.clear();
+        return restored;
+    }
+
+    @Override
+    public boolean sendInvalidPosition() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+        player.connection.send(new ServerboundMovePlayerPacket.PosRot(
+                Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
+                player.getYRot(), player.getXRot(),
+                !player.onGround(), player.horizontalCollision));
+        return true;
+    }
+
+    /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */
+    private static @Nullable BlockState blockState(String itemId) {
+        String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id))
+                .map(Block::defaultBlockState)
+                .orElse(null);
     }
 }

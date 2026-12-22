@@ -20,7 +20,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [antianvil](antianvil/README.md) | Combat | Prevents anvils placed above you from landing. | Not yet |
 | [antibed](antibed/README.md) | Combat | Protects you from beds exploding in your dimension. | Not yet |
 | [Anti Hunger](antihunger/README.md) | Player | Tricks the server into draining hunger slower. | Not yet |
-| [Anti Packet Kick](antipacketkick/README.md) | Misc | Stops huge packets from kicking you. | Not yet |
+| [Anti Packet Kick](antipacketkick/README.md) | Packet | Stops huge packets from kicking you. | Not yet |
 | [antivoid](antivoid/README.md) | Movement | Stops you from falling into the void. | Not yet |
 | [Armor & Potion View](armorpotionview/README.md) | HUD | Armor durability and active effects | Ported |
 | [arrowdodge](arrowdodge/README.md) | Combat | Steps aside when a projectile is about to hit. | Not yet |
@@ -38,6 +38,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Auto Gap](autogap/README.md) | Player | Eats golden apples when your health drops. | Not yet |
 | [autojump](autojump/README.md) | Movement | Jumps for you while you walk. | Not yet |
 | [Auto Log](autolog/README.md) | Combat | Disconnects when your health drops too low. | Not yet |
+| [Auto Login](autologin/README.md) | Misc | Registers and logs you in on auth servers by itself. | Not yet |
 | [Auto Mend](automend/README.md) | Player | Mends your armor with experience for you. | Not yet |
 | [Auto Mount](automount/README.md) | World | Mounts and dismounts entities for you. | Not yet |
 | [Auto Nametag](autonametag/README.md) | World | Names animals with name tags for you. | Not yet |
@@ -59,7 +60,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Better Chat](betterchat/README.md) | Misc | Makes chat read and filter better. | Not yet |
 | [bettertab](bettertab/README.md) | Visual | Makes the player list read better. | Not yet |
 | [bettertooltips](bettertooltips/README.md) | Visual | Shows extra details in item tooltips. | Not yet |
-| [Blink](blink/README.md) | Movement | Holds your packets and sends them at once later. | Not yet |
+| [Blink](blink/README.md) | Packet | Holds your packets and sends them at once later. | Not yet |
 | [Block Outline](blockoutline/README.md) | Visual | Your own block outline colour and width | Ported |
 | [Blur](blur/README.md) | Visual | Blurs the world behind screens. | Not yet |
 | [Book Bot](bookbot/README.md) | Misc | Writes books for you. | Not yet |
@@ -77,6 +78,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [cityesp](cityesp/README.md) | Visual | Draws boxes on the blocks holding targets up. | Not yet |
 | [Clear Chat](clearchat/README.md) | HUD | No dark box behind chat | Ported |
 | [clicktp](clicktp/README.md) | Movement | Teleports to where you middle-click. | Not yet |
+| [Click Slot](clickslot/README.md) | Packet | Clicks one container slot over and over, with a delay. | Not yet |
 | [Collisions](collisions/README.md) | World | Changes what blocks collide with you. | Not yet |
 | [Combat HUD](combathud/README.md) | HUD | Shows who you're fighting and their health. | Not yet |
 | [Command Host](commandhost/README.md) | Misc | Handles the port's chat commands. | Not yet |
@@ -90,6 +92,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Custom Scoreboard](customscoreboard/README.md) | HUD | Place and scale the server's sidebar | Ported |
 | [Custom Sky](customsky/README.md) | Visual | Resource packs' skies, OptiFine's format | Ported |
 | [Discord Presence](discordpresence/README.md) | Misc | Shows what you're doing in Discord. | Not yet |
+| [Drop All](dropall/README.md) | Player | Drops every item in your inventory, one slot at a time. | Not yet |
 | [Ender Chest Farmer](echestfarmer/README.md) | World | Farms ender chests for you. | Not yet |
 | [elytraboost](elytraboost/README.md) | Movement | Fires firework rockets as you fly. | Not yet |
 | [Enderman Look](endermanlook/README.md) | World | Stops endermen from getting angry at your view. | Not yet |
@@ -99,6 +102,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Excavator](excavator/README.md) | World | Breaks an area of blocks for you. | Not yet |
 | [EXP Thrower](expthrower/README.md) | Player | Throws experience bottles for you. | Not yet |
 | [Fake Player](fakeplayer/README.md) | Player | Spawns a test dummy to practice on. | Not yet |
+| [Firewall](firewall/README.md) | Packet | Rules for the packets you send: allow, drop, delay, log. | Not yet |
 | [fastclimb](fastclimb/README.md) | Movement | Climbs ladders and vines faster. | Not yet |
 | [Fast Crystal](fastcrystal/README.md) | Combat | Crystals and anchors gone as you break them, not a ping later | Ported |
 | [Fast Use](fastuse/README.md) | Player | Uses items faster. | Not yet |
@@ -162,9 +166,10 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Offhand](offhand/README.md) | Combat | Allows you to hold specified items in your offhand. | Not yet |
 | [1.7 Animations](oldanimations/README.md) | Visual | 1.7's block-hit swing and first-person poses | Ported |
 | [Old Textures](oldtextures/README.md) | Visual | Programmer Art on and off | Ported |
-| [Packet Canceller](packetcanceller/README.md) | Misc | Drops the packets you choose. | Not yet |
-| [Packet Logger](packetlogger/README.md) | Misc | Logs the packets you choose. | Not yet |
-| [Packet Mine](packetmine/README.md) | World | Breaks a chosen block with packets. | Not yet |
+| [Packet Canceller](packetcanceller/README.md) | Packet | Drops the packets you choose. | Not yet |
+| [Packet Logger](packetlogger/README.md) | Packet | Logs the packets you choose. | Not yet |
+| [Packet Mine](packetmine/README.md) | Packet | Breaks a chosen block with packets. | Not yet |
+| [Pay All](payall/README.md) | Packet | Scans the online players and pays each of them. | Not yet |
 | [Parkour](parkour/README.md) | Movement | Jumps at the edge of blocks for you. | Not yet |
 | [Player Model](playermodel/README.md) | HUD | Draws your player model on screen. | Not yet |
 | [Player Radar](playerradar/README.md) | HUD | Shows nearby players as a list with distances. | Not yet |
@@ -204,6 +209,7 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [Text HUD](texthud/README.md) | HUD | Shows lines of text you write with live values. | Not yet |
 | [Theme Editor](theme/README.md) | Visual | Client colours and font (always on) | Ported |
 | [timechanger](timechanger/README.md) | Visual | Changes the time of day you see. | Not yet |
+| [TPS Counter](tpscounter/README.md) | HUD | Estimates the server's TPS on your HUD. | Not yet |
 | [Timer](timer/README.md) | World | Speeds up or slows down the game's clock. | Not yet |
 | [Toggle Sprint](togglesprint/README.md) | Movement | Latch sprint and sneak | Ported |
 | [Tracers](tracers/README.md) | Visual | Draws lines to the entities you choose. | Not yet |

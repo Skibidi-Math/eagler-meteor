@@ -12,6 +12,8 @@ public enum Category {
     MOVEMENT("Movement"),
     /** How the world looks: zoom, freelook, the crosshair, presets. */
     VISUAL("Visual"),
+    /** The packet tools: the connection's traffic seen, held, dropped and fabricated. */
+    PACKET("Packet"),
     /** Everything else: chat, screenshots, waypoints. */
     UTILITY("Utility");
 

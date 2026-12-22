@@ -114,4 +114,80 @@ public interface MeteorGame extends Game {
      * module of that id exists.
      */
     boolean openModuleSettings(String moduleId);
+
+    // ---------------------------------------------------------------------------------------------
+    // The packet tools' fabrications (the packet tools round): each builds one packet the way the
+    // named tool does and puts it straight on the connection, without the send event. Every
+    // method returns false when there's no server to send on.
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Asks the server for command completions (the TabScan, the plugin scanner, Meteor's
+     * {@code ServerboundCommandSuggestionPacket}): {@code id} is the caller's tag echoed back in
+     * the answer, {@code text} the partial command line ({@code "pay a"} asks who a {@code pay a}
+     * could finish).
+     */
+    boolean sendCommandSuggestion(int id, String text);
+
+    /**
+     * Fabricates a container click (the click-slot command, the ClickSlot module, UI Utils'
+     * fabricate packet, Meteor's {@code ServerboundContainerClickPacket}): a left-ish click on
+     * {@code slot} of the open container. {@code action} is one of {@code pickup}, {@code
+     * quick_move}, {@code swap}, {@code clone}, {@code throw}, {@code quick_craft}, {@code
+     * pickup_all}; {@code button} the mouse button or number the action pairs with. {@code
+     * syncId} or {@code revision} below 0 use the open menu's own values.
+     */
+    boolean sendClickSlot(int syncId, int revision, int slot, int button, String action);
+
+    /**
+     * Fabricates a container button click (the button command, UI Utils' fabricate packet,
+     * Meteor's {@code ServerboundContainerButtonClickPacket}): the button the server's container
+     * UI names, on the open menu.
+     */
+    boolean sendButtonClick(int buttonId);
+
+    /**
+     * Tells the server the open container closed while the client keeps it open (the desync
+     * command, UI Utils' desync, Meteor's {@code ServerboundContainerClosePacket}).
+     */
+    boolean desyncScreen();
+
+    /**
+     * Closes the screen client-side and remembers its container so {@link #restoreGui()} brings
+     * it back (the savegui command, the Save GUI keybind): no close packet reaches the server, so
+     * the container stays live there. Returns false with no container screen open.
+     */
+    boolean saveGui();
+
+    /**
+     * Re-attaches the container {@link #saveGui()} remembered and reopens its screen (the
+     * restoregui command, the Restore GUI keybind). Returns false when nothing was saved.
+     */
+    boolean restoreGui();
+
+    /**
+     * Removes the block the crosshair is over, client-side only (the ghost command, the Ghost
+     * Blocks keybind, DupersUnited's {@code GhostBlock.deleteBlock}): the server never learns of
+     * it, so it puts the block back on the next update. Returns whether a block was hit.
+     */
+    boolean ghostDelete();
+
+    /**
+     * Replaces the block the crosshair is over with {@code blockId}, client-side only (the
+     * replace-block command). Returns whether the block was hit and the id known.
+     */
+    boolean ghostReplace(String blockId);
+
+    /**
+     * Puts every ghost change back, client-side only (the restore-ghosts command, the Revert GB
+     * keybind). Returns how many blocks were restored.
+     */
+    int ghostRestore();
+
+    /**
+     * Sends a position packet with values no server accepts (the kick command's pos form,
+     * DupersUnited's {@code /du kick pos}): NaN for the coordinates. Returns false with no
+     * connection.
+     */
+    boolean sendInvalidPosition();
 }

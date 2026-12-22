@@ -29,7 +29,11 @@ public final class AntiPacketKick extends MeteorModule {
             .visibleWhen(catchExceptions::get);
 
     public AntiPacketKick() {
-        super("antipacketkick", "Anti Packet Kick", "Prevents disconnection from large packets.", MeteorCategory.MISC);
+        super(
+                "antipacketkick",
+                "Anti Packet Kick",
+                "Prevents disconnection from large packets.",
+                MeteorCategory.PACKET);
         // No listeners: the failing packets die before any event fires. The exception-catch hook
         // wires the adapter straight to these settings.
     }

@@ -136,7 +136,14 @@ public final class Events {
      */
     public static final Channel<BlockBreakListener> BLOCK_BREAK = new Channel<>(23, "block-break");
 
-    static final int COUNT = 24;
+    /**
+     * The server's answer to a command-completion request the client sent ({@link
+     * SuggestionsEvent}): the TabScan, the plugin scanner and the pay-all queue read it. Game
+     * thread, as the packet is applied.
+     */
+    public static final Channel<SuggestionsListener> SUGGESTIONS = new Channel<>(24, "suggestions");
+
+    static final int COUNT = 25;
 
     private Events() {}
 }

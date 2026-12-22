@@ -29,7 +29,7 @@ public final class PacketCanceller extends MeteorModule {
             .describedAs("Comma-separated sent-packet type names to cancel, e.g. ServerboundMovePlayerPacket$Pos.");
 
     public PacketCanceller() {
-        super("packetcanceller", "Packet Canceller", "Cancels certain packets.", MeteorCategory.MISC);
+        super("packetcanceller", "Packet Canceller", "Cancels certain packets.", MeteorCategory.PACKET);
         on(Events.PACKET_RECEIVE, this::onReceive);
         on(Events.PACKET_SEND, this::onSend);
     }

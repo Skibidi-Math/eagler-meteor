@@ -200,6 +200,12 @@ dependencies {
 
 // The Meteor port layer (docs/meteor/).
 implementation(project(":features:commandhost"))
+    implementation(project(":features:firewall"))
+    implementation(project(":features:clickslot"))
+    implementation(project(":features:payall"))
+    implementation(project(":features:dropall"))
+    implementation(project(":features:tpscounter"))
+    implementation(project(":features:autologin"))
 implementation(project(":features:texthud"))
 implementation(project(":features:potiontimers"))
 implementation(project(":features:playerradar"))

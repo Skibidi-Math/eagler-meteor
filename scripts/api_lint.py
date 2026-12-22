@@ -14,7 +14,7 @@ import re
 import sys
 from collections import defaultdict
 
-ROOT = "/home/z/my-project/work/incari-client"
+ROOT = os.environ.get("INCARI_ROOT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SRC_DIRS = [
     os.path.join(ROOT, "framework/src/main/java"),
     os.path.join(ROOT, "meteor/src/main/java"),

@@ -28,6 +28,7 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `LivingEntity.travel` | `MOVE` | all entities pass; the adapter filters to the local player |
 | `ClientPacketListener.handleSetEntityMotion` | `KNOCKBACK` | motion-packet pushes only; explosions still bypass (P-next) |
 | `MultiPlayerGameMode.continueDestroyBlock` | `BLOCK_BREAK` | the continue-destroy path only; the start/finish paths stay in P-19/P-41 |
+| `ClientPacketListener.handleCommandSuggestions` | `SUGGESTIONS` | the answer to a completion request, by its id; the TabScan, the pay-all queue and the plugin scanner read it (the packet tools round) |
 
 ## Event channels already added to the framework
 
@@ -38,10 +39,16 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `Events.KNOCKBACK` | `Knockback` (push delta, cancel) | hook where `ClientboundSetEntityMotionPacket` and explosions apply to the local player (`ClientPacketListenerMixin.handleSetEntityMotion`, `handleExplode`) |
 | `Events.CHAT_SEND` / `CHAT_RECEIVE` | `ChatEvent` (message, setMessage, cancel) | hooks in `ClientPacketListener.sendChat` and `ChatListener.handleSystemMessage` |
 | `Events.BLOCK_BREAK` | `BlockBreak` (pos, blockName, progress, cancel) | hook in `MultiPlayerGameMode.continueDestroyBlock` / `startPrediction` |
+| `Events.SUGGESTIONS` | `SuggestionsEvent` (request id, suggested names) | one hook in `ClientPacketListener.handleCommandSuggestions` (the packet tools round) |
 
 Facade methods the adapter implements behind these hooks: `SelfView` (position/motion/inventory/
 attack/use/useBlock/raycast/respawn/ping), `WorldView` (block reads, raycast), `EntityView`
 snapshots from the client entity list, `MeteorGame.sendPacket/sendChat/disconnect/tickDelta`.
+The packet tools round added the fabrications: `sendCommandSuggestion` (TabScan), `sendClickSlot`
+and `sendButtonClick` (ClickSlot, `.click`, `.button`, through the game's own click path),
+`desyncScreen`, `saveGui`/`restoreGui` (the close-without-packet trick and its undo), the ghost
+ops (`ghostDelete`, `ghostReplace`, `ghostRestore`, client-side `setBlock` over the crosshair),
+and `sendInvalidPosition` (the kick command's position form).
 
 ## The hook backlog (P-xx)
 

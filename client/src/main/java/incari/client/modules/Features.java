@@ -71,6 +71,7 @@ import meteorport.features.autofish.AutoFish;
 import meteorport.features.autogap.AutoGap;
 import meteorport.features.autojump.AutoJump;
 import meteorport.features.autolog.AutoLog;
+import meteorport.features.autologin.AutoLogin;
 import meteorport.features.automend.AutoMend;
 import meteorport.features.automount.AutoMount;
 import meteorport.features.autonametag.AutoNametag;
@@ -107,6 +108,7 @@ import meteorport.features.cameratweaks.CameraTweaks;
 import meteorport.features.chams.Chams;
 import meteorport.features.chestswap.ChestSwap;
 import meteorport.features.cityesp.CityESP;
+import meteorport.features.clickslot.ClickSlot;
 import meteorport.features.clicktp.ClickTP;
 import meteorport.features.collisions.Collisions;
 import meteorport.features.combathud.CombatHUD;
@@ -115,6 +117,7 @@ import meteorport.features.compasshud.CompassHUD;
 import meteorport.features.criticals.Criticals;
 import meteorport.features.crystalaura.CrystalAura;
 import meteorport.features.discordpresence.DiscordPresence;
+import meteorport.features.dropall.DropAll;
 import meteorport.features.echestfarmer.EChestFarmer;
 import meteorport.features.elytraboost.ElytraBoost;
 import meteorport.features.endermanlook.EndermanLook;
@@ -124,6 +127,7 @@ import meteorport.features.esp.ESP;
 import meteorport.features.excavator.Excavator;
 import meteorport.features.expthrower.EXPThrower;
 import meteorport.features.fakeplayer.FakePlayer;
+import meteorport.features.firewall.Firewall;
 import meteorport.features.fastclimb.FastClimb;
 import meteorport.features.fastuse.FastUse;
 import meteorport.features.flamethrower.Flamethrower;
@@ -172,6 +176,7 @@ import meteorport.features.offhand.Offhand;
 import meteorport.features.packetcanceller.PacketCanceller;
 import meteorport.features.packetlogger.PacketLogger;
 import meteorport.features.packetmine.PacketMine;
+import meteorport.features.payall.PayAll;
 import meteorport.features.parkour.Parkour;
 import meteorport.features.playermodel.PlayerModel;
 import meteorport.features.playerradar.PlayerRadar;
@@ -201,6 +206,7 @@ import meteorport.features.stashfinder.StashFinder;
 import meteorport.features.step.Step;
 import meteorport.features.storageesp.StorageESP;
 import meteorport.features.texthud.TextHud;
+import meteorport.features.tpscounter.TPSCounter;
 import meteorport.features.timechanger.TimeChanger;
 import meteorport.features.timer.Timer;
 import meteorport.features.tracers.Tracers;
@@ -438,6 +444,12 @@ final class Features {
                 new PlayerRadar(),
                 new PotionTimers(),
                 new TextHud(),
+                new TPSCounter(),
+                new AutoLogin(),
+                new DropAll(),
+                new ClickSlot(),
+                new PayAll(),
+                new Firewall(),
                 new CommandHost());
     }
 }
