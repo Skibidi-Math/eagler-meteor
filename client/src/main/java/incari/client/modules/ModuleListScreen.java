@@ -38,13 +38,13 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The module menu (ADR 0046, in ADR 0048's look): one glass panel, categories down the left with
- * their counts, the active profile and the GUI preset below them, a search field over a grid of
- * module cards, and Cosmetics and Edit HUD beside the search, which open the Wardrobe and the HUD
- * editor. A card's switch shows
- * whether the module is on; a click on the card turns it on or off, a click on its gear opens its
- * settings. Opened by the module menu key (Enter), the
- * title screen or the pause menu.
+ * A module menu (ADR 0046, in ADR 0048's look): one glass panel, categories down the left with
+ * their counts, the active profile below them, a search field over a grid of module cards, and
+ * Edit HUD beside the search, which opens the HUD editor. A card's switch shows whether the
+ * module is on; a click on the card turns it on or off, a click on its gear opens its settings.
+ * Two of it: the incari menu — the client's own modules, opened by Enter, the title screen or
+ * the pause menu — and the meteor menu, the port's modules (Meteor's ClickGUI), opened by Right
+ * Shift and never pausing the game, as Meteor's GUI doesn't.
  */
 final class ModuleListScreen extends Screen {
 
@@ -60,9 +60,12 @@ final class ModuleListScreen extends Screen {
     private static final int ICON_BUTTON = 25;
     /** The sidebar's mark, a letter at a time: spaced out wider than the font sets it. */
     private static final String[] LETTERS = {"I", "N", "C", "A", "R", "I"};
+    private static final String[] METEOR_LETTERS = {"M", "E", "T", "E", "O", "R"};
 
     private final @Nullable Screen parent;
     private final ModuleSystem system;
+    /** The meteor menu: the port's modules only, Meteor's ClickGUI, never pausing the game. */
+    private final boolean meteor;
     private final List<Card> cards = new ArrayList<>();
 
     private @Nullable Category category;
@@ -80,9 +83,15 @@ final class ModuleListScreen extends Screen {
     private int shown;
 
     ModuleListScreen(@Nullable Screen parent, ModuleSystem system) {
-        super(Component.literal(Lang.tr("Modules")));
+        this(parent, system, false);
+    }
+
+    /** {@code meteor} makes it the meteor menu: the port's modules, Right Shift's menu. */
+    ModuleListScreen(@Nullable Screen parent, ModuleSystem system, boolean meteor) {
+        super(Component.literal(meteor ? "Meteor" : Lang.tr("Modules")));
         this.parent = parent;
         this.system = system;
+        this.meteor = meteor;
     }
 
     @Override
@@ -97,7 +106,7 @@ final class ModuleListScreen extends Screen {
         Map<Category, Integer> counts = new EnumMap<>(Category.class);
         int listed = 0;
         for (Module module : system.modules()) {
-            if (!module.isAlwaysOn()) {
+            if (!module.isAlwaysOn() && module.isMeteorPort() == meteor) {
                 counts.merge(module.category(), 1, Integer::sum);
                 listed++;
             }
@@ -132,9 +141,10 @@ final class ModuleListScreen extends Screen {
                     () -> category == each,
                     () -> choose(each)));
         }
-        // The theme is the client's, not a module: a line here, like the GUI preset.
+        // The theme is the client's, not a module: a line here, like the GUI preset. Both are
+        // the incari menu's; the meteor menu keeps Meteor's own tabs out of its sidebar.
         Module theme = system.module("theme");
-        if (theme != null) {
+        if (!meteor && theme != null) {
             addRenderableWidget(new Entry(
                     Component.literal(Lang.tr("Theme")),
                     theme.settings().get("preset") instanceof ChoiceSetting<?> preset ? preset.label() : "",
@@ -144,17 +154,19 @@ final class ModuleListScreen extends Screen {
                     () -> false,
                     () -> IncariModules.openSettings(this, theme)));
         }
-        addRenderableWidget(new Entry(
-                Component.literal(Lang.tr("GUI")),
-                label(Look.preset()),
-                x,
-                bottom - 2 * step,
-                entryWidth,
-                () -> false,
-                () -> {
-                    Look.set(Look.normal() ? GuiPreset.POTATO : GuiPreset.NORMAL);
-                    rebuildWidgets();
-                }));
+        if (!meteor) {
+            addRenderableWidget(new Entry(
+                    Component.literal(Lang.tr("GUI")),
+                    label(Look.preset()),
+                    x,
+                    bottom - 2 * step,
+                    entryWidth,
+                    () -> false,
+                    () -> {
+                        Look.set(Look.normal() ? GuiPreset.POTATO : GuiPreset.NORMAL);
+                        rebuildWidgets();
+                    }));
+        }
         addRenderableWidget(new Entry(
                 Component.literal(Lang.tr("Profile")),
                 Presets.shownName(system.activeProfile()),
@@ -170,16 +182,19 @@ final class ModuleListScreen extends Screen {
         gridX = panelX + SIDEBAR + PADDING;
         gridWidth = panelX + panelWidth - PADDING - gridX;
         // The HUD editor, beside the search: the layout is a click from the menu's first view.
-        // Cosmetics (ADR 0061) beside it: what's worn isn't a module, but players look for it here.
+        // Cosmetics (ADR 0061) beside it in the incari menu: what's worn isn't a module, but
+        // players look for it here. The meteor menu keeps Meteor's own chrome: only Edit HUD.
         // Where their words would leave the search too narrow to type in, only their icons show.
         Component editHudLabel = Component.literal(Lang.tr("Edit HUD"));
         Component cosmeticsLabel = Component.literal(Lang.tr("Cosmetics"));
         int editWidth = 24 + font.width(editHudLabel) + 10;
-        int cosmeticsWidth = 24 + font.width(cosmeticsLabel) + 10;
+        int cosmeticsWidth = meteor ? 0 : 24 + font.width(cosmeticsLabel) + 10;
         boolean iconsOnly = gridWidth - editWidth - cosmeticsWidth - 2 * Theme.GAP < MIN_SEARCH;
         if (iconsOnly) {
             editWidth = ICON_BUTTON;
-            cosmeticsWidth = ICON_BUTTON;
+            if (!meteor) {
+                cosmeticsWidth = ICON_BUTTON;
+            }
         }
         var editHud = Ui.menuButton(
                 iconsOnly ? Component.empty() : editHudLabel,
@@ -188,16 +203,20 @@ final class ModuleListScreen extends Screen {
                 () -> IncariModules.openHudEditor(this));
         editHud.setPosition(gridX + gridWidth - editWidth, panelY + PADDING);
         addRenderableWidget(editHud);
-        var cosmetics = Ui.menuButton(
-                iconsOnly ? Component.empty() : cosmeticsLabel,
-                Icons.HANGER,
-                cosmeticsWidth,
-                () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
-        cosmetics.setPosition(gridX + gridWidth - editWidth - Theme.GAP - cosmeticsWidth, panelY + PADDING);
-        addRenderableWidget(cosmetics);
-        if (iconsOnly) {
+        if (!meteor) {
+            var cosmetics = Ui.menuButton(
+                    iconsOnly ? Component.empty() : cosmeticsLabel,
+                    Icons.HANGER,
+                    cosmeticsWidth,
+                    () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
+            cosmetics.setPosition(gridX + gridWidth - editWidth - Theme.GAP - cosmeticsWidth, panelY + PADDING);
+            addRenderableWidget(cosmetics);
+            if (iconsOnly) {
+                editHud.setTooltip(Ui.tooltip(editHudLabel.getString()));
+                cosmetics.setTooltip(Ui.tooltip(cosmeticsLabel.getString()));
+            }
+        } else if (iconsOnly) {
             editHud.setTooltip(Ui.tooltip(editHudLabel.getString()));
-            cosmetics.setTooltip(Ui.tooltip(cosmeticsLabel.getString()));
         }
         EditBox search = Ui.textField(
                 font, Component.literal(Lang.tr("Search")), gridWidth - editWidth - cosmeticsWidth - 2 * Theme.GAP, 64);
@@ -215,7 +234,7 @@ final class ModuleListScreen extends Screen {
 
         cards.clear();
         for (Module module : system.modules()) {
-            if (module.isAlwaysOn()) {
+            if (module.isAlwaysOn() || module.isMeteorPort() != meteor) {
                 continue;
             }
             Card card = new Card(module);
@@ -282,7 +301,7 @@ final class ModuleListScreen extends Screen {
         // The sidebar's mark, and the line between it and the grid.
         Logo.draw(graphics, panelX + 11, panelY + 11, 12, 1);
         int letterX = panelX + 29;
-        for (String letter : LETTERS) {
+        for (String letter : meteor ? METEOR_LETTERS : LETTERS) {
             graphics.text(font, letter, letterX, panelY + 14, Theme.TEXT, false);
             letterX += font.width(letter) + 2;
         }
@@ -313,8 +332,9 @@ final class ModuleListScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        // The menu key opened the menu and closes it again (Meteor's GUI key toggles the GUI).
-        if (IncariKeys.MODULE_MENU.matches(event)) {
+        // The menu key opened the menu and closes it again (Meteor's GUI key toggles the GUI):
+        // Enter closes the incari menu, Right Shift the meteor menu.
+        if ((meteor ? IncariKeys.METEOR_MENU : IncariKeys.MODULE_MENU).matches(event)) {
             onClose();
             return true;
         }
@@ -333,8 +353,9 @@ final class ModuleListScreen extends Screen {
 
     @Override
     public boolean isPauseScreen() {
-        // Like the game's own menus: singleplayer pauses while it's open.
-        return true;
+        // The incari menu, like the game's own menus: singleplayer pauses while it's open. The
+        // meteor menu doesn't, as Meteor's GUI doesn't: the world runs while it's open.
+        return !meteor;
     }
 
     private static String label(GuiPreset preset) {

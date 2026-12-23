@@ -660,8 +660,8 @@ final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        // The menu key closes the editor too, as the GUI key closes Meteor's GUI.
-        if (IncariKeys.MODULE_MENU.matches(event)) {
+        // A menu key closes the editor too, as the GUI key closes Meteor's GUI.
+        if (IncariKeys.MODULE_MENU.matches(event) || IncariKeys.METEOR_MENU.matches(event)) {
             onClose();
             return true;
         }

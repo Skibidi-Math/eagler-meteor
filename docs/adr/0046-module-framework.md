@@ -31,9 +31,9 @@ Chromebook, a feature that's off must cost nothing, and one that's on must not a
   id (config key), name, tooltip, default, optional `visibleWhen` and `hidden()`. `SettingVisitor`
   makes a new kind fail to compile wherever it isn't handled. Reads are primitive.
 - **Keybinds use the game's key handling:** each `KeySetting` gets its own `KeyMapping`, outside
-  Controls and `options.txt`. Every module has a toggle key (unbound by default). The module menu is
-  Enter, and it closes the menu again while it's open; the command chat (chat pre-filled with the
-  prefix) is Period.
+  Controls and `options.txt`. Every module has a toggle key (unbound by default). The two menus
+  have theirs: the incari menu is Enter, the meteor menu is Right Shift, and each closes its own
+  menu again while it's open; the command chat (chat pre-filled with the prefix) is Period.
 - **HUD elements** draw on a `HudCanvas` in GUI units. Placement (anchor of nine, offsets, scale) is
   settings saved with the profile; offsets are hidden, for the editor (ADR 0049). In the browser
   they're drawn into the HUD's cached texture (ADR 0030).

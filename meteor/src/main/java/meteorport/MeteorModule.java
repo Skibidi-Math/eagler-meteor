@@ -32,6 +32,11 @@ public abstract class MeteorModule extends Module {
         super(id, name, description, category.framework());
     }
 
+    @Override
+    public boolean isMeteorPort() {
+        return true;
+    }
+
     /**
      * The game through the port's facade, or {@code null} before the adapter is ready (title
      * screen, and anything the adapter hasn't taken yet). Every listener guards with this before

@@ -19,7 +19,8 @@ import org.slf4j.Logger;
 /**
  * The client's module system (ADR 0046): made with the build's features on the first tick,
  * its active profile loaded from the game directory. Runs the modules' tick and keybinds, fires
- * join and leave as the player's connection comes and goes, and opens the module menu. Game thread.
+ * join and leave as the player's connection comes and goes, and opens the two menus — the incari
+ * menu (the client's own modules, Enter) and the meteor menu (the port's, Right Shift). Game thread.
  */
 public final class IncariModules {
 
@@ -105,6 +106,11 @@ public final class IncariModules {
                 openMenu(null);
             }
         }
+        while (IncariKeys.METEOR_MENU.consumeClick()) {
+            if (minecraft.gui.screen() == null) {
+                openMeteorMenu(null);
+            }
+        }
         while (IncariKeys.COMMAND_CHAT.consumeClick()) {
             if (minecraft.gui.screen() == null) {
                 // Meteor's open-commands key: chat pre-filled with the command prefix, submitted
@@ -114,9 +120,14 @@ public final class IncariModules {
         }
     }
 
-    /** Opens the module menu over {@code parent} (null for the game). */
+    /** Opens the incari menu — the client's own modules — over {@code parent} (null for the game). */
     public static void openMenu(@Nullable Screen parent) {
         Minecraft.getInstance().gui.setScreen(new ModuleListScreen(parent, system()));
+    }
+
+    /** Opens the meteor menu — the port's modules, Meteor's ClickGUI — over {@code parent}. */
+    public static void openMeteorMenu(@Nullable Screen parent) {
+        Minecraft.getInstance().gui.setScreen(new ModuleListScreen(parent, system(), true));
     }
 
     /** Opens {@code module}'s settings over {@code parent}. */
