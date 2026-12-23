@@ -10,8 +10,8 @@ import meteorport.MeteorModule;
  *
  * <p>The mod stops the other players' models from drawing, all of them or the ones inside its
  * Distance (3 to 100). The entity render pipeline is below the port's events (PATCHES P-38, the
- * hook ESP's shader and glow modes wait on too), so the module is an honest stub: the settings
- * ship, nothing runs, nothing throws. The hook reads the settings the day it lands.
+ * hook ESP's shader and glow modes wait on too), so the module is an honest stub: the module
+ * ships, nothing runs, nothing throws. The hook reads the settings the day it lands.
  */
 public final class HidePlayers extends MeteorModule {
 

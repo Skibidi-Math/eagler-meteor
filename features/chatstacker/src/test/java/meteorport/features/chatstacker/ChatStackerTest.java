@@ -49,8 +49,10 @@ class ChatStackerTest {
     }
 
     @Test
-    void caseAndSpacesDontHideARepeat() {
+    void surroundingSpacesDontHideARepeat() {
+        // The mod compares the Component: same characters, so the strip decides, not the case.
         assertThat(shown("Welcome! ")).isTrue();
-        assertThat(shown("welcome!")).isFalse();
+        assertThat(shown("Welcome!")).isFalse();
+        assertThat(shown("Welcome!")).isFalse();
     }
 }

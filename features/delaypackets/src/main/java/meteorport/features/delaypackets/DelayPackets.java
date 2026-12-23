@@ -2,6 +2,7 @@ package meteorport.features.delaypackets;
 
 import incari.framework.event.Events;
 import incari.framework.event.PacketEvent;
+import incari.framework.event.PacketListener;
 import incari.framework.setting.BooleanSetting;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

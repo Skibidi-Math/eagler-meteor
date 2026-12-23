@@ -3,7 +3,7 @@ package meteorport.features.watermark;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Test;
 
 
 class WatermarkTest {

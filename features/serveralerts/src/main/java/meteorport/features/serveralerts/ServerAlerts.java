@@ -53,7 +53,6 @@ public final class ServerAlerts extends MeteorModule {
     /** On as the mod ships it, until a profile says otherwise. */
     public ServerAlerts() {
         super("serveralerts", "Server Alerts", "Warns you about flagged servers before joining.", MeteorCategory.MISC);
-        setEnabled(true);
         on(Events.JOIN, (JoinListener) this::onJoin);
         Commands.register(new Command(
                 "serveralerts",

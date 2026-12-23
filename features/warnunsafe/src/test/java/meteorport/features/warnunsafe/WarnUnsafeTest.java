@@ -11,6 +11,6 @@ class WarnUnsafeTest {
     void theModsOwnUnsafeListIsWhatThePortChecks() {
         // The mod's list: VanillaFly, InvDrop, NoFall - the port's ids for them.
         assertThat(WarnUnsafe.UNSAFE_IDS)
-                .containsExactly("vanillafly", "dropall", "nofall");
+                .containsExactly("vanillafly", "dropall", "no-fall");
     }
 }

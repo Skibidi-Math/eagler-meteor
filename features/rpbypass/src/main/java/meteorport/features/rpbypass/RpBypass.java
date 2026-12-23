@@ -9,7 +9,7 @@ import meteorport.MeteorModule;
  * <p>The mod answers the game's resource-pack prompt with acceptance (its
  * {@code ResourcePackBypass} mixin). The answer is the game's own screen flow, below the port's
  * events (PATCHES P-24 &mdash; the same hook the port's Server Spoof waits on, whose Spoof
- * resource pack setting does this module's work), so the module is an honest stub: the setting
+ * resource pack setting does this module's work), so the module is an honest stub: the module
  * ships, nothing runs, nothing throws, and P-24 honors both modules when it lands.
  */
 

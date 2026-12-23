@@ -27,7 +27,6 @@ public final class Watermark extends MeteorModule {
     /** On as the mod ships it, until a profile says otherwise. */
     public Watermark() {
         super("watermark", "Watermark", "Adds a watermark to your HUD.", MeteorCategory.HUD);
-        setEnabled(true);
         hud(new Line());
     }
 
@@ -36,27 +35,6 @@ public final class Watermark extends MeteorModule {
         return text.get().replace("&", "\u00a7");
     }
 
-    private static int colorFor(char code) {
-        return switch (code) {
-            case '0' -> 0xFF000000;
-            case '1' -> 0xFF0000AA;
-            case '2' -> 0xFF00AA00;
-            case '3' -> 0xFF00AAAA;
-            case '4' -> 0xFFAA0000;
-            case '5' -> 0xFFAA00AA;
-            case '6' -> 0xFFFFAA00;
-            case '7' -> 0xFFAAAAAA;
-            case '8' -> 0xFF555555;
-            case '9' -> 0xFF5555FF;
-            case 'a' -> 0xFF55FF55;
-            case 'b' -> 0xFF55FFFF;
-            case 'c' -> 0xFFFF5555;
-            case 'd' -> 0xFFFF55FF;
-            case 'e' -> 0xFFFFFF55;
-            case 'f' -> 0xFFFFFFFF;
-            default -> 0;
-        };
-    }
 
     private final class Line extends HudElement {
 
@@ -124,6 +102,11 @@ public final class Watermark extends MeteorModule {
             }
             if (i > start) {
                 out.add(new Run(colored.substring(start, i), color == 0 ? 0xFFFFFFFF : color));
+            }
+            // A code mark with no code after it is text, and the loop moves on: the mark itself
+            // drew as part of no run, so a lone trailing one ends the line here.
+            if (i == start && i < colored.length() && colored.charAt(i) == '\u00a7') {
+                break;
             }
         }
         return out;

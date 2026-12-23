@@ -1104,8 +1104,7 @@ public final class Commands {
     private static final java.util.Map<String, String> DUPERS_ALIASES = java.util.Map.of(
             "click-slot", "click",
             "keybinds", "binds",
-            "replaceblock", "replace-block",
-            "newcommands", "new-commands");
+            "replaceblock", "replace-block");
 
     /**
      * Rewrites the mod's {@code /du <subcommand>} into the port's {@code .<command>}, so a

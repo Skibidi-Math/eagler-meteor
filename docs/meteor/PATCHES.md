@@ -11,7 +11,7 @@ generates `patches/`. No decompiled code is ever committed.
 
 ## Status: the channels fire
 
-The first adapter round is in; the hooks now number eight (the suggestions round added the last). `incari.client.modules.MeteorGameViews` implements the facade
+The first adapter round is in; the hooks now number nine (the dupers round added the sendCommand gate). `incari.client.modules.MeteorGameViews` implements the facade
 views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
 from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
 `patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`): the
@@ -29,6 +29,7 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `ClientPacketListener.handleSetEntityMotion` | `KNOCKBACK` | motion-packet pushes only; explosions still bypass (P-next) |
 | `MultiPlayerGameMode.continueDestroyBlock` | `BLOCK_BREAK` | the continue-destroy path only; the start/finish paths stay in P-19/P-41 |
 | `ClientPacketListener.handleCommandSuggestions` | `SUGGESTIONS` | the answer to a completion request, by its id; the TabScan, the pay-all queue and the plugin scanner read it (the packet tools round) |
+| `ClientPacketListener.sendCommand` | the `/du` gate | the dupers tutorials' slash commands run client-side: bare `/du` opens the meteor menu, `/du <sub>` dispatches as its port command, everything else resends (the dupers round) |
 
 ## Event channels already added to the framework
 

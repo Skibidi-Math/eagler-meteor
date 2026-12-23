@@ -233,12 +233,55 @@ public final class MeteorGameViews {
     /** While true, the outgoing-chat gate stands down: the resend's own send passes untouched. */
     private static boolean chatPassthrough;
 
+    /** While true, the outgoing-command gate stands down: the resend's own send passes untouched. */
+    private static boolean commandPassthrough;
+
     /**
      * Whether the outgoing-chat gate is armed: the module layer is up and this isn't the gate's
      * own resend. When false, {@code sendChat} runs the game's original path unchanged.
      */
     public static boolean chatGate() {
         return !chatPassthrough && IncariModules.current() != null;
+    }
+
+    /**
+     * Whether the outgoing-command gate is armed, same terms as the chat's: the game's command
+     * send runs through the adapter while the module layer is up, so the dupers tutorials'
+     * {@code /du <subcommand>} runs here instead of reaching the server.
+     */
+    public static boolean commandGate() {
+        return !commandPassthrough && IncariModules.current() != null;
+    }
+
+    /**
+     * The gated outgoing-command path: the mod's bare {@code /du} opens the meteor menu, a
+     * {@code /du <subcommand>} runs as the port command its tutorial named, and everything else
+     * resends through the game's own path with the gate down.
+     */
+    public static void commandSend(String command) {
+        commandPassthrough = true;
+        try {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null) {
+                return;
+            }
+            String slashed = "/" + command;
+            if (meteorport.commands.Commands.isDupersOpen(slashed)) {
+                IncariModules.openMeteorMenu(null);
+                return;
+            }
+            String rewritten = meteorport.commands.Commands.dupersRewrite(slashed);
+            if (rewritten != null) {
+                String out = meteorport.commands.Commands.dispatchHook(rewritten, IncariModules.current());
+                if (out != null) {
+                    player.connection.sendChat(out);
+                }
+                return;
+            }
+            player.connection.sendCommand(command);
+        } finally {
+            commandPassthrough = false;
+        }
     }
 
     /**
@@ -798,7 +841,7 @@ public final class MeteorGameViews {
 
         @Override
         public String name() {
-            return player().getGameProfile().getName();
+            return player().getGameProfile().name();
         }
 
         private LocalPlayer player() {

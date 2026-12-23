@@ -106,6 +106,24 @@ results["chat-send"] = install(
         "        // Meteor end"),
 )
 
+# COMMAND_SEND: the command the player sends with the slash prefix (the /du commands the
+# dupers tutorials type run client-side, never as a server packet). Same shape as chat-send:
+# when the gate is armed the adapter takes the command over entirely and resends what isn't
+# the mod's.
+results["command-send"] = install(
+    "command-send",
+    "net/minecraft/client/multiplayer/ClientPacketListener.java",
+    r"public void sendCommand\(\s*(?:final )?String (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: the mod's /du commands run client-side (the dupers gate).\n"
+        "        if (incari.client.modules.MeteorGameViews.commandGate()) {{\n"
+        "            incari.client.modules.MeteorGameViews.commandSend({0});\n"
+        "            return;\n"
+        "        }}\n"
+        "        // Meteor end"),
+)
+
 # CHAT_RECEIVE: system messages (join/leave, server chat) as the client shows them.
 results["chat-receive"] = install(
     "chat-receive",

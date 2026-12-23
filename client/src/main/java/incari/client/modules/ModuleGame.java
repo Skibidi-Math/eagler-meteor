@@ -40,6 +40,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.SectionPos;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -1380,14 +1381,22 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public void refreshTerrain() {
         Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        if (level == null || minecraft.levelRenderer == null) {
+        LocalPlayer player = minecraft.player;
+        if (minecraft.level == null || player == null) {
             return;
         }
-        // The mod's invalidateCompiledGeometry: the sections rebuild, so position-based texture
-        // rotations re-evaluate.
-        minecraft.levelRenderer.invalidateCompiledGeometry(
-                level, minecraft.options, minecraft.gameRenderer.mainCamera(), minecraft.getBlockColors());
+        // The mod's invalidateCompiledGeometry, on the tree's own section path: the sections
+        // around the player rebuild, so position-based texture rotations re-evaluate.
+        int baseX = SectionPos.blockToSectionCoord(player.getBlockX());
+        int baseY = SectionPos.blockToSectionCoord(player.getBlockY());
+        int baseZ = SectionPos.blockToSectionCoord(player.getBlockZ());
+        for (int sx = baseX - 8; sx <= baseX + 8; sx++) {
+            for (int sy = baseY - 4; sy <= baseY + 4; sy++) {
+                for (int sz = baseZ - 8; sz <= baseZ + 8; sz++) {
+                    minecraft.levelExtractor.setSectionDirty(sx, sy, sz);
+                }
+            }
+        }
     }
 
     /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */

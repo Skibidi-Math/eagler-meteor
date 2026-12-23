@@ -22,13 +22,12 @@ import meteorport.MeteorModule;
  */
 public final class WarnUnsafe extends MeteorModule {
 
-    /** The mod's own unsafe list, as the port's module ids. */
-    static final List<String> UNSAFE_IDS = List.of("vanillafly", "dropall", "nofall");
+    /** The mod's own unsafe list, as the port's module ids (No Fall's id is the game's hyphenated one). */
+    static final List<String> UNSAFE_IDS = List.of("vanillafly", "dropall", "no-fall");
 
     /** On as the mod ships it, until a profile says otherwise. */
     public WarnUnsafe() {
         super("warnunsafe", "Warn Unsafe Mods", "Warns you when joining a server if you have unsafe modules enabled.", MeteorCategory.MISC);
-        setEnabled(true);
         on(Events.JOIN, (JoinListener) this::onJoin);
     }
 
