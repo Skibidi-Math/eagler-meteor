@@ -60,7 +60,7 @@ Its UI Utils (MrBreakNFix) and Pay Everyone (aurickk) map onto Firewall and Pay 
 
 | The mod's | The port's | Notes |
 | --- | --- | --- |
-| `/du click-slot` | `.click` | the slot, count and delay carry over |
+| `/du click-slot` | `.clickslot` | the slot, count and delay carry over |
 | `/du drop` | `.drop` | |
 | `/du dupe` | `.dupe` | the fake ban screen, DonutSMP only |
 | `/du help` | `.help` | |
@@ -77,6 +77,7 @@ Its UI Utils (MrBreakNFix) and Pay Everyone (aurickk) map onto Firewall and Pay 
 | `/du replaceblock` | `.replace-block` | |
 | `/du restore-ghosts` | `.restore-ghosts` | |
 | `/du set-hand` | `.set-hand` | client-side, the mod's SetHand |
+| `/du clickslot` | `.clickslot` | the module's own command, the same three numbers |
 | `/du toggle` | `.toggle` | |
 | `/du wait` | `.wait` | |
 

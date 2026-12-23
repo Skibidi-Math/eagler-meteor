@@ -26,13 +26,14 @@ import meteorport.commands.Commands;
  *
  * <p>The mod records a GUI's actions &mdash; slot clicks, button clicks, chat and commands, the
  * soft close &mdash; with the delays between them, saves them by name, and replays them on a
- * keybind or a command. The port records the same actions on the events it has: container clicks
- * and buttons on {@link Events#PACKET_SEND} (the packets carry what you did), chat lines and
- * commands on {@link Events#CHAT_SEND} (the commands the gate cancels included, so a recorded
- * {@code .wait} or {@code .click} replays as itself). Playback walks the steps on the module's
+ * keybind or a command. The port records the actions the events carry: container clicks and
+ * buttons on {@link Events#PACKET_SEND} (the packets carry what you did), and the chat lines
+ * that reach {@link Events#CHAT_SEND}. The gate runs the {@code .} commands before its
+ * listeners, so a recorded step is the container work and the chat; a {@code .wait}-paced
+ * command chain queues with {@code .wait} itself. Playback walks the steps on the module's
  * tick, holding the recorded gaps &mdash; the mod's delays &mdash; and sends each through the
- * facade: packets via {@link MeteorGame#sendPacket}, chat via {@link MeteorGame#sendChatSilently}
- * (a recorded plain chat goes out as chat; a recorded command re-enters the gate and runs).
+ * facade: packets via {@link MeteorGame#sendPacket}, chat via {@link MeteorGame#sendChat} (the
+ * gated send, so a replayed line runs where it was typed).
  *
  * <p>Macros live in the session's memory, keyed by name; the mod saves them under
  * {@code DupersUnited/macros/}, which the browser's file system can't promise, so a macro lasts

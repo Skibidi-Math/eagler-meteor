@@ -11,10 +11,10 @@ generates `patches/`. No decompiled code is ever committed.
 
 ## Status: the channels fire
 
-The first adapter round is in; the hooks now number nine (the dupers round added the sendCommand gate). `incari.client.modules.MeteorGameViews` implements the facade
+The first adapter round is in; the hooks now number nine (the dupers round added the sendCommand gate). All nine are baked into `patches/` (the meteor commit,. `incari.client.modules.MeteorGameViews` implements the facade
 views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
 from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
-`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`): the
+`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch` and its successors): the
 `.meteor-hooks.yml` workflow re-bakes them whenever the installer or the adapter changes — it
 runs `./incari setup`, installs with `scripts/meteor_hooks.py`, rebuilds, and lands the
 regenerated `patches/` through its own pull request (main takes changes only through PRs):

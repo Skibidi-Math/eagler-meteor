@@ -1102,7 +1102,7 @@ public final class Commands {
 
     /** The mod's subcommand names that don't match their port command one for one. */
     private static final java.util.Map<String, String> DUPERS_ALIASES = java.util.Map.of(
-            "click-slot", "click",
+            "click-slot", "clickslot",
             "keybinds", "binds",
             "replaceblock", "replace-block");
 
