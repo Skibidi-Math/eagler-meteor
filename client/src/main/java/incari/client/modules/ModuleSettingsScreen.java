@@ -1,6 +1,7 @@
 package incari.client.modules;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import incari.client.IncariKeys;
 import incari.client.ui.ControlList;
 import incari.client.ui.ListScreen;
 import incari.client.ui.SettingControls;
@@ -152,6 +153,11 @@ final class ModuleSettingsScreen extends ListScreen implements SettingControls.K
     public boolean keyPressed(KeyEvent event) {
         KeySetting setting = capturing;
         if (setting == null) {
+            // The menu key closes this screen too, as the GUI key closes Meteor's GUI.
+            if (IncariKeys.MODULE_MENU.matches(event)) {
+                onClose();
+                return true;
+            }
             return super.keyPressed(event);
         }
         capturing = null;

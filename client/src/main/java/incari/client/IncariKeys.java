@@ -26,11 +26,20 @@ public final class IncariKeys {
             new KeyMapping("Profiler Overlay", 66, KeyMapping.Category.DEBUG); // lang
 
     /**
-     * The module menu. Right Shift, as in other clients; the game leaves it free. Modules' own
-     * binds aren't here: they're in each module's settings and its profile ({@code GameKeys}).
+     * The module menu. Enter; the game leaves it free, and browsers don't take it while playing.
+     * Modules' own binds aren't here: they're in each module's settings and its profile
+     * ({@code GameKeys}).
      */
     public static final KeyMapping MODULE_MENU =
-            new KeyMapping("Incari - Modules", 229, KeyMapping.Category.MISC); // lang
+            new KeyMapping("Incari - Modules", 40, KeyMapping.Category.MISC); // lang
+
+    /**
+     * Chat opened pre-filled with the command prefix, Meteor's open-commands key (its
+     * {@code OPEN_COMMANDS}): the message goes out as chat, where the command gate catches it.
+     * Period; the game leaves it free.
+     */
+    public static final KeyMapping COMMAND_CHAT =
+            new KeyMapping("Incari - Command Chat", 55, KeyMapping.Category.MISC); // lang
 
     /**
      * The emote wheel (ADR 0061), held open. G: the game leaves it free, and B is push to talk's.
@@ -47,7 +56,7 @@ public final class IncariKeys {
 
     /** Every Incari key mapping, as a new array for the game's list. */
     public static KeyMapping[] all() {
-        return new KeyMapping[] {PUSH_TO_TALK, PROFILER_OVERLAY, MODULE_MENU, EMOTE_WHEEL, RECORD_SCREEN};
+        return new KeyMapping[] {PUSH_TO_TALK, PROFILER_OVERLAY, MODULE_MENU, COMMAND_CHAT, EMOTE_WHEEL, RECORD_SCREEN};
     }
 
     private IncariKeys() {}

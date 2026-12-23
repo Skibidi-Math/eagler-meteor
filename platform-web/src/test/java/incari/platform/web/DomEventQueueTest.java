@@ -6,6 +6,7 @@ import static incari.platform.web.DomEventQueue.DOM_CAPS_LOCK;
 import static incari.platform.web.DomEventQueue.DOM_CTRL;
 import static incari.platform.web.DomEventQueue.DOM_META;
 import static incari.platform.web.DomEventQueue.DOM_SHIFT;
+import static incari.platform.web.DomEventQueue.DOM_TOUCH;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import incari.platform.api.input.KeyAction;
@@ -570,6 +571,82 @@ class DomEventQueueTest {
         queue.setRelativeMouseMode(false);
         lock(true);
         assertThat(surface.lockRequests).containsExactly(true, false);
+    }
+
+    // --- Touch ---
+
+    @Test
+    void aTouchsClickDoesntTakeTheLostLockBack() {
+        queue.event("touchmode", "", "", 0, 0, 0, 0, 0, 0);
+        queue.setRelativeMouseMode(true);
+        lock(true);
+        lock(false);
+        drain();
+        // The game asked again; an accidental press of the screen isn't the mouse's click.
+        queue.setRelativeMouseMode(true);
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        queue.event("up", "", "", 0, 0, 0, 0, 0, DOM_TOUCH);
+        assertThat(surface.lockRequests).containsExactly(true);
+        assertThat(drain()).containsExactly("button 1 true 0", "button 1 false 0");
+    }
+
+    @Test
+    void theMouseClickTakesTheLostLockBack() {
+        queue.event("touchmode", "", "", 0, 0, 0, 0, 0, 0);
+        queue.setRelativeMouseMode(true);
+        lock(true);
+        lock(false);
+        drain();
+        queue.setRelativeMouseMode(true);
+        // A touch kept the lock away; the mouse's own click is the one that takes it.
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        queue.event("up", "", "", 0, 0, 0, 0, 0, DOM_TOUCH);
+        assertThat(queue.event("move", "", "", 15, 20, 0, 0, 0, 0)).isFalse();
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, 0)).isTrue();
+        queue.event("up", "", "", 0, 0, 0, 0, 0, 0);
+        assertThat(surface.lockRequests).containsExactly(true, true);
+        // The click that took the lock back is the lock's, not the game's; the touch's was its own.
+        assertThat(drain()).containsExactly(
+                "button 1 true 0", "button 1 false 0", "move 15.0 20.0 0.0 0.0");
+    }
+
+    @Test
+    void aTouchOnlyDeviceSteersWithoutThePagesLock() {
+        queue.event("touchmode", "", "", 1, 0, 0, 0, 0, 0);
+        queue.setRelativeMouseMode(true);
+        assertThat(surface.lockRequests).isEmpty();
+        // The tap delivers its click, and the drag after it turns the camera.
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        assertThat(queue.event("move", "", "", 20, 30, 5, -3, 0, DOM_TOUCH)).isFalse();
+        assertThat(queue.event("up", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        assertThat(drain()).containsExactly("button 1 true 0", "move 0.0 0.0 5.0 -3.0", "button 1 false 0");
+    }
+
+    @Test
+    void twoFingersGiveTheMouseBackOnATouchOnlyDevice() {
+        queue.event("touchmode", "", "", 1, 0, 0, 0, 0, 0);
+        queue.setRelativeMouseMode(true);
+        queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH);
+        drain();
+        queue.event("touch", "", "", 2, 0, 0, 0, 0, 0);
+        // The game gets the Escape that opens its pause, as when the player leaves the lock.
+        assertThat(drain()).containsExactly("key 41 27 0 PRESS", "key 41 27 0 RELEASE");
+        assertThat(surface.lockRequests).isEmpty();
+        // And the next tap steers again.
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        assertThat(drain()).containsExactly("button 1 true 0");
+    }
+
+    @Test
+    void aTouchsClickDeliversWhileAHolderHasTheMouse() {
+        queue.event("touchmode", "", "", 1, 0, 0, 0, 0, 0);
+        queue.setRelativeMouseMode(true);
+        drain();
+        // Playing by the queue's own lock: taps still reach the game.
+        assertThat(queue.event("down", "", "", 0, 0, 0, 0, 0, DOM_TOUCH)).isTrue();
+        queue.event("up", "", "", 0, 0, 0, 0, 0, DOM_TOUCH);
+        assertThat(surface.lockRequests).isEmpty();
+        assertThat(drain()).containsExactly("button 1 true 0", "button 1 false 0");
     }
 
     // --- Wheel ---

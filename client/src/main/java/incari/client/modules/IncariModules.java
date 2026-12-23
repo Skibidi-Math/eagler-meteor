@@ -7,7 +7,9 @@ import incari.client.ui.SettingControls;
 import incari.framework.Module;
 import incari.framework.ModuleSystem;
 import java.util.List;
+import meteorport.commands.Commands;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
@@ -101,6 +103,13 @@ public final class IncariModules {
         while (IncariKeys.MODULE_MENU.consumeClick()) {
             if (minecraft.gui.screen() == null) {
                 openMenu(null);
+            }
+        }
+        while (IncariKeys.COMMAND_CHAT.consumeClick()) {
+            if (minecraft.gui.screen() == null) {
+                // Meteor's open-commands key: chat pre-filled with the command prefix, submitted
+                // as a normal chat message, where the command gate catches the prefix.
+                minecraft.gui.openChatAndAddText(ChatComponent.ChatMethod.MESSAGE, Commands.PREFIX);
             }
         }
     }
