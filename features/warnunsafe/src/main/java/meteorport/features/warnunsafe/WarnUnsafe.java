@@ -1,8 +1,8 @@
 package meteorport.features.warnunsafe;
 
+import incari.framework.ModuleSystem;
 import incari.framework.event.Events;
 import incari.framework.event.JoinListener;
-import incari.framework.ModuleSystem;
 import java.util.ArrayList;
 import java.util.List;
 import meteorport.MeteorCategory;
@@ -27,7 +27,11 @@ public final class WarnUnsafe extends MeteorModule {
 
     /** On as the mod ships it, until a profile says otherwise. */
     public WarnUnsafe() {
-        super("warnunsafe", "Warn Unsafe Mods", "Warns you when joining a server if you have unsafe modules enabled.", MeteorCategory.MISC);
+        super(
+                "warnunsafe",
+                "Warn Unsafe Mods",
+                "Warns you when joining a server if you have unsafe modules enabled.",
+                MeteorCategory.MISC);
         on(Events.JOIN, (JoinListener) this::onJoin);
     }
 

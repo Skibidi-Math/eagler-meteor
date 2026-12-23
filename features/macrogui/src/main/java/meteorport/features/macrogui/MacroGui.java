@@ -93,6 +93,7 @@ public final class MacroGui extends MeteorModule {
 
     /** The playback in progress: its name, its steps, its cursor. */
     private String playingName;
+
     private List<Step> playing;
     private int playingAt;
     private int playingWait;
@@ -231,7 +232,8 @@ public final class MacroGui extends MeteorModule {
                     return;
                 }
                 macros.put(name, steps);
-                context.info("Saved " + steps.size() + " step(s) as " + name + ". Run it with .macrogui run " + name + ".");
+                context.info(
+                        "Saved " + steps.size() + " step(s) as " + name + ". Run it with .macrogui run " + name + ".");
             }
             case "run" -> {
                 if (context.args().size() < 2) {
@@ -278,7 +280,8 @@ public final class MacroGui extends MeteorModule {
                     context.info("Deleted " + name + ".");
                 }
             }
-            default -> context.error("Usage: .macrogui record <name> [title] | finish | run <name> | list | delete <name>");
+            default ->
+                context.error("Usage: .macrogui record <name> [title] | finish | run <name> | list | delete <name>");
         }
     }
 

@@ -1,7 +1,6 @@
 package meteorport.features.propaganda;
 
 import incari.framework.event.Events;
-import incari.framework.event.OverlayListener;
 import incari.framework.hud.WorldOverlay;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,9 +64,7 @@ public final class Propaganda extends MeteorModule {
     void spawn() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         active.add(new Ad(
-                random.nextInt(ADS.length),
-                random.nextInt(Math.max(1, 4096)),
-                random.nextInt(Math.max(1, 4096))));
+                random.nextInt(ADS.length), random.nextInt(Math.max(1, 4096)), random.nextInt(Math.max(1, 4096))));
     }
 
     private void onOverlay(WorldOverlay overlay) {

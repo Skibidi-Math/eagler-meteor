@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-
 class NameChangerTest {
 
     @Test
@@ -27,8 +26,7 @@ class NameChangerTest {
 
     @Test
     void aShortNameIsLeftUncensored() {
-        assertThat(NameChanger.apply("Bo was slain", "Bo", "Duper", true, true))
-                .isEqualTo("Bo was slain");
+        assertThat(NameChanger.apply("Bo was slain", "Bo", "Duper", true, true)).isEqualTo("Bo was slain");
     }
 
     @Test

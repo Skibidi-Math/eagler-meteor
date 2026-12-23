@@ -31,9 +31,8 @@ public final class NameChanger extends MeteorModule {
     private final BooleanSetting censor = settings()
             .bool("censor", "Censor", false)
             .describedAs("Keeps the first two letters of your name and stars the rest instead.");
-    private final BooleanSetting onlyIngame = settings()
-            .bool("only-ingame", "OnlyIngame", false)
-            .describedAs("Rewrites only while a world is joined.");
+    private final BooleanSetting onlyIngame =
+            settings().bool("only-ingame", "OnlyIngame", false).describedAs("Rewrites only while a world is joined.");
 
     /** The session name, captured the module enables (the mod's onEnable). */
     private String username = "";

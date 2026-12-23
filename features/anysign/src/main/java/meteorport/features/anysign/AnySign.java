@@ -11,7 +11,6 @@ import meteorport.MeteorModule;
  * hook into (PATCHES P-21, the hook Meteor's AutoSign waits on too), so the module is an honest
  * stub: the setting ships, nothing runs, nothing throws. The hook reads it the day it lands.
  */
-
 public final class AnySign extends MeteorModule {
 
     public AnySign() {

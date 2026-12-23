@@ -16,7 +16,11 @@ import meteorport.MeteorModule;
 public final class NoTextureRotations extends MeteorModule {
 
     public NoTextureRotations() {
-        super("notexturerotations", "No Texture Rotations", "Removes texture rotations based on position.", MeteorCategory.RENDER);
+        super(
+                "notexturerotations",
+                "No Texture Rotations",
+                "Removes texture rotations based on position.",
+                MeteorCategory.RENDER);
     }
 
     @Override

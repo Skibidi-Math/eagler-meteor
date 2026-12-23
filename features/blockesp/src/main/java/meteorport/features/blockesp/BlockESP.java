@@ -43,15 +43,13 @@ public final class BlockESP extends MeteorModule {
     private final StringSetting blocks = settings()
             .add(new StringSetting("blocks", "Blocks", "minecraft:spawner, minecraft:ancient_debris"))
             .describedAs("Comma-separated block ids to mark, with or without minecraft:.");
-    private final IntSetting range = settings()
-            .integer("range", "Range", 16, 512, 64)
-            .describedAs("How many blocks around you are scanned.");
+    private final IntSetting range =
+            settings().integer("range", "Range", 16, 512, 64).describedAs("How many blocks around you are scanned.");
     private final IntSetting scanInterval = settings()
             .integer("scan-interval", "Scan interval (ticks)", 10, 200, 60)
             .describedAs("Ticks between scans; a 16-block move scans sooner.");
-    private final ColorSetting color = settings()
-            .add(new ColorSetting("color", "Color", 0xFF00FFFF, true))
-            .describedAs("The boxes' color.");
+    private final ColorSetting color =
+            settings().add(new ColorSetting("color", "Color", 0xFF00FFFF, true)).describedAs("The boxes' color.");
 
     /** The blocks setting, as the test's window. */
     StringSetting blocksSetting() {
@@ -105,6 +103,7 @@ public final class BlockESP extends MeteorModule {
     }
 
     /** The chosen ids, parsed: the setting's text, lowercased, prefixed where it's missing. */
+    @SuppressWarnings("StringSplitter")
     Set<String> wantedBlocks() {
         String text = blocks.get();
         if (!text.equals(wantedText)) {

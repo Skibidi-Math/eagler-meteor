@@ -1030,10 +1030,7 @@ public final class Commands {
                     context.info(feedback);
                 }));
         register(new Command(
-                "dupe",
-                "dupe",
-                "The dupers prank: leaves DonutSMP with the fake dupe-ban screen.",
-                context -> {
+                "dupe", "dupe", "The dupers prank: leaves DonutSMP with the fake dupe-ban screen.", context -> {
                     MeteorGame game = context.game();
                     if (game == null) {
                         context.error("No server joined.");
@@ -1045,12 +1042,17 @@ public final class Commands {
                         return;
                     }
                     context.info("Larping it up. See you in 13 days.");
-                    game.disconnect(
-                            "You are temporarily banned for duping.\n\n"
-                                    + "Time Left: 13 day 23 hours 59 minutes\n\n"
-                                    + "Ban ID: #1a507CoV\n\n"
-                                    + "You may be able to appeal this ban on\n"
-                                    + "discord.gg/donutsmp\n\n");
+                    game.disconnect("""
+                            You are temporarily banned for duping.
+
+                            Time Left: 13 day 23 hours 59 minutes
+
+                            Ban ID: #1a507CoV
+
+                            You may be able to appeal this ban on
+                            discord.gg/donutsmp
+
+                            """);
                 }));
         register(new Command(
                 "set-hand",
@@ -1064,7 +1066,13 @@ public final class Commands {
                     }
                     String item = context.args().get(0);
                     int amount = context.args().size() > 1
-                            ? Math.max(1, Math.min(99, number(context.args().get(1)) == null ? 1 : number(context.args().get(1))))
+                            ? Math.max(
+                                    1,
+                                    Math.min(
+                                            99,
+                                            number(context.args().get(1)) == null
+                                                    ? 1
+                                                    : number(context.args().get(1))))
                             : 1;
                     if (game.setHandItem(item, amount)) {
                         context.info("Set your hand to " + amount + "x " + item + " (client-side).");
@@ -1073,10 +1081,7 @@ public final class Commands {
                     }
                 }));
         register(new Command(
-                "nbt",
-                "nbt",
-                "Shows the held item's data: the id, the count, and its components.",
-                context -> {
+                "nbt", "nbt", "Shows the held item's data: the id, the count, and its components.", context -> {
                     MeteorGame game = context.game();
                     if (game == null) {
                         context.error("No world joined.");

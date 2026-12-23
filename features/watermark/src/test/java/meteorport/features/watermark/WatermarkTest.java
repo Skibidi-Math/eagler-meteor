@@ -5,14 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-
 class WatermarkTest {
 
     @Test
     void theModsDefaultTextParsesIntoItsTwoColors() {
         List<Watermark.Run> runs = Watermark.runs("\u00a7bDupersUnited \u00a77(discord.gg/dupes)");
         assertThat(runs).hasSize(2);
-        assertThat(runs.get(0).text()).isEqualTo("DupersUnited");
+        // The space before the second code draws in the first color, as the mod's draw does.
+        assertThat(runs.get(0).text()).isEqualTo("DupersUnited ");
         assertThat(runs.get(0).color()).isEqualTo(0xFF55FFFF);
         assertThat(runs.get(1).text()).isEqualTo("(discord.gg/dupes)");
         assertThat(runs.get(1).color()).isEqualTo(0xFFAAAAAA);

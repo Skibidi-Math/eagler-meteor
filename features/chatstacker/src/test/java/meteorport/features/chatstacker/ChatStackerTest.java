@@ -2,8 +2,8 @@ package meteorport.features.chatstacker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import incari.framework.event.ChatEvent;
 import org.junit.jupiter.api.Test;
-
 
 class ChatStackerTest {
 

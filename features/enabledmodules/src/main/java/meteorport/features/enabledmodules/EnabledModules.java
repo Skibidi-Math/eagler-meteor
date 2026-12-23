@@ -23,12 +23,10 @@ import meteorport.MeteorModule;
  */
 public final class EnabledModules extends MeteorModule {
 
-    private final BooleanSetting render = settings()
-            .bool("render", "Render", true)
-            .describedAs("Lists the enabled Visual modules.");
-    private final BooleanSetting misc = settings()
-            .bool("misc", "Misc", true)
-            .describedAs("Lists the enabled Utility modules.");
+    private final BooleanSetting render =
+            settings().bool("render", "Render", true).describedAs("Lists the enabled Visual modules.");
+    private final BooleanSetting misc =
+            settings().bool("misc", "Misc", true).describedAs("Lists the enabled Utility modules.");
     private final BooleanSetting glitcha = settings()
             .bool("glitcha", "Glitcha", true)
             .describedAs("Lists the enabled Packet modules and HUD elements, the mods' own family.");
@@ -61,8 +59,7 @@ public final class EnabledModules extends MeteorModule {
             Category category = module.category();
             boolean wanted = (render.get() && category == Category.VISUAL)
                     || (misc.get() && category == Category.UTILITY)
-                    || (glitcha.get()
-                            && (category == Category.PACKET || category == Category.HUD));
+                    || (glitcha.get() && (category == Category.PACKET || category == Category.HUD));
             if (wanted) {
                 lines.add(module.name());
             }

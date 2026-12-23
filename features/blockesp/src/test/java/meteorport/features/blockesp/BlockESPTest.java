@@ -4,15 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-
 class BlockESPTest {
 
     @Test
     void theIdsParseWithOrWithoutTheNamespace() {
         BlockESP module = new BlockESP();
         module.blocksSetting().set("minecraft:spawner, ancient_debris");
-        assertThat(module.wantedBlocks())
-                .containsExactlyInAnyOrder("minecraft:spawner", "minecraft:ancient_debris");
+        assertThat(module.wantedBlocks()).containsExactlyInAnyOrder("minecraft:spawner", "minecraft:ancient_debris");
     }
 
     @Test

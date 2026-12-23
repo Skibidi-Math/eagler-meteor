@@ -12,7 +12,6 @@ import meteorport.MeteorModule;
  * so the module is an honest stub: the setting ships, nothing runs, nothing throws, and P-24
  * honors both modules when it lands.
  */
-
 public final class BrandSpoof extends MeteorModule {
 
     public BrandSpoof() {

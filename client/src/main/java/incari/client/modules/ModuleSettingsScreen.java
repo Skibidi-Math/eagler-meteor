@@ -156,8 +156,8 @@ final class ModuleSettingsScreen extends ListScreen implements SettingControls.K
             // A menu key closes this screen too, as the GUI key closes Meteor's GUI: Enter for
             // the incari menu's, Right Shift for the meteor menu's.
             if (IncariKeys.MODULE_MENU.matches(event)
-                || IncariKeys.METEOR_MENU.matches(event)
-                || IncariKeys.DUPERS_MENU.matches(event)) {
+                    || IncariKeys.METEOR_MENU.matches(event)
+                    || IncariKeys.DUPERS_MENU.matches(event)) {
                 onClose();
                 return true;
             }

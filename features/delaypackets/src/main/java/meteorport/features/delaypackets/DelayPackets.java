@@ -44,7 +44,11 @@ public final class DelayPackets extends MeteorModule {
     private boolean releasing;
 
     public DelayPackets() {
-        super("delaypackets", "Delay Packets", "Holds the container packets back until you resume.", MeteorCategory.PACKET);
+        super(
+                "delaypackets",
+                "Delay Packets",
+                "Holds the container packets back until you resume.",
+                MeteorCategory.PACKET);
         on(Events.PACKET_SEND, (PacketListener) this::onPacket);
         Commands.register(new Command(
                 "delaypackets",
@@ -132,9 +136,9 @@ public final class DelayPackets extends MeteorModule {
                 }
                 context.info("Delay Packets off.");
             }
-            case "status" -> context.info(isEnabled()
-                    ? "Delay Packets on, " + queue.size() + " packet(s) held."
-                    : "Delay Packets off.");
+            case "status" ->
+                context.info(
+                        isEnabled() ? "Delay Packets on, " + queue.size() + " packet(s) held." : "Delay Packets off.");
             default -> context.error("Usage: .delaypackets <on|off|status>");
         }
     }

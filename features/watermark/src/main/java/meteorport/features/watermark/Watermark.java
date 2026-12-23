@@ -35,7 +35,6 @@ public final class Watermark extends MeteorModule {
         return text.get().replace("&", "\u00a7");
     }
 
-
     private final class Line extends HudElement {
 
         private Line() {

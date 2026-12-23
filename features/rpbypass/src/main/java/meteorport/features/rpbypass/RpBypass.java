@@ -12,7 +12,6 @@ import meteorport.MeteorModule;
  * resource pack setting does this module's work), so the module is an honest stub: the module
  * ships, nothing runs, nothing throws, and P-24 honors both modules when it lands.
  */
-
 public final class RpBypass extends MeteorModule {
 
     public RpBypass() {
