@@ -42,13 +42,16 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `Events.SUGGESTIONS` | `SuggestionsEvent` (request id, suggested names) | one hook in `ClientPacketListener.handleCommandSuggestions` (the packet tools round) |
 
 Facade methods the adapter implements behind these hooks: `SelfView` (position/motion/inventory/
-attack/use/useBlock/raycast/respawn/ping), `WorldView` (block reads, raycast), `EntityView`
+attack/use/useBlock/raycast/respawn/ping/name), `WorldView` (block reads, raycast), `EntityView`
 snapshots from the client entity list, `MeteorGame.sendPacket/sendChat/disconnect/tickDelta`.
 The packet tools round added the fabrications: `sendCommandSuggestion` (TabScan), `sendClickSlot`
 and `sendButtonClick` (ClickSlot, `.click`, `.button`, through the game's own click path),
 `desyncScreen`, `saveGui`/`restoreGui` (the close-without-packet trick and its undo), the ghost
 ops (`ghostDelete`, `ghostReplace`, `ghostRestore`, client-side `setBlock` over the crosshair),
-and `sendInvalidPosition` (the kick command's position form).
+and `sendInvalidPosition` (the kick command's position form). The dupers round added
+`SelfView.name` (the session name, Name Changer), `MeteorGame.setHandItem` (the set-hand
+command's client-side stack), `MeteorGame.heldItemData` (the nbt command's one-line read) and
+`MeteorGame.refreshTerrain` (No Texture Rotations' mesh rebuild).
 
 ## The hook backlog (P-xx)
 

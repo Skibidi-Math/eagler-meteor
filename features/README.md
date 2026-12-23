@@ -56,6 +56,22 @@ Rust build has it (ADR 0068, 0069): its settings and HUD are the Rust client's o
 | [autowasp](autowasp/README.md) | Movement | Boosts your elytra when it dips. | Not yet |
 | [Auto Weapon](autoweapon/README.md) | Combat | Swaps to your best weapon before a hit. | Not yet |
 | [autoweb](autoweb/README.md) | Combat | Places cobwebs at targets' feet. | Not yet |
+| [Any Sign](anysign/README.md) | Packet | Lets any text onto a sign (waits on the sign-screen hook). | Not yet |
+| [Block ESP](blockesp/README.md) | Visual | Marks the blocks you choose through walls. | Not yet |
+| [Brand Spoof](brandspoof/README.md) | Utility | Spoofs the client brand as vanilla (waits on the handshake hook). | Not yet |
+| [Chat Stacker](chatstacker/README.md) | Utility | Stacks repeated chat lines into one. | Not yet |
+| [Delay Packets](delaypackets/README.md) | Packet | Holds the container packets back until you resume. | Not yet |
+| [HUD](enabledmodules/README.md) | HUD | Lists your enabled modules. | Not yet |
+| [Hide Players](hideplayers/README.md) | Visual | Hides other players (waits on the render hook). | Not yet |
+| [Macro GUI](macrogui/README.md) | Packet | Records what you do inside a GUI and replays it. | Not yet |
+| [Name Changer](namechanger/README.md) | Visual | Shows the nickname where chat names you. | Not yet |
+| [No Texture Rotations](notexturerotations/README.md) | Visual | Rebuilds the terrain meshes so texture rotations re-evaluate. | Not yet |
+| [Propaganda](propaganda/README.md) | Utility | The joke: ads appear on your screen every thirty seconds. | Not yet |
+| [Rp Bypass](rpbypass/README.md) | Utility | Auto-accepts server resource packs (waits on the handshake hook). | Not yet |
+| [Server Alerts](serveralerts/README.md) | Utility | Warns on join when the server is on DupersUnited's hall of shame. | Not yet |
+| [Vanilla Fly](vanillafly/README.md) | Movement | Fly, the way the dupers mod ships it. | Not yet |
+| [Warn Unsafe Mods](warnunsafe/README.md) | Utility | Warns on join when your unsafe modules are on. | Not yet |
+| [Watermark](watermark/README.md) | HUD | One line of text on your HUD. | Not yet |
 | [Better Beacons](betterbeacons/README.md) | Misc | Shows beacons' effects without standing in them. | Not yet |
 | [Better Chat](betterchat/README.md) | Misc | Makes chat read and filter better. | Not yet |
 | [bettertab](bettertab/README.md) | Visual | Makes the player list read better. | Not yet |
