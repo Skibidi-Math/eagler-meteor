@@ -1,5 +1,6 @@
 package incari.client.modules;
 
+import incari.client.IncariKeys;
 import incari.client.cosmetics.WardrobeScreen;
 import incari.client.ui.GuiPreset;
 import incari.client.ui.Icons;
@@ -28,6 +29,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -41,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * module cards, and Cosmetics and Edit HUD beside the search, which open the Wardrobe and the HUD
  * editor. A card's switch shows
  * whether the module is on; a click on the card turns it on or off, a click on its gear opens its
- * settings. Opened by the module menu key (Right Shift), the
+ * settings. Opened by the module menu key (Enter), the
  * title screen or the pause menu.
  */
 final class ModuleListScreen extends Screen {
@@ -307,6 +309,16 @@ final class ModuleListScreen extends Screen {
             int top = gridY + (int) ((gridHeight - thumb) * scroll / (contentHeight - gridHeight));
             RoundRects.fill(graphics, gridX + gridWidth + 3, top, 2, thumb, 1, 0x80FFFFFF);
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        // The menu key opened the menu and closes it again (Meteor's GUI key toggles the GUI).
+        if (IncariKeys.MODULE_MENU.matches(event)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override

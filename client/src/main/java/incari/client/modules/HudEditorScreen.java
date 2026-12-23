@@ -2,6 +2,7 @@ package incari.client.modules;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import incari.client.IncariKeys;
 import incari.client.gui.BackdropCache;
 import incari.client.ui.Icons;
 import incari.client.ui.Look;
@@ -659,6 +660,11 @@ final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        // The menu key closes the editor too, as the GUI key closes Meteor's GUI.
+        if (IncariKeys.MODULE_MENU.matches(event)) {
+            onClose();
+            return true;
+        }
         if (event.shortcutKey() == 'z' && event.hasControlDownWithQuirk()) {
             undo();
             return true;
