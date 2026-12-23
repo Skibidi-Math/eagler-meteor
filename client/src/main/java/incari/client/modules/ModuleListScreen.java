@@ -60,12 +60,14 @@ final class ModuleListScreen extends Screen {
     private static final int ICON_BUTTON = 25;
     /** The sidebar's mark, a letter at a time: spaced out wider than the font sets it. */
     private static final String[] LETTERS = {"I", "N", "C", "A", "R", "I"};
+
     private static final String[] METEOR_LETTERS = {"M", "E", "T", "E", "O", "R"};
 
     private final @Nullable Screen parent;
     private final ModuleSystem system;
     /** The meteor menu: the port's modules only, Meteor's ClickGUI, never pausing the game. */
     private final boolean meteor;
+
     private final List<Card> cards = new ArrayList<>();
 
     private @Nullable Category category;

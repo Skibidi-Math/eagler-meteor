@@ -63,7 +63,9 @@ public final class IncariKeys {
 
     /** Every Incari key mapping, as a new array for the game's list. */
     public static KeyMapping[] all() {
-        return new KeyMapping[] {PUSH_TO_TALK, PROFILER_OVERLAY, MODULE_MENU, METEOR_MENU, COMMAND_CHAT, EMOTE_WHEEL, RECORD_SCREEN};
+        return new KeyMapping[] {
+            PUSH_TO_TALK, PROFILER_OVERLAY, MODULE_MENU, METEOR_MENU, COMMAND_CHAT, EMOTE_WHEEL, RECORD_SCREEN
+        };
     }
 
     private IncariKeys() {}
