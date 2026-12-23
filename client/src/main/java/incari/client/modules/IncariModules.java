@@ -111,6 +111,13 @@ public final class IncariModules {
                 openMeteorMenu(null);
             }
         }
+        while (IncariKeys.DUPERS_MENU.consumeClick()) {
+            if (minecraft.gui.screen() == null) {
+                // DupersUnited's ClickGUI key: the same meteor menu, where the port's dupers
+                // modules live, so the mod's tutorials' "press K" opens the module list.
+                openMeteorMenu(null);
+            }
+        }
         while (IncariKeys.COMMAND_CHAT.consumeClick()) {
             if (minecraft.gui.screen() == null) {
                 // Meteor's open-commands key: chat pre-filled with the command prefix, submitted

@@ -49,6 +49,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
@@ -1340,6 +1341,61 @@ final class ModuleGame implements Game, MeteorGame {
                 !player.onGround(),
                 player.horizontalCollision));
         return true;
+    }
+
+    @Override
+    public boolean setHandItem(String itemId, int count) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || count < 1) {
+            return false;
+        }
+        String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
+        var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+        if (item.isEmpty()) {
+            return false;
+        }
+        // Client-side only, the mod's SetHand: the slot changes here, nothing is sent, and the
+        // next server action that touches the slot writes it back.
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(item.get(), count));
+        return true;
+    }
+
+    @Override
+    public String heldItemData() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return "";
+        }
+        ItemStack stack = player.getMainHandItem();
+        if (stack.isEmpty()) {
+            return "";
+        }
+        // The id, the count, and the component map, the data the mod's NBT editor edits, as one
+        // line (the map's debug form, honest about not being SNBT).
+        return BuiltInRegistries.ITEM.getKey(stack.getItem())
+                + " x" + stack.getCount()
+                + (stack.getComponents().isEmpty() ? "" : " " + stack.getComponents());
+    }
+
+    @Override
+    public void refreshTerrain() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (minecraft.level == null || player == null) {
+            return;
+        }
+        // The mod's invalidateCompiledGeometry, on the tree's own section path: the sections
+        // around the player rebuild, so position-based texture rotations re-evaluate.
+        int baseX = SectionPos.blockToSectionCoord(player.getBlockX());
+        int baseY = SectionPos.blockToSectionCoord(player.getBlockY());
+        int baseZ = SectionPos.blockToSectionCoord(player.getBlockZ());
+        for (int sx = baseX - 8; sx <= baseX + 8; sx++) {
+            for (int sy = baseY - 4; sy <= baseY + 4; sy++) {
+                for (int sz = baseZ - 8; sz <= baseZ + 8; sz++) {
+                    minecraft.levelExtractor.setSectionDirty(sx, sy, sz);
+                }
+            }
+        }
     }
 
     /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */

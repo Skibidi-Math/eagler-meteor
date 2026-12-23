@@ -190,4 +190,26 @@ public interface MeteorGame extends Game {
      * connection.
      */
     boolean sendInvalidPosition();
+
+    /**
+     * Sets the held hotbar slot's stack to {@code count} of {@code itemId}, client-side only
+     * (the set-hand command, DupersUnited's {@code SetHand}): nothing is sent, so the server still
+     * believes what it gave you, and the next server action rewrites the slot. Returns whether the
+     * item was known and a world is joined.
+     */
+    boolean setHandItem(String itemId, int count);
+
+    /**
+     * The held item's data, as one line: the id, the count, and the item's component map (the nbt
+     * command, DupersUnited's {@code /du nbt}, whose editor shows the same data). Empty with no
+     * item in hand or no world joined.
+     */
+    String heldItemData();
+
+    /**
+     * Rebuilds the terrain's compiled meshes (the No Texture Rotations module, the mod's
+     * {@code invalidateCompiledGeometry}), so position-based texture rotations re-evaluate. Nothing
+     * happens with no world joined.
+     */
+    void refreshTerrain();
 }

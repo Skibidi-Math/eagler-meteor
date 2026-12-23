@@ -11,10 +11,10 @@ generates `patches/`. No decompiled code is ever committed.
 
 ## Status: the channels fire
 
-The first adapter round is in; the hooks now number eight (the suggestions round added the last). `incari.client.modules.MeteorGameViews` implements the facade
+The first adapter round is in; the hooks now number nine (the dupers round added the sendCommand gate). All nine are baked into `patches/` (the meteor commit,. `incari.client.modules.MeteorGameViews` implements the facade
 views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
 from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
-`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`): the
+`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch` and its successors): the
 `.meteor-hooks.yml` workflow re-bakes them whenever the installer or the adapter changes — it
 runs `./incari setup`, installs with `scripts/meteor_hooks.py`, rebuilds, and lands the
 regenerated `patches/` through its own pull request (main takes changes only through PRs):
@@ -29,6 +29,7 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `ClientPacketListener.handleSetEntityMotion` | `KNOCKBACK` | motion-packet pushes only; explosions still bypass (P-next) |
 | `MultiPlayerGameMode.continueDestroyBlock` | `BLOCK_BREAK` | the continue-destroy path only; the start/finish paths stay in P-19/P-41 |
 | `ClientPacketListener.handleCommandSuggestions` | `SUGGESTIONS` | the answer to a completion request, by its id; the TabScan, the pay-all queue and the plugin scanner read it (the packet tools round) |
+| `ClientPacketListener.sendCommand` | the `/du` gate | the dupers tutorials' slash commands run client-side: bare `/du` opens the meteor menu, `/du <sub>` dispatches as its port command, everything else resends (the dupers round) |
 
 ## Event channels already added to the framework
 
@@ -42,13 +43,16 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `Events.SUGGESTIONS` | `SuggestionsEvent` (request id, suggested names) | one hook in `ClientPacketListener.handleCommandSuggestions` (the packet tools round) |
 
 Facade methods the adapter implements behind these hooks: `SelfView` (position/motion/inventory/
-attack/use/useBlock/raycast/respawn/ping), `WorldView` (block reads, raycast), `EntityView`
+attack/use/useBlock/raycast/respawn/ping/name), `WorldView` (block reads, raycast), `EntityView`
 snapshots from the client entity list, `MeteorGame.sendPacket/sendChat/disconnect/tickDelta`.
 The packet tools round added the fabrications: `sendCommandSuggestion` (TabScan), `sendClickSlot`
 and `sendButtonClick` (ClickSlot, `.click`, `.button`, through the game's own click path),
 `desyncScreen`, `saveGui`/`restoreGui` (the close-without-packet trick and its undo), the ghost
 ops (`ghostDelete`, `ghostReplace`, `ghostRestore`, client-side `setBlock` over the crosshair),
-and `sendInvalidPosition` (the kick command's position form).
+and `sendInvalidPosition` (the kick command's position form). The dupers round added
+`SelfView.name` (the session name, Name Changer), `MeteorGame.setHandItem` (the set-hand
+command's client-side stack), `MeteorGame.heldItemData` (the nbt command's one-line read) and
+`MeteorGame.refreshTerrain` (No Texture Rotations' mesh rebuild).
 
 ## The hook backlog (P-xx)
 

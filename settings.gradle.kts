@@ -110,6 +110,38 @@ include(":features:commandhost")
 include(":features:firewall")
 include(":features:clickslot")
 include(":features:payall")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:watermark")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:enabledmodules")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:delaypackets")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:chatstacker")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:namechanger")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:serveralerts")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:warnunsafe")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:blockesp")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:notexturerotations")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:vanillafly")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:propaganda")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:macrogui")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:hideplayers")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:anysign")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:brandspoof")
+// DupersUnited mod modules (docs/meteor/PARITY.md).
+include(":features:rpbypass")
 include(":features:dropall")
 include(":features:tpscounter")
 include(":features:autologin")

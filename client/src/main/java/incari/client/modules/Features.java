@@ -56,6 +56,7 @@ import meteorport.features.antibed.AntiBed;
 import meteorport.features.antihunger.AntiHunger;
 import meteorport.features.antipacketkick.AntiPacketKick;
 import meteorport.features.antivoid.AntiVoid;
+import meteorport.features.anysign.AnySign;
 import meteorport.features.arrowdodge.ArrowDodge;
 import meteorport.features.attributeswap.AttributeSwap;
 import meteorport.features.aurabed.BedAura;
@@ -94,11 +95,13 @@ import meteorport.features.betterchat.BetterChat;
 import meteorport.features.bettertab.BetterTab;
 import meteorport.features.bettertooltips.BetterTooltips;
 import meteorport.features.blink.Blink;
+import meteorport.features.blockesp.BlockESP;
 import meteorport.features.blur.Blur;
 import meteorport.features.bookbot.BookBot;
 import meteorport.features.bossstack.BossStack;
 import meteorport.features.bowaimbot.BowAimbot;
 import meteorport.features.bowspam.BowSpam;
+import meteorport.features.brandspoof.BrandSpoof;
 import meteorport.features.breadcrumbs.Breadcrumbs;
 import meteorport.features.breakdelay.BreakDelay;
 import meteorport.features.breakindicators.BreakIndicators;
@@ -106,6 +109,7 @@ import meteorport.features.buildheight.BuildHeight;
 import meteorport.features.burrow.Burrow;
 import meteorport.features.cameratweaks.CameraTweaks;
 import meteorport.features.chams.Chams;
+import meteorport.features.chatstacker.ChatStacker;
 import meteorport.features.chestswap.ChestSwap;
 import meteorport.features.cityesp.CityESP;
 import meteorport.features.clickslot.ClickSlot;
@@ -116,10 +120,12 @@ import meteorport.features.commandhost.CommandHost;
 import meteorport.features.compasshud.CompassHUD;
 import meteorport.features.criticals.Criticals;
 import meteorport.features.crystalaura.CrystalAura;
+import meteorport.features.delaypackets.DelayPackets;
 import meteorport.features.discordpresence.DiscordPresence;
 import meteorport.features.dropall.DropAll;
 import meteorport.features.echestfarmer.EChestFarmer;
 import meteorport.features.elytraboost.ElytraBoost;
+import meteorport.features.enabledmodules.EnabledModules;
 import meteorport.features.endermanlook.EndermanLook;
 import meteorport.features.entitycontrol.EntityControl;
 import meteorport.features.entityowner.EntityOwner;
@@ -136,6 +142,7 @@ import meteorport.features.freecam.Freecam;
 import meteorport.features.ghosthand.GhostHand;
 import meteorport.features.guimove.GUIMove;
 import meteorport.features.handview.HandView;
+import meteorport.features.hideplayers.HidePlayers;
 import meteorport.features.highjump.HighJump;
 import meteorport.features.highwaybuilder.HighwayBuilder;
 import meteorport.features.holeesp.HoleESP;
@@ -156,10 +163,12 @@ import meteorport.features.liquidfiller.LiquidFiller;
 import meteorport.features.liquidinteract.LiquidInteract;
 import meteorport.features.logoutspots.LogoutSpots;
 import meteorport.features.longjump.LongJump;
+import meteorport.features.macrogui.MacroGui;
 import meteorport.features.messageaura.MessageAura;
 import meteorport.features.middleclickextra.MiddleClickExtra;
 import meteorport.features.moduleinfos.ModuleInfos;
 import meteorport.features.multitask.Multitask;
+import meteorport.features.namechanger.NameChanger;
 import meteorport.features.nameprotect.NameProtect;
 import meteorport.features.nametags.Nametags;
 import meteorport.features.nofall.NoFall;
@@ -170,6 +179,7 @@ import meteorport.features.norotate.NoRotate;
 import meteorport.features.noslow.NoSlow;
 import meteorport.features.nostatuseffects.NoStatusEffects;
 import meteorport.features.notebot.Notebot;
+import meteorport.features.notexturerotations.NoTextureRotations;
 import meteorport.features.notifier.Notifier;
 import meteorport.features.nuker.Nuker;
 import meteorport.features.offhand.Offhand;
@@ -184,15 +194,18 @@ import meteorport.features.popchams.PopChams;
 import meteorport.features.portals.Portals;
 import meteorport.features.potionsaver.PotionSaver;
 import meteorport.features.potiontimers.PotionTimers;
+import meteorport.features.propaganda.Propaganda;
 import meteorport.features.quiver.Quiver;
 import meteorport.features.reach.Reach;
 import meteorport.features.reversestep.ReverseStep;
 import meteorport.features.rotation.Rotation;
+import meteorport.features.rpbypass.RpBypass;
 import meteorport.features.safewalk.SafeWalk;
 import meteorport.features.scaffold.Scaffold;
 import meteorport.features.selfanvil.SelfAnvil;
 import meteorport.features.selftrap.SelfTrap;
 import meteorport.features.selfweb.SelfWeb;
+import meteorport.features.serveralerts.ServerAlerts;
 import meteorport.features.serverspoof.ServerSpoof;
 import meteorport.features.slippy.Slippy;
 import meteorport.features.sneak.Sneak;
@@ -215,10 +228,13 @@ import meteorport.features.trajectories.Trajectories;
 import meteorport.features.tridentboost.TridentBoost;
 import meteorport.features.triggerbot.TriggerBot;
 import meteorport.features.tunnelesp.TunnelESP;
+import meteorport.features.vanillafly.VanillaFly;
 import meteorport.features.veinminer.VeinMiner;
 import meteorport.features.velocity.Velocity;
 import meteorport.features.voidesp.VoidESP;
 import meteorport.features.wallhack.WallHack;
+import meteorport.features.warnunsafe.WarnUnsafe;
+import meteorport.features.watermark.Watermark;
 import meteorport.features.xray.Xray;
 
 /**
@@ -450,6 +466,22 @@ final class Features {
                 new ClickSlot(),
                 new PayAll(),
                 new Firewall(),
+                new Watermark(),
+                new EnabledModules(),
+                new ChatStacker(),
+                new NameChanger(),
+                new ServerAlerts(),
+                new WarnUnsafe(),
+                new BlockESP(),
+                new NoTextureRotations(),
+                new VanillaFly(),
+                new Propaganda(),
+                new MacroGui(),
+                new HidePlayers(),
+                new AnySign(),
+                new BrandSpoof(),
+                new RpBypass(),
+                new DelayPackets(),
                 new CommandHost());
     }
 }

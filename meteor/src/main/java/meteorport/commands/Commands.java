@@ -1029,6 +1029,128 @@ public final class Commands {
                     }
                     context.info(feedback);
                 }));
+        register(new Command(
+                "dupe", "dupe", "The dupers prank: leaves DonutSMP with the fake dupe-ban screen.", context -> {
+                    MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No server joined.");
+                        return;
+                    }
+                    String server = game.serverInfo().toLowerCase(java.util.Locale.ROOT);
+                    if (!server.contains("donutsmp.net")) {
+                        context.error("You must be on Donut SMP to use this command!");
+                        return;
+                    }
+                    context.info("Larping it up. See you in 13 days.");
+                    game.disconnect("""
+                            You are temporarily banned for duping.
+
+                            Time Left: 13 day 23 hours 59 minutes
+
+                            Ban ID: #1a507CoV
+
+                            You may be able to appeal this ban on
+                            discord.gg/donutsmp
+
+                            """);
+                }));
+        register(new Command(
+                "set-hand",
+                "set-hand <item> [amount]",
+                "Puts any item in your hand, client-side only; the server still believes its own.",
+                context -> {
+                    MeteorGame game = context.game();
+                    if (context.args().isEmpty() || game == null) {
+                        context.error("Usage: .set-hand <item> [amount]");
+                        return;
+                    }
+                    String item = context.args().get(0);
+                    int amount = context.args().size() > 1
+                            ? Math.max(
+                                    1,
+                                    Math.min(
+                                            99,
+                                            number(context.args().get(1)) == null
+                                                    ? 1
+                                                    : number(context.args().get(1))))
+                            : 1;
+                    if (game.setHandItem(item, amount)) {
+                        context.info("Set your hand to " + amount + "x " + item + " (client-side).");
+                    } else {
+                        context.error("No item called '" + item + "', or no world joined.");
+                    }
+                }));
+        register(new Command(
+                "nbt", "nbt", "Shows the held item's data: the id, the count, and its components.", context -> {
+                    MeteorGame game = context.game();
+                    if (game == null) {
+                        context.error("No world joined.");
+                        return;
+                    }
+                    String data = game.heldItemData();
+                    if (data.isEmpty()) {
+                        context.error("Hold an item first, can't edit your hand silly!");
+                        return;
+                    }
+                    context.info(data);
+                }));
+    }
+
+    /**
+     * Whether the message is the mod's bare open command: exactly {@code /du}, the call whose
+     * answer opens the ClickGUI. The client answers it by opening the meteor menu, where the
+     * port's dupers modules live.
+     */
+    public static boolean isDupersOpen(String message) {
+        return message.trim().equals("/du");
+    }
+
+    /** The mod's subcommand names that don't match their port command one for one. */
+    private static final java.util.Map<String, String> DUPERS_ALIASES = java.util.Map.of(
+            "click-slot", "clickslot",
+            "keybinds", "binds",
+            "replaceblock", "replace-block");
+
+    /**
+     * Rewrites the mod's {@code /du <subcommand>} into the port's {@code .<command>}, so a
+     * dupers tutorial's exact command runs as written. The mapped names come over directly;
+     * {@code module toggle X} becomes {@code toggle X} (the port's toggle takes the module
+     * alone). A command the port doesn't ship answers the dispatcher's unknown-command error.
+     */
+    public static @Nullable String dupersRewrite(@Nullable String message) {
+        if (message == null) {
+            return null;
+        }
+        String trimmed = message.trim();
+        if (!trimmed.startsWith("/du ") || trimmed.equals("/du")) {
+            return null;
+        }
+        String body = trimmed.substring(4).trim();
+        String[] parts = body.isEmpty() ? new String[0] : body.split("\\s+");
+        if (parts.length == 0) {
+            return null;
+        }
+        String sub = parts[0].toLowerCase(java.util.Locale.ROOT);
+        // The mod's module command carries its verb; the port's toggle is the verb itself.
+        if (sub.equals("module") && parts.length >= 3) {
+            String verb = parts[1].toLowerCase(java.util.Locale.ROOT);
+            String module = parts[2];
+            if (verb.equals("toggle")) {
+                return PREFIX + "toggle " + module;
+            }
+            if (verb.equals("enable")) {
+                return PREFIX + "toggle " + module + " on";
+            }
+            if (verb.equals("disable")) {
+                return PREFIX + "toggle " + module + " off";
+            }
+        }
+        String mapped = DUPERS_ALIASES.getOrDefault(sub, sub);
+        StringBuilder rewritten = new StringBuilder(PREFIX).append(mapped);
+        for (int i = 1; i < parts.length; i++) {
+            rewritten.append(' ').append(parts[i]);
+        }
+        return rewritten.toString();
     }
 
     /** The rest of the arguments from {@code from} on, joined with spaces. */

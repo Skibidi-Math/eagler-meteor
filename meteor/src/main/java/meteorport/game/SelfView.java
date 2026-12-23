@@ -131,4 +131,7 @@ public interface SelfView {
 
     /** The server-reported ping in milliseconds, 0 when unknown. */
     int ping();
+
+    /** The player's session name, as the server sees it (Name Changer, the "you" messages). */
+    String name();
 }
