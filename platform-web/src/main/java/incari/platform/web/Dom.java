@@ -377,7 +377,7 @@ final class Dom {
                     + "if (!c) { c = document.createElement('canvas'); c.id = id;"
                     + " c.style.width = '100vw'; c.style.height = '100vh'; c.style.display = 'block';"
                     + " document.body.style.margin = '0'; document.body.appendChild(c); }"
-                    + "c.tabIndex = 0; return c;")
+                    + "c.tabIndex = 0; c.style.touchAction = 'none'; return c;")
     static native JSObject canvas(String id);
 
     /**
@@ -615,6 +615,11 @@ final class Dom {
                     + " : function() { return false; };"
                     + " return (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0) | (e.metaKey ? 8 : 0)"
                     + " | (m('CapsLock') ? 16 : 0) | (m('NumLock') ? 32 : 0) | (m('AltGraph') ? 64 : 0); }\n"
+                    // A touch (a finger, a pen, a touchscreen laptop's screen) marks the mouse events
+                    // it makes: within half a second of one, they carry the touch flag, and the
+                    // queue keeps them from grabbing the mouse (DomEventQueue).
+                    + "var lastTouch = 0;"
+                    + "function touchFlags() { return Date.now() - lastTouch < 500 ? 128 : 0; }\n"
                     // Keys are the game's while the game has focus: the canvas, its text input
                     // element, or nothing in particular (the body). Whatever else the host page
                     // shows beside the game (a text field, a button) keeps its keys, and their
@@ -630,20 +635,46 @@ final class Dom {
                     // still and only movementX/Y count.
                     + "window.addEventListener('mousemove', function(e) { var r = canvas.getBoundingClientRect();"
                     + "  sink('move', '', '', e.clientX - r.left - canvas.clientLeft, e.clientY - r.top - canvas.clientTop,"
-                    + "    e.movementX || 0, e.movementY || 0, 0, flags(e)); });\n"
+                    + "    e.movementX || 0, e.movementY || 0, 0, flags(e) | touchFlags()); });\n"
                     // A click focuses the game: its text input element while a text field wants
                     // typing (setTextInput), else the canvas. The press itself is cancelled below,
                     // which would otherwise have moved the focus.
                     + "canvas.addEventListener('mousedown', function(e) {"
                     + "  var text = canvas.__incariTextOn && canvas.__incariText;"
                     + "  (text || canvas).focus({ preventScroll: true });"
-                    + "  if (sink('down', '', '', e.button, 0, 0, 0, 0, flags(e))) e.preventDefault(); });\n"
+                    + "  if (sink('down', '', '', e.button, 0, 0, 0, 0, flags(e) | touchFlags())) e.preventDefault(); });\n"
                     + "window.addEventListener('mouseup', function(e) {"
-                    + "  if (sink('up', '', '', e.button, 0, 0, 0, 0, flags(e))) e.preventDefault(); });\n"
+                    + "  if (sink('up', '', '', e.button, 0, 0, 0, 0, flags(e) | touchFlags())) e.preventDefault(); });\n"
                     + "canvas.addEventListener('wheel', function(e) {"
                     + "  if (sink('wheel', '', '', e.deltaX, e.deltaY, e.deltaMode, e.wheelDeltaX || 0, e.wheelDeltaY || 0,"
-                    + "    flags(e))) e.preventDefault(); }, { passive: false });\n"
+                    + "    flags(e) | touchFlags())) e.preventDefault(); }, { passive: false });\n"
                     + "canvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });\n"
+                    // Touches are the mouse: the first finger's tap presses and releases (its default
+                    // is cancelled, so no scrolling, zooming or double reports of the browser's own),
+                    // and its drag arrives as motion with the deltas from the last position, which
+                    // compatibility events don't carry. Every touch event carries the touch flag.
+                    + "var touchId = null, touchX = 0, touchY = 0;"
+                    + "function touchXY(e, t) { var r = canvas.getBoundingClientRect();"
+                    + "  return [t.clientX - r.left - canvas.clientLeft, t.clientY - r.top - canvas.clientTop]; }\n"
+                    + "canvas.addEventListener('touchstart', function(e) { lastTouch = Date.now(); e.preventDefault();"
+                    + "  (canvas.__incariTextOn && canvas.__incariText || canvas).focus({ preventScroll: true });"
+                    + "  if (touchId === null) { var t = e.changedTouches[0]; var p = touchXY(e, t);"
+                    + "    touchId = t.identifier; touchX = p[0]; touchY = p[1];"
+                    + "    sink('down', '', '', 0, 0, 0, 0, 0, flags(e) | 128); }"
+                    + "  if (e.touches.length >= 2) sink('touch', '', '', e.touches.length, 0, 0, 0, 0, 0); },"
+                    + " { passive: false });\n"
+                    + "canvas.addEventListener('touchmove', function(e) { lastTouch = Date.now(); e.preventDefault();"
+                    + "  if (touchId === null) return;"
+                    + "  for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i];"
+                    + "    if (t.identifier === touchId) { var p = touchXY(e, t);"
+                    + "      sink('move', '', '', p[0], p[1], p[0] - touchX, p[1] - touchY, 0, flags(e) | 128);"
+                    + "      touchX = p[0]; touchY = p[1]; } } }, { passive: false });\n"
+                    + "function touchDone(e) { lastTouch = Date.now();"
+                    + "  for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i];"
+                    + "    if (t.identifier === touchId) { touchId = null;"
+                    + "      sink('up', '', '', 0, 0, 0, 0, 0, flags(e) | 128); } } }\n"
+                    + "canvas.addEventListener('touchend', touchDone, { passive: false });\n"
+                    + "canvas.addEventListener('touchcancel', touchDone, { passive: false });\n"
                     + "document.documentElement.addEventListener('mouseenter', function() {"
                     + "  sink('enter', '', '', 0, 0, 0, 0, 0, 0); });\n"
                     + "document.documentElement.addEventListener('mouseleave', function() {"
@@ -711,7 +742,12 @@ final class Dom {
                     + "  sink('lockerror', '', '', 0, 0, 0, 0, 0, 0); });\n"
                     // The state the page starts in, which no event will announce.
                     + "if (document.hasFocus && !document.hasFocus()) sink('blur', '', '', 0, 0, 0, 0, 0, 0);\n"
-                    + "if (document.hidden) sink('visibility', '', '', 1, 0, 0, 0, 0, 0);")
+                    + "if (document.hidden) sink('visibility', '', '', 1, 0, 0, 0, 0, 0);\n"
+                    // Whether the device has no fine pointer at all (a phone or tablet): its touches
+                    // then steer the game by the queue's own lock (DomEventQueue).
+                    + "var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches"
+                    + " && !(matchMedia('(pointer: fine)').matches);"
+                    + "sink('touchmode', '', '', coarse ? 1 : 0, 0, 0, 0, 0, 0);")
     static native void listen(JSObject canvas, KeyPolicy policy);
 
     /**

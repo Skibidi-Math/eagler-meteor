@@ -44,6 +44,8 @@ final class DomEventQueue {
     static final int DOM_CAPS_LOCK = 16;
     static final int DOM_NUM_LOCK = 32;
     static final int DOM_ALT_GRAPH = 64;
+    /** A mouse event a touch made (the page marks taps and their compatibility events). */
+    static final int DOM_TOUCH = 128;
 
     /**
      * The most input events held between two polls, so a long stall (a slow load, a tab whose
@@ -130,6 +132,17 @@ final class DomEventQueue {
     private boolean pointerLocked;
     /** Pointer Lock ended while the game still wanted it: the player pressed Escape. */
     private boolean lockLostByPlayer;
+    /**
+     * The lock the queue holds itself, without the page's: a touch-only device (a phone or
+     * tablet) can't give the page's Pointer Lock a gesture it keeps, so the queue tells the game
+     * it's locked and makes the touch's motion the camera's. A second finger is the gesture that
+     * gives the mouse back, as Escape is on a keyboard.
+     */
+    private boolean virtualLock;
+    /** The last mouse event was a touch's (or a touch just preceded it): its presses take no lock. */
+    private boolean recentTouch;
+    /** The device has no fine pointer at all (a phone or tablet), said once by the page ("touchmode"). */
+    private boolean coarseOnly;
     /**
      * The queue asked the page to leave Pointer Lock and the page hasn't confirmed. The game may
      * want the mouse back before then (a respawn closes the death screen a tick later), and that
@@ -230,6 +243,14 @@ final class DomEventQueue {
             }
             case "lock" -> {
                 lockChanged(a != 0);
+                yield false;
+            }
+            case "touch" -> {
+                touchGesture((int) a);
+                yield false;
+            }
+            case "touchmode" -> {
+                coarseOnly = a != 0;
                 yield false;
             }
             case "paste" -> {
@@ -617,6 +638,7 @@ final class DomEventQueue {
     // --- Mouse ---------------------------------------------------------------------------------
 
     private boolean move(double x, double y, double movementX, double movementY, int flags) {
+        recentTouch = (flags & DOM_TOUCH) != 0;
         modifiers = modifiers(flags);
         if (!pointerLocked) {
             cursorX = x;
@@ -649,7 +671,19 @@ final class DomEventQueue {
         int bit = 1 << button;
         modifiers = modifiers(flags);
         if (pressed) {
+            recentTouch = (flags & DOM_TOUCH) != 0;
             if (relativeWanted && !pointerLocked) {
+                if (recentTouch) {
+                    // A touch's press doesn't take the lock back: on a device with a mouse, an
+                    // accidental press of the screen mustn't grab it (the mouse's own click
+                    // does, below); a touch-only device steers by the queue's own lock instead.
+                    if (coarseOnly) {
+                        enterVirtualLock();
+                    }
+                    buttonsDown |= bit;
+                    add(Event.button(button, true, modifiers));
+                    return true;
+                }
                 // The game is looking around but lost the lock (the player pressed Escape, or the
                 // request failed without a click to allow it). A click allows it: take the lock
                 // back and keep the click, which would otherwise hit whatever the camera faced.
@@ -671,6 +705,7 @@ final class DomEventQueue {
     }
 
     private boolean wheel(double deltaX, double deltaY, int mode, double legacyX, double legacyY, int flags) {
+        recentTouch = false; // a wheel is a mouse's
         modifiers = modifiers(flags);
         double stepsX = wheelSteps(deltaX, mode, -legacyX);
         double stepsY = wheelSteps(deltaY, mode, -legacyY);
@@ -736,10 +771,26 @@ final class DomEventQueue {
             }
         }
         buttonsDown = 0;
+        if (virtualLock) {
+            // Focus left: the game pauses, and the queue's own lock ends with it. The mouse stays
+            // wanted; the next touch's press takes it again (button).
+            virtualLock = false;
+            pointerLocked = false;
+        }
         add(Event.window(Kind.FOCUS, false));
     }
 
     private void lockChanged(boolean locked) {
+        if (virtualLock && !locked) {
+            // The queue holds the lock itself; the browser's has nothing to say about it. End it
+            // as if the player had left it.
+            virtualLock = false;
+            pointerLocked = false;
+            if (relativeWanted) {
+                lockLostByPlayer = true;
+            }
+            return;
+        }
         if (!locked && exitAsked) {
             // The end the queue asked for, not the player's. If the game wants the mouse again by
             // now, ask again: a lock the page let go of comes back without a click (and a click
@@ -762,8 +813,32 @@ final class DomEventQueue {
     }
 
     private void exitLock() {
+        if (virtualLock) {
+            // The queue's own lock ends here: the game gets it as one the player left, whose
+            // Escape (drain) pauses or closes whatever it had open.
+            virtualLock = false;
+            pointerLocked = false;
+            lockLostByPlayer = true;
+            return;
+        }
         exitAsked = true;
         surface.setPointerLock(false);
+    }
+
+    /** The queue holds the mouse itself (a touch-only device): the game sees a lock it keeps. */
+    private void enterVirtualLock() {
+        if (pointerLocked) {
+            return;
+        }
+        virtualLock = true;
+        pointerLocked = true;
+    }
+
+    /** A second finger arrived while one is down: give the mouse back, a touch device's Escape. */
+    private void touchGesture(int touches) {
+        if (touches >= 2 && virtualLock) {
+            exitLock();
+        }
     }
 
     /** Relative mouse mode for the game: Pointer Lock, requested or left as the game switches. */
@@ -780,6 +855,12 @@ final class DomEventQueue {
             return;
         }
         if (enabled) {
+            if (coarseOnly) {
+                // A touch-only device: the page's lock needs a gesture a request alone isn't,
+                // so the queue keeps the mouse itself and the touch's motion steers.
+                enterVirtualLock();
+                return;
+            }
             surface.setPointerLock(true);
         } else {
             exitLock();
