@@ -41,6 +41,14 @@ public final class IncariKeys {
             new KeyMapping("Meteor - Modules", 229, KeyMapping.Category.MISC); // lang
 
     /**
+     * The dupers menu — the same meteor menu, opened the way DupersUnited's own ClickGUI opens:
+     * K, the mod's default key, so its tutorials' "press K" lands here (the mod's keybind is a
+     * KeyMapping named "Click GUI"). The game leaves it free.
+     */
+    public static final KeyMapping DUPERS_MENU =
+            new KeyMapping("Dupers - Click GUI", 14, KeyMapping.Category.MISC); // lang
+
+    /**
      * Chat opened pre-filled with the command prefix, Meteor's open-commands key (its
      * {@code OPEN_COMMANDS}): the message goes out as chat, where the command gate catches it.
      * Period; the game leaves it free.
@@ -64,7 +72,14 @@ public final class IncariKeys {
     /** Every Incari key mapping, as a new array for the game's list. */
     public static KeyMapping[] all() {
         return new KeyMapping[] {
-            PUSH_TO_TALK, PROFILER_OVERLAY, MODULE_MENU, METEOR_MENU, COMMAND_CHAT, EMOTE_WHEEL, RECORD_SCREEN
+            PUSH_TO_TALK,
+            PROFILER_OVERLAY,
+            MODULE_MENU,
+            METEOR_MENU,
+            DUPERS_MENU,
+            COMMAND_CHAT,
+            EMOTE_WHEEL,
+            RECORD_SCREEN
         };
     }
 

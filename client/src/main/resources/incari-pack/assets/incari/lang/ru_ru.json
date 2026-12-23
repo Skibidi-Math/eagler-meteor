@@ -310,6 +310,7 @@
   "Draws your hands and items in first person as 1.7 did.": "Рисует руки и предметы от первого лица, как в 1.7.",
   "Drop a 64x32 cape PNG on the window.": "Перетащите PNG плаща 64x32 на окно.",
   "Drop a 64x64 skin PNG on the window.": "Перетащите PNG скина 64x64 на окно.",
+  "Dupers - Click GUI": "Dupers - GUI кликов",
   "Durability": "Прочность",
   "Durability turns amber below half and red below a fifth.": "Прочность жёлтая при остатке меньше половины и красная меньше пятой части.",
   "Each key's width and height, in GUI units.": "Ширина и высота каждой клавиши в единицах интерфейса.",

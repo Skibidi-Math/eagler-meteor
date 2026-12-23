@@ -335,8 +335,10 @@ final class ModuleListScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         // The menu key opened the menu and closes it again (Meteor's GUI key toggles the GUI):
-        // Enter closes the incari menu, Right Shift the meteor menu.
-        if ((meteor ? IncariKeys.METEOR_MENU : IncariKeys.MODULE_MENU).matches(event)) {
+        // Enter closes the incari menu, Right Shift the meteor menu — and K, DupersUnited's
+        // ClickGUI key, closes it the way the mod's own GUI closes on its key.
+        if ((meteor ? IncariKeys.METEOR_MENU : IncariKeys.MODULE_MENU).matches(event)
+                || (meteor && IncariKeys.DUPERS_MENU.matches(event))) {
             onClose();
             return true;
         }
