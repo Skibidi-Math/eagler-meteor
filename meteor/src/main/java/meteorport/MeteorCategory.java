@@ -3,8 +3,9 @@ package meteorport;
 import incari.framework.Category;
 
 /**
- * Meteor's module families, mapped onto Incari's menu categories. The module menu lists the
- * port's modules inside Incari's own groups, so the menu code needs no changes.
+ * Meteor's module families, mapped onto Incari's menu categories. The meteor menu (Right Shift)
+ * lists the port's modules under these groups; the incari menu (Enter) lists the client's own
+ * and hides the port's, so the two menus stay separate (Module.isMeteorPort).
  */
 public enum MeteorCategory {
     /** Meteor's Combat family: killing, aiming, totals. */

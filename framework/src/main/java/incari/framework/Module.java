@@ -128,6 +128,16 @@ public abstract class Module {
     }
 
     /**
+     * Whether it's one of the Meteor port's modules. The incari menu (the client's own modules)
+     * and the meteor menu (the port's, Meteor's ClickGUI) are separate menus, and this is the
+     * line between them: a ported module lists only in the meteor menu, an Incari one only in
+     * the incari menu. Profiles and storage stay shared — one module system, two menus.
+     */
+    public boolean isMeteorPort() {
+        return false;
+    }
+
+    /**
      * Turns it on or off: its listeners are subscribed or unsubscribed, then its hook runs. An
      * {@linkplain #isAlwaysOn() always-on} module isn't turned off.
      */
