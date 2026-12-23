@@ -606,8 +606,7 @@ class DomEventQueueTest {
         queue.event("up", "", "", 0, 0, 0, 0, 0, 0);
         assertThat(surface.lockRequests).containsExactly(true, true);
         // The click that took the lock back is the lock's, not the game's; the touch's was its own.
-        assertThat(drain()).containsExactly(
-                "button 1 true 0", "button 1 false 0", "move 15.0 20.0 0.0 0.0");
+        assertThat(drain()).containsExactly("button 1 true 0", "button 1 false 0", "move 15.0 20.0 0.0 0.0");
     }
 
     @Test
