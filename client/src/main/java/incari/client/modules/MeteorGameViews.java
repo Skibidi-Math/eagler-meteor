@@ -251,6 +251,16 @@ public final class MeteorGameViews {
         ModuleSystem system = IncariModules.current();
         String out = message;
         if (system != null) {
+            // DupersUnited's open command: bare /du opens its ClickGUI, the meteor menu here.
+            if (meteorport.commands.Commands.isDupersOpen(out)) {
+                IncariModules.openMeteorMenu(null);
+                return;
+            }
+            // The mod's /du <subcommand> runs as its port command, the name the tutorial wrote.
+            String rewritten = meteorport.commands.Commands.dupersRewrite(out);
+            if (rewritten != null) {
+                out = rewritten;
+            }
             out = meteorport.commands.Commands.dispatchHook(out, system);
             if (out != null && system.events().count(Events.CHAT_SEND) > 0) {
                 ChatCarrier carrier = ChatCarrier.INSTANCE.reset(out);
@@ -784,6 +794,11 @@ public final class MeteorGameViews {
             }
             var info = connection.getPlayerInfo(player.getUUID());
             return info == null ? 0 : info.getLatency();
+        }
+
+        @Override
+        public String name() {
+            return player().getGameProfile().getName();
         }
 
         private LocalPlayer player() {

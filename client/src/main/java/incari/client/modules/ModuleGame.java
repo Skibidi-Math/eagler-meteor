@@ -39,6 +39,7 @@ import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -1340,6 +1341,53 @@ final class ModuleGame implements Game, MeteorGame {
                 !player.onGround(),
                 player.horizontalCollision));
         return true;
+    }
+
+    @Override
+    public boolean setHandItem(String itemId, int count) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || count < 1) {
+            return false;
+        }
+        String id = itemId.contains(":") ? itemId : "minecraft:" + itemId;
+        var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+        if (item.isEmpty()) {
+            return false;
+        }
+        // Client-side only, the mod's SetHand: the slot changes here, nothing is sent, and the
+        // next server action that touches the slot writes it back.
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(item.get(), count));
+        return true;
+    }
+
+    @Override
+    public String heldItemData() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return "";
+        }
+        ItemStack stack = player.getMainHandItem();
+        if (stack.isEmpty()) {
+            return "";
+        }
+        // The id, the count, and the component map, the data the mod's NBT editor edits, as one
+        // line (the map's debug form, honest about not being SNBT).
+        return BuiltInRegistries.ITEM.getKey(stack.getItem())
+                + " x" + stack.getCount()
+                + (stack.getComponents().isEmpty() ? "" : " " + stack.getComponents());
+    }
+
+    @Override
+    public void refreshTerrain() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        if (level == null || minecraft.levelRenderer == null) {
+            return;
+        }
+        // The mod's invalidateCompiledGeometry: the sections rebuild, so position-based texture
+        // rotations re-evaluate.
+        minecraft.levelRenderer.invalidateCompiledGeometry(
+                level, minecraft.options, minecraft.gameRenderer.mainCamera(), minecraft.getBlockColors());
     }
 
     /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */
