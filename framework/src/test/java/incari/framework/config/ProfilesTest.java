@@ -8,6 +8,7 @@ import incari.framework.Category;
 import incari.framework.Module;
 import incari.framework.setting.ColorSetting;
 import incari.framework.setting.IntSetting;
+import incari.framework.setting.StringSetting;
 import incari.framework.testing.TestGame;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,8 @@ class ProfilesTest {
 
         final IntSetting amount = settings().integer("amount", "Amount", 0, 10, 3);
         final ColorSetting color = settings().color("color", "Color", 0x112233);
+
+        final StringSetting text = settings().add(new StringSetting("text", "Text", ""));
 
         Sample() {
             super("sample", "Sample", "For tests.", Category.UTILITY);
@@ -42,6 +45,23 @@ class ProfilesTest {
         assertThat(sample.amount.get()).isEqualTo(9);
         assertThat(sample.isEnabled()).isTrue();
         assertThat(game.system().profiles()).containsExactly("Default", "PvP");
+    }
+
+    @Test
+    void textSettingsAreSavedAsTyped() {
+        Sample sample = new Sample();
+        TestGame game = new TestGame(sample);
+        assertThat(ProfileCodec.setFromText(sample.text, "007")).isTrue();
+        sample.setEnabled(true);
+        game.system().flush();
+
+        Sample again = new Sample();
+        TestGame next = new TestGame(again);
+        next.files.putAll(game.files);
+        next.system().load();
+
+        assertThat(again.text.get()).isEqualTo("007");
+        assertThat(again.isEnabled()).isTrue();
     }
 
     @Test
