@@ -7,13 +7,13 @@ Mirrors DupersUnited's AutoLogin (wtf.dupers.dupersunited.modules.glitcha.AutoLo
 ## What works
 
 - A server's chat line naming `/register` (or `/reg`) with `Auto Register` on answers `/register <pw> <pw>`; a line naming `/login` (or `/log`) with `Auto Login` on answers `/login <pw>`, the same tick the prompt arrives, the mod's own regexes (`(?i)/reg(?:ister)?\b`, `(?i)/log(?:in)?\b`) and no delay.
-- The password is per server: the `Password` setting's text when you set one (shared on purpose), else a twelve-character letters-and-digits password generated the first time the server asks and kept for the session keyed by the address - the mod's `SecureRandom` alphabet, its length, its per-account memory narrowed to per-server (the port's accounts are the browser's).
-- A login prompt with no password yet says `No saved password found for this server yet.` instead of sending anything.
+- The password is per server: the `Password` setting's text when you set one (shared on purpose), else a twelve-character letters-and-digits password generated on the first register prompt and saved in the profile.
+- A login prompt with nothing saved says `No saved password found for this server yet.` and sends nothing.
 
 ## Gaps
 
-- The mod stores its passwords in a config file; the port keeps the generated ones in session memory and forgets them when the page closes. Set the `Password` setting to keep one across sessions.
-- The mod keys per account name; the port's per-server key covers the one account a browser session plays.
+- The mod keys passwords by account name, across every server. The port keys them by server, so one server never gets another's password.
+- Saved passwords are plain text in the profile, as they are in the mod's `autologin.json`. They belong to the profile, and resetting the module's settings from the settings screen forgets them.
 
 ## Testing
 

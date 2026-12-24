@@ -6,6 +6,7 @@ import java.util.List;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
+import meteorport.game.BlockStateView;
 import meteorport.game.EntityView;
 import meteorport.game.SelfView;
 import meteorport.game.SlotView;
@@ -17,24 +18,22 @@ import meteorport.util.Rotations;
 /**
  * Flamethrower: ignites every alive piece of food.
  *
- * <p>The port finds the nearest animal from the cookable groups, selects a hotbar slot holding
- * flint and steel (with the anti-break durability check), and lights the ground block under the
- * animal's feet the way vanilla ignites things - the game ignores a flint-and-steel use aimed at
- * an entity itself. The tick interval spaces the ignitions out.
+ * <p>For the nearest animal that isn't burning, it breaks any grass at its feet, lights the block
+ * under it with flint and steel or a fire charge, and goes back to the held slot. A nearly
+ * cooked animal has the fire around it broken so the drops don't burn.
  *
- * <p>Known gaps against Meteor 1:1: the put-out-fire rescue attacks the animal to end the burn
- * (Meteor hits it the same way); the entity group list becomes toggles; the exact baby filter
- * needs entity age reads (docs/meteor/PATCHES.md, P-17); animals standing over air or in water
- * can't be lit until the entity's own ground and wet flags are on the facade (P-17).
+ * <p>Known gaps against Meteor 1:1: the entity list becomes group toggles; babies can't be told
+ * from adults (docs/meteor/PATCHES.md, P-17).
  */
 public final class Flamethrower extends MeteorModule {
 
     private static final String FLINT_AND_STEEL = "minecraft:flint_and_steel";
+    private static final String FIRE_CHARGE = "minecraft:fire_charge";
 
     private boolean babyWarned;
 
     private final IntSetting distance =
-            settings().integer("distance", "Distance", 1, 6, 5).describedAs("How far away an animal may be.");
+            settings().integer("distance", "Distance", 0, 6, 4).describedAs("How far away an animal may be.");
     private final BooleanSetting antiBreak = settings()
             .bool("anti-break", "Anti break", false)
             .describedAs("Skips flint and steel one use from breaking.");
@@ -44,7 +43,8 @@ public final class Flamethrower extends MeteorModule {
     private final BooleanSetting targetBabies = settings()
             .bool("target-babies", "Target babies", false)
             .describedAs("Port can't tell babies from adults (entity age reads, P-26); warning when on.");
-    private final IntSetting tickInterval = settings().integer("tick-interval", "Tick interval", 1, 40, 5);
+    private final IntSetting igniteDelay = settings().integer("ignite-delay", "Ignite delay", 0, 40, 5);
+    private final BooleanSetting rotate = settings().bool("rotate", "Rotate", true);
     private final BooleanSetting cookCows = settings().bool("cook-cows", "Cows and mooshrooms", true);
     private final BooleanSetting cookPigs = settings().bool("cook-pigs", "Pigs", true);
     private final BooleanSetting cookSheep = settings().bool("cook-sheep", "Sheep", true);
@@ -60,6 +60,7 @@ public final class Flamethrower extends MeteorModule {
     @Override
     protected void onEnable() {
         babyWarned = false;
+        ticks = 0;
     }
 
     @Override
@@ -78,53 +79,90 @@ public final class Flamethrower extends MeteorModule {
             warning(
                     "Baby animals can't be told from adults (entity age reads, docs/meteor/PATCHES.md, P-17); cooking everything.");
         }
-        if (ticks++ % tickInterval.get() != 0) {
-            return;
-        }
-
-        int steelSlot = findSteel(self);
-        if (steelSlot < 0) {
-            return;
-        }
-
         List<EntityView> animals = EntityUtils.targets(
                 game, distance.get(), entity -> entity.isLiving() && !entity.dead() && isCookable(entity));
         for (EntityView animal : animals) {
-            if (putOutFire.get() && animal.onFire() && animal.health() <= animal.maxHealth() * 0.25f) {
-                // Nearly cooked: end the burn the way Meteor does, with one hit.
-                Rotations.Rotation aim = Rotations.toEntity(self.x(), self.eyeY(), self.z(), animal);
-                Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 2, false);
-                self.attack(animal.id());
-                self.swingHand(false);
+            if (act(game, self, world, animal)) {
                 return;
             }
-            // Light the ground under the animal's feet: vanilla's flint and steel only takes blocks.
-            int gx = (int) Math.floor(animal.x());
-            int gz = (int) Math.floor(animal.z());
-            int gy = (int) Math.floor(animal.y());
-            int groundY = -1;
-            for (int d = 0; d <= 2; d++) {
-                if (!world.block(gx, gy - d, gz).isAir()) {
-                    groundY = gy - d;
-                    break;
-                }
-            }
-            if (groundY < 0 || world.block(gx, groundY + 1, gz).isSolid()) {
-                continue; // nothing to light, or a block already occupies the cell above the ground
-            }
-            InvUtils.select(self, steelSlot);
-            Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(), gx + 0.5, groundY + 1, gz + 0.5);
-            Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 2, false);
-            self.useBlock(gx, groundY, gz, "up", false);
-            self.swingHand(false);
-            return;
         }
     }
 
-    private int findSteel(SelfView self) {
+    /** One step on one animal; false if there was nothing to do for it. */
+    private boolean act(MeteorGame game, SelfView self, WorldView world, EntityView animal) {
+        int x = (int) Math.floor(animal.x());
+        int y = (int) Math.floor(animal.y());
+        int z = (int) Math.floor(animal.z());
+        if (putOutFire.get() && animal.health() < 2 && putOut(game, self, world, x, y, z)) {
+            return true;
+        }
+        BlockStateView feet = world.block(x, y, z);
+        int steel = findIgniter(self);
+        if (animal.onFire() || steel < 0 || feet.isLiquid() || isFire(feet)) {
+            return false;
+        }
+        boolean plant = !feet.isAir() && !feet.isSolid() && feet.hardness() == 0;
+        if (ticks >= igniteDelay.get() - 1 && plant) {
+            breakBlock(game, self, x, y, z);
+            return true;
+        }
+        if (ticks++ < igniteDelay.get() || !feet.isAir() || !world.block(x, y - 1, z).isSolid()) {
+            return false;
+        }
+        if (rotate.get()) {
+            look(self, x + 0.5, y, z + 0.5);
+        }
+        int held = self.selectedSlot();
+        InvUtils.select(self, steel);
+        self.useBlock(x, y - 1, z, "up", false);
+        self.swingHand(false);
+        InvUtils.select(self, held);
+        ticks = 0;
+        return true;
+    }
+
+    private boolean putOut(MeteorGame game, SelfView self, WorldView world, int x, int y, int z) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 0; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (isFire(world.block(x + dx, y + dy, z + dz))) {
+                        breakBlock(game, self, x + dx, y + dy, z + dz);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Fire and plants break on the first packet. */
+    private void breakBlock(MeteorGame game, SelfView self, int x, int y, int z) {
+        if (rotate.get()) {
+            look(self, x + 0.5, y + 0.5, z + 0.5);
+        }
+        game.sendPlayerAction("start", x, y, z, "up");
+        self.swingHand(false);
+    }
+
+    private static void look(SelfView self, double x, double y, double z) {
+        Rotations.Rotation aim = Rotations.to(self.x(), self.eyeY(), self.z(), x, y, z);
+        Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_MEDIUM, 2, false);
+    }
+
+    private static boolean isFire(BlockStateView block) {
+        return block.id().equals("minecraft:fire") || block.id().equals("minecraft:soul_fire");
+    }
+
+    private int findIgniter(SelfView self) {
         for (int i = 0; i < 9; i++) {
             SlotView slot = self.slot(i);
-            if (slot.empty() || !slot.itemId().equals(FLINT_AND_STEEL)) {
+            if (slot.empty()) {
+                continue;
+            }
+            if (slot.itemId().equals(FIRE_CHARGE)) {
+                return i;
+            }
+            if (!slot.itemId().equals(FLINT_AND_STEEL)) {
                 continue;
             }
             if (antiBreak.get() && slot.maxDurability() > 0 && slot.durabilityLeft() <= 1) {
@@ -139,7 +177,7 @@ public final class Flamethrower extends MeteorModule {
         return switch (entity.type()) {
             case "minecraft:cow", "minecraft:mooshroom" -> cookCows.get();
             case "minecraft:pig" -> cookPigs.get();
-            case "minecraft:sheep", "minecraft:goat" -> cookSheep.get();
+            case "minecraft:sheep" -> cookSheep.get();
             case "minecraft:chicken", "minecraft:rabbit" -> cookChickens.get();
             default -> false;
         };

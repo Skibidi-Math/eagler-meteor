@@ -152,7 +152,7 @@ world around you rather than a held map) — the menu lists those instead.
   - echestfarmer: the breaking half. Meteor breaks the chest right back with a silk-touch pickaxe, which is where the obsidian comes from; the port can place and mark.
   - endermanlook: the angered check needs entity state reads (docs/meteor/PATCHES.md, P-17; Meteor asks Enderman.isCreepy()), so stun mode treats every enderman as.
   - excavator: Meteor hands the selection to Baritone, which digs with the game's full break sequence.
-  - flamethrower: the put-out-fire rescue attacks the animal to end the burn (Meteor hits it the same way); the entity group list becomes toggles; the exact baby.
+  - flamethrower: the entity group list becomes toggles, and babies can't be told from adults (docs/meteor/PATCHES.md, P-17).
   - highwaybuilder: Meteor hands the work to Baritone, which digs the whole profile with the game's break sequence; the port marks the dig targets and turns, but.
   - infinityminer: Meteor drives Baritone to path and mine.
   - liquidfiller: the fluid state read stops at isLiquid(), so flowing liquid counts as a source and gets filled too (harmless in vanilla, one extra block spent).

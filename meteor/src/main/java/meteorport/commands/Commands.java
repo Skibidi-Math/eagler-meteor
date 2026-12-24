@@ -693,7 +693,9 @@ public final class Commands {
                     if (arg.equals("all")) {
                         for (var module : context.system().modules()) {
                             for (var setting : module.settings()) {
-                                setting.reset();
+                                if (!setting.isHidden()) {
+                                    setting.reset();
+                                }
                             }
                         }
                         context.info("Every module's settings are back to their defaults.");
@@ -706,7 +708,9 @@ public final class Commands {
                     }
                     if (settingId == null) {
                         for (var setting : module.settings()) {
-                            setting.reset();
+                            if (!setting.isHidden()) {
+                                setting.reset();
+                            }
                         }
                         context.info(module.name() + "'s settings are back to their defaults.");
                         return;

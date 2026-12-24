@@ -27,4 +27,19 @@ class AutoLoginTest {
         assertThat(password).hasSize(12).matches("[A-Za-z0-9]{12}");
         assertThat(AutoLogin.generate(20)).hasSize(20).matches("[A-Za-z0-9]{20}");
     }
+
+    @Test
+    void loginNeverInventsAPassword() {
+        assertThat(new AutoLogin().savedPassword("play.example.net")).isNull();
+    }
+
+    @Test
+    void registeringSavesOnePasswordPerServer() {
+        AutoLogin module = new AutoLogin();
+        String first = module.registerPassword("Play.Example.net");
+        String second = module.registerPassword("other.example.net:25566");
+        assertThat(module.savedPassword("play.example.net")).isEqualTo(first);
+        assertThat(module.savedPassword("other.example.net:25566")).isEqualTo(second);
+        assertThat(module.registerPassword("play.example.net")).isEqualTo(first);
+    }
 }

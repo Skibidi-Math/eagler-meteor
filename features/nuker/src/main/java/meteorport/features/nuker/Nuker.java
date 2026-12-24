@@ -57,8 +57,7 @@ public final class Nuker extends MeteorModule {
             settings().choice("shape", "Shape", Shape.values(), Shape.Sphere, value -> value.name());
     private final ChoiceSetting<Mode> mode =
             settings().choice("mode", "Mode", Mode.values(), Mode.Flatten, value -> value.name());
-    private final FloatSetting range =
-            settings().decimal("range", "Range", 0, 6, 0.1f, 4.5f).visibleWhen(() -> shape.get() == Shape.Sphere);
+    private final FloatSetting range = settings().decimal("range", "Range", 0, 6, 0.1f, 4);
     private final IntSetting delay = settings().integer("delay", "Delay (ticks)", 0, 20, 0);
     private final IntSetting maxPerTick = settings()
             .integer("max-blocks-per-tick", "Max per tick", 1, 8, 1)
@@ -141,7 +140,7 @@ public final class Nuker extends MeteorModule {
         int px = (int) Math.floor(self.x());
         int py = (int) Math.floor(self.y());
         int pz = (int) Math.floor(self.z());
-        int r = (int) Math.ceil(range.get());
+        int r = shape.get() == Shape.UniformCube ? Math.round(range.get()) : (int) Math.ceil(range.get());
 
         for (int dy = r; dy >= -r; dy--) {
             for (int dx = -r; dx <= r; dx++) {

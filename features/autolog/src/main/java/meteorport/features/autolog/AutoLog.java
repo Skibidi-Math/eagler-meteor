@@ -27,7 +27,7 @@ public final class AutoLog extends MeteorModule {
     private static final int OFFHAND = 40;
 
     private final IntSetting health =
-            settings().integer("health", "Health", 1, 36, 6).describedAs("Disconnect at this health, in half-hearts.");
+            settings().integer("health", "Health", 0, 19, 6).describedAs("Disconnect at this health, in half-hearts.");
     private final IntSetting totemPops = settings()
             .integer("totem-pops", "Totem pops", 0, 36, 0)
             .describedAs("Disconnect after this many totems have popped in a row; 0 to ignore.");
@@ -75,7 +75,7 @@ public final class AutoLog extends MeteorModule {
         }
         offhandWasTotem = offhand.isTotem();
 
-        if (self.health() <= health.get()) {
+        if (health.get() > 0 && self.health() <= health.get()) {
             log(game, "health");
             return;
         }
