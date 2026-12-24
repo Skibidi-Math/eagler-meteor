@@ -1,3 +1,3 @@
 # Eagler Meteor
 
-Incari client + meteor client. Trying to get as close to 1:1 as possible.
+Incari client + mods from https://dupers.wtf/mods. Trying to get as close to 1:1 as possible.
