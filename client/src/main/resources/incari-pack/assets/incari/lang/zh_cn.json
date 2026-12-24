@@ -97,6 +97,7 @@
   "Adds the sneak and sprint keys as a row of their own.": "将潜行和疾跑按键单独作为一行显示。",
   "After a kick, joins the server again in 5 seconds.": "被踢出后，5 秒后重新加入服务器。",
   "All": "全部",
+  "All packets": "All packets",
   "Almost done. Your account is being created...": "马上就好。正在创建你的账户...",
   "Also bound to %s": "同时绑定到 %s",
   "Also while blocking": "格挡时也生效",

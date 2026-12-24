@@ -1,5 +1,7 @@
 package meteorport.features.clickslot;
 
+import incari.framework.event.Events;
+import incari.framework.event.JoinListener;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.StringSetting;
 import meteorport.MeteorCategory;
@@ -51,6 +53,14 @@ public final class ClickSlot extends MeteorModule {
                 "clickslot <slot> <count> <delayMs>",
                 "Starts the ClickSlot module on a slot (DupersUnited's click-slot).",
                 this::onCommand));
+        on(Events.JOIN, (JoinListener) server -> turnOff());
+    }
+
+    /** Clicks left over are not resumed on the next join. */
+    private void turnOff() {
+        if (isEnabled()) {
+            toggle();
+        }
     }
 
     /** The .clickslot command: read the three numbers, set the settings, turn the module on. */

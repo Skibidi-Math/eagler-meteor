@@ -97,5 +97,5 @@ port's modules carry a toggle key setting each, and the ops that were keybinds a
 | SaveGui | `.savegui` |
 | RestoreGui | `.restoregui` |
 | RestoreDialog | `.restoregui` (the saved container comes back) |
-| PacketPause | `.delaypackets on|off` |
+| PacketPause | `.delaypackets on|off`, with `All packets` turned on |
 | JoinServerInvite | — | the invite flow lives on the mod's servers' side; unmapped |

@@ -97,6 +97,7 @@
   "Adds the sneak and sprint keys as a row of their own.": "スニークとダッシュのキーを独立した行として追加します。",
   "After a kick, joins the server again in 5 seconds.": "キックされた後、5秒でサーバーに再接続します。",
   "All": "すべて",
+  "All packets": "All packets",
   "Almost done. Your account is being created...": "もう少しです。アカウントを作成しています...",
   "Also bound to %s": "%s にも割り当て済み",
   "Also while blocking": "ガード中も",

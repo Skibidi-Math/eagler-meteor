@@ -24,6 +24,14 @@ class DelayPacketsTest {
     }
 
     @Test
+    void allPacketsCoversTheModsList() {
+        module.allPackets.set(true);
+        assertThat(module.holds("ServerboundMovePlayerPacket$Pos")).isTrue();
+        assertThat(module.holds("ServerboundChatPacket")).isTrue();
+        assertThat(module.holds("ServerboundPongPacket")).isFalse();
+    }
+
+    @Test
     void aFreshHoldKeepsNothing() {
         assertThat(module.held()).isZero();
     }

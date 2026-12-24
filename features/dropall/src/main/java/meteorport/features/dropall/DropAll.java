@@ -1,5 +1,7 @@
 package meteorport.features.dropall;
 
+import incari.framework.event.Events;
+import incari.framework.event.JoinListener;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.IntSetting;
 import meteorport.MeteorCategory;
@@ -43,6 +45,14 @@ public final class DropAll extends MeteorModule {
     public DropAll() {
         super("dropall", "Drop All", "Drops every item in your inventory, one slot at a time.", MeteorCategory.PLAYER);
         tickEveryTick();
+        on(Events.JOIN, (JoinListener) server -> turnOff());
+    }
+
+    /** A drop left running is not resumed on the next join. */
+    private void turnOff() {
+        if (isEnabled()) {
+            toggle();
+        }
     }
 
     @Override

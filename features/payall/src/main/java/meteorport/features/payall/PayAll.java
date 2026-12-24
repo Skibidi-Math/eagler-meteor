@@ -1,6 +1,7 @@
 package meteorport.features.payall;
 
 import incari.framework.event.Events;
+import incari.framework.event.LeaveListener;
 import incari.framework.event.SuggestionsEvent;
 import incari.framework.event.SuggestionsListener;
 import incari.framework.setting.BooleanSetting;
@@ -134,6 +135,7 @@ public final class PayAll extends MeteorModule {
                 "plugins",
                 "Probes the server's version command for the plugins it names.",
                 this::onPluginsCommand));
+        on(Events.LEAVE, (LeaveListener) this::forceReset);
     }
 
     /** The .payall command: an amount starts (scanning first when needed), stop cancels. */

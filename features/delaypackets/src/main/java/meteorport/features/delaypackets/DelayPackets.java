@@ -1,12 +1,15 @@
 package meteorport.features.delaypackets;
 
 import incari.framework.event.Events;
+import incari.framework.event.JoinListener;
+import incari.framework.event.LeaveListener;
 import incari.framework.event.PacketEvent;
 import incari.framework.event.PacketListener;
 import incari.framework.setting.BooleanSetting;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
@@ -18,8 +21,9 @@ import meteorport.commands.Commands;
  * off, DupersUnited's Delay Packets (its {@code GuiPacketDelayManager}).
  *
  * <p>The mod pauses GUI-related packets &mdash; a container click and a container button &mdash;
- * so a menu can be worked without the server seeing it, and releases the queue on resume. The
- * port holds the same two packets on {@link Events#PACKET_SEND} (cancelling keeps the game from
+ * so a menu can be worked without the server seeing it, and releases the queue on resume. {@code
+ * All packets} holds the longer list of the mod's DelayPackets module instead. The
+ * port holds these packets on {@link Events#PACKET_SEND} (cancelling keeps the game from
  * sending them; the raw packets wait in the module's queue) and releases through {@link
  * MeteorGame#sendPacket}, in order, when the module turns off. The release sends through the same
  * funnel, so a re-enabled module re-captures what comes after &mdash; the release path marks
@@ -37,6 +41,48 @@ public final class DelayPackets extends MeteorModule {
             .bool("container-buttons", "Container buttons", true)
             .describedAs("Holds ServerboundContainerButtonClickPacket back while the module is on.");
 
+    final BooleanSetting allPackets = settings().bool("all-packets", "All packets", false);
+
+    /** Every type the mod's DelayPackets module holds, nested kinds under their outer name. */
+    private static final Set<String> ALL_PACKETS = Set.of(
+            "ServerboundAcceptTeleportationPacket",
+            "ServerboundAttackPacket",
+            "ServerboundBlockEntityTagQueryPacket",
+            "ServerboundChatCommandPacket",
+            "ServerboundChatPacket",
+            "ServerboundChunkBatchReceivedPacket",
+            "ServerboundClientCommandPacket",
+            "ServerboundClientInformationPacket",
+            "ServerboundClientTickEndPacket",
+            "ServerboundConfigurationAcknowledgedPacket",
+            "ServerboundContainerButtonClickPacket",
+            "ServerboundContainerClickPacket",
+            "ServerboundContainerClosePacket",
+            "ServerboundCustomClickActionPacket",
+            "ServerboundCustomPayloadPacket",
+            "ServerboundEditBookPacket",
+            "ServerboundInteractPacket",
+            "ServerboundKeepAlivePacket",
+            "ServerboundMovePlayerPacket",
+            "ServerboundMoveVehiclePacket",
+            "ServerboundPaddleBoatPacket",
+            "ServerboundPlaceRecipePacket",
+            "ServerboundPlayerActionPacket",
+            "ServerboundPlayerInputPacket",
+            "ServerboundRecipeBookChangeSettingsPacket",
+            "ServerboundRecipeBookSeenRecipePacket",
+            "ServerboundRenameItemPacket",
+            "ServerboundResourcePackPacket",
+            "ServerboundSeenAdvancementsPacket",
+            "ServerboundSetBeaconPacket",
+            "ServerboundSetCarriedItemPacket",
+            "ServerboundSetCommandBlockPacket",
+            "ServerboundSetCreativeModeSlotPacket",
+            "ServerboundSignUpdatePacket",
+            "ServerboundSwingPacket",
+            "ServerboundUseItemOnPacket",
+            "ServerboundUseItemPacket");
+
     /** The held packets, in the order they arrived (the mod's ConcurrentLinkedQueue). */
     private final ArrayDeque<Held> queue = new ArrayDeque<>();
 
@@ -50,6 +96,8 @@ public final class DelayPackets extends MeteorModule {
                 "Holds the container packets back until you resume.",
                 MeteorCategory.PACKET);
         on(Events.PACKET_SEND, (PacketListener) this::onPacket);
+        on(Events.JOIN, (JoinListener) server -> stop());
+        on(Events.LEAVE, (LeaveListener) this::stop);
         Commands.register(new Command(
                 "delaypackets",
                 "delaypackets <on|off|status>",
@@ -66,6 +114,14 @@ public final class DelayPackets extends MeteorModule {
     protected void onEnable() {
         // A fresh hold starts empty: what an earlier hold kept is already released.
         queue.clear();
+    }
+
+    /** A hold never outlives its world, as in the mod; what was held is dropped. */
+    private void stop() {
+        queue.clear();
+        if (isEnabled()) {
+            toggle();
+        }
     }
 
     private void onPacket(PacketEvent packet) {
@@ -87,6 +143,10 @@ public final class DelayPackets extends MeteorModule {
 
     /** Whether this packet's type is one the settings hold back. */
     boolean holds(String typeName) {
+        int nested = typeName.indexOf('$');
+        if (allPackets.get() && ALL_PACKETS.contains(nested < 0 ? typeName : typeName.substring(0, nested))) {
+            return true;
+        }
         return (containerClicks.get() && typeName.startsWith("ServerboundContainerClickPacket"))
                 || (containerButtons.get() && typeName.startsWith("ServerboundContainerButtonClickPacket"));
     }
@@ -128,7 +188,7 @@ public final class DelayPackets extends MeteorModule {
                 if (!isEnabled()) {
                     toggle();
                 }
-                context.info("Delay Packets on: container packets are held.");
+                context.info("Delay Packets on.");
             }
             case "off" -> {
                 if (isEnabled()) {
