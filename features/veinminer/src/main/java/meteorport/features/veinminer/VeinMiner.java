@@ -10,6 +10,7 @@ import meteorport.MeteorGame;
 import meteorport.MeteorModule;
 import meteorport.game.SelfView;
 import meteorport.game.WorldView;
+import meteorport.util.BlockMiner;
 import meteorport.util.RenderUtils;
 import meteorport.util.Rotations;
 import meteorport.util.Utils;
@@ -17,16 +18,12 @@ import meteorport.util.Utils;
 /**
  * Vein Miner: mines a whole vein of the block you start breaking.
  *
- * <p>The port watches your crosshair block: when its type matches the chosen family (stone
- * family, dirt family, or whatever you're aiming at), it flood-fills the neighbours of the same
- * id up to the depth setting, then works the found blocks nearest first with a PRIORITY_HIGH
- * rotation and a swing, and draws them on the world canvas.
+ * <p>When a block you dig breaks and its type matches the chosen family (stone family, dirt family,
+ * or whatever you dug), the module flood-fills the neighbours of the same id up to the depth
+ * setting, then breaks them nearest first ({@link meteorport.util.BlockMiner}) and draws them.
  *
- * <p>Known gaps against Meteor 1:1: the trigger and the mining. Meteor starts the vein from the
- * real StartBreakingBlock event and mines each block through the game's break sequence; the
- * port picks the seed from the crosshair and marks the targets, and the destroy packets need the
- * mining-control hook (docs/meteor/PATCHES.md, P-41, Meteor's
- * {@code ClientPlayerInteractionManagerMixin}). The block list becomes the family choice.
+ * <p>Known gaps against Meteor 1:1: Meteor starts the vein from the start-breaking click, the port
+ * once the block you dig has broken. The block list becomes the family choice.
  */
 public final class VeinMiner extends MeteorModule {
 
@@ -71,6 +68,7 @@ public final class VeinMiner extends MeteorModule {
     private int seedZ;
     private String seedId = "";
     private int cursor;
+    private final BlockMiner miner = new BlockMiner();
 
     public VeinMiner() {
         super("veinminer", "Vein Miner", "Mines all nearby blocks of the same type.", MeteorCategory.WORLD);
@@ -90,6 +88,7 @@ public final class VeinMiner extends MeteorModule {
         veinSize = 0;
         cursor = 0;
         timer = 0;
+        miner.reset();
     }
 
     private void onWorldRender(WorldCanvas canvas) {
@@ -122,8 +121,9 @@ public final class VeinMiner extends MeteorModule {
             return;
         }
 
+        miner.tick(world);
         if (veinSize > 0) {
-            workVein(world, self);
+            workVein(game, world, self);
             return;
         }
         if (timer > 0) {
@@ -193,7 +193,7 @@ public final class VeinMiner extends MeteorModule {
         timer = delay.get();
     }
 
-    private void workVein(WorldView world, SelfView self) {
+    private void workVein(MeteorGame game, WorldView world, SelfView self) {
         while (cursor < veinSize
                 && world.block(veinX[cursor], veinY[cursor], veinZ[cursor]).isAir()) {
             cursor++;
@@ -205,7 +205,7 @@ public final class VeinMiner extends MeteorModule {
         int x = veinX[cursor];
         int y = veinY[cursor];
         int z = veinZ[cursor];
-        if (Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5) > 36.0) {
+        if (!miner.mine(game, self, world.block(x, y, z), x, y, z)) {
             return;
         }
         if (rotate.get()) {
