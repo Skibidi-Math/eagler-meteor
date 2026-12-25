@@ -13,7 +13,6 @@ import meteorport.game.WorldView;
 import meteorport.util.BlockMiner;
 import meteorport.util.RenderUtils;
 import meteorport.util.Rotations;
-import meteorport.util.Utils;
 
 /**
  * Vein Miner: mines a whole vein of the block you start breaking.

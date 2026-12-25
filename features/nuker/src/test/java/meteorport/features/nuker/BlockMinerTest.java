@@ -56,7 +56,8 @@ class BlockMinerTest {
 
     private static <T> T fake(Class<T> type, Answer answer) {
         return type.cast(Proxy.newProxyInstance(
-                type.getClassLoader(), new Class<?>[] {type}, (proxy, method, args) ->
-                        answer.answer(method.getName(), args)));
+                type.getClassLoader(),
+                new Class<?>[] {type},
+                (proxy, method, args) -> answer.answer(method.getName(), args)));
     }
 }
