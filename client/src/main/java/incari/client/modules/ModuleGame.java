@@ -1420,7 +1420,7 @@ final class ModuleGame implements Game, MeteorGame {
     }
 
     @Override
-    public boolean sendEditBook(int slot, List<String> pages, String title) {
+    public boolean sendEditBook(int slot, List<String> pages, @Nullable String title) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || pages == null) {
             return false;
