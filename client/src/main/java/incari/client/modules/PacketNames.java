@@ -11,6 +11,7 @@ final class PacketNames {
     private PacketNames() {}
 
     static String of(Class<?> type) {
-        return NAMES.computeIfAbsent(type, key -> key.getName().substring(key.getName().lastIndexOf('.') + 1));
+        return NAMES.computeIfAbsent(
+                type, key -> key.getName().substring(key.getName().lastIndexOf('.') + 1));
     }
 }
