@@ -50,6 +50,9 @@ public final class ElytraBoost extends MeteorModule {
 
     public ElytraBoost() {
         super("elytra-boost", "Elytra Boost", "Boosts your elytra as if you used a firework.", MeteorCategory.MOVEMENT);
+        // onTick clears the boost window's packet suppression: without this the flag latches
+        // true after the first boost click and cancels every use packet until re-toggled.
+        tickEveryTick();
         on(Events.CLICK, this::onClick);
         on(Events.PACKET_SEND, this::onPacketSend);
     }

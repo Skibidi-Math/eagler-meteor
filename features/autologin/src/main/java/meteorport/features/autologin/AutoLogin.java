@@ -64,20 +64,22 @@ public final class AutoLogin extends MeteorModule {
             return;
         }
         String address = game.serverInfo();
+        String name = game.self().name();
         if (REGISTER.matcher(message).find() && autoRegister.get()) {
             String saved = passwordFor(address);
             game.sendChat("/register " + saved + " " + saved);
-            info("Registered account with a saved password.");
+            // The mod's line, its username and all.
+            info("Registered account " + name + " with saved password.");
             return;
         }
         if (LOGIN.matcher(message).find() && autoLogin.get()) {
             String saved = passwordFor(address);
             if (saved.isEmpty()) {
-                info("No saved password found for this server yet.");
+                info("Weird? No saved password found for " + name);
                 return;
             }
             game.sendChat("/login " + saved);
-            info("Logging in with the saved password.");
+            info("Logging in as " + name + ".");
         }
     }
 

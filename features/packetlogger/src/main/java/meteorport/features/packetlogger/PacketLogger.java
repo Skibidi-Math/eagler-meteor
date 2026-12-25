@@ -23,9 +23,17 @@ import meteorport.util.TypeList;
  * {@code [HH:mm:ss.SSS] -> C2S TypeName (#1)} sent, with {@code show-packet-data} appending the
  * packet's own toString (the packet is opaque to the port, but Java can still print it).
  *
- * <p>Known gaps against Meteor 1:1: file logging (the browser's file storage belongs to the
- * framework's config layer, not modules). With chat off the port logs nothing, as Meteor does
- * with both channels off.
+ * <p>The dupers mod's own five toggles ship too, its PacketLoggerModule: Signs, GuiOpen,
+ * GuiClose, GuiClick and GuiUpdates, each on as the mod ships it, matching the same packets the
+ * mod matches (the sign update, the open screen, the two closes, the container click, the
+ * container content and slot updates) and logging them under the mod's friendly names ("Sent
+ * Click Window Packet", "Received Inventory").
+ *
+ * <p>Known gaps against 1:1: file logging (the browser's file storage belongs to the framework's
+ * config layer, not modules), and the mod's payload details after each friendly name ([Slot: N,
+ * Item: X] and friends) &mdash; the packets are opaque to the port, their fields unreadable;
+ * show-packet-data's toString is the closest. With chat off the port logs nothing, as Meteor
+ * does with both channels off.
  */
 public final class PacketLogger extends MeteorModule {
 
@@ -47,6 +55,22 @@ public final class PacketLogger extends MeteorModule {
             .bool("show-summary", "Show summary", true)
             .describedAs("Prints the per-type counts when the module turns off.");
 
+    // The dupers mod's own toggles, its PacketLoggerModule (all on as it ships them).
+    private final BooleanSetting logSigns =
+            settings().bool("signs", "Signs", true).describedAs("Logs sign updates, the mod's 'Update Sign Packet'.");
+    private final BooleanSetting logGuiOpen = settings()
+            .bool("gui-open", "GuiOpen", true)
+            .describedAs("Logs screens the server opens, the mod's 'Open Window Packet'.");
+    private final BooleanSetting logGuiClose = settings()
+            .bool("gui-close", "GuiClose", true)
+            .describedAs("Logs containers closing (both directions), the mod's 'Close Window" + " Packet'.");
+    private final BooleanSetting logGuiClick = settings()
+            .bool("gui-click", "GuiClick", true)
+            .describedAs("Logs your container clicks, the mod's 'Click Window Packet'.");
+    private final BooleanSetting logGuiUpdates = settings()
+            .bool("gui-updates", "GuiUpdates", true)
+            .describedAs("Logs container contents and slot updates, the mod's 'Inventory' and" + " 'Slot Update'.");
+
     /** Insertion-ordered counts, Meteor's per-type table. */
     private final Map<String, Integer> counts = new LinkedHashMap<>();
 
@@ -57,15 +81,54 @@ public final class PacketLogger extends MeteorModule {
     }
 
     private void onReceive(PacketEvent packet) {
-        if (TypeList.has(s2c.get(), packet.typeName())) {
+        String friendly = dupersName(packet.typeName());
+        if (friendly != null) {
+            logFriendly(friendly, "Received ");
+        } else if (TypeList.has(s2c.get(), packet.typeName())) {
             log(packet, "<- S2C");
         }
     }
 
     private void onSend(PacketEvent packet) {
-        if (TypeList.has(c2s.get(), packet.typeName())) {
+        String friendly = dupersName(packet.typeName());
+        if (friendly != null) {
+            logFriendly(friendly, "Sent ");
+        } else if (TypeList.has(c2s.get(), packet.typeName())) {
             log(packet, "-> C2S");
         }
+    }
+
+    /**
+     * The dupers mod's friendly name for a packet its toggles cover, or null: the mod's own
+     * five-toggle logger, its matches (the sign update, the open screen, the two closes, the
+     * container click, the container content and slot updates).
+     */
+    private @org.jspecify.annotations.Nullable String dupersName(String typeName) {
+        return switch (typeName) {
+            case "ServerboundSignUpdatePacket" -> logSigns.get() ? "Update Sign Packet" : null;
+            case "ClientboundOpenScreenPacket" -> logGuiOpen.get() ? "Open Window Packet" : null;
+            case "ServerboundContainerClosePacket", "ClientboundContainerClosePacket" ->
+                logGuiClose.get() ? "Close Window Packet" : null;
+            case "ServerboundContainerClickPacket" -> logGuiClick.get() ? "Click Window Packet" : null;
+            case "ClientboundContainerSetContentPacket", "ClientboundContainerSetSlotPacket" -> {
+                if (!logGuiUpdates.get()) {
+                    yield null;
+                }
+                // The mod's two names: the whole inventory, or one slot of it.
+                yield typeName.endsWith("SetContentPacket") ? "Inventory" : "Slot Update";
+            }
+            default -> null;
+        };
+    }
+
+    /** Logs one of the dupers mod's friendly-named packets: "Sent Click Window Packet". */
+    private void logFriendly(String friendlyName, String direction) {
+        MeteorGame game = meteor();
+        if (game == null || !logToChat.get()) {
+            return;
+        }
+        counts.merge(friendlyName, 1, Integer::sum);
+        game.chatLine(name(), direction + friendlyName + " (#" + counts.get(friendlyName) + ")");
     }
 
     private void log(PacketEvent packet, String direction) {

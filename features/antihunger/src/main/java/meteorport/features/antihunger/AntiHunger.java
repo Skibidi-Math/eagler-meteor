@@ -66,7 +66,7 @@ public final class AntiHunger extends MeteorModule {
     private void onPacketSend(PacketEvent packet) {
         if (!onGround.get()
                 || !packet.typeName().contains("MovePlayer")
-                || !packet.typeName().endsWith("Status")) {
+                || !packet.typeName().endsWith("StatusOnly")) {
             return;
         }
         MeteorGame game = meteor();

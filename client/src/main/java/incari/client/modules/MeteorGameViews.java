@@ -479,7 +479,13 @@ public final class MeteorGameViews {
         final PacketEvent event = new PacketEvent();
 
         PacketEvent reset(Object packet) {
-            event.reset(packet.getClass().getName(), packet);
+            // The name without the package, the contract PacketEvent documents (e.g.
+            // ServerboundMovePlayerPacket$Pos): modules match on it with startsWith/equals
+            // against the bare class name. getName()'s package-qualified form made every
+            // such match dead; getSimpleName() would lose the enclosing class of the
+            // nested kinds (just "Pos"), so the package is cut off the binary name instead.
+            String name = packet.getClass().getName();
+            event.reset(name.substring(name.lastIndexOf('.') + 1), packet);
             return event;
         }
     }
