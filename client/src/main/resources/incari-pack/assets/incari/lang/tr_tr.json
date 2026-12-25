@@ -2595,7 +2595,6 @@
   "Wind charge": "Wind charge",
   "Withholds the ground status while it would cost hunger.": "Withholds the ground status while it would cost hunger.",
   "World's": "World's",
-  "Writes pages into a book and signs it.": "Writes pages into a book and signs it.",
   "Writes the same text on every sign you open.": "Writes the same text on every sign you open.",
   "XP": "XP",
   "Xray": "Xray",
@@ -2789,5 +2788,6 @@
   "Command": "Komut",
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "Bir ödemenin çalıştırdığı komut; <p> oyuncu, <a> miktar içindir; baştaki eğik çizgi isteğe bağlıdır.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Ödemeden önce miktarı kuyruğun boyuna böler (mod bunu açık getirir).",
-  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "İşaretlenecek blok id'leri virgülle ayrılmış şekilde, minecraft: önekiyle ya da öneksiz (modun listesi boş başlar: blok adlandırmadan hiçbir şey işaretlenmez)."
+  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "İşaretlenecek blok id'leri virgülle ayrılmış şekilde, minecraft: önekiyle ya da öneksiz (modun listesi boş başlar: blok adlandırmadan hiçbir şey işaretlenmez).",
+  "Delay (ticks)": "Delay (ticks)"
 }

@@ -2595,7 +2595,6 @@
   "Wind charge": "Wind charge",
   "Withholds the ground status while it would cost hunger.": "Withholds the ground status while it would cost hunger.",
   "World's": "World's",
-  "Writes pages into a book and signs it.": "Writes pages into a book and signs it.",
   "Writes the same text on every sign you open.": "Writes the same text on every sign you open.",
   "XP": "XP",
   "Xray": "Xray",
@@ -2789,5 +2788,6 @@
   "Command": "Команда",
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "Команда, яку виконує платіж: <p> — гравець, <a> — сума; початкова похила риска необов'язкова.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Ділить суму на розмір черги перед оплатою (у моду це ввімкнено за замовчуванням).",
-  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Ідентифікатори блоків через кому для позначення, з minecraft: чи без (список моду починається порожнім: нічого не позначається, поки ви не назвете блоки)."
+  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Ідентифікатори блоків через кому для позначення, з minecraft: чи без (список моду починається порожнім: нічого не позначається, поки ви не назвете блоки).",
+  "Delay (ticks)": "Delay (ticks)"
 }

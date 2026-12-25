@@ -2595,7 +2595,6 @@
   "Wind charge": "Wind charge",
   "Withholds the ground status while it would cost hunger.": "Withholds the ground status while it would cost hunger.",
   "World's": "World's",
-  "Writes pages into a book and signs it.": "Writes pages into a book and signs it.",
   "Writes the same text on every sign you open.": "Writes the same text on every sign you open.",
   "XP": "XP",
   "Xray": "Xray",
@@ -2789,5 +2788,6 @@
   "Command": "Opdracht",
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "De opdracht die een betaling uitvoert, met <p> voor de speler en <a> voor het bedrag; een voorafgaande schuine streep is optioneel.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Deelt het bedrag door de grootte van de wachtrij voordat er betaald wordt (de mod levert het aan).",
-  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Met komma's gescheiden blok-id's om te markeren, met of zonder minecraft: (de lijst van de mod begint leeg: er wordt niets gemarkeerd tot je blokken noemt)."
+  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Met komma's gescheiden blok-id's om te markeren, met of zonder minecraft: (de lijst van de mod begint leeg: er wordt niets gemarkeerd tot je blokken noemt).",
+  "Delay (ticks)": "Delay (ticks)"
 }

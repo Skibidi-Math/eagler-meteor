@@ -2595,7 +2595,6 @@
   "Wind charge": "Wind charge",
   "Withholds the ground status while it would cost hunger.": "Withholds the ground status while it would cost hunger.",
   "World's": "World's",
-  "Writes pages into a book and signs it.": "Writes pages into a book and signs it.",
   "Writes the same text on every sign you open.": "Writes the same text on every sign you open.",
   "XP": "XP",
   "Xray": "Xray",
@@ -2789,5 +2788,6 @@
   "Command": "Comando",
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "Il comando eseguito da un pagamento, con <p> per il giocatore e <a> per l'importo; la barra iniziale è facoltativa.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Divide l'importo per la dimensione della coda prima di pagare (la mod lo fornisce attivo).",
-  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Id di blocchi separati da virgole da evidenziare, con o senza minecraft: (la lista della mod parte vuota: non evidenzia nulla finché non nomini dei blocchi)."
+  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Id di blocchi separati da virgole da evidenziare, con o senza minecraft: (la lista della mod parte vuota: non evidenzia nulla finché non nomini dei blocchi).",
+  "Delay (ticks)": "Delay (ticks)"
 }
