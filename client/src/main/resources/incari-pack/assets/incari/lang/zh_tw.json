@@ -2595,7 +2595,6 @@
   "Wind charge": "Wind charge",
   "Withholds the ground status while it would cost hunger.": "Withholds the ground status while it would cost hunger.",
   "World's": "World's",
-  "Writes pages into a book and signs it.": "Writes pages into a book and signs it.",
   "Writes the same text on every sign you open.": "Writes the same text on every sign you open.",
   "XP": "XP",
   "Xray": "Xray",
@@ -2789,5 +2788,6 @@
   "Command": "指令",
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "付款執行的指令,<p> 為玩家、<a> 為金額;開頭的斜線可省略。",
   "Split the amount by the queue's size before paying (the mod ships it on).": "付款前把金額除以佇列人數(模組預設開啟)。",
-  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "要標記的方塊 id,逗號分隔,可帶可不帶 minecraft: 前綴(模組的清單預設為空:在你指定方塊之前不會標記任何東西)。"
+  "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "要標記的方塊 id,逗號分隔,可帶可不帶 minecraft: 前綴(模組的清單預設為空:在你指定方塊之前不會標記任何東西)。",
+  "Delay (ticks)": "Delay (ticks)"
 }
