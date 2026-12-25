@@ -15,7 +15,7 @@ through so the server still registers the landing and fall damage.
 ## Port status: PARTIAL
 
 The status-packet cancel is a best-effort match on the packet's type name
-(`ServerboundMovePlayerPacket$Status`); the full spoof Meteor does needs the move-status spoof
+(`ServerboundMovePlayerPacket$StatusOnly`, 26.3's ground-only kind); the full spoof Meteor does needs the move-status spoof
 hook (docs/meteor/PATCHES.md, P-09). The sprint-spoof part cancels the start-sprinting command
 packet, but the port's packet event carries only the type name, not its action field — the
 `sprint` setting stands by for the packet-field hook (P-42) and says so when enabled.

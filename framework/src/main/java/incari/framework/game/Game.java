@@ -252,6 +252,15 @@ public interface Game {
      */
     boolean isDown(GameKey key);
 
+    /**
+     * Whether either Shift is held right now, as the game's own screens read it: a keybind's
+     * modifier (Shift+F7 cancels what F7 alone would do), not a bind of its own. Unlike {@link
+     * #isDown} this reads the physical keys, so it stays true with a screen open.
+     */
+    default boolean shiftDown() {
+        return false;
+    }
+
     /** What {@code key} is bound to, short, as the controls screen writes it ("W", "LMB"). */
     String keyName(GameKey key);
 

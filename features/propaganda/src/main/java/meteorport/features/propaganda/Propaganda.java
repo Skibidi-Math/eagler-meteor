@@ -37,7 +37,7 @@ public final class Propaganda extends MeteorModule {
     static final float COVERAGE = 0.2f;
 
     private final List<Ad> active = new ArrayList<>();
-    private int sinceSpawn;
+    private int sinceSpawn = SPAWN_INTERVAL_TICKS;
 
     public Propaganda() {
         super("propaganda", "Propaganda", "no comment", MeteorCategory.MISC);
@@ -48,11 +48,13 @@ public final class Propaganda extends MeteorModule {
     @Override
     protected void onDisable() {
         active.clear();
-        sinceSpawn = 0;
+        sinceSpawn = SPAWN_INTERVAL_TICKS;
     }
 
     @Override
     protected void onTick() {
+        // Starts at the interval so the first ad shows on the first tick: the mod's
+        // lastSpawnTime is 0, so its first spawn is immediate.
         if (++sinceSpawn >= SPAWN_INTERVAL_TICKS) {
             sinceSpawn = 0;
             spawn();

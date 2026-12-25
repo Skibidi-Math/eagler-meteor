@@ -41,8 +41,9 @@ public final class BlockESP extends MeteorModule {
     static final int MAX_SCANNED = 2_000_000;
 
     private final StringSetting blocks = settings()
-            .add(new StringSetting("blocks", "Blocks", "minecraft:spawner, minecraft:ancient_debris"))
-            .describedAs("Comma-separated block ids to mark, with or without minecraft:.");
+            .add(new StringSetting("blocks", "Blocks", ""))
+            .describedAs("Comma-separated block ids to mark, with or without minecraft: (the"
+                    + " mod's list starts empty: it marks nothing until you name blocks).");
     private final IntSetting range =
             settings().integer("range", "Range", 16, 512, 64).describedAs("How many blocks around you are scanned.");
     private final IntSetting scanInterval = settings()

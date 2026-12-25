@@ -69,10 +69,16 @@ public final class ClickSlot extends MeteorModule {
         slotSetting.set(String.valueOf(slot));
         countSetting.set(String.valueOf(count));
         delaySetting.set(String.valueOf(delayMs));
-        if (!isEnabled()) {
+        if (isEnabled()) {
+            // Already running: the mod's start() restarts fresh, without turning off first
+            // (an off would print "Finished clicking." for a run that isn't finished).
+            clicksRemaining = count;
+            nextClickAtMs = 0;
+            context.info("Clicking slot " + slot + " (x" + count + ")");
+        } else {
+            // onEnable prints the same line.
             toggle();
         }
-        context.info("Clicking slot " + slot + " (x" + count + ")");
     }
 
     /** An argument read and clamped, or null when it isn't a number. */
@@ -114,7 +120,9 @@ public final class ClickSlot extends MeteorModule {
         slot = parsedSlot();
         if (clicksRemaining <= 0) {
             int count = parsedCount();
-            if (loop.get() && count > 0) {
+            if (loop.get()) {
+                // The mod's loop: restart the count; a count of 0 loops as "click forever"
+                // (it resets then clicks, every tick).
                 clicksRemaining = count;
             } else {
                 // A count of 0 reads as done: the mod's zero-count disables on its first tick.

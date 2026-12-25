@@ -31,6 +31,8 @@ public final class ItemHUD extends MeteorModule {
 
     public ItemHUD() {
         super("itemhud", "Item HUD", "Shows the count of an item you carry.", MeteorCategory.HUD);
+        // onTick is the only place the count is refreshed; without this the HUD never draws one.
+        tickEveryTick();
         hud(new Counter());
     }
 

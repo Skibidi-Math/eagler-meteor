@@ -7,7 +7,7 @@ Mirrors DupersUnited's PropagandaModule.
 
 ## What works
 
-- Every 30 seconds one of the mod's four ads appears somewhere on screen, sized to about a fifth of the screen's shorter side, and lives fifteen seconds.
+- The first ad appears the moment the module turns on (the mod's lastSpawnTime is 0); every 30 seconds after that another, sized to about a fifth of the screen's shorter side, each living fifteen seconds.
 - The mod blits its texture pack; the port draws each ad's name on its own colored plate, same placement rules.
 
 ## Gaps
