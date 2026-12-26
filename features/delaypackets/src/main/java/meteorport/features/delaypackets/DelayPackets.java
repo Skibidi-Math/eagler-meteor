@@ -200,6 +200,18 @@ public final class DelayPackets extends MeteorModule {
     protected void onEnable() {
         boolean shift = shiftDown();
         if (startBlink || (toggleKey().isDown() && !shift)) {
+            // No world, no blink: the mod's keybind returns before it pauses anything ("if
+            // (mc.getConnection() == null) return;"), and the port's own javadoc promises the
+            // same. Quiet: the module turns back off with nothing held and nothing said.
+            if (system().game().world() == null) {
+                quiet = true;
+                try {
+                    setEnabled(false);
+                } finally {
+                    quiet = false;
+                }
+                return;
+            }
             // The blink starts: a fresh hold, the mod's queue, empty.
             queue.clear();
             info("Packets are now paused.");

@@ -39,7 +39,7 @@ public interface SelfView {
     /** Turns the player's view right now (AimAssist). */
     void setRotation(float yaw, float pitch);
 
-    /** How high the player's eyes sit above their feet. */
+    /** The player's eye height, an absolute Y (the game's {@code getEyeY()}, eyes above the world, not above the feet). */
     double eyeY();
 
     float health();

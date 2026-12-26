@@ -9,8 +9,12 @@ import incari.framework.setting.Key;
 import incari.framework.setting.KeySetting;
 import incari.framework.setting.Setting;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -30,6 +34,12 @@ final class GameKeys implements KeyInput, SettingControls.KeyNames {
 
     private final ModuleSystem system;
 
+    /** Presses the container-screen hook buffered since the last tick, by the key's code. */
+    private static final Map<Integer, Integer> screenPresses = new HashMap<>();
+
+    /** The codes the hook last saw go down; a screen open means the game's mappings report nothing. */
+    private static final Set<Integer> screenDown = new HashSet<>();
+
     GameKeys(ModuleSystem system) {
         this.system = system;
     }
@@ -44,13 +54,35 @@ final class GameKeys implements KeyInput, SettingControls.KeyNames {
         while (mapping.consumeClick()) {
             presses++;
         }
-        return presses;
+        Integer screen = key.get().device() == Key.Device.KEYBOARD
+                ? screenPresses.get(key.get().code())
+                : null;
+        return presses + (screen == null ? 0 : screen);
     }
 
     @Override
     public boolean isDown(KeySetting key) {
         KeyMapping mapping = mapping(key);
-        return mapping != null && mapping.isDown();
+        boolean down = mapping != null && mapping.isDown();
+        return down
+                || (key.get().isBound()
+                        && key.get().device() == Key.Device.KEYBOARD
+                        && screenDown.contains(key.get().code()));
+    }
+
+    /** Records one press or release a container screen's hook saw (the mod's keybinds: 1 press, 0 release). */
+    static void screenKey(int action, int code) {
+        if (action == 1) {
+            screenDown.add(code);
+            screenPresses.merge(code, 1, Integer::sum);
+        } else if (action == 0) {
+            screenDown.remove(code);
+        }
+    }
+
+    /** Drops the presses this tick's binding loop has consumed; the held set is state, not per tick. */
+    void endTick() {
+        screenPresses.clear();
     }
 
     @Override

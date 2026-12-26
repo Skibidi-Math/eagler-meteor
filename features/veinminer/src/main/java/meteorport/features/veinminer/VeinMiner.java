@@ -122,6 +122,11 @@ public final class VeinMiner extends MeteorModule {
 
         miner.tick(world);
         if (veinSize > 0) {
+            // The delay paces the vein's blocks (Meteor's), not just the seeding.
+            if (timer > 0) {
+                timer--;
+                return;
+            }
             workVein(game, world, self);
             return;
         }
@@ -137,6 +142,11 @@ public final class VeinMiner extends MeteorModule {
         }
         seedReady = false;
         if (!familyMatches(seedId)) {
+            return;
+        }
+        // An unbreakable seed (bedrock, barriers) poisons the server miner: the destroy pair's
+        // delayed destroy never finishes and blocks every later slow break server-side.
+        if (world.block(seedX, seedY, seedZ).hardness() < 0) {
             return;
         }
         floodFill(world, seedX, seedY, seedZ, seedId, depth.get());
@@ -163,7 +173,9 @@ public final class VeinMiner extends MeteorModule {
                     int nx = veinX[i] + dir[0];
                     int ny = veinY[i] + dir[1];
                     int nz = veinZ[i] + dir[2];
-                    if (veinSize < MAX_VEIN && world.block(nx, ny, nz).id().equals(veinId[i])) {
+                    if (veinSize < MAX_VEIN
+                            && world.block(nx, ny, nz).hardness() >= 0
+                            && world.block(nx, ny, nz).id().equals(veinId[i])) {
                         add(nx, ny, nz, veinId[i]);
                     }
                 }
@@ -201,6 +213,7 @@ public final class VeinMiner extends MeteorModule {
             veinSize = 0;
             return;
         }
+        timer = delay.get();
         int x = veinX[cursor];
         int y = veinY[cursor];
         int z = veinZ[cursor];

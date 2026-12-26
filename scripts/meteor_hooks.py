@@ -71,6 +71,7 @@ print("Clearing any earlier hook forms:")
 for rel in (
     "net/minecraft/client/multiplayer/ClientPacketListener.java",
     "net/minecraft/client/multiplayer/chat/ChatListener.java",
+    "net/minecraft/client/KeyboardHandler.java",
     "net/minecraft/network/Connection.java",
     "net/minecraft/world/entity/LivingEntity.java",
     "net/minecraft/client/multiplayer/MultiPlayerGameMode.java",
@@ -121,6 +122,22 @@ results["command-send"] = install(
         "            incari.client.modules.MeteorGameViews.commandSend({0});\n"
         "            return;\n"
         "        }}\n"
+        "        // Meteor end"),
+)
+
+# SCREEN_KEY: the keyboard handler's own key events. The game's key mappings count nothing
+# while a screen is open, but the mod's keybinds fire while a container screen is (its
+# KeybindManager polls the raw keys during exactly those screens, skipping text boxes) - the
+# chest-open F7 blink is the mod's core workflow. The adapter decides; the presses land in
+# GameKeys and the binding loop drains them on its next tick.
+results["screen-key"] = install(
+    "screen-key",
+    "net/minecraft/client/KeyboardHandler.java",
+    r"public void keyPress\(\s*final long (\w+),\s*(?:@Action )?(?:final )?int (\w+),\s*(?:final )?KeyEvent (\w+)\)",
+    None,
+    template=(
+        "        // Meteor start: module toggle keys also fire while a container screen is open (the mod's keybinds).\n"
+        "        incari.client.modules.MeteorGameViews.containerScreenKey({0}, {1}, {2});\n"
         "        // Meteor end"),
 )
 

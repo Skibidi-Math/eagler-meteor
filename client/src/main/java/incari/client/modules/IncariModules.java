@@ -96,6 +96,9 @@ public final class IncariModules {
         ModuleGame.newTick();
         trackWorld(minecraft, modules);
         modules.tick(keys());
+        // The binding loop above has taken every key's presses; drop the ones the container-screen
+        // hook buffered, so a press never lingers into a tick where the screen is gone.
+        keys().endTick();
         ModuleEffects.tick(minecraft, modules);
         MapTerrain.tick(minecraft);
         ModuleHands.tick(minecraft);

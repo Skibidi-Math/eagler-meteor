@@ -15,7 +15,12 @@ import meteorport.game.SlotView;
 import meteorport.game.WorldView;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -345,6 +350,35 @@ public final class MeteorGameViews {
             return false;
         }
         return system.events().firePacketSend(PacketCarrier.SEND.reset(packet));
+    }
+
+    /**
+     * Hook ({@code KeyboardHandler.keyPress}): the mod's keybinds fire while a container screen
+     * is open &mdash; its KeybindManager polls the raw keys during exactly those screens, text
+     * boxes skipped &mdash; while the game's own key mappings count nothing with a screen open.
+     * The press reaches the module's toggle keys through {@link GameKeys#screenKey}; everything
+     * else (no screen, menus, typing) stays the game's own path.
+     */
+    public static void containerScreenKey(long handle, int action, KeyEvent event) {
+        if (handle != Minecraft.getInstance().getWindow().handle()) {
+            return;
+        }
+        Screen screen = Minecraft.getInstance().gui.screen();
+        if (!(screen instanceof AbstractContainerScreen)) {
+            return;
+        }
+        if (screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput()) {
+            return;
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof EditBox editBox && editBox.isFocused() && editBox.canConsumeInput()) {
+                return;
+            }
+        }
+        if (event.repeat()) {
+            return;
+        }
+        GameKeys.screenKey(action, event.key());
     }
 
     /** Hook (the connection's receive path): true stops the packet. */

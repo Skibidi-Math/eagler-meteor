@@ -11,6 +11,7 @@ import meteorport.game.EntityView;
 import meteorport.game.SelfView;
 import meteorport.game.SlotView;
 import meteorport.game.WorldView;
+import meteorport.util.BlockMiner;
 import meteorport.util.EntityUtils;
 import meteorport.util.InvUtils;
 import meteorport.util.Rotations;
@@ -137,8 +138,11 @@ public final class Flamethrower extends MeteorModule {
         return false;
     }
 
-    /** Fire and plants break on the first packet. */
+    /** Fire and plants break on the first packet; past reach the server refuses it, so skip. */
     private void breakBlock(MeteorGame game, SelfView self, int x, int y, int z) {
+        if (!BlockMiner.reachable(self, x, y, z)) {
+            return;
+        }
         if (rotate.get()) {
             look(self, x + 0.5, y + 0.5, z + 0.5);
         }

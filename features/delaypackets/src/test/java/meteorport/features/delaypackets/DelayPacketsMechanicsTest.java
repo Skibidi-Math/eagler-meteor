@@ -85,8 +85,25 @@ class DelayPacketsMechanicsTest {
         assertThat(module.toggleKey().defaultValue()).isEqualTo(BLINK);
     }
 
-    /** Presses the blink bind, as a player would: held, clicked, one tick, released. */
+    @Test
+    void theBlinkKeyDoesNothingWithoutAWorld() {
+        // The mod's keybind returns before it pauses anything with no world; the press must not
+        // arm a phantom blink that starts holding the moment a server is joined.
+        game.hold(BLINK, true);
+        game.press(BLINK);
+        game.tick();
+        game.hold(BLINK, false);
+        assertThat(module.isEnabled()).isFalse();
+        assertThat(module.held()).isZero();
+        // And joining afterwards starts nothing on its own.
+        game.join();
+        assertThat(module.isEnabled()).isFalse();
+        assertThat(send("ServerboundChatPacket")).isFalse();
+    }
+
+    /** Presses the blink bind, as a player would: in a world, held, clicked, one tick, released. */
     private void startBlink() {
+        game.join();
         game.hold(BLINK, true);
         game.press(BLINK);
         game.tick();

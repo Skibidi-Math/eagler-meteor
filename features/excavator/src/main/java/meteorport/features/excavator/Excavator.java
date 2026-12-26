@@ -13,7 +13,6 @@ import meteorport.game.WorldView;
 import meteorport.util.BlockMiner;
 import meteorport.util.RenderUtils;
 import meteorport.util.Rotations;
-import meteorport.util.Utils;
 
 /**
  * Excavator: clears a selection you draw in the world.
@@ -166,9 +165,10 @@ public final class Excavator extends MeteorModule {
                     if (block.isAir() || block.isLiquid() || block.hardness() < 0) {
                         continue;
                     }
-                    double distanceSquared =
-                            Utils.distanceSquared(self.x(), self.y(), self.z(), x + 0.5, y + 0.5, z + 0.5);
-                    if (distanceSquared > 20.25) {
+                    // The same eye-to-block-box reach the miner sends against: a block the scan
+                    // picks but the miner refuses (a pit's far wall below the rim, say) would be
+                    // re-picked every tick and stall the dig.
+                    if (!BlockMiner.reachable(self, x, y, z)) {
                         continue;
                     }
                     targetX = x;
