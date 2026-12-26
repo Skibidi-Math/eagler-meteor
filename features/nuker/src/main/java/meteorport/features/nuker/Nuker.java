@@ -12,6 +12,7 @@ import meteorport.MeteorModule;
 import meteorport.game.BlockStateView;
 import meteorport.game.SelfView;
 import meteorport.game.WorldView;
+import meteorport.util.BlockMiner;
 import meteorport.util.RenderUtils;
 import meteorport.util.Rotations;
 import meteorport.util.Utils;
@@ -25,12 +26,10 @@ import meteorport.util.Utils;
  * the world canvas. Flatten mode stays above the floor line; Smash mode takes only
  * instant-breakables (hardness 0). The delay paces the batches.
  *
- * <p>Known gaps against Meteor 1:1: the mining half. Meteor sends the destroy sequence itself
- * (legit or packet mode) and zeroes the game's breaking cooldown; the port marks targets and
- * turns, and the continuous destroy packets need the mining-control hook (docs/meteor/PATCHES.md,
- * P-41, Meteor's {@code ClientPlayerInteractionManagerMixin} plus its
- * {@code BlockBreakingCooldownEvent}). The block blacklist becomes the mode filters until list
- * settings exist; interact mode needs the same hook as packet mine.
+ * <p>Each batch is broken with destroy packets ({@link BlockMiner}).
+ *
+ * <p>Known gaps against Meteor 1:1: no packet or interact mode choice, and the mode filters stand
+ * in for the block list.
  */
 public final class Nuker extends MeteorModule {
 
@@ -76,6 +75,7 @@ public final class Nuker extends MeteorModule {
     private int targetCount;
 
     private int timer;
+    private final BlockMiner miner = new BlockMiner();
 
     public Nuker() {
         super("nuker", "Nuker", "Breaks every block around you.", MeteorCategory.WORLD);
@@ -86,6 +86,7 @@ public final class Nuker extends MeteorModule {
     @Override
     protected void onEnable() {
         timer = 0;
+        miner.reset();
     }
 
     private void onWorldRender(WorldCanvas canvas) {
@@ -114,6 +115,7 @@ public final class Nuker extends MeteorModule {
         if (self == null || self.dead() || world == null) {
             return;
         }
+        miner.tick(world);
         if (timer > 0) {
             timer--;
             return;
@@ -121,8 +123,13 @@ public final class Nuker extends MeteorModule {
         timer = delay.get();
 
         scan(world, self);
-        int work = Math.min(targetCount, maxPerTick.get());
-        for (int i = 0; i < work; i++) {
+        int sent = 0;
+        for (int i = 0; i < targetCount && sent < maxPerTick.get(); i++) {
+            BlockStateView block = world.block(targetXs[i], targetYs[i], targetZs[i]);
+            if (!miner.mine(game, self, block, targetXs[i], targetYs[i], targetZs[i])) {
+                continue;
+            }
+            sent++;
             if (rotate.get()) {
                 Rotations.Rotation aim = Rotations.to(
                         self.x(), self.eyeY(), self.z(), targetXs[i] + 0.5, targetYs[i] + 0.5, targetZs[i] + 0.5);

@@ -479,7 +479,7 @@ public final class MeteorGameViews {
         final PacketEvent event = new PacketEvent();
 
         PacketEvent reset(Object packet) {
-            event.reset(packet.getClass().getName(), packet);
+            event.reset(PacketNames.of(packet.getClass()), packet);
             return event;
         }
     }
