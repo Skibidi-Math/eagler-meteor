@@ -89,10 +89,11 @@ jobs:
           for f in \
             net/minecraft/client/multiplayer/ClientPacketListener.java \
             net/minecraft/client/multiplayer/chat/ChatListener.java \
+            net/minecraft/client/KeyboardHandler.java \
             net/minecraft/network/Connection.java \
             net/minecraft/world/entity/LivingEntity.java \
             net/minecraft/client/multiplayer/MultiPlayerGameMode.java; do
             p="work/client/src/main/java/$f"
             echo "===== $f"
-            grep -nE "public void sendChat|public void handleSystemMessage|public void send\(|public .*void travel\(|public boolean continueDestroyBlock|public void handleSetEntityMotion|genericsFtw" "$p" 2>/dev/null || echo "(file missing)"
+            grep -nE "public void sendChat|public void handleSystemMessage|public void keyPress|KeyEvent|public void send\(|public .*void travel\(|public boolean continueDestroyBlock|public void handleSetEntityMotion|genericsFtw" "$p" 2>/dev/null || echo "(file missing)"
           done
