@@ -12,7 +12,7 @@ import java.util.List;
  */
 public final class KeySetting extends Setting<KeySetting> {
 
-    private final Key defaultValue;
+    private Key defaultValue;
     private Key value;
     private boolean down;
     private final List<Runnable> pressHandlers = new ArrayList<>(1);
@@ -44,6 +44,16 @@ public final class KeySetting extends Setting<KeySetting> {
     /** The key before the player changes it. */
     public Key defaultValue() {
         return defaultValue;
+    }
+
+    /**
+     * Also makes {@code key} the default: a bind that ships set. The framework's, for a module's
+     * toggle key whose whole point is the key (Delay Packets' F7 blink) - the profile load
+     * resets every setting a profile doesn't carry to its default, so the shipped bind must be
+     * the default or it wipes to {@link Key#NONE} at startup. Call before the system attaches.
+     */
+    public void redefault(Key key) {
+        defaultValue = key;
     }
 
     /** Runs {@code handler} on every press. */

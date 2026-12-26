@@ -2266,7 +2266,7 @@
   "Rocket": "Rocket",
   "Rotate": "Rotate",
   "Rotates toward the blocks being placed.": "Rotates toward the blocks being placed.",
-  "Rotation": "Rotation",
+  "Rotation": "旋转",
   "S2C packets": "S2C packets",
   "Safe Walk": "Safe Walk",
   "Safe sneak": "Safe sneak",
@@ -2789,5 +2789,5 @@
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "付款执行的命令,<p> 为玩家、<a> 为金额;开头的斜杠可省略。",
   "Split the amount by the queue's size before paying (the mod ships it on).": "付款前把金额除以队列人数(模组默认开启)。",
   "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "要标记的方块 id,逗号分隔,可带可不带 minecraft: 前缀(模组的列表默认为空:在你指定方块之前不会标记任何东西)。",
-  "Delay (ticks)": "Delay (ticks)"
+  "Delay (ticks)": "延迟（刻）"
 }

@@ -85,7 +85,7 @@ class ReplayModuleTest {
         game.ticks(3);
         game.hold(Key.keyboard(ReplayModule.KEY_J), false);
         assertThat(replay.roll).isGreaterThan(0);
-        press(ReplayModule.KEY_K);
+        press(ReplayModule.KEY_SEMICOLON);
         assertThat(replay.roll).isZero();
 
         press(ReplayModule.KEY_I);
@@ -96,9 +96,9 @@ class ReplayModuleTest {
         assertThat(replay.pathShown).isTrue();
         press(ReplayModule.KEY_O);
         assertThat(replay.smoothPath).isFalse();
-        press(ReplayModule.ENTER);
+        press(ReplayModule.KEY_Y);
         assertThat(replay.playingPath).isTrue();
-        press(ReplayModule.ENTER);
+        press(ReplayModule.KEY_Y);
         assertThat(replay.playingPath).isFalse();
     }
 
@@ -150,10 +150,10 @@ class ReplayModuleTest {
     @Test
     void theRecordKeyStartsAndStops() {
         module.setEnabled(true);
-        press(ReplayModule.F7);
+        press(ReplayModule.F10);
         assertThat(replay.starts).isEqualTo(1);
         assertThat(replay.recording).isTrue();
-        press(ReplayModule.F7);
+        press(ReplayModule.F10);
         assertThat(replay.stops).isEqualTo(1);
         assertThat(replay.recording).isFalse();
     }

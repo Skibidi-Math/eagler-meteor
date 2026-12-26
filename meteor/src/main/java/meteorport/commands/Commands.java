@@ -1206,7 +1206,7 @@ public final class Commands {
         "bedwars island freeze\u6301\u7eed\u5f71\u54cd\uff0cthe New Era of Glitching\u8d8a\u6765\u8d8a\u53d7\u6b22\u8fce\uff0cSECRET DRAGON EGG DUPER\u5f15\u53d1\u6050\u614c\u3002",
         "TraoX_ might be in TROUBLE after finding out his new \u201cglitcher\u201d GF\u2019s brother is a GENIUS LEVEL 5 PNBP GLITCHER\u2026 while he\u2019s \u201conly\u201d a GENIUS LEVEL 4.8 BLOBTOPIAN GLITCHER",
         "#2 ranked GLITCHER Deotime has WARPED to HUB 1 and is actively SEARCHING for the PNBP GUILD LEADER who DUPE MOGGED TraoX_",
-        "[\u1d9e] TimeDeo is visiting Your Island!",
+        "[\u12de] TimeDeo is visiting Your Island!",
         "@Blendy don't worry 9 seconds is a long time - litten",
         "When is Deo Time?",
         "WE are finding the glitch twin",

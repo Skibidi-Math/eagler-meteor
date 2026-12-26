@@ -16,7 +16,7 @@ import meteorport.util.TypeList;
  * settings are comma-separated names and a packet is cancelled when its type name
  * <em>contains</em> one of them (the {@link meteorport.util.TypeList} fragment match): a
  * fragment names a whole family ({@code ServerboundMovePlayerPacket} covers {@code Pos},
- * {@code PosRot} and {@code Full} at once), while the full name
+ * {@code Rot}, {@code PosRot} and {@code StatusOnly} at once), while the full name
  * ({@code ServerboundMovePlayerPacket$Pos}) narrows to that one kind, Meteor's exact type.
  */
 public final class PacketCanceller extends MeteorModule {

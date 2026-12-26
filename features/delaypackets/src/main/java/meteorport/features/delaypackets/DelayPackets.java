@@ -108,8 +108,11 @@ public final class DelayPackets extends MeteorModule {
                 "Let's you customize which packets get disabled.",
                 MeteorCategory.PACKET);
         // The mod's blink bind (its PacketPauseKeybind, F7): the module's own key fires with the
-        // module off, so the blink needs no enabled module to start.
-        toggleKey().set(Key.keyboard(F7));
+        // module off, so the blink needs no enabled module to start. Shipped as the default too -
+        // the profile load resets a setting the profile doesn't carry to its default, and the
+        // old set()-only bind was wiped to none at startup (the blink key was dead on every
+        // profile; the fixed format-3 migration also drops the wiped none from saved ones).
+        shipsToggleKey(Key.keyboard(F7));
 
         // Movement.
         addPacket("Position", "ServerboundMovePlayerPacket$Pos");
@@ -277,9 +280,21 @@ public final class DelayPackets extends MeteorModule {
         packet.cancel();
     }
 
-    /** The world was left: what was held is gone with it, dropped quietly. */
+    /**
+     * The world was left: what was held is gone with it, and the mod force-resumes here (its
+     * WorldEvent toggles the pause off on join and disconnect, without a word) - the blink
+     * ends quietly, so the next world doesn't open with packets silently held.
+     */
     private void onLeave() {
         queue.clear();
+        if (isEnabled()) {
+            quiet = true;
+            try {
+                setEnabled(false);
+            } finally {
+                quiet = false;
+            }
+        }
     }
 
     /**

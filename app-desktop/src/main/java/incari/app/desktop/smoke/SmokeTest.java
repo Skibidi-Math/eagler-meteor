@@ -827,10 +827,27 @@ public final class SmokeTest {
         }
         takeControl();
 
-        injector().tap(229, 0x400000E5); // Right Shift: the module menu
+        injector().tap(229, 0x400000E5); // Right Shift: the meteor menu, as Meteor opens its GUI
         boolean menu = waitUntil(Duration.ofSeconds(3), () -> screenName().equals("ModuleListScreen"));
-        report.check("module menu (Right Shift)", menu, menu ? "" : stateDescription());
+        report.check("meteor menu (Right Shift)", menu, menu ? "" : stateDescription());
         screenshot("modules-menu");
+
+        // The other two menu keys, each opening and closing its menu (ADR: the incari menu moved
+        // to Enter so Right Shift could be Meteor's, and K is the dupers tutorials' ClickGUI key).
+        injector().tap(229, 0x400000E5); // Right Shift closes the meteor menu again
+        waitUntil(Duration.ofSeconds(3), () -> !"ModuleListScreen".equals(screenName()));
+        injector().tap(40, 0x0D); // Enter: the incari menu
+        boolean incariMenu = waitUntil(Duration.ofSeconds(3), () -> screenName().equals("ModuleListScreen"));
+        report.check("incari menu (Enter)", incariMenu, incariMenu ? "" : stateDescription());
+        injector().tap(40, 0x0D); // Enter closes the incari menu
+        waitUntil(Duration.ofSeconds(3), () -> !"ModuleListScreen".equals(screenName()));
+        injector().tap(14, 0x6B); // K: the dupers Click GUI
+        boolean duMenu = waitUntil(Duration.ofSeconds(3), () -> screenName().equals("ModuleListScreen"));
+        report.check("dupers menu (K)", duMenu, duMenu ? "" : stateDescription());
+        injector().tap(14, 0x6B); // K closes it again
+        waitUntil(Duration.ofSeconds(3), () -> !"ModuleListScreen".equals(screenName()));
+        injector().tap(229, 0x400000E5); // back to the meteor menu for the flow below
+        waitUntil(Duration.ofSeconds(3), () -> screenName().equals("ModuleListScreen"));
 
         incari.framework.Module toggleSprint = onGameThread(() -> {
             incari.framework.Module module =
@@ -2838,7 +2855,7 @@ public final class SmokeTest {
                 return null;
             });
             sleep(Duration.ofMillis(500));
-            injector().tap(229, 0x400000E5); // Right Shift: the module menu
+            injector().tap(229, 0x400000E5); // Right Shift: the meteor menu
             waitUntil(Duration.ofSeconds(3), () -> screenName().equals("ModuleListScreen"));
             sleep(Duration.ofMillis(500));
             clickButton("Edit HUD");

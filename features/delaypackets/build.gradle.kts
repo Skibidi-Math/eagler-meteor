@@ -1,4 +1,4 @@
-// Delay Packets: DupersUnited's PacketDelayModule (its GuiPacketDelayManager).
+// Delay Packets: DupersUnited's PacketDelayModule (its PacketPauseManager).
 // A Meteor port module: it sees the port layer and nothing else (docs/meteor/CONVENTIONS.md).
 plugins {
     `java-library`

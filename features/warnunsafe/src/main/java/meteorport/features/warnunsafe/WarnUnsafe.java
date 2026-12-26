@@ -35,6 +35,7 @@ public final class WarnUnsafe extends MeteorModule {
             "autofish",
             "fastuse",
             "ghosthand",
+            "instantrebreak",
             "liquidinteract",
             "multitask",
             "nointeract",
@@ -54,8 +55,10 @@ public final class WarnUnsafe extends MeteorModule {
             "excavator",
             "flamethrower",
             "highwaybuilder",
+            "infinityminer",
             "liquidfiller",
             "nuker",
+            "packetmine",
             "spawnproofer",
             "timer",
             "veinminer");

@@ -2266,7 +2266,7 @@
   "Rocket": "Rocket",
   "Rotate": "Rotate",
   "Rotates toward the blocks being placed.": "Rotates toward the blocks being placed.",
-  "Rotation": "Rotation",
+  "Rotation": "Поворот",
   "S2C packets": "S2C packets",
   "Safe Walk": "Safe Walk",
   "Safe sneak": "Safe sneak",
@@ -2740,7 +2740,7 @@
   "UpdateBeacon": "Изменить маяк",
   "BookUpdate": "Изменить книгу",
   "RenameItem": "Переименовать предмет",
-  "KeepAlive": "KeepAlive",
+  "KeepAlive": "Поддержание связи",
   "ClientStatus": "Статус клиента",
   "CustomPayload": "Пользовательская полезная нагрузка",
   "AdvancementTab": "Вкладка достижений",
@@ -2789,5 +2789,5 @@
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "Команда, которую выполняет платеж: <p> — игрок, <a> — сумма; начальный слэш необязателен.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Делит сумму на размер очереди перед оплатой (в моде включено по умолчанию).",
   "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "Идентификаторы блоков через запятую для отметки, с minecraft: или без (список мода начинается пустым: ничего не отмечается, пока вы не назовёте блоки).",
-  "Delay (ticks)": "Delay (ticks)"
+  "Delay (ticks)": "Задержка (тики)"
 }

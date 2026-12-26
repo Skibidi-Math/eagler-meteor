@@ -2266,7 +2266,7 @@
   "Rocket": "Rocket",
   "Rotate": "Rotate",
   "Rotates toward the blocks being placed.": "Rotates toward the blocks being placed.",
-  "Rotation": "Rotation",
+  "Rotation": "回転",
   "S2C packets": "S2C packets",
   "Safe Walk": "Safe Walk",
   "Safe sneak": "Safe sneak",
@@ -2789,5 +2789,5 @@
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "支払いに使うコマンド。<p> がプレイヤー、<a> が金額で、先頭のスラッシュは任意です。",
   "Split the amount by the queue's size before paying (the mod ships it on).": "支払い前に金額をキューの人数で割ります(mod の既定はオン)。",
   "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "印を付けるブロック id をカンマ区切りで。minecraft: の有無は問いません(mod のリストは空から始まり、ブロックを指定するまで何も印を付けません)。",
-  "Delay (ticks)": "Delay (ticks)"
+  "Delay (ticks)": "遅延（ティック）"
 }
