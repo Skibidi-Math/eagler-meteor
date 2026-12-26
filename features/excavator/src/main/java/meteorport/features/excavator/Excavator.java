@@ -10,6 +10,7 @@ import meteorport.MeteorModule;
 import meteorport.game.HitView;
 import meteorport.game.SelfView;
 import meteorport.game.WorldView;
+import meteorport.util.BlockMiner;
 import meteorport.util.RenderUtils;
 import meteorport.util.Rotations;
 import meteorport.util.Utils;
@@ -19,15 +20,13 @@ import meteorport.util.Utils;
  *
  * <p>Right-click a first corner with the crosshair on a block, right-click a second one, and the
  * module walks the box: every tick it picks the next breakable block inside (top down, nearest
- * first), queues a PRIORITY_HIGH rotation to it and swings, with the selection and the current
+ * first), queues a PRIORITY_HIGH rotation to it, swings and breaks it, with the selection and the current
  * target drawn on the world canvas. When the box is empty the module stops or, with keep active,
  * resets to drawing the next selection.
  *
- * <p>Known gaps against Meteor 1:1: Meteor hands the selection to Baritone, which digs with the
- * game's full break sequence. The port marks targets and turns, but the continuous destroy
- * packets need the mining-control hook (docs/meteor/PATCHES.md, P-41, Meteor's
- * {@code ClientPlayerInteractionManagerMixin}); until then it breaks by hand while the module
- * points. Selection comes from the crosshair raycast instead of Baritone's renderer.
+ * <p>Known gaps against Meteor 1:1: Meteor hands the selection to Baritone, which also walks to
+ * the blocks. The port breaks what's in reach and doesn't move you. Selection comes from the
+ * crosshair raycast instead of Baritone's renderer.
  */
 public final class Excavator extends MeteorModule {
 
@@ -57,6 +56,7 @@ public final class Excavator extends MeteorModule {
     private int targetY;
     private int targetZ;
     private boolean hasTarget;
+    private final BlockMiner miner = new BlockMiner();
 
     public Excavator() {
         super("excavator", "Excavator", "Clears a selection of blocks.", MeteorCategory.WORLD);
@@ -69,6 +69,7 @@ public final class Excavator extends MeteorModule {
     protected void onEnable() {
         status = Status.SelectStart;
         hasTarget = false;
+        miner.reset();
         info("Right-click the first corner of the excavation.");
     }
 
@@ -156,11 +157,13 @@ public final class Excavator extends MeteorModule {
             return;
         }
 
+        miner.tick(world);
         hasTarget = false;
         for (int y = maxY; y >= minY && !hasTarget; y--) {
             for (int x = minX; x <= maxX && !hasTarget; x++) {
                 for (int z = minZ; z <= maxZ && !hasTarget; z++) {
-                    if (world.block(x, y, z).isAir()) {
+                    var block = world.block(x, y, z);
+                    if (block.isAir() || block.isLiquid() || block.hardness() < 0) {
                         continue;
                     }
                     double distanceSquared =
@@ -189,6 +192,8 @@ public final class Excavator extends MeteorModule {
         Rotations.Rotation aim =
                 Rotations.to(self.x(), self.eyeY(), self.z(), targetX + 0.5, targetY + 0.5, targetZ + 0.5);
         Rotations.queue(aim.yaw(), aim.pitch(), Rotations.PRIORITY_HIGH, 2, false);
-        self.swingHand(false);
+        if (miner.mine(game, self, world.block(targetX, targetY, targetZ), targetX, targetY, targetZ)) {
+            self.swingHand(false);
+        }
     }
 }

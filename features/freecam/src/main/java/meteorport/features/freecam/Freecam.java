@@ -2,6 +2,8 @@ package meteorport.features.freecam;
 
 import incari.framework.event.CameraAngles;
 import incari.framework.event.Events;
+import incari.framework.event.JoinListener;
+import incari.framework.event.LeaveListener;
 import incari.framework.event.PlayerMove;
 import incari.framework.event.Turn;
 import incari.framework.setting.BooleanSetting;
@@ -52,6 +54,15 @@ public final class Freecam extends MeteorModule {
         on(Events.TURN, this::onTurn);
         on(Events.CAMERA, this::onCamera);
         on(Events.MOVE, this::onMove);
+        on(Events.JOIN, (JoinListener) server -> turnOff());
+        on(Events.LEAVE, (LeaveListener) this::turnOff);
+    }
+
+    /** Freecam doesn't carry across worlds, as in the mod. */
+    private void turnOff() {
+        if (isEnabled()) {
+            toggle();
+        }
     }
 
     @Override

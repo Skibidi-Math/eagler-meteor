@@ -5,22 +5,21 @@ import incari.framework.event.ChatListener;
 import incari.framework.event.Events;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.StringSetting;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Pattern;
 import meteorport.MeteorCategory;
 import meteorport.MeteorGame;
 import meteorport.MeteorModule;
+import org.jspecify.annotations.Nullable;
 
 /**
  * AutoLogin: registers and logs you in on auth servers by itself, DupersUnited's AutoLogin.
  *
  * <p>A cracked server asks in chat - a line naming {@code /register} or {@code /login} - and
  * the module answers it: on a register prompt it registers with the saved password for this
- * server (generating one the first time), on a login prompt it logs in with it. The passwords
- * stay in the client's own session, keyed by the server's address; nothing goes anywhere but
- * the server that asked.
+ * server (generating one the first time), on a login prompt it logs in with it, and only with
+ * it. Passwords are kept in the profile, keyed by the server's address; nothing goes anywhere
+ * but the server that asked.
  */
 public final class AutoLogin extends MeteorModule {
 
@@ -43,8 +42,9 @@ public final class AutoLogin extends MeteorModule {
             .add(new StringSetting("password", "Password", ""))
             .describedAs("The password to register with, shared per server; blank makes one.");
 
-    /** The generated password per server address, this session's memory. */
-    private static final Map<String, String> GENERATED = new HashMap<>();
+    /** The generated passwords, one {@code address password} line per server. */
+    private final StringSetting saved =
+            settings().add(new StringSetting("saved", "Saved passwords", "")).hidden();
 
     private String currentServer = "";
 
@@ -66,39 +66,52 @@ public final class AutoLogin extends MeteorModule {
         String address = game.serverInfo();
         String name = game.self().name();
         if (REGISTER.matcher(message).find() && autoRegister.get()) {
-            String saved = passwordFor(address);
-            game.sendChat("/register " + saved + " " + saved);
+            String chosen = registerPassword(address);
+            game.sendChat("/register " + chosen + " " + chosen);
             // The mod's line, its username and all.
             info("Registered account " + name + " with saved password.");
             return;
         }
         if (LOGIN.matcher(message).find() && autoLogin.get()) {
-            String saved = passwordFor(address);
-            if (saved.isEmpty()) {
+            String known = savedPassword(address);
+            if (known == null) {
                 info("Weird? No saved password found for " + name);
                 return;
             }
-            game.sendChat("/login " + saved);
+            game.sendChat("/login " + known);
             info("Logging in as " + name);
         }
     }
 
-    /**
-     * The password for a server: the setting's when it isn't blank (shared on purpose), else the
-     * generated one for the address, made the first time it's needed.
-     */
-    String passwordFor(String address) {
-        String saved = password.get();
-        if (saved != null && !saved.isBlank()) {
-            return saved.trim();
+    /** The setting's password when it isn't blank, else the one saved for this address, else null. */
+    @Nullable
+    String savedPassword(String address) {
+        String typed = password.get();
+        if (!typed.isBlank()) {
+            return typed.trim();
         }
-        String key = address == null ? "" : address.toLowerCase(Locale.ROOT);
-        return GENERATED.computeIfAbsent(key, server -> generate(PASSWORD_LENGTH));
+        String prefix = key(address) + " ";
+        return saved.get()
+                .lines()
+                .filter(line -> line.startsWith(prefix))
+                .map(line -> line.substring(prefix.length()))
+                .findFirst()
+                .orElse(null);
     }
 
-    /** Forgets the session's generated passwords (the .autologin forget command). */
-    static void forgetAll() {
-        GENERATED.clear();
+    /** The saved password, or a new one that is saved before it's returned. */
+    String registerPassword(String address) {
+        String known = savedPassword(address);
+        if (known != null) {
+            return known;
+        }
+        String made = generate(PASSWORD_LENGTH);
+        saved.set(saved.get() + key(address) + " " + made + "\n");
+        return made;
+    }
+
+    private static String key(String address) {
+        return address.toLowerCase(Locale.ROOT);
     }
 
     /** A password of {@code length} letters and digits, the mod's alphabet. */

@@ -151,17 +151,17 @@ world around you rather than a held map) — the menu lists those instead.
   - autoshearer: the sheared/baby check needs sheep state reads (docs/meteor/PATCHES.md, P-17; Meteor asks Sheep.isSheared() and isBaby()), so the module shears.
   - echestfarmer: the breaking half. Meteor breaks the chest right back with a silk-touch pickaxe, which is where the obsidian comes from; the port can place and mark.
   - endermanlook: the angered check needs entity state reads (docs/meteor/PATCHES.md, P-17; Meteor asks Enderman.isCreepy()), so stun mode treats every enderman as.
-  - excavator: Meteor hands the selection to Baritone, which digs with the game's full break sequence.
-  - flamethrower: the put-out-fire rescue attacks the animal to end the burn (Meteor hits it the same way); the entity group list becomes toggles; the exact baby.
+  - excavator: breaks what's in reach without walking there (Meteor uses Baritone).
+  - flamethrower: the entity group list becomes toggles, and babies can't be told from adults (docs/meteor/PATCHES.md, P-17).
   - highwaybuilder: Meteor hands the work to Baritone, which digs the whole profile with the game's break sequence; the port marks the dig targets and turns, but.
   - infinityminer: Meteor drives Baritone to path and mine.
   - liquidfiller: the fluid state read stops at isLiquid(), so flowing liquid counts as a source and gets filled too (harmless in vanilla, one extra block spent).
   - noghostblocks: the place side. There's no place-block event in the port yet, so optimistic placements can still leave ghosts until the hook lands (docs/meteor/.
-  - nuker: the mining half. Meteor sends the destroy sequence itself (legit or packet mode) and zeroes the game's breaking cooldown; the port marks targets.
+  - nuker: no packet or interact mode choice, and no block list.
   - packetmine: the break-speed math. The module sends Meteor's destroy sequence (start+stop per target, abort spam, the silent carried-item switch) over the game's own packet; progress is counted at bare-hand speed because the item's destroy-speed attributes need P-31's data-component read, and the game's own mining can't be cancelled (no StartBreakingBlockEvent hook yet).
   - spawnproofer: the light level. Meteor reads the block's sky and block light and skips anything already bright enough; the port has no light read, so it proofings.
   - stashfinder: persistence (Meteor saves the stash list to a JSON file; the port keeps it in memory for the session, the browser's storage writes are.
-  - veinminer: the trigger and the mining. Meteor starts the vein from the real StartBreakingBlock event and mines each block through the game's break sequence.
+  - veinminer: the vein starts once the first block has broken, and the block list is a family choice.
 
 ## Misc (15)
 

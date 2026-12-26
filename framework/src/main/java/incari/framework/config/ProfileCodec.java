@@ -18,6 +18,7 @@ import incari.framework.setting.KeySetting;
 import incari.framework.setting.Setting;
 import incari.framework.setting.SettingVisitor;
 import incari.framework.setting.Settings;
+import incari.framework.setting.StringSetting;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -143,6 +144,11 @@ public final class ProfileCodec {
      * {@code "7"}, {@code "always"}). False, and the setting left as it was, if the text doesn't fit.
      */
     public static boolean setFromText(Setting<?> setting, String text) {
+        // Text is kept as typed: "007" must not pass through a number.
+        if (setting instanceof StringSetting string) {
+            string.set(text);
+            return true;
+        }
         JsonPrimitive value;
         if (text.equals("true") || text.equals("false")) {
             value = new JsonPrimitive(Boolean.parseBoolean(text));
@@ -292,6 +298,11 @@ public final class ProfileCodec {
             }
             return new JsonPrimitive(text.toString());
         }
+
+        @Override
+        public JsonElement visit(StringSetting setting) {
+            return new JsonPrimitive(setting.get());
+        }
     };
 
     /** Sets a setting from one JSON value; false if the value doesn't fit it. */
@@ -361,6 +372,15 @@ public final class ProfileCodec {
                 return false;
             }
             setting.set(key);
+            return true;
+        }
+
+        @Override
+        public Boolean visit(StringSetting setting) {
+            if (!value.isString()) {
+                return false;
+            }
+            setting.set(value.getAsString());
             return true;
         }
 

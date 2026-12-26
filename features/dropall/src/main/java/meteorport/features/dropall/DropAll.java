@@ -1,5 +1,7 @@
 package meteorport.features.dropall;
 
+import incari.framework.event.Events;
+import incari.framework.event.JoinListener;
 import incari.framework.setting.BooleanSetting;
 import incari.framework.setting.IntSetting;
 import meteorport.MeteorCategory;
@@ -12,8 +14,8 @@ import meteorport.game.SelfView;
  *
  * <p>Every {@code delay} milliseconds the next non-empty slot's whole stack goes on the ground
  * as the mod's own THROW click on your inventory menu (button 1, the whole stack), skipping
- * empty slots without spending the delay. The main inventory goes first ({@code Hotbar only}
- * narrows to the hotbar's nine); when the walk ends, the armor rows and the offhand go in one
+ * empty slots without spending the delay. The hotbar goes first ({@code Hotbar only}
+ * stops after it); when the walk ends, the armor rows and the offhand go in one
  * tick when their settings say so, exactly the mod's ending, and the module turns itself off.
  */
 public final class DropAll extends MeteorModule {
@@ -43,6 +45,14 @@ public final class DropAll extends MeteorModule {
     public DropAll() {
         super("dropall", "Drop All", "Drops every item in your inventory, one slot at a time.", MeteorCategory.PLAYER);
         tickEveryTick();
+        on(Events.JOIN, (JoinListener) server -> turnOff());
+    }
+
+    /** A drop left running is not resumed on the next join. */
+    private void turnOff() {
+        if (isEnabled()) {
+            toggle();
+        }
     }
 
     @Override
