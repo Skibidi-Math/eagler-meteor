@@ -130,16 +130,106 @@ results["command-send"] = install(
 # KeybindManager polls the raw keys during exactly those screens, skipping text boxes) - the
 # chest-open F7 blink is the mod's core workflow. The adapter decides; the presses land in
 # GameKeys and the binding loop drains them on its next tick.
-results["screen-key"] = install(
-    "screen-key",
-    "net/minecraft/client/KeyboardHandler.java",
-    r"public void keyPress\(\s*final long (\w+),\s*(?:@Action )?(?:final )?int (\w+),\s*(?:final )?KeyEvent (\w+)\)",
-    None,
-    template=(
-        "        // Meteor start: module toggle keys also fire while a container screen is open (the mod's keybinds).\n"
-        "        incari.client.modules.MeteorGameViews.containerScreenKey({0}, {1}, {2});\n"
-        "        // Meteor end"),
+# 26.4.1's decompiled signature keeps `final` only where an annotation rides along (Vineflower
+# strips the bare ones), so the strict anchor below makes every modifier and annotation
+# optional. When even that misses, the installer parses the actual `public void keyPress`
+# declaration out of the file and builds the call from what it found - a two-arg form (the
+# KeyEvent carrying the action) reads the action through the accessor the handler's own body
+# uses - instead of failing blind.
+results["screen-key"] = "failed"
+_kb_path = os.path.join(TREE, "net/minecraft/client/KeyboardHandler.java")
+_kb_strict = (
+    r"public void keyPress\(\s*(?:final\s+)?long (\w+),\s*"
+    r"(?:@\w+(?:\([^)]*\))?\s+)?(?:final\s+)?int (\w+),\s*"
+    r"(?:final\s+)?KeyEvent (\w+)\)"
 )
+if not os.path.exists(_kb_path):
+    print("  [FAIL] screen-key: net/minecraft/client/KeyboardHandler.java not found")
+else:
+    _kb_text = read(_kb_path)
+    if "MeteorGameViews.containerScreenKey" in _kb_text:
+        print("  [SKIP] screen-key: already installed")
+        results["screen-key"] = "already"
+    else:
+        _kb_match = None
+        _kb_call = None
+        _m = re.search(_kb_strict, _kb_text, re.M)
+        if _m:
+            _window, _action, _event = _m.groups()
+            _kb_call = (
+                "incari.client.modules.MeteorGameViews.containerScreenKey"
+                f"({_window}, {_action}, {_event});")
+            print(f"  [OK]   screen-key: strict anchor matched "
+                  f"(window={_window}, action={_action}, event={_event})")
+            _kb_match = _m
+        else:
+            _d = re.search(r"public void keyPress\(([^)]*)\)", _kb_text, re.S)
+            if not _d:
+                print("  [FAIL] screen-key: no `public void keyPress(` in KeyboardHandler.java")
+            else:
+                _decl = re.sub(r"\s+", " ", _d.group(1)).strip()
+                print("  [..]   screen-key: strict anchor missed; the actual declaration is:")
+                print(f"         public void keyPress({_decl})")
+                _params, _depth, _cur = [], 0, ""
+                for _ch in _decl:
+                    if _ch in "<([":
+                        _depth += 1
+                    elif _ch in ">)]":
+                        _depth -= 1
+                    if _ch == "," and _depth == 0:
+                        _params.append(_cur.strip())
+                        _cur = ""
+                    else:
+                        _cur += _ch
+                if _cur.strip():
+                    _params.append(_cur.strip())
+                _parsed = []
+                for _p in _params:
+                    _toks = _p.split()
+                    if len(_toks) >= 2:
+                        _parsed.append((_toks[-2], _toks[-1]))
+                _window = _action = _event = None
+                for _typ, _nam in _parsed:
+                    if _typ == "long" and _window is None:
+                        _window = _nam
+                    elif _typ == "int" and _action is None:
+                        _action = _nam
+                    elif _typ == "KeyEvent" and _event is None:
+                        _event = _nam
+                if _window and _action and _event:
+                    _kb_call = (
+                        "incari.client.modules.MeteorGameViews.containerScreenKey"
+                        f"({_window}, {_action}, {_event});")
+                    print(f"  [..]   screen-key: adapted to "
+                          f"(window={_window}, action={_action}, event={_event})")
+                    _kb_match = _d
+                elif _window and _event and not _action:
+                    _acc = re.search(
+                        rf"{_event}\.(\w*ction)\(\)",
+                        _kb_text[_d.end():_d.end() + 6000])
+                    if _acc:
+                        _kb_call = (
+                            "incari.client.modules.MeteorGameViews.containerScreenKey"
+                            f"({_window}, {_event}.{_acc.group(1)}(), {_event});")
+                        print(f"  [..]   screen-key: adapted to (window={_window}, event={_event}, "
+                              f"action read through {_event}.{_acc.group(1)}())")
+                        _kb_match = _d
+                    else:
+                        print(f"  [FAIL] screen-key: two-arg keyPress but the body never reads "
+                              f"an action off {_event} (no {_event}.somethingAction())")
+                else:
+                    print(f"  [FAIL] screen-key: couldn't classify the parameters "
+                          f"(long={_window}, int={_action}, KeyEvent={_event})")
+        if _kb_match is not None:
+            _insert_at = _kb_text.index("{", _kb_match.end()) + 1
+            _block = (
+                "        // Meteor start: module toggle keys also fire while a container screen is open (the mod's keybinds).\n"
+                f"        {_kb_call}\n"
+                "        // Meteor end")
+            _kb_text = _kb_text[:_insert_at] + "\n" + _block + _kb_text[_insert_at:]
+            write(_kb_path, _kb_text)
+            print("  [OK]   screen-key: installed in net/minecraft/client/KeyboardHandler.java")
+            results["screen-key"] = "installed"
 
 # CHAT_RECEIVE: system messages (join/leave, server chat) as the client shows them.
 results["chat-receive"] = install(
