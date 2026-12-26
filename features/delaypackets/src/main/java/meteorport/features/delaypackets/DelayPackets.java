@@ -203,8 +203,7 @@ public final class DelayPackets extends MeteorModule {
             // No world, no blink: the mod's keybind returns before it pauses anything ("if
             // (mc.getConnection() == null) return;"), and the port's own javadoc promises the
             // same. Quiet: the module turns back off with nothing held and nothing said.
-            MeteorGame game = meteor();
-            if (game == null || game.self() == null) {
+            if (system().game().world() == null) {
                 quiet = true;
                 try {
                     setEnabled(false);
