@@ -15,6 +15,7 @@ Mirrors DupersUnited's PacketDelayModule and its blink (the PacketPauseKeybind a
 - The Clear Packets action sets every kind back to ALLOW.
 - `.delaypackets <on|off|cancel|status>` drives the same blink from chat: on starts it, off sends what was held, cancel drops it, status says how many are held.
 - Leaving the world drops what was held, quietly.
+- The toggle key fires while a container screen is open (a chest, a shulker — the mod's KeybindManager allows exactly those), text boxes skipped, so the tutorial's "open chest → F7 → click → F7" works the same.
 
 ## 26.3 renames the port rides along with
 
@@ -26,4 +27,4 @@ Mirrors DupersUnited's PacketDelayModule and its blink (the PacketPauseKeybind a
 - The mod's screen has a search box and two columns; the port's settings screen scrolls one column.
 - The mod's mode button, switched from Select Packets back to DELAY ALL, also flips every kind to PAUSE (its own quirk); the port's Select packets setting doesn't.
 - The queue is capped at 4096 (the oldest kept): the mod's was unbounded.
-- The GUI-title filter of the mod's *other* delay manager (GuiPacketDelayManager, the ClickSlot-macro pause) lives with the macro system, not here.
+- The mod's *other* delay manager (GuiPacketDelayManager, the ClickSlot-macro pause with its GUI-title filter) isn't ported; the delaypackets README used to say its filter lived with the macro system, which it doesn't.

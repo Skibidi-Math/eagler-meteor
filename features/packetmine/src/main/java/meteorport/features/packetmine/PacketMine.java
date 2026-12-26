@@ -272,9 +272,10 @@ public final class PacketMine extends MeteorModule {
                     && target.progress(tickCount, perTick(self, target)) > 2
                     && tickCount - target.startedAt > 50;
             // Meteor measures eye-to-face-point reach; the port's range read is the raycast, so
-            // the face point stands in: 6 blocks is past the game's interaction range.
+            // the face point stands in: 6 blocks is past the game's interaction range. eyeY() is
+            // an absolute Y (the adapter returns getEyeY()), so it stands alone here.
             double dx = self.x() - (target.x + 0.5);
-            double dy = (self.y() + self.eyeY()) - (target.y + 0.5);
+            double dy = self.eyeY() - (target.y + 0.5);
             double dz = self.z() - (target.z + 0.5);
             boolean distance = dx * dx + dy * dy + dz * dz > 36.0;
             if (broken || timeout || distance) {
