@@ -110,6 +110,18 @@ public abstract class Module {
         return toggleKey;
     }
 
+    /**
+     * Binds the toggle key and makes the bind the shipped default, for a module whose whole
+     * point is its key (Delay Packets' F7 blink, the mod's PacketPauseKeybind). The default is
+     * the point: the profile load resets every setting a profile doesn't carry to its default,
+     * so a plain {@code toggleKey().set(...)} here wiped to {@link Key#NONE} at startup and the
+     * key never fired. Call from the constructor.
+     */
+    protected final void shipsToggleKey(Key key) {
+        toggleKey().set(key);
+        toggleKey().redefault(key);
+    }
+
     /** Its HUD elements, in the order they were added. */
     public final List<HudElement> hudElements() {
         return hudView;

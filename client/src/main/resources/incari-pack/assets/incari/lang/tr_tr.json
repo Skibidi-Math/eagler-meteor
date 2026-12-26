@@ -2266,7 +2266,7 @@
   "Rocket": "Rocket",
   "Rotate": "Rotate",
   "Rotates toward the blocks being placed.": "Rotates toward the blocks being placed.",
-  "Rotation": "Rotation",
+  "Rotation": "Rotasyon",
   "S2C packets": "S2C packets",
   "Safe Walk": "Safe Walk",
   "Safe sneak": "Safe sneak",
@@ -2740,7 +2740,7 @@
   "UpdateBeacon": "Feneri düzenle",
   "BookUpdate": "Kitabı düzenle",
   "RenameItem": "Eşyayı yeniden adlandır",
-  "KeepAlive": "KeepAlive",
+  "KeepAlive": "Keep-alive",
   "ClientStatus": "İstemci durumu",
   "CustomPayload": "Özel veri",
   "AdvancementTab": "Gelişmeler sekmesi",
@@ -2789,5 +2789,5 @@
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "Bir ödemenin çalıştırdığı komut; <p> oyuncu, <a> miktar içindir; baştaki eğik çizgi isteğe bağlıdır.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "Ödemeden önce miktarı kuyruğun boyuna böler (mod bunu açık getirir).",
   "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "İşaretlenecek blok id'leri virgülle ayrılmış şekilde, minecraft: önekiyle ya da öneksiz (modun listesi boş başlar: blok adlandırmadan hiçbir şey işaretlenmez).",
-  "Delay (ticks)": "Delay (ticks)"
+  "Delay (ticks)": "Gecikme (tick)"
 }

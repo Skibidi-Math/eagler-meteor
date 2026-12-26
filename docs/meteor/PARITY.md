@@ -14,7 +14,7 @@ Its UI Utils (MrBreakNFix) and Pay Everyone (aurickk) map onto Firewall and Pay 
 | Type `/du` | The meteor menu opens, the mod's bare command. |
 | Type `/du <subcommand> ...` | Runs as the port's `.<command>`, the name mapped below. |
 | Type `.<command> ...` | Runs directly; `.` is Meteor's prefix. |
-| Click the GUI Utils buttons on a container | The same work lives in the commands: `.savegui`, `.restoregui`, `.desync`, `.click`, `.button`, `.wait`, and the game's own chat already works inside containers. |
+| Click the GUI Utils buttons on a container | The same work lives in the commands: `.savegui`, `.restoregui`, `.desync`, `.click`, `.button`, `.wait`. |
 
 ## The mod's modules
 
@@ -106,3 +106,23 @@ are commands:
 Not ported: the mod's Chat Macros (named chat-macro keybinds with per-message delays, saved to
 its own json) — the port's keybinds are per-module settings, not made at runtime; `.wait` chains
 cover the pacing by hand.
+
+## UI Utils' overlay, command for command
+
+UI Utils (MrBreakNFix) is an overlay of buttons and a 26-command chat system, not modules; the
+port carries its work as commands where it maps, and the rest is not ported:
+
+| UI Utils' piece | Here |
+| --- | --- |
+| MCFW (the packet firewall) | [Firewall](../../features/firewall/README.md), FULL with its precedence and wildcards |
+| The Delay Packets overlay | [Delay Packets](../../features/delaypackets/README.md), the module whole |
+| Fabricate Packet | `.click` / `.button` (no raw sync-id/revision override - see ClickSlot's README) |
+| Save GUI / Load GUI | `.savegui` / `.restoregui` (one implicit slot; the mod's V-keyed named slots are not made) |
+| Close Without Packet | `.savegui` (the close that doesn't send) |
+| Desync | `.desync` |
+| Get Plugins | `.plugins` (the version probe; no command-tree capture) |
+| The chat commands (26) | `.button`, `.click`, `.desync`, `.disconnect`, `.help`, and near-matches `close`→`.savegui`, `chat`→`.say`, `mcfw`→`.firewall`; the rest (at, clear, curl, echo, in, inventory, joinserver, loop, man, math, rawsend, rpack, schemadump, syncsend, screen, window, blocklydump, account) are not ported |
+| Chat Box (chat while a GUI is open) | not ported - a real gap: the game's chat, like vanilla's, opens only with no screen, and the port's chat-key paths check for no screen too; run the commands after closing the GUI |
+| Pick Slot / Show Slot IDs / Slot Manager | not ported; `.click` takes slot numbers by hand |
+| Leave & Send Packets (disconnect and flush) | not ported; it flushes the mod's GUI-packet delay queue, which the port doesn't carry (the GUI-title pause lives with the macro system, per Delay Packets' README) |
+| Open Terminal (the web terminal link) | not ported (a desktop mod's link out) |

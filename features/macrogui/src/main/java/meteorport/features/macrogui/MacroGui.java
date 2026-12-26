@@ -243,7 +243,7 @@ public final class MacroGui extends MeteorModule {
                 recording = new ArrayList<>();
                 recordingName = name;
                 lastActionTick = tick;
-                context.info("Recording macro " + name + ". Finish with .macrogui finish.");
+                context.info("Recording macro " + name + " on any GUI.");
             }
             case "finish", "end" -> {
                 if (recording == null) {
@@ -286,8 +286,8 @@ public final class MacroGui extends MeteorModule {
                 playingAt = 0;
                 playingWait = 0;
                 runningName.set(name);
-                // The mod's line, its shape.
-                context.info("GUIMacro " + name + " started.");
+                // The mod's command lines: run enables, stop disables all.
+                context.info("Macro " + name + " has been enabled.");
             }
             case "stop" -> {
                 // The mod's /du macrogui stop: whatever is running stops, its line.
@@ -295,14 +295,14 @@ public final class MacroGui extends MeteorModule {
                     context.error("No macro is running.");
                     return;
                 }
-                context.info("GUIMacro " + playingName + " stopped.");
+                context.info("All GUIMacros are now disabled.");
                 stopPlaying();
             }
             case "list" -> {
                 if (macros.isEmpty()) {
-                    context.info("No macros saved this session. Record one with .macrogui record <name>.");
+                    context.info("No macros saved.");
                 } else {
-                    context.info("Macros (" + macros.size() + "): " + String.join(", ", macros.keySet()));
+                    context.info("Macros: " + String.join(", ", macros.keySet()));
                 }
             }
             case "delete", "remove" -> {

@@ -31,16 +31,19 @@ public final class ReplayModule extends Module {
     static final int KEY_H = 11;
     static final int KEY_I = 12;
     static final int KEY_J = 13;
-    static final int KEY_K = 14;
     static final int KEY_L = 15;
     static final int KEY_M = 16;
     static final int KEY_O = 18;
     static final int KEY_P = 19;
     static final int KEY_R = 21;
     static final int KEY_U = 24;
+    static final int KEY_Y = 28;
     static final int KEY_Z = 29;
-    static final int ENTER = 40;
-    static final int F7 = 64;
+    // F7 is the dupers mod's blink key (Delay Packets' toggle) and Enter and K open the incari
+    // and dupers menus, so Replay's defaults stay off them: F10 records, semicolon levels (next
+    // to the J/L roll keys) and Y plays the path. Rebindable, like every module key.
+    static final int KEY_SEMICOLON = 51;
+    static final int F10 = 67;
     static final int RIGHT = 79;
     static final int LEFT = 80;
     static final int DOWN = 81;
@@ -53,7 +56,7 @@ public final class ReplayModule extends Module {
     static final int LIMIT_STEP = 50;
 
     final KeySetting record = settings()
-            .key("record", "Record key", Key.keyboard(F7))
+            .key("record", "Record key", Key.keyboard(F10))
             .describedAs("Starts recording the world you're in, from now. Press again to stop and save.");
     final BooleanSetting servers = settings()
             .bool("servers", "Record servers on join", false)
@@ -100,7 +103,7 @@ public final class ReplayModule extends Module {
             .key("roll-left", "Roll counterclockwise key", Key.keyboard(KEY_L))
             .describedAs("Tilts the camera counterclockwise while held.");
     final KeySetting rollReset = settings()
-            .key("roll-reset", "Level camera key", Key.keyboard(KEY_K))
+            .key("roll-reset", "Level camera key", Key.keyboard(KEY_SEMICOLON))
             .describedAs("Levels the camera again.");
     final KeySetting light = settings()
             .key("light", "Light key", Key.keyboard(KEY_Z))
@@ -112,7 +115,7 @@ public final class ReplayModule extends Module {
             .key("time-keyframe", "Time keyframe key", Key.keyboard(KEY_U))
             .describedAs("Adds a time keyframe: the path shows this moment of the replay there.");
     final KeySetting playPath = settings()
-            .key("play-path", "Play path key", Key.keyboard(ENTER))
+            .key("play-path", "Play path key", Key.keyboard(KEY_Y))
             .describedAs("Plays the camera path from its start, or stops it.");
     final KeySetting preview = settings()
             .key("preview", "Show path key", Key.keyboard(KEY_H))

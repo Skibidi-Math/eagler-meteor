@@ -2266,7 +2266,7 @@
   "Rocket": "Rocket",
   "Rotate": "Rotate",
   "Rotates toward the blocks being placed.": "Rotates toward the blocks being placed.",
-  "Rotation": "Rotation",
+  "Rotation": "회전",
   "S2C packets": "S2C packets",
   "Safe Walk": "Safe Walk",
   "Safe sneak": "Safe sneak",
@@ -2789,5 +2789,5 @@
   "The command a payment runs, with <p> for the player and <a> for the amount; a leading slash is optional.": "지불에 쓰는 명령. <p>는 플레이어, <a>는 금액이며 맨 앞의 슬래시는 선택입니다.",
   "Split the amount by the queue's size before paying (the mod ships it on).": "지불 전에 금액을 대기열 크기로 나눕니다(mod는 기본으로 켜져 있습니다).",
   "Comma-separated block ids to mark, with or without minecraft: (the mod's list starts empty: it marks nothing until you name blocks).": "표시할 블록 id를 쉼표로 구분해 입력. minecraft: 접두사는 선택(mod의 목록은 비어 있어 시작하며, 블록을 지정하기 전까지는 아무것도 표시하지 않습니다).",
-  "Delay (ticks)": "Delay (ticks)"
+  "Delay (ticks)": "지연(틱)"
 }

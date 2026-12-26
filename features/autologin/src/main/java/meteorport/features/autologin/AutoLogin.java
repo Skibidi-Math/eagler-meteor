@@ -79,7 +79,7 @@ public final class AutoLogin extends MeteorModule {
                 return;
             }
             game.sendChat("/login " + saved);
-            info("Logging in as " + name + ".");
+            info("Logging in as " + name);
         }
     }
 

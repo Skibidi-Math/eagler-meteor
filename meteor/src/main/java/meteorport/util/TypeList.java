@@ -5,7 +5,7 @@ package meteorport.util;
  * identified by their class name without the package ({@code PacketEvent.typeName()}, e.g.
  * {@code ServerboundMovePlayerPacket$Pos}), and an entry matches when the type name
  * <em>contains</em> it. A fragment names a whole family: {@code ServerboundMovePlayerPacket}
- * covers its {@code Pos}, {@code PosRot} and {@code StatusOnly} kinds at once; the full name
+ * covers its {@code Pos}, {@code Rot}, {@code PosRot} and {@code StatusOnly} kinds at once; the full name
  * ({@code ServerboundMovePlayerPacket$Pos}) still narrows to one kind, the way Meteor's exact
  * registry-type set does with its per-kind ids.
  */

@@ -108,7 +108,13 @@ public final class BookBot extends MeteorModule {
         }
         String held = self.heldItemId();
         if (!held.endsWith("writable_book")) {
-            info("Hold a Writable Book!");
+            // The mod's two guards: nothing written yet is its start guard's line, anything
+            // written is the item having changed under the run.
+            if (currentPage == 0 && tickCounter == 0) {
+                info("Hold a Writable Book!");
+            } else {
+                info("Item changed, stopping bookbot!");
+            }
             setEnabled(false);
             return;
         }
