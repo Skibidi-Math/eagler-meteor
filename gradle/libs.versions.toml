@@ -13,7 +13,7 @@ lwjgl = "3.4.3"
 # to 4.2.19: its pipeline asserts Thread.holdsLock, which TeaVM can't satisfy, and every web
 # connection failed (probes/EventLoopProbe). 4.2.21 also adds java.lang.foreign cleaners and a
 # ProcessHandle pid that TeaVM can't link. Run that probe after any Netty bump.
-netty = "4.2.18.Final"
+netty = "4.2.22.Final"
 asm = "9.11.1"
 # The Via stack the client runs (ADR 0017): ViaVersion translates for older servers,
 # ViaBackwards for newer ones. Pinned together: ViaBackwards is built against this ViaVersion.
