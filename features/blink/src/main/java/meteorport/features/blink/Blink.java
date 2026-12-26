@@ -73,10 +73,14 @@ public final class Blink extends MeteorModule {
         if (!event.typeName().startsWith("ServerboundMovePlayerPacket")) {
             return;
         }
-        event.cancel();
-        if (held.size() < MAX_HELD) {
-            held.add(new HeldPacket(event.typeName(), event.raw()));
+        // Past the cap the packet passes through, as Delay Packets' hold does: cancelling here
+        // would drop it outright - the release would replay a truncated trail and the server's
+        // idea of where the player is would never catch up.
+        if (held.size() >= MAX_HELD) {
+            return;
         }
+        event.cancel();
+        held.add(new HeldPacket(event.typeName(), event.raw()));
     }
 
     @Override

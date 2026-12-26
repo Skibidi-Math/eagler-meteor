@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import meteorport.MeteorGame;
 import meteorport.game.EntityView;
@@ -50,17 +51,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.Mth;
@@ -76,6 +80,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -503,6 +508,12 @@ final class ModuleGame implements Game, MeteorGame {
     @Override
     public boolean isDown(GameKey key) {
         return mapping(key).isDown();
+    }
+
+    @Override
+    public boolean shiftDown() {
+        // The physical shifts, as the game's screens read them: true with a screen open too.
+        return Minecraft.getInstance().hasShiftDown();
     }
 
     @Override
@@ -1159,7 +1170,10 @@ final class ModuleGame implements Game, MeteorGame {
         if (module == null) {
             return false;
         }
-        IncariModules.openSettings(null, module);
+        // Over whatever's showing: from a module toggle in a menu that menu stays under it, so
+        // Done comes back there (the ported modules open their settings as their toggle's act,
+        // the way DupersUnited's DelayPackets opens its screen over the click GUI).
+        IncariModules.openSettings(Minecraft.getInstance().gui.screen(), module);
         return true;
     }
 
@@ -1396,6 +1410,41 @@ final class ModuleGame implements Game, MeteorGame {
                 }
             }
         }
+    }
+
+    @Override
+    public void setUniformBlockSeeds(boolean on) {
+        // The mesher's workers read the policy as they mesh; the module refreshes the terrain
+        // after this so the change shows.
+        incari.mesher.SeedPolicy.uniform(on);
+    }
+
+    @Override
+    public boolean sendEditBook(int slot, List<String> pages, @Nullable String title) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || pages == null) {
+            return false;
+        }
+        List<String> written = List.copyOf(pages);
+        player.connection.send(new ServerboundEditBookPacket(slot, written, Optional.ofNullable(title)));
+        if (title == null) {
+            return true;
+        }
+        // The mod's preview: the held book turns into the written book client-side too, its
+        // WrittenBookContent set the way the server's copy will read.
+        ItemStack stack = player.getMainHandItem();
+        if (stack.isEmpty()) {
+            return true;
+        }
+        List<Filterable<Component>> bookPages = new ArrayList<>(written.size());
+        for (String page : written) {
+            bookPages.add(Filterable.passThrough(Component.literal(page)));
+        }
+        stack.set(
+                DataComponents.WRITTEN_BOOK_CONTENT,
+                new WrittenBookContent(
+                        Filterable.passThrough(title), player.getGameProfile().name(), 0, bookPages, true));
+        return true;
     }
 
     /** The block a registry id names, with or without its {@code minecraft:} prefix, or null. */

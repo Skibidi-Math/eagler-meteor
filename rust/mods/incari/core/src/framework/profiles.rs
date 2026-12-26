@@ -5,8 +5,9 @@ use serde_json::{Map, Value, json};
 
 /// The format's version (Java's `ProfileCodec.FORMAT`): 1 is Incari 0.1.8 and before; 2 drops a
 /// format 1 profile's Replay "Record servers on join", which saved the old default (on) and can't
-/// tell it from a choice (ADR 0080).
-pub const FORMAT: i64 = 2;
+/// tell it from a choice (ADR 0080); 3 drops a format 2 profile's Delay Packets "toggle", which
+/// the load had wiped to none and can't tell from a player's unbind (Java's shipsToggleKey).
+pub const FORMAT: i64 = 3;
 pub const DEFAULT: &str = "Default";
 pub const INDEX: &str = "profiles.json";
 
@@ -85,17 +86,31 @@ pub fn read(root: &Value, modules: &mut [Module]) -> Map<String, Value> {
 /// formats meant differently taken out, so it reads as the default; None if it's current.
 pub fn migrate(root: &Value) -> Option<Value> {
     let format = root.get("format").and_then(Value::as_i64).unwrap_or(1);
-    if format >= 2 {
-        return None;
+    let mut copy: Option<Value> = None;
+    if format < 2 {
+        let mut migrated = root.clone();
+        if let Some(settings) = migrated
+            .pointer_mut("/modules/replay/settings")
+            .and_then(Value::as_object_mut)
+        {
+            settings.remove("servers");
+        }
+        copy = Some(migrated);
     }
-    let mut copy = root.clone();
-    if let Some(settings) = copy
-        .pointer_mut("/modules/replay/settings")
-        .and_then(Value::as_object_mut)
-    {
-        settings.remove("servers");
+    if format < 3 {
+        // Format 3 (Java's ProfileCodec): Delay Packets' blink key ships as the default now
+        // (Java's Module.shipsToggleKey); a format 2 profile's "toggle" was the load's wipe to
+        // none, not a player's unbind.
+        let mut migrated = copy.take().unwrap_or_else(|| root.clone());
+        if let Some(settings) = migrated
+            .pointer_mut("/modules/delaypackets/settings")
+            .and_then(Value::as_object_mut)
+        {
+            settings.remove("toggle");
+        }
+        copy = Some(migrated);
     }
-    Some(copy)
+    copy
 }
 
 /// The index: the profiles' names and the active one.
@@ -212,8 +227,37 @@ mod tests {
             migrated["modules"]["replay"]["settings"]["singleplayer"],
             true
         );
-        let current = json!({"format": 2, "modules": {"replay": {"settings": {"servers": true}}}});
+        // Format 2 is old now (its delaypackets toggle is dropped), but its replay value is kept.
+        let two = json!({"format": 2, "modules": {"replay": {"settings": {"servers": true}}}});
+        assert!(
+            migrate(&two)
+                .unwrap()
+                .pointer("/modules/replay/settings/servers")
+                .is_some()
+        );
+        let current = json!({"format": 3, "modules": {"replay": {"settings": {"servers": true}}}});
         assert!(migrate(&current).is_none());
+    }
+
+    #[test]
+    fn a_format_two_profile_forgets_delay_packets_wiped_blink_key() {
+        // Java's shipsToggleKey: the shipped F7 bind is the default now, and format 2's saved
+        // "none" was the load's wipe, not a player's unbind.
+        let old = json!({"format": 2, "modules": {"delaypackets": {"enabled": false,
+            "settings": {"toggle": "none", "selective": "false"}}}});
+        let migrated = migrate(&old).unwrap();
+        assert!(
+            migrated
+                .pointer("/modules/delaypackets/settings/toggle")
+                .is_none()
+        );
+        assert_eq!(
+            migrated["modules"]["delaypackets"]["settings"]["selective"],
+            "false"
+        );
+        let fresh =
+            json!({"format": 3, "modules": {"delaypackets": {"settings": {"toggle": "none"}}}});
+        assert!(migrate(&fresh).is_none());
     }
 
     #[test]

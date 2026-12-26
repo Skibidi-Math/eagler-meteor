@@ -1,17 +1,23 @@
 # Book Bot
 
-Writes pages into a book and signs it for you. Status: PARTIAL (needs the container/screen hook, P-27).
+Automatically writes in books. Status: FULL.
 
-Mirrors Meteor's `BookBot` (src/main/java/meteordevelopment/meteorclient/systems/modules/misc/BookBot.java).
+Mirrors DupersUnited's BookBotModule (its exploit BookBot, not Meteor's screen-driven one).
+
 
 ## What works
 
-- Detects a book screen (`self().openScreen()`), reports once what it would do (page count from the text setting split on `|`, the delay, whether it would sign), and resets when the screen closes. Nothing throws.
+- The mod's flow with no screen: toggle the module with a writable book in hand and it sends the book packets itself - a progressive draft write (the pages so far) every `Delay` ticks, then the sign packet with the Title.
+- The mod's junk pages: `Chars per Pages` random code points per page, `Pages` of them, its ASCII pool or its wider one with Special Chars.
+- PaperMC Mode writes the mod's fixed 100-page pattern (49 pages of a three-byte lead and ASCII, the break page, 50 pages of three-byte text) and hides the counts that don't apply.
+- Auto Sign signs when the pages are in ("Finished writing the <title> book."), and the client's own copy turns into the written book, the mod's preview; off, it says "Pages filled, you can sign manually."
+- The mod's guards: "Hold a Writable Book!" on start, "Item changed, stopping bookbot!" when the held item stops being one (the port stops the run either way).
 
 ## Gaps
 
-- The substance: Meteor drives `BookEditScreen` directly (fills pages, optional line shuffle, the sign button). The port can see which screen is open but can't write into it; the book screen's text areas and buttons need the container/screen hook (P-27). The page text is a text setting (profile config until text rows render).
+- The Title setting takes any length; the mod's caps at 16.
+- The mod's start comes from its book screen's done flow; the port's is the module toggle.
 
 ## Testing
 
-Open a book and quill with the module on: a one-time notice appears with the page count it would write. After P-27, the same action should fill the pages from the setting and sign if asked.
+Hold a book and quill, toggle Book Bot: pages fill in progressively and the book signs. Settings changes (Pages, Chars per Pages, pools) apply on the next run.

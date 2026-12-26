@@ -12,8 +12,10 @@ use crate::skin::Skin;
 use crate::theme::{Palette, Theme};
 use crate::ui::Ui;
 
-/// The module menu's key (IncariKeys): Right Shift.
-pub const MENU_KEY: Key = Key::Keyboard(keys::RIGHT_SHIFT);
+/// The module menu's key (IncariKeys): Enter. The Java client moved the incari menu here and
+/// gave Right Shift to the Meteor GUI (its own ClickGUI key); this build has no Meteor port,
+/// but its menu key follows the same rule so both builds open their menus on Enter.
+pub const MENU_KEY: Key = Key::Keyboard(keys::ENTER);
 
 /// What the game showed when the client last looked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

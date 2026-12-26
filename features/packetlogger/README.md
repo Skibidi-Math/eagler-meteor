@@ -2,7 +2,7 @@
 
 Logs the packets you name, in either direction. Status: FULL.
 
-Mirrors Meteor's `PacketLogger` (src/main/java/meteordevelopment/meteorclient/systems/modules/misc/PacketLogger.java).
+Mirrors Meteor's `PacketLogger` (src/main/java/meteordevelopment/meteorclient/systems/modules/misc/PacketLogger.java) and DupersUnited's own five-toggle one (Signs, GuiOpen, GuiClose, GuiClick, GuiUpdates, all on as it ships them, the mod's friendly names: "Sent Click Window Packet", "Received Inventory"). The payload details after each friendly name ([Slot: N, Item: X]) don't carry - the packets are opaque to the port; show-packet-data's toString is the closest.
 
 ## What works
 

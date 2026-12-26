@@ -56,18 +56,18 @@ public final class PayAll extends MeteorModule {
     /** Names no server would let you pay: selector stars, the @ selectors, the everyone words. */
     private static final Set<String> NOT_PLAYERS = Set.of("*", "**", "***", "all", "everyone", "@a", "@p", "@r", "@s");
 
+    /** The mod's command template (its "/pay <p> <a>"): {@code <p>} the player, {@code <a>} the amount. */
     private final StringSetting payCommand = settings()
-            .add(new StringSetting("pay-command", "Pay command", "pay"))
-            .describedAs("The server command that pays, without the slash.");
-    private final BooleanSetting reverse = settings()
-            .add(new BooleanSetting("reverse-syntax", "Reverse syntax", false))
-            .describedAs("Pay with the amount before the name, when the server wants pay <amount> <name>.");
+            .add(new StringSetting("command", "Command", "/pay <p> <a>"))
+            .describedAs("The command a payment runs, with <p> for the player and <a> for the"
+                    + " amount; a leading slash is optional.");
+
     private final StringSetting amount = settings()
             .add(new StringSetting("amount", "Amount", ""))
             .describedAs("What each player gets: a number, 5k, 2.5m, or a 100-500 range.");
     private final BooleanSetting autoDivide = settings()
-            .add(new BooleanSetting("auto-divide", "Auto divide", false))
-            .describedAs("Split the amount by the queue's size before paying.");
+            .add(new BooleanSetting("auto-divide", "Auto divide", true))
+            .describedAs("Split the amount by the queue's size before paying (the mod ships it on).");
     private final BooleanSetting doubleSend = settings()
             .add(new BooleanSetting("double-send", "Double send", false))
             .describedAs("Pay each player twice, one delay apart.");
@@ -122,7 +122,7 @@ public final class PayAll extends MeteorModule {
         tickEveryTick();
         meteorport.commands.Commands.register(new meteorport.commands.Command(
                 "payall",
-                "payall <amount> | payall stop",
+                "payall <amount|start> | payall stop",
                 "Pays the scanned players (Pay Everyone, DupersUnited's pay-all).",
                 this::onPayAllCommand));
         meteorport.commands.Commands.register(new meteorport.commands.Command(
@@ -146,33 +146,44 @@ public final class PayAll extends MeteorModule {
             toggle();
         }
         if (context.args().isEmpty()) {
-            context.error("Usage: .payall <amount> | .payall stop");
+            context.error("Usage: .payall <amount|start> | .payall stop");
             return;
         }
         String verb = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
         if (verb.equals("stop")) {
-            stopPaying();
-            context.info("Payall stopped.");
-            return;
-        }
-        // No amount given: the module's Amount setting is the field PE's GUI holds.
-        String amountText = joinRest(context.args());
-        if (amountText.isBlank()) {
-            amountText = amount.get().trim();
-            if (amountText.isBlank()) {
-                context.error("Usage: .payall <amount> | .payall stop");
+            // The mod's stop, its two lines.
+            if (!paying() && !scanning()) {
+                context.info("Payall is not currently running.");
                 return;
             }
+            stopPaying();
+            context.info("Stopped PayAll process.");
+            return;
+        }
+        boolean start = verb.equals("start");
+        if (paying()) {
+            context.info("Payall is already running.");
+            return;
+        }
+        // start pays with the Amount setting (the mod's /du pay-all start); anything else is the
+        // amount itself.
+        String amountText = start ? amount.get().trim() : joinRest(context.args());
+        if (amountText.isBlank()) {
+            context.error(
+                    start
+                            ? "No amount set. Set the Amount setting or use .payall <amount>."
+                            : "Usage: .payall <amount|start> | .payall stop");
+            return;
         }
         String error = pay(amountText);
         if (error != null) {
             context.error(error);
             return;
         }
+        // The mod's start line; the queue line comes when the scan has the names.
+        context.info("Starting PayAll process...");
         if (scanning()) {
             context.info("The scan runs first; the payment starts when it's done.");
-        } else if (!paying()) {
-            context.info("Starting PayAll process...");
         }
     }
 
@@ -351,8 +362,7 @@ public final class PayAll extends MeteorModule {
             int id = nextRequestId++;
             outstanding.put(id, prefix);
             requestedAt.put(id, now);
-            String command =
-                    reverse.get() ? "/" + command() + " 1 " + prefix.text() : "/" + command() + " " + prefix.text();
+            String command = "/" + command() + " " + prefix.text();
             game.sendCommandSuggestion(id, command);
             nextPayAtMs = now + scanInterval.get();
         }
@@ -448,7 +458,8 @@ public final class PayAll extends MeteorModule {
         payIndex = 0;
         nextPayAtMs = 0;
         phase = Phase.PAYING;
-        info("Starting: " + players.size() + " players, " + describe(range, min, max) + " each");
+        // The mod's line when its queue fills.
+        info("Added " + players.size() + " players to the pay all queue.");
         return null;
     }
 
@@ -458,7 +469,7 @@ public final class PayAll extends MeteorModule {
             phase = Phase.IDLE;
             payQueue.clear();
             payIndex = 0;
-            info("Stopped");
+            info("Payall stopped.");
         }
         stopScan();
     }
@@ -481,11 +492,10 @@ public final class PayAll extends MeteorModule {
             return;
         }
         if (payIndex >= payQueue.size()) {
-            int paid = payQueue.size();
+            // The mod ends quietly: the queue empties, the run is over.
             phase = Phase.IDLE;
             payQueue.clear();
             payIndex = 0;
-            info("Done! Paid " + paid + " players");
             return;
         }
         String name = payQueue.get(payIndex);
@@ -493,9 +503,15 @@ public final class PayAll extends MeteorModule {
                 ? amountMin
                 : amountMin + (long) (random.nextDouble() * (amountMax - amountMin + 1));
         payIndex++;
-        String command = reverse.get() ? command() + " " + value + " " + name : command() + " " + name + " " + value;
+        // The mod's command template: <p> the player, <a> the amount, the leading slash stripped.
+        String command = payCommand
+                .get()
+                .trim()
+                .replace("<p>", name)
+                .replace("<a>", String.valueOf(value))
+                .replaceFirst("^/", "");
         game.sendChat("/" + command);
-        info("[" + payIndex + "/" + payQueue.size() + "] /" + command);
+        info("Sent " + name + " " + value + ".");
         if (doubleSend.get() && payIndex <= payQueue.size()) {
             // PE's double send: the same payment again, one delay later, before the next player.
             payQueue.add(payIndex, name);
@@ -528,9 +544,16 @@ public final class PayAll extends MeteorModule {
     // Parsing helpers, the mod's own rules.
     // ---------------------------------------------------------------------------------------------
 
-    /** The command the payments go through, stripped and defaulted like PE's field. */
+    /**
+     * The command word the scan probes: the template's first word, its slash stripped &mdash; the
+     * template "/pay <p> <a>" probes "pay".
+     */
     String command() {
         String text = payCommand.get().trim();
+        int space = text.indexOf(' ');
+        if (space >= 0) {
+            text = text.substring(0, space);
+        }
         while (text.startsWith("/")) {
             text = text.substring(1);
         }

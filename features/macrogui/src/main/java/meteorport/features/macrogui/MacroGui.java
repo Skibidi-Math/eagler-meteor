@@ -27,13 +27,15 @@ import meteorport.commands.Commands;
  * <p>The mod records a GUI's actions &mdash; slot clicks, button clicks, chat and commands, the
  * soft close &mdash; with the delays between them, saves them by name, and replays them on a
  * keybind or a command. The port records the actions the events carry: container clicks and
- * buttons on {@link Events#PACKET_SEND} (the packets carry what you did), and the chat lines
- * that reach {@link Events#CHAT_SEND}. The gate runs the {@code .} commands before its
- * listeners, so a recorded step is the container work and the chat; a {@code .wait}-paced
- * command chain queues with {@code .wait} itself. Playback walks the steps on the module's
- * tick, holding the recorded gaps &mdash; the mod's delays &mdash; and sends each through the
- * facade: packets via {@link MeteorGame#sendPacket}, chat via {@link MeteorGame#sendChat} (the
- * gated send, so a replayed line runs where it was typed).
+ * buttons on {@link Events#PACKET_SEND} (the packets carry what you did, and they still go out
+ * as you click &mdash; the mod records pass-through, nothing is held), and the chat lines that
+ * reach {@link Events#CHAT_SEND}. The gate runs the {@code .} commands before its listeners, so
+ * a recorded step is the container work and the chat; a {@code .wait}-paced command chain
+ * queues with {@code .wait} itself. Playback walks the steps on the module's tick, holding the
+ * recorded gaps where the recording has them and the mod's settings where it doesn't &mdash;
+ * FirstClickDelay before the first, ClickInterval between the rest &mdash; looping when Looping
+ * is on, and sends each through the facade: packets via {@link MeteorGame#sendPacket}, chat via
+ * {@link MeteorGame#sendChat} (the gated send, so a replayed line runs where it was typed).
  *
  * <p>Macros live in the session's memory, keyed by name; the mod saves them under
  * {@code DupersUnited/macros/}, which the browser's file system can't promise, so a macro lasts
@@ -79,6 +81,24 @@ public final class MacroGui extends MeteorModule {
             .add(new StringSetting("hud-name", "HUD name", ""))
             .describedAs("The macro name the HUD line shows; the last run's name when blank.");
 
+    /** The mod's FirstClickDelay (ms, 1-1000, its 500): the wait before a replay's first step. */
+    private final incari.framework.setting.IntSetting firstClickDelay = settings()
+            .integer("first-click-delay", "FirstClickDelay", 1, 1000, 500)
+            .describedAs(
+                    "Milliseconds before a replay's first step, when the recording has no" + " gap of its own there.");
+    /** The mod's ClickInterval (ms, 1-1000, its 250): the wait between the later steps. */
+    private final incari.framework.setting.IntSetting clickInterval = settings()
+            .integer("click-interval", "ClickInterval", 1, 1000, 250)
+            .describedAs("Milliseconds between replay steps, when the recording has no gap of its" + " own there.");
+    /** The mod's Looping (its false): a finished replay starts over instead of ending. */
+    private final BooleanSetting looping = settings()
+            .bool("looping", "Looping", false)
+            .describedAs("Starts the replay over when it finishes instead of ending it.");
+    /** The mod's Record Name (its "macro"): the name a recording without one gets. */
+    private final StringSetting recordName = settings()
+            .add(new StringSetting("record-name", "Record Name", "macro"))
+            .describedAs("The name a recording gets when you don't give the record command one.");
+
     /** The recorded macros, by name, in the order they were made. */
     private final Map<String, List<Step>> macros = new LinkedHashMap<>();
 
@@ -108,7 +128,7 @@ public final class MacroGui extends MeteorModule {
         on(Events.CHAT_SEND, (ChatListener) this::onChat);
         Commands.register(new Command(
                 "macrogui",
-                "macrogui record <name> [title] | finish | run <name> | list | delete <name>",
+                "macrogui record <name> | finish | run <name> | stop | list | delete <name>",
                 "Records and replays what you do inside a GUI, the mod's MacroGUI.",
                 this::onCommand));
         hud(new Line());
@@ -120,7 +140,11 @@ public final class MacroGui extends MeteorModule {
         if (playing == null) {
             return;
         }
-        if (++playingWait < playing.get(playingAt).delay) {
+        // The wait before this step: the recorded gap where the recording has one, the mod's
+        // settings where it doesn't (FirstClickDelay before the first, ClickInterval later).
+        int fallback = playingAt == 0 ? firstClickDelay.get() : clickInterval.get();
+        int waitTicks = playing.get(playingAt).delay > 0 ? playing.get(playingAt).delay : Math.max(1, fallback / 50);
+        if (++playingWait < waitTicks) {
             return;
         }
         Step step = playing.get(playingAt);
@@ -141,8 +165,14 @@ public final class MacroGui extends MeteorModule {
         playingWait = 0;
         playingAt++;
         if (playingAt >= playing.size()) {
-            info("Macro " + playingName + " finished.");
-            stopPlaying();
+            if (looping.get()) {
+                // The mod's Looping: start over, no completion line.
+                playingAt = 0;
+            } else {
+                // The mod's line, its shape.
+                info("Macro " + playingName + " has completed!");
+                stopPlaying();
+            }
         }
     }
 
@@ -158,8 +188,8 @@ public final class MacroGui extends MeteorModule {
         if (raw == null) {
             return;
         }
+        // Pass-through, the mod's own way: the click is recorded and still happens live.
         record(new PacketStep(delaySinceLast(), packet.typeName(), raw));
-        packet.cancel();
     }
 
     private void onChat(ChatEvent chat) {
@@ -198,17 +228,14 @@ public final class MacroGui extends MeteorModule {
 
     private void onCommand(Command.Context context) {
         if (context.args().isEmpty()) {
-            context.error("Usage: .macrogui record <name> [title] | finish | run <name> | list | delete <name>");
+            context.error("Usage: .macrogui record <name> | finish | run <name> | stop | list | delete <name>");
             return;
         }
         String action = context.args().get(0).toLowerCase(Locale.ROOT);
         switch (action) {
             case "record" -> {
-                if (context.args().size() < 2) {
-                    context.error("Usage: .macrogui record <name> [title]");
-                    return;
-                }
-                String name = context.args().get(1);
+                // The mod's Record Name setting names a recording you didn't.
+                String name = context.args().size() >= 2 ? context.args().get(1) : recordName.get();
                 if (macros.containsKey(name) || recording != null) {
                     context.error("A macro named " + name + " already exists, or a recording is running.");
                     return;
@@ -216,7 +243,7 @@ public final class MacroGui extends MeteorModule {
                 recording = new ArrayList<>();
                 recordingName = name;
                 lastActionTick = tick;
-                context.info("Recording macro " + name + ". Finish with .macrogui finish.");
+                context.info("Recording macro " + name + " on any GUI.");
             }
             case "finish", "end" -> {
                 if (recording == null) {
@@ -224,16 +251,16 @@ public final class MacroGui extends MeteorModule {
                     return;
                 }
                 List<Step> steps = recording;
-                String name = recordingName == null ? "macro-1" : recordingName;
+                String name = recordingName == null ? recordName.get() : recordingName;
                 recording = null;
                 recordingName = null;
+                // The mod's two lines: the recording ended, and only a saved macro says more.
+                context.info("Ended recording.");
                 if (steps.isEmpty()) {
-                    context.error("The recording had nothing in it; nothing saved.");
+                    context.error("No actions recorded, macro was not saved.");
                     return;
                 }
                 macros.put(name, steps);
-                context.info(
-                        "Saved " + steps.size() + " step(s) as " + name + ". Run it with .macrogui run " + name + ".");
             }
             case "run" -> {
                 if (context.args().size() < 2) {
@@ -259,13 +286,23 @@ public final class MacroGui extends MeteorModule {
                 playingAt = 0;
                 playingWait = 0;
                 runningName.set(name);
-                context.info("Running macro " + name + " (" + steps.size() + " step(s)).");
+                // The mod's command lines: run enables, stop disables all.
+                context.info("Macro " + name + " has been enabled.");
+            }
+            case "stop" -> {
+                // The mod's /du macrogui stop: whatever is running stops, its line.
+                if (playing == null) {
+                    context.error("No macro is running.");
+                    return;
+                }
+                context.info("All GUIMacros are now disabled.");
+                stopPlaying();
             }
             case "list" -> {
                 if (macros.isEmpty()) {
-                    context.info("No macros saved this session. Record one with .macrogui record <name>.");
+                    context.info("No macros saved.");
                 } else {
-                    context.info("Macros (" + macros.size() + "): " + String.join(", ", macros.keySet()));
+                    context.info("Macros: " + String.join(", ", macros.keySet()));
                 }
             }
             case "delete", "remove" -> {
@@ -281,7 +318,7 @@ public final class MacroGui extends MeteorModule {
                 }
             }
             default ->
-                context.error("Usage: .macrogui record <name> [title] | finish | run <name> | list | delete <name>");
+                context.error("Usage: .macrogui record <name> | finish | run <name> | stop | list | delete <name>");
         }
     }
 

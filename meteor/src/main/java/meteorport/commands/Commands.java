@@ -637,8 +637,8 @@ public final class Commands {
                 }));
         register(new Command(
                 "drop",
-                "drop <hand|offhand|hotbar|inventory|armor|all>",
-                "Drops items from your inventory.",
+                "drop [slot|hand|offhand|hotbar|inventory|armor|all]",
+                "Drops the held item, a slot's, or a named group of them.",
                 context -> {
                     meteorport.MeteorGame game = context.game();
                     meteorport.game.SelfView self = game == null ? null : game.self();
@@ -646,12 +646,28 @@ public final class Commands {
                         context.error("No world is joined.");
                         return;
                     }
-                    if (context.args().isEmpty()) {
-                        context.error("Usage: .drop <hand|offhand|hotbar|inventory|armor|all>");
-                        return;
-                    }
                     if (self.gameMode().equals("spectator")) {
                         context.error("Can't drop items while in spectator.");
+                        return;
+                    }
+                    // The mod's own two forms: bare drops the held item (a throw click on the
+                    // inventory menu's hotbar slot), a number drops that slot's (its screen
+                    // numbering: 0-8 the hotbar, 9-35 the inventory, 36-44 the hotbar again,
+                    // 45 the offhand; under 9 names the hotbar slot it means).
+                    if (context.args().isEmpty()) {
+                        int hotbar = self.selectedSlot();
+                        game.sendClickSlot(-1, -1, 36 + hotbar, 1, "throw");
+                        context.info("Dropped held item in hotbar slot " + hotbar + ".");
+                        return;
+                    }
+                    Integer slot = number(context.args().get(0));
+                    if (slot != null) {
+                        if (slot < 0 || slot > 90) {
+                            context.error("The slot is 0 to 90.");
+                            return;
+                        }
+                        game.sendClickSlot(-1, -1, slot < 9 ? 36 + slot : slot, 1, "throw");
+                        context.info("Dropped item in slot " + slot + ".");
                         return;
                     }
                     String what = context.args().get(0).toLowerCase(java.util.Locale.ROOT);
@@ -678,7 +694,9 @@ public final class Commands {
                                 self.dropSlot(i, true);
                             }
                         }
-                        default -> context.error("Unknown slot '" + what + "'.");
+                        default ->
+                            context.error("Unknown slot '" + what + "'. Use a number 0-90, or"
+                                    + " hand|offhand|hotbar|inventory|armor|all.");
                     }
                 }));
         register(new Command(
@@ -1180,13 +1198,48 @@ public final class Commands {
 
     /** The quotes the quote command picks from, DupersUnited's own list. */
     private static final String[] QUOTES = {
+        "Popbob ghost duper\u4eca\u5929\u5f88\u70ed\uff0cNull button dupe\u670d\u52a1\u5668\u5d29\u4e86\uff0c\u975e\u5e38\u5371\u9669\u7684\u60c5\u51b5\u53d1\u751f\u4e86\u3002",
+        "MiningDiamondHat crash out\u65b0\u53d1\u73b0\u7684\u6f0f\u6d1e\uff0cTNP woodchest+ dupe\u6d4b\u8bd5\u4e2d\uff0c\u73a9\u5bb6\u90fd\u5f88\u60ca\u8bb6\u3002",
+        "bedwars island freeze\u73a9\u5bb6\u62a5\u544a\u95ee\u9898\uff0cthe New Era of Glitching\u9a6c\u4e0a\u4e0a\u7ebf\uff0c\u5927\u5bb6\u90fd\u5728\u5c1d\u8bd5\u3002",
+        "SECRET DRAGON EGG DUPER\u975e\u5e38\u5371\u9669\uff0cISLAND FREEZE 2027\u5f71\u54cd\u4e86\u6e38\u620f\u4f53\u9a8c\uff0cskyblock quantum mechanics\u5b8c\u5168\u968f\u673a\u3002",
+        "foraging toolkit dupe\u6210\u529f\u8fd0\u884c\uff0cPopbob ghost duper\u4eca\u5929\u53c8\u88ab\u53d1\u73b0\uff0cNull button dupe\u53ef\u80fd\u5931\u6548\u3002",
+        "MiningDiamondHat crash out\u5bfc\u81f4\u670d\u52a1\u5668\u5d29\u6e83\uff0cTNP woodchest+ dupe\u8ba9\u73a9\u5bb6\u5f88\u5f00\u5fc3\uff0cbedwars island freeze\u4e5f\u51fa\u73b0\u4e86\u3002",
+        "the New Era of Glitching\u6b63\u5728\u8fdb\u884c\uff0cSECRET DRAGON EGG DUPER\u5f15\u8d77\u8f70\u52a8\uff0cISLAND FREEZE 2027\u5f15\u53d1\u8ba8\u8bba\u3002",
+        "Popbob ghost duper\u4eca\u5929\u5f88\u70ed\uff0cforaging toolkit dupe\u6d4b\u8bd5\u5b8c\u6210\uff0cskyblock quantum mechanics\u5f00\u59cb\u8fd0\u884c\u3002",
+        "Null button dupe\u53c8\u4e00\u6b21\u6210\u529f\uff0cMiningDiamondHat crash out\u8ba9\u5927\u5bb6\u9707\u60ca\uff0cTNP woodchest+ dupe\u6b63\u5728\u88ab\u5c1d\u8bd5\u3002",
+        "bedwars island freeze\u6301\u7eed\u5f71\u54cd\uff0cthe New Era of Glitching\u8d8a\u6765\u8d8a\u53d7\u6b22\u8fce\uff0cSECRET DRAGON EGG DUPER\u5f15\u53d1\u6050\u614c\u3002",
+        "TraoX_ might be in TROUBLE after finding out his new \u201cglitcher\u201d GF\u2019s brother is a GENIUS LEVEL 5 PNBP GLITCHER\u2026 while he\u2019s \u201conly\u201d a GENIUS LEVEL 4.8 BLOBTOPIAN GLITCHER",
+        "#2 ranked GLITCHER Deotime has WARPED to HUB 1 and is actively SEARCHING for the PNBP GUILD LEADER who DUPE MOGGED TraoX_",
+        "[\u12de] TimeDeo is visiting Your Island!",
+        "@Blendy don't worry 9 seconds is a long time - litten",
+        "When is Deo Time?",
+        "WE are finding the glitch twin",
+        "method of the minute",
+        "method of the femtosecond",
+        "He was a SERIAL KILLER who bragged about KILLING PEOPLE",
+        "REPORTS coming in  that #2 GLITCHlite ExploitGENIC\u2019s aura may not be enough to BOOST TraoX_ and allow his FULL ascension into Force OP. Will the TOP G\u2019s wisdom be enough? Stay TUNED.",
+        "I only lasted 9 seconds - blendy",
+        "im about to send the fuckin unknown packet without using DPC so i can traox log for the new all gui method and get the bingo pet from konoashi - litten",
+        "me when traox says I cant crash server with PACKETS FALSE!",
+        "WHEN IS TRAOX - DuperTrooper",
+        "[Important] This server will restart soon: Game Update [VIP+] The_Luke_Hero_8: its not a content update",
+        "discord.gg/palantir",
         "meow",
+        "Don't fuck with me glitcha im sending invalid packets to your router right the fuck now you stupid little glitcher WE are the anti glitchas",
+        "I must be on estrogen the way these racks keep growin :money_mouth: :face_with_monocole: - litten",
+        "dupertrooper used all my hot water",
+        "aaaa im duping it - dupertrooper",
+        "this mod has all the sauce",
+        "opsec like bedrock we use qubes this dupin shit get cereal",
         "discord.gg/dupes",
+        "Reply to blendy dm you fucking nasty glitcher.",
+        "You are currently blocked from playing Skyblock! Reason: stop kicking people",
+        "[SkyBlock] [MVP] The_Blue_Nik is visiting Your Island!",
         "we dupe n shi - blendy",
-        "real",
-        "glitcha on top",
-        "crosby needs feeding",
-        "the economy is a social construct",
+        "vinzy is a larp",
+        "6'1\" retarded man, yeah i'm talking zman",
+        "I just came home with some duped alloys",
+        "the ANTIGLITCHA sees all."
     };
 
     /** One parsed call. */

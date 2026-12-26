@@ -170,9 +170,36 @@ class ProfilesTest {
         assertThat(settings.get("singleplayer").getAsBoolean()).isTrue();
         assertThat(old.toString()).contains("\"servers\":true");
 
-        JsonObject current = JsonParser.parseString(
+        // Format 2 is old now (its delaypackets toggle is dropped), but its replay value is kept.
+        JsonObject two = JsonParser.parseString(
                         "{\"format\":2,\"modules\":{\"replay\":{\"settings\":{\"servers\":true}}}}")
                 .getAsJsonObject();
+        assertThat(ProfileCodec.migrate(two).toString()).contains("\"servers\":true");
+
+        JsonObject current = JsonParser.parseString(
+                        "{\"format\":3,\"modules\":{\"replay\":{\"settings\":{\"servers\":true}}}}")
+                .getAsJsonObject();
         assertThat(ProfileCodec.migrate(current)).isSameAs(current);
+    }
+
+    @Test
+    void aFormatTwoProfileForgetsDelayPacketsWipedBlinkKey() {
+        // Format 2's load wiped the module's shipped F7 bind to none, and every profile saved
+        // since carries that none; format 3 drops it so the shipped default lands.
+        JsonObject old = JsonParser.parseString("{\"format\":2,\"modules\":{\"delaypackets\":"
+                        + "{\"enabled\":false,\"settings\":{\"toggle\":\"none\",\"selective\":\"false\"}}}}")
+                .getAsJsonObject();
+        JsonObject migrated = ProfileCodec.migrate(old);
+        JsonObject settings = migrated.getAsJsonObject("modules")
+                .getAsJsonObject("delaypackets")
+                .getAsJsonObject("settings");
+        assertThat(settings.has("toggle")).isFalse();
+        assertThat(settings.get("selective").getAsString()).isEqualTo("false");
+        assertThat(old.toString()).contains("\"toggle\":\"none\"");
+
+        JsonObject fresh = JsonParser.parseString(
+                        "{\"format\":3,\"modules\":{\"delaypackets\":{\"settings\":{\"toggle\":\"none\"}}}}")
+                .getAsJsonObject();
+        assertThat(ProfileCodec.migrate(fresh)).isSameAs(fresh);
     }
 }

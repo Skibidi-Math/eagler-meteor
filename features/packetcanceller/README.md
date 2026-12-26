@@ -6,7 +6,7 @@ Mirrors Meteor's `PacketCanceller` (src/main/java/meteordevelopment/meteorclient
 
 ## What works
 
-- Two comma-separated type-name lists (received and sent) matched against `PacketEvent.typeName()` by fragment; a packet whose class name contains a listed fragment is cancelled before it's sent or applied. Fragment matching keeps `ServerboundMovePlayerPacket` covering `Pos` and `PosRot` with one entry; full class names give exact behavior.
+- Two comma-separated type-name lists (received and sent) matched against `PacketEvent.typeName()` by fragment; a packet whose class name contains a listed fragment is cancelled before it's sent or applied. Fragment matching keeps `ServerboundMovePlayerPacket` covering `Pos`, `Rot`, `PosRot` and `StatusOnly` with one entry; full class names give exact behavior.
 
 ## Gaps
 

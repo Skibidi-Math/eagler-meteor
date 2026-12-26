@@ -7,7 +7,7 @@ Records what you play and lets you watch it again from any angle, as the Replay 
 
 | How | Does |
 | --- | --- |
-| F7 (the record key) | Records the world you're in, from now. F7 again stops and saves |
+| F10 (the record key; F7 is the dupers mod's blink key) | Records the world you're in, from now. F10 again stops and saves |
 | On join | Off unless you turn it on: servers, singleplayer, or both start recording by themselves as you join |
 | Leaving the world | Stops and saves |
 
@@ -27,11 +27,11 @@ saw, and sneak to come back out.
 | R | The timeline: click or drag to jump, markers, the camera path |
 | M | A marker here (while recording too) |
 | B | The players: watch from one, hide one, hide all |
-| J, L, K | Roll the camera clockwise, counterclockwise, level it |
+| J, L, ; | Roll the camera clockwise, counterclockwise, level it (K opens the dupers Click GUI) |
 | Z | Light: caves and nights lit as by day |
 | I | A camera keyframe where you are; the path's cursor moves on 3 s |
 | U | A time keyframe: the path shows this moment of the replay there |
-| Enter | Play the camera path, or stop it |
+| Y | Play the camera path, or stop it |
 | H | Show or hide the path as a red line in the world |
 | O | Path between keyframes: curved or straight |
 
@@ -49,7 +49,7 @@ moment of the replay shows), on the path's own clock, as the Replay Mod's.
 
 1. Fly to the first spot. Press U, then I: the replay's moment and the camera, at 0:00.
 2. Let the replay play (or jump), fly to the next spot, press U and I again: at 0:03.
-3. Press Enter. The camera flies the path while the replay plays from moment to moment.
+3. Press Y. The camera flies the path while the replay plays from moment to moment.
 
 Without time keyframes the replay just plays on while the camera flies. Two time keyframes at the
 same moment hold the replay still (a frozen moment to fly around). The replay only plays forward: a
@@ -64,7 +64,7 @@ drag a keyframe to move it, right-click to go to it, Delete to remove it, **Clea
 **Render** in the timeline screen plays the path with the HUD hidden while the screen recorder
 (ADR 0062) records it, from its first frame to its last; the video (MP4 or WebM) downloads when
 it ends. It uses the recorder's frame rate, bit rate and game volume, never the microphone. Stop
-the path (Enter) or the recorder (F8) to end it early. It records in real time, as it's shown:
+the path (Y) or the recorder (F8) to end it early. It records in real time, as it's shown:
 a slow Chromebook's dropped frames are in the video too. The desktop has no recorder: record
 Play path with a screen recorder there.
 
@@ -86,7 +86,7 @@ Play path with a screen recorder there.
 
 | Setting | Kind | Default |
 | --- | --- | --- |
-| Record key | key | F7 |
+| Record key | key | F10 |
 | Record servers on join | on/off | Off. Servers, Via servers, LAN and shared worlds |
 | Record singleplayer on join | on/off | Off |
 | Storage limit | 0-2000 MB (0: no limit) | 500 MB. When a recording ends, the oldest replays past it are deleted; never one you named, marked or laid a path in |

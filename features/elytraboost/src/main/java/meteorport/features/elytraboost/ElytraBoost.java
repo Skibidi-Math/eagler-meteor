@@ -47,9 +47,22 @@ public final class ElytraBoost extends MeteorModule {
             .describedAs("Plays the launch sound (needs the entity spawn hook, P-18).");
 
     private boolean suppressUsePackets;
+    /** Ticks the module has seen; the suppression is armed against this count. */
+    private long tickCounter;
+    /** The tick through which the suppression stays armed (the click's tick + 1). */
+    private long suppressUntil = Long.MIN_VALUE;
 
     public ElytraBoost() {
         super("elytra-boost", "Elytra Boost", "Boosts your elytra as if you used a firework.", MeteorCategory.MOVEMENT);
+        // The module tick must run for the boost window's packet suppression to end (without
+        // this the flag would latch true after the first boost click and cancel every use packet
+        // until re-toggled) - but it may only end after the click's own tick: the CLICK that arms
+        // it fires at press-arrival time, before this module's tick, while the use packets the
+        // suppression is for are sent later in the same tick, by the keybind handling that runs
+        // after the module tick. Clearing on the first tick after the click would race ahead of
+        // them and cancel nothing (the second life of the anti-consume bug); the flag is held
+        // through the click's tick and cleared on the next one.
+        tickEveryTick();
         on(Events.CLICK, this::onClick);
         on(Events.PACKET_SEND, this::onPacketSend);
     }
@@ -57,11 +70,15 @@ public final class ElytraBoost extends MeteorModule {
     @Override
     protected void onEnable() {
         suppressUsePackets = false;
+        suppressUntil = Long.MIN_VALUE;
     }
 
     @Override
     protected void onTick() {
-        suppressUsePackets = false;
+        tickCounter++;
+        if (tickCounter > suppressUntil) {
+            suppressUsePackets = false;
+        }
     }
 
     private void onClick(int button) {
@@ -88,7 +105,12 @@ public final class ElytraBoost extends MeteorModule {
         double dy = -Math.sin(pitch);
         double dz = Math.cos(yaw) * Math.cos(pitch);
         self.addVel(dx * ROCKET_IMPULSE, dy * ROCKET_IMPULSE, dz * ROCKET_IMPULSE);
-        suppressUsePackets = dontConsumeFirework.get();
+        if (dontConsumeFirework.get()) {
+            suppressUsePackets = true;
+            // Through the click's tick: the use packets this click is about to produce are sent
+            // by the keybind handling later in this same tick (see the constructor's note).
+            suppressUntil = tickCounter + 1;
+        }
     }
 
     private void onPacketSend(PacketEvent event) {

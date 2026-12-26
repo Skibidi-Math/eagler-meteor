@@ -212,4 +212,21 @@ public interface MeteorGame extends Game {
      * happens with no world joined.
      */
     void refreshTerrain();
+
+    /**
+     * Draws every block's model from one fixed seed instead of its position's (the No Texture
+     * Rotations module, the mod's constant 67L in place of {@code getSeed}): no rotation or plant
+     * offset carries its position in it. The change shows once the terrain re-meshes &mdash; call
+     * {@link #refreshTerrain()} after it, as the module does.
+     */
+    void setUniformBlockSeeds(boolean on);
+
+    /**
+     * Writes the book in the player's hand (the BookBot module, the mod's
+     * {@code ServerboundEditBookPacket}): {@code pages} the book's pages so far &mdash; a
+     * progressive list re-writes the book up to that page &mdash; and {@code title} null to keep
+     * it a draft, or the title that signs it into a written book (the held copy gets the same
+     * written content, the mod's preview). Returns false with no world joined.
+     */
+    boolean sendEditBook(int slot, List<String> pages, @Nullable String title);
 }

@@ -2,12 +2,12 @@ package meteorport.util;
 
 /**
  * A comma-separated list of packet type names, matched by fragment. The port's packets are
- * identified by their class name ({@code PacketEvent.typeName()}, e.g.
- * {@code net.minecraft.network.protocol.game.ServerboundMovePlayerPacket$Pos}), and an entry
- * matches when the type name <em>contains</em> it. A fragment names a whole family:
- * {@code ServerboundMovePlayerPacket} covers its {@code Pos}, {@code PosRot} and {@code Full}
- * kinds at once; the full name ({@code ServerboundMovePlayerPacket$Pos}) still narrows to one
- * kind, the way Meteor's exact registry-type set does with its per-kind ids.
+ * identified by their class name without the package ({@code PacketEvent.typeName()}, e.g.
+ * {@code ServerboundMovePlayerPacket$Pos}), and an entry matches when the type name
+ * <em>contains</em> it. A fragment names a whole family: {@code ServerboundMovePlayerPacket}
+ * covers its {@code Pos}, {@code Rot}, {@code PosRot} and {@code StatusOnly} kinds at once; the full name
+ * ({@code ServerboundMovePlayerPacket$Pos}) still narrows to one kind, the way Meteor's exact
+ * registry-type set does with its per-kind ids.
  */
 public final class TypeList {
 

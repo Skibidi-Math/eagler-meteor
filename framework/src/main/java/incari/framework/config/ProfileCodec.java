@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <pre>{@code
  * {
- *   "format": 2,
+ *   "format": 3,
  *   "modules": {
  *     "togglesprint": {
  *       "enabled": true,
@@ -54,9 +54,13 @@ public final class ProfileCodec {
      *   <li>1: Incari 0.1.8 and before.
      *   <li>2: Replay's "Record servers on join" starts off (ADR 0080); a format 1 profile's value
      *       is dropped, as format 1 saved the old default (on) and can't tell it from a choice.
+     *   <li>3: Delay Packets' toggle key ships bound to F7 and survives the load's every-default
+     *       pass ({@code Module.shipsToggleKey}); a format 2 profile's "toggle" for it is dropped,
+     *       as the load had wiped the shipped bind to none and format 2 can't tell that none from
+     *       a player's unbind.
      * </ul>
      */
-    public static final int FORMAT = 2;
+    public static final int FORMAT = 3;
 
     private ProfileCodec() {}
 
@@ -178,17 +182,32 @@ public final class ProfileCodec {
                         && version.getAsJsonPrimitive().isNumber()
                 ? version.getAsInt()
                 : 1;
-        if (format >= 2) {
-            return root;
+        JsonObject copy = null;
+        if (format < 2) {
+            copy = root.deepCopy();
+            JsonObject entries = object(copy, "modules");
+            JsonObject replay = entries == null ? null : object(entries, "replay");
+            JsonObject settings = replay == null ? null : object(replay, "settings");
+            if (settings != null) {
+                settings.remove("servers");
+            }
         }
-        JsonObject copy = root.deepCopy();
-        JsonObject entries = object(copy, "modules");
-        JsonObject replay = entries == null ? null : object(entries, "replay");
-        JsonObject settings = replay == null ? null : object(replay, "settings");
-        if (settings != null) {
-            settings.remove("servers");
+        if (format < 3) {
+            // Format 3: Delay Packets' blink key shipped as a set() the profile load wiped to
+            // none - a profile that didn't carry the setting reset it to its default (none), so
+            // every profile saved since carries a wiped "none" for it. Dropped, so the module's
+            // shipped F7 default lands instead.
+            if (copy == null) {
+                copy = root.deepCopy();
+            }
+            JsonObject entries = object(copy, "modules");
+            JsonObject delaypackets = entries == null ? null : object(entries, "delaypackets");
+            JsonObject settings = delaypackets == null ? null : object(delaypackets, "settings");
+            if (settings != null) {
+                settings.remove("toggle");
+            }
         }
-        return copy;
+        return copy == null ? root : copy;
     }
 
     private static @Nullable Module find(List<Module> modules, String id) {

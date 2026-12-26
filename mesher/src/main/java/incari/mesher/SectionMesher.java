@@ -399,10 +399,13 @@ public final class SectionMesher {
         int wx = s.originX + x;
         int wy = s.originY + y;
         int wz = s.originZ + z;
-        random.setSeed(GameMath.positionSeed(
-                wx + (packedSeedOffset & 3) - 1,
-                wy + (packedSeedOffset >> 2 & 3) - 1,
-                wz + (packedSeedOffset >> 4 & 3) - 1));
+        random.setSeed(
+                SeedPolicy.uniform()
+                        ? SeedPolicy.UNIFORM_SEED
+                        : GameMath.positionSeed(
+                                wx + (packedSeedOffset & 3) - 1,
+                                wy + (packedSeedOffset >> 2 & 3) - 1,
+                                wz + (packedSeedOffset >> 4 & 3) - 1));
         partCount = 0;
         collect(node);
         if (partCount == 0) {
@@ -413,7 +416,7 @@ public final class SectionMesher {
         float offsetZ = 0.0F;
         int table = t.offsetTable[state];
         if (table >= 0) {
-            long offsetSeed = GameMath.positionSeed(wx, 0, wz);
+            long offsetSeed = SeedPolicy.uniform() ? SeedPolicy.UNIFORM_SEED : GameMath.positionSeed(wx, 0, wz);
             offsetX = t.offsets[table * 48 + (int) (offsetSeed & 15L)];
             offsetY = t.offsets[table * 48 + 16 + (int) (offsetSeed >> 4 & 15L)];
             offsetZ = t.offsets[table * 48 + 32 + (int) (offsetSeed >> 8 & 15L)];
