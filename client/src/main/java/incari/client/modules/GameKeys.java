@@ -54,8 +54,9 @@ final class GameKeys implements KeyInput, SettingControls.KeyNames {
         while (mapping.consumeClick()) {
             presses++;
         }
-        Integer screen =
-                key.get().device() == Key.Device.KEYBOARD ? screenPresses.get(key.get().code()) : null;
+        Integer screen = key.get().device() == Key.Device.KEYBOARD
+                ? screenPresses.get(key.get().code())
+                : null;
         return presses + (screen == null ? 0 : screen);
     }
 
@@ -63,9 +64,10 @@ final class GameKeys implements KeyInput, SettingControls.KeyNames {
     public boolean isDown(KeySetting key) {
         KeyMapping mapping = mapping(key);
         boolean down = mapping != null && mapping.isDown();
-        return down || (key.get().isBound()
-                && key.get().device() == Key.Device.KEYBOARD
-                && screenDown.contains(key.get().code()));
+        return down
+                || (key.get().isBound()
+                        && key.get().device() == Key.Device.KEYBOARD
+                        && screenDown.contains(key.get().code()));
     }
 
     /** Records one press or release a container screen's hook saw (the mod's keybinds: 1 press, 0 release). */
