@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: meteor-hooks-bot <actions@github.com>
+Date: Sat, 26 Dec 2026 23:29:09 +0000
+Subject: [PATCH] meteor: fire the port's event channels (chat, packets, move,
+ knockback, break)
+
+
+diff --git a/src/main/java/net/minecraft/client/KeyboardHandler.java b/src/main/java/net/minecraft/client/KeyboardHandler.java
+index 0a676850f397efc66b670d0896e4334c487013ef..1f7d00a9c45f883d2a6116144d9e35c7dbc3517b 100644
+--- a/src/main/java/net/minecraft/client/KeyboardHandler.java
++++ b/src/main/java/net/minecraft/client/KeyboardHandler.java
+@@ -450,2 +450,5 @@
+     public void keyPress(final long handle, final @KeyEvent.Action int action, final KeyEvent event) {
++        // Meteor start: module toggle keys also fire while a container screen is open (the mod's keybinds).
++        incari.client.modules.MeteorGameViews.containerScreenKey(handle, action, event);
++        // Meteor end
+         Window window = this.minecraft.getWindow();
