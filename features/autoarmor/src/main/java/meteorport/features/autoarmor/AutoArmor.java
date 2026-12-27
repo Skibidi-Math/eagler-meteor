@@ -246,28 +246,20 @@ public final class AutoArmor extends MeteorModule {
     }
 
     /**
-     * Reads an enchantment's level out of the slot view's comma separated "id level" list; 0 when
-     * absent, 1 when the level cannot be parsed.
+     * Reads an enchantment's level out of the slot view's comma separated "id=level" list (the
+     * same form AutoFish and AutoTool parse); 0 when absent, 1 when the level cannot be parsed.
      */
     @SuppressWarnings("StringSplitter")
     private static int enchLevel(String enchantments, String id) {
-        if (enchantments.isEmpty()) {
-            return 0;
-        }
-        for (String token : enchantments.split(",")) {
-            String entry = token.trim();
-            if (!entry.contains(id)) {
-                continue;
-            }
-            int space = entry.lastIndexOf(' ');
-            if (space > 0) {
+        for (String entry : enchantments.split(",")) {
+            int split = entry.indexOf('=');
+            if (split > 0 && entry.substring(0, split).trim().equals(id)) {
                 try {
-                    return Integer.parseInt(entry.substring(space + 1).trim());
-                } catch (NumberFormatException ignored) {
+                    return Integer.parseInt(entry.substring(split + 1).trim());
+                } catch (NumberFormatException e) {
                     return 1;
                 }
             }
-            return 1;
         }
         return 0;
     }
