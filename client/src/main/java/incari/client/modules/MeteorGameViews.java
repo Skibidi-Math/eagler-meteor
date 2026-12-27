@@ -1051,7 +1051,12 @@ public final class MeteorGameViews {
 
         @Override
         public String blockEntity() {
-            return "";
+            // Only a block that actually carries a block entity answers; StorageESP's family
+            // matching reads the id's tail (chest, shulker_box, bookshelf...), so the block's
+            // own registry id is the right shape, "" for plain blocks.
+            return state != null && state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock
+                    ? BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()
+                    : "";
         }
 
         @Override
@@ -1344,7 +1349,26 @@ public final class MeteorGameViews {
 
         @Override
         public String enchantments() {
-            return "";
+            // The SlotView contract: "minecraft:mending=1,minecraft:unbreaking=3", "" when none.
+            // Read off the stack's own components (per-stack), not the item's defaults.
+            if (stack.isEmpty()) {
+                return "";
+            }
+            net.minecraft.world.item.enchantment.ItemEnchantments ench = stack.getComponents()
+                    .getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                            net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+            if (ench.isEmpty()) {
+                return "";
+            }
+            StringBuilder names = new StringBuilder();
+            for (net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder : ench.keySet()) {
+                if (!names.isEmpty()) {
+                    names.append(',');
+                }
+                names.append(BuiltInRegistries.ENCHANTMENT.getKey(holder.value()))
+                        .append('=').append(ench.getLevel(holder));
+            }
+            return names.toString();
         }
 
         @Override
