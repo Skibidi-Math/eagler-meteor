@@ -1355,7 +1355,8 @@ public final class MeteorGameViews {
                 return "";
             }
             net.minecraft.world.item.enchantment.ItemEnchantments ench = stack.getComponents()
-                    .getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                    .getOrDefault(
+                            net.minecraft.core.component.DataComponents.ENCHANTMENTS,
                             net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
             if (ench.isEmpty()) {
                 return "";
@@ -1365,8 +1366,13 @@ public final class MeteorGameViews {
                 if (!names.isEmpty()) {
                     names.append(',');
                 }
-                names.append(BuiltInRegistries.ENCHANTMENT.getKey(holder.value()))
-                        .append('=').append(ench.getLevel(holder));
+                // The registry key carries the id: the vendor tree answers ResourceKey#identifier
+                // (Util.getRegisteredName's other half), so no BuiltInRegistries field needed.
+                names.append(holder.unwrapKey()
+                                .map(key -> key.identifier().toString())
+                                .orElse(""))
+                        .append('=')
+                        .append(ench.getLevel(holder));
             }
             return names.toString();
         }
