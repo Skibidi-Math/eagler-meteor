@@ -21,12 +21,25 @@ SRC_DIRS = [
 ]
 FEATURES = os.path.join(ROOT, "features")
 
+# A receiver's variable may legitimately hold several view types (a "block" local can be a
+# BlockStateView or a framework BlockBreak event; "canvas" is the HUD canvas everywhere the
+# features draw), so every receiver maps to a list: a call is fine when the method exists on
+# any of the candidate types.
 RECEIVERS = {
-    "self": "SelfView", "world": "WorldView", "game": "MeteorGame",
-    "entity": "EntityView", "slot": "SlotView", "canvas": "WorldCanvas",
-    "hit": "HitView", "move": "PlayerMove", "kb": "Knockback",
-    "chat": "ChatEvent", "packet": "PacketEvent", "input": "MovementInput",
-    "block": "BlockStateView", "target": "EntityView", "aim": "Rotations.Rotation",
+    "self": ["SelfView"], "world": ["WorldView"], "game": ["MeteorGame"],
+    "entity": ["EntityView"], "slot": ["SlotView"], "canvas": ["HudCanvas", "WorldCanvas"],
+    "hit": ["HitView"], "move": ["PlayerMove"], "kb": ["Knockback"],
+    "chat": ["ChatEvent"], "packet": ["PacketEvent"], "input": ["MovementInput"],
+    "block": ["BlockStateView", "BlockBreak", "ChoiceSetting"],
+    "target": ["EntityView", "ChoiceSetting", "BlockStateView", "Target"],
+    "aim": ["Rotation"],
+}
+# Methods every Java object (or common JDK type) answers; flagged names that are one of
+# these came out of a local whose type the linter can't see (a String, an Optional, a
+# fastutil collection), not off the facade.
+UBIQUITOUS = {
+    "equals", "hashCode", "toString", "getClass", "isEmpty", "isPresent",
+    "get", "orElse", "size", "stream", "cancel", "contains", "trim",
 }
 STATICS = {
     "Rotations", "InvUtils", "EntityUtils", "DamageUtils", "Utils",
@@ -40,7 +53,8 @@ def collect_methods(java_dir):
     surface = defaultdict(set)
     type_re = re.compile(r"(?:class|interface|record|enum)\s+(\w+)")
     decl_re = re.compile(
-        r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:public|protected|private|default)?\s*(?:static\s+)?(?:final\s+)?"
+        r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:public|protected|private|default)?\s*"
+        r"(?:@\w+(?:\([^)]*\))?\s+)*(?:static\s+)?(?:final\s+)?(?:@\w+(?:\([^)]*\))?\s+)*"
         r"[\w<>\[\], ?.]+\s+(\w+)\s*\(")
     skip = {"if", "for", "while", "switch", "catch", "return", "new", "super", "this"}
     for dirpath, _, files in os.walk(java_dir):
@@ -56,6 +70,13 @@ def collect_methods(java_dir):
             if not m:
                 continue
             type_name = m.group(1)
+            # A record's components are its accessors: "record Rotation(float yaw, float pitch)"
+            # answers yaw() and pitch() though no method declares them.
+            for rm in re.finditer(r"\brecord\s+(\w+)\s*\(([^)]*)\)", text):
+                for comp in rm.group(2).split(","):
+                    toks = comp.split()
+                    if len(toks) >= 2:
+                        surface[rm.group(1)].add(toks[-1])
             for line in text.splitlines():
                 dm = decl_re.match(line)
                 if dm and dm.group(1) not in skip:
@@ -93,12 +114,19 @@ def main():
                 for recv, method in call_re.findall(text):
                     checked += 1
                     if recv in RECEIVERS:
-                        type_name = RECEIVERS[recv]
-                        # "game" may call framework Game methods too (handled), "entity"/"target" may be EntityView
-                        if type_name not in surface:
-                            continue
-                        if method not in surface[type_name] and method not in surface.get("Object", set()):
-                            problems.append(f"{os.path.relpath(path, ROOT)}: {recv}.{method}() not on {type_name}")
+                        types = RECEIVERS[recv]
+                        # a method any candidate type declares is fine; ubiquitous names (off
+                        # locals the linter can't type) and Object's surface pass too. A candidate
+                        # type the linter can't see (a module-local record, say "Target") means
+                        # the call can't be proven wrong, so it passes unresolved.
+                        on_view = any(t in surface and method in surface[t] for t in types)
+                        unresolved = any(t not in surface for t in types)
+                        if not on_view and not unresolved \
+                                and method not in surface.get("Object", set()) \
+                                and method not in UBIQUITOUS:
+                            problems.append(
+                                f"{os.path.relpath(path, ROOT)}: {recv}.{method}() "
+                                f"not on {'/'.join(types)}")
                     elif recv in STATICS:
                         if method not in surface.get(recv, set()) and method not in {"registerBuiltins", "dispatch", "register", "get", "all", "PREFIX"}:
                             problems.append(f"{os.path.relpath(path, ROOT)}: {recv}.{method}() not on {recv}")

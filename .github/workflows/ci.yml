@@ -19,7 +19,7 @@ jobs:
     name: Repo guards
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: No Mojang content or builds tracked
@@ -47,8 +47,8 @@ jobs:
       contents: read
       code-quality: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
           cache: npm
@@ -59,7 +59,7 @@ jobs:
         run: npm run coverage
       - name: Upload coverage
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-code-coverage@v1
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1
         with:
           file: coverage/cobertura-coverage.xml
           language: TypeScript
@@ -73,10 +73,10 @@ jobs:
       contents: read
       code-quality: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Cache Cargo's registry and the mods' target dir: repeat runs of a PR skip the cold
       # build, which is the difference between minutes and seconds here.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: rust
       # The mods' own logic, without Horizon: the Rust build itself needs the game's files.
@@ -94,7 +94,7 @@ jobs:
           cargo llvm-cov --cobertura --output-path coverage.xml
       - name: Upload coverage
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-code-coverage@v1
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1
         with:
           file: rust/coverage.xml
           language: Rust
@@ -104,12 +104,12 @@ jobs:
     name: Java, patches and vendor build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
       # Downloads the pinned jar from Mojang and decompiles it inside the runner. The result stays
       # in work/ on the runner and is never cached or uploaded.
       - name: Fresh clone to patched tree
@@ -150,13 +150,13 @@ jobs:
     runs-on: [self-hosted, incari-perf]
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 25
       # The page's scripts are TypeScript, stripped by Node.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
       # The game, decompiled and patched, and its asset index, in work/ on the runner only.
@@ -169,6 +169,9 @@ jobs:
       - name: Download size
         run: ./gradlew :app-web:checkDownloadSize -PdownloadSize.noBrotli -Pteavm.release
       - name: Benchmark
+        env:
+          # env indirection, not ${{ }} interpolation: a run: shell never sees the raw expression
+          MACHINE: ${{ vars.INCARI_PERF_MACHINE || 'desktop' }}
         run: >-
           ./gradlew :app-web:benchmark -Pbenchmark.skipBuild -Pteavm.release
-          -Pbenchmark.machine=${{ vars.INCARI_PERF_MACHINE || 'desktop' }}
+          -Pbenchmark.machine=$MACHINE

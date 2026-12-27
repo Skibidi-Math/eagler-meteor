@@ -196,6 +196,18 @@ else:
                         _action = _nam
                     elif _typ == "KeyEvent" and _event is None:
                         _event = _nam
+                # The names came out of free-form decompiled text, and they are interpolated
+                # verbatim into the generated Java call (and into a regex below). Only a plain
+                # Java identifier may pass; anything else fails the install loudly instead of
+                # smuggling code into the baked patch.
+                if any(
+                        _n is not None
+                        and not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", _n)
+                        for _n in (_window, _action, _event)):
+                    print(f"  [FAIL] screen-key: a parsed parameter name is not a plain Java "
+                          f"identifier (long={_window}, int={_action}, KeyEvent={_event}); "
+                          f"refusing to interpolate it into the generated hook call")
+                    _window = _action = _event = None
                 if _window and _action and _event:
                     _kb_call = (
                         "incari.client.modules.MeteorGameViews.containerScreenKey"
@@ -266,7 +278,7 @@ results["packet-send"] = install(
 # decide. The hook must not sit between the handoff's unbraced `if` and its statement: the
 # hook would become the if's body, and a queued packet would be dispatched immediately AND
 # again from the queue (the duplicate chat_type registry entry that killed the join). patches/
-# budget.properties is at 232 now (PRs #44 and #49), so every regeneration, the receive hook
+# budget.properties is at 234 now (PRs #91 and #92), so every regeneration, the receive hook
 # fix and the exception-catch hook alike, lands.
 path = os.path.join(TREE, "net/minecraft/network/Connection.java")
 if os.path.exists(path):

@@ -18,8 +18,7 @@ on:
       - "client/src/main/java/incari/client/modules/MeteorGameViews.java"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: meteor-hooks
@@ -30,13 +29,16 @@ jobs:
     name: Install hooks and regenerate patches
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      # write stays scoped to this job: only the bake-branch push needs it (least privilege)
+      contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
       - name: Who is committing
         run: |
           git config --global user.name "meteor-hooks-bot"
@@ -54,10 +56,13 @@ jobs:
           echo "patch files carrying hooks: $count"
           test "$count" -ge 1
           grep -rh "Meteor start:" patches/ | sort -u
-          # A skipped install reads as success but bakes nothing, so the newest hook is
-          # required by name: an anchor mismatch fails here instead of silently passing.
+          # A skipped install reads as success but bakes nothing, so hooks are required by
+          # name: an anchor mismatch fails here instead of silently passing. The two newest
+          # hooks are the guards — the sendCommand gate and the container screen-key.
           grep -rq "MeteorGameViews.suggestions" patches/ \
             || (echo "the suggestions hook didn't bake - an anchor mismatch" && exit 1)
+          grep -rq "MeteorGameViews.containerScreenKey" patches/ \
+            || (echo "the screen-key hook didn't bake - an anchor mismatch" && exit 1)
       - name: Push the regenerated patches and hand the merge off
         env:
           GH_TOKEN: ${{ github.token }}

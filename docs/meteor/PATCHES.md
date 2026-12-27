@@ -11,11 +11,13 @@ generates `patches/`. No decompiled code is ever committed.
 
 ## Status: the channels fire
 
-The first adapter round is in; the hooks now number nine (the dupers round added the sendCommand gate). All nine are baked into `patches/` (the meteor commit,. `incari.client.modules.MeteorGameViews` implements the facade
+The first adapter round is in; the hooks now number eleven (the packet tools round added the
+exception-catch and suggestions hooks, the dupers round the sendCommand gate, the screen-key
+round the KeyboardHandler keyPress hook). All eleven are baked into `patches/` (the meteor
+commit, `patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch`
+and its successors through 0234). `incari.client.modules.MeteorGameViews` implements the facade
 views (`ModuleGame` implements `MeteorGame`, so `meteor()` resolves), and fires the channels
-from the vendor hooks. All seven hooks are baked into `patches/` (the meteor commit,
-`patches/meteor/0228-fire-the-port-s-event-channels-chat-packets-move-knockback.patch` and its successors): the
-`.meteor-hooks.yml` workflow re-bakes them whenever the installer or the adapter changes — it
+from the vendor hooks. The `.meteor-hooks.yml` workflow re-bakes them whenever the installer or the adapter changes — it
 runs `./incari setup`, installs with `scripts/meteor_hooks.py`, rebuilds, and lands the
 regenerated `patches/` through its own pull request (main takes changes only through PRs):
 
@@ -30,6 +32,8 @@ regenerated `patches/` through its own pull request (main takes changes only thr
 | `MultiPlayerGameMode.continueDestroyBlock` | `BLOCK_BREAK` | the continue-destroy path only; the start/finish paths stay in P-19/P-41 |
 | `ClientPacketListener.handleCommandSuggestions` | `SUGGESTIONS` | the answer to a completion request, by its id; the TabScan, the pay-all queue and the plugin scanner read it (the packet tools round) |
 | `ClientPacketListener.sendCommand` | the `/du` gate | the dupers tutorials' slash commands run client-side: bare `/du` opens the meteor menu, `/du <sub>` dispatches as its port command, everything else resends (the dupers round) |
+| `Connection.exceptionCaught` | the decoder exception catch | AntiPacketKick's `ConnectionMixin.exceptionCaught` half, live since the packet tools round (patch 0231) |
+| `KeyboardHandler.keyPress` | the container screen-key passthrough | module toggle keys fire while a container screen is open; the installer adapts to the decompiled keyPress form it finds (the screen-key round, patch 0234) |
 
 ## Event channels already added to the framework
 
