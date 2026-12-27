@@ -113,7 +113,7 @@ jobs:
       # is allowed to fail and deploy-pages reports the one thing to do: Settings -> Pages ->
       # Build and deployment -> Source: GitHub Actions. After that first enable, deploys run.
       - name: Enable Pages if this is the first deploy
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         with:
           enablement: true
         continue-on-error: true
